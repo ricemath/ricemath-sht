@@ -456,3 +456,23 @@ fn finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles() {
     let a = coefficients::<f32>(7);
     assert!(synthesis_at(&a, 7, f32::MAX, 0.5).unwrap().is_finite());
 }
+
+#[test]
+fn concentrated_sample_uncertainty_has_nonnegative_f32_variances() {
+    use ricemath_sht::{ComplexVariance, analysis_u};
+    let grid = Grid {
+        rings: Rings::GaussLegendre(3),
+        longitudes: 5,
+    };
+    let map = [0.0_f32; 15];
+    let mut std_dev = map;
+    std_dev[0] = 1.0;
+    let mut a = [Complex::ZERO; 6];
+    let mut v = [ComplexVariance::ZERO; 6];
+    let mut scratch = vec![0.0; grid.scratch_len(2).unwrap()];
+    analysis_u(&map, &std_dev, grid, 2, &mut a, &mut v, &mut scratch).unwrap();
+    for variance in v {
+        assert!(variance.re >= 0.0 && variance.im >= 0.0, "{variance:?}");
+        assert!(variance.im < 1e-6);
+    }
+}
