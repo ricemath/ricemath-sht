@@ -1,4 +1,4 @@
-//! Real maps on complete Gauss-Legendre grids.
+//! Real maps on complete spherical ring grids.
 //!
 //! Coefficients use nonnegative orders, order first, then degree. The imaginary
 //! part at order zero must be zero. Sample errors are independent. The exact
@@ -6,20 +6,20 @@
 //! on a grid with O(top) rings. Fourier kernel squares use doubled frequencies.
 use self::fft::{get, number, set, transform};
 use crate::{
-    Complex, ComplexVariance, Error, Float, MAX_DEGREE, gauss_legendre_rings, legendre_column,
-    legendre_value,
+    Complex, ComplexVariance, Error, Float, MAX_DEGREE, legendre_column, legendre_value,
+    ring_weights,
 };
 
-/// Ring family and number of rings. Only Gauss-Legendre is supported here.
+/// Ring family and number of rings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rings {
     /// Gauss-Legendre nodes, north first.
     GaussLegendre(usize),
-    /// Reserved for Clenshaw-Curtis nodes.
+    /// Clenshaw-Curtis nodes, including both poles.
     ClenshawCurtis(usize),
-    /// Reserved for Fejer nodes.
+    /// Fejer midpoint nodes, with neither pole.
     Fejer(usize),
-    /// Reserved for Driscoll-Healy nodes.
+    /// Driscoll-Healy nodes, including only the north pole.
     DriscollHealy(usize),
 }
 
@@ -57,13 +57,16 @@ fn length(name: &'static str, found: usize, expected: usize) -> Result<(), Error
 impl Grid {
     fn dimensions(self, top: usize) -> Result<(usize, usize), Error> {
         count(top)?;
-        let Rings::GaussLegendre(r) = self.rings else {
-            return Err(invalid("grid", "ring family is not supported"));
+        let (r, minimum) = match self.rings {
+            Rings::GaussLegendre(r) => (r, top + 1),
+            Rings::ClenshawCurtis(r) | Rings::Fejer(r) | Rings::DriscollHealy(r) => {
+                (r, 2 * (top + 1))
+            }
         };
-        if r <= top || r > 65535 || self.longitudes <= 2 * top || self.longitudes > 65535 {
+        if r < minimum || r > 65535 || self.longitudes <= 2 * top || self.longitudes > 65535 {
             return Err(invalid(
                 "grid",
-                "need top+1 to 65535 rings and 2*top+1 to 65535 longitudes",
+                "need top+1 Gauss or 2*(top+1) equiangular rings, 2*top+1 longitudes; counts <= 65535",
             ));
         }
         Ok((r, self.longitudes))
@@ -204,7 +207,7 @@ pub fn synthesis<T: Float>(
     let (r, n) = validate(grid, top, map, scratch)?;
     let (z, rest) = scratch.split_at_mut(r);
     let (w, rest) = rest.split_at_mut(r);
-    gauss_legendre_rings(z, w)?;
+    ring_weights(grid.rings, z, w)?;
     let (column, rest) = rest.split_at_mut(top + 1);
     let (fourier, work) = rest.split_at_mut(2 * n);
     for (x, row) in z.iter().zip(map.chunks_exact_mut(n)) {
@@ -229,8 +232,11 @@ pub fn synthesis<T: Float>(
     Ok(())
 }
 
-/// Integrate a real map against conjugate harmonics with Gauss-Legendre weights.
+/// Integrate a real map against conjugate harmonics with its ring weights.
 /// The FFT and Legendre work and scratch sizes are the same as [`synthesis`].
+/// Gauss-Legendre needs at least `top+1` rings. Each equiangular grid needs
+/// at least `2*(top+1)` rings. All grids need at least `2*top+1` longitudes.
+/// Ring weights add O(rings^2) work to both transforms.
 /// # Errors
 /// Names `map`, `top`, `grid`, `coefficients`, or `scratch`. Validation leaves coefficients unchanged.
 /// # Examples
@@ -256,7 +262,7 @@ pub fn analysis<T: Float>(
     }
     let (z, rest) = scratch.split_at_mut(r);
     let (w, rest) = rest.split_at_mut(r);
-    gauss_legendre_rings(z, w)?;
+    ring_weights(grid.rings, z, w)?;
     let (column, rest) = rest.split_at_mut(top + 1);
     let (fourier, work) = rest.split_at_mut(2 * n);
     coefficients.fill(Complex::ZERO);

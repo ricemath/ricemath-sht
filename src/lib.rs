@@ -9,6 +9,7 @@ mod error;
 mod float;
 mod legendre;
 mod quadrature;
+mod rings;
 mod transform;
 mod uncertainty;
 
@@ -17,6 +18,7 @@ pub use error::Error;
 pub use float::Float;
 pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
+pub use rings::ring_weights;
 pub use uncertainty::{ComplexVariance, Polar, polar};
 
 pub use transform::{

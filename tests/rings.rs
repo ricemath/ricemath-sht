@@ -9,7 +9,11 @@ use ricemath_sht::{
 
 #[cfg(test)]
 fn families(n: usize) -> [Rings; 3] {
-    [Rings::ClenshawCurtis(n), Rings::Fejer(n), Rings::DriscollHealy(n)]
+    [
+        Rings::ClenshawCurtis(n),
+        Rings::Fejer(n),
+        Rings::DriscollHealy(n),
+    ]
 }
 
 #[cfg(test)]
@@ -59,16 +63,27 @@ fn quadrature_properties<T: Float>() {
                     Rings::Fejer(_) => (j + 0.5) / nf,
                     _ => j / nf,
                 };
-                assert!((x.to_f64() - (core::f64::consts::PI * turn).cos()).abs()
-                    < 8.0 * T::EPSILON.to_f64());
+                assert!(
+                    (x.to_f64() - (core::f64::consts::PI * turn).cos()).abs()
+                        < 8.0 * T::EPSILON.to_f64()
+                );
             }
             for degree in 0..n {
                 let degree = i32::try_from(degree).unwrap();
-                let got: f64 = z.iter().zip(&w)
-                    .map(|(x, w)| w.to_f64() * x.to_f64().powi(degree)).sum();
-                let want = if degree % 2 == 0 { 2.0 / f64::from(degree + 1) } else { 0.0 };
-                assert!((got - want).abs() < 64.0 * T::EPSILON.to_f64(),
-                    "{rings:?}, degree {degree}: {got} != {want}");
+                let got: f64 = z
+                    .iter()
+                    .zip(&w)
+                    .map(|(x, w)| w.to_f64() * x.to_f64().powi(degree))
+                    .sum();
+                let want = if degree % 2 == 0 {
+                    2.0 / f64::from(degree + 1)
+                } else {
+                    0.0
+                };
+                assert!(
+                    (got - want).abs() < 64.0 * T::EPSILON.to_f64(),
+                    "{rings:?}, degree {degree}: {got} != {want}"
+                );
             }
         }
     }
@@ -82,11 +97,19 @@ fn unlisted_sizes_integrate_polynomials_and_order_nodes() {
 
 #[cfg(test)]
 fn coefficients<T: Float>(top: usize) -> Vec<Complex<T>> {
-    (0..(top + 1) * (top + 2) / 2).map(|i| {
-        let v = f64::from(u32::try_from(i + 1).unwrap());
-        Complex::new(T::from_f64(v.sin() / v),
-            if i <= top { T::ZERO } else { T::from_f64(v.cos() / v) })
-    }).collect()
+    (0..(top + 1) * (top + 2) / 2)
+        .map(|i| {
+            let v = f64::from(u32::try_from(i + 1).unwrap());
+            Complex::new(
+                T::from_f64(v.sin() / v),
+                if i <= top {
+                    T::ZERO
+                } else {
+                    T::from_f64(v.cos() / v)
+                },
+            )
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -96,7 +119,10 @@ fn round_trips<T: Float>() {
             let r = 2 * (top + 1) + extra;
             for rings in families(r) {
                 let n = 2 * top + 1;
-                let grid = Grid { rings, longitudes: n };
+                let grid = Grid {
+                    rings,
+                    longitudes: n,
+                };
                 let input = coefficients::<T>(top);
                 let mut output = vec![Complex::ZERO; input.len()];
                 let mut map = vec![T::ZERO; r * n];
@@ -128,28 +154,69 @@ fn error_name<T>(result: Result<T, Error>) -> &'static str {
 
 #[test]
 fn ring_errors_name_arguments_and_preserve_buffers() {
-    for rings in [Rings::ClenshawCurtis(0), Rings::ClenshawCurtis(1),
-        Rings::Fejer(0), Rings::DriscollHealy(0), Rings::Fejer(65536),
-        Rings::DriscollHealy(usize::MAX)] {
+    for rings in [
+        Rings::ClenshawCurtis(0),
+        Rings::ClenshawCurtis(1),
+        Rings::Fejer(0),
+        Rings::DriscollHealy(0),
+        Rings::Fejer(65536),
+        Rings::DriscollHealy(usize::MAX),
+    ] {
         let (mut z, mut w) = ([7.0_f64; 2], [8.0; 2]);
         assert_eq!(error_name(ring_weights(rings, &mut z, &mut w)), "rings");
         assert_eq!(z, [7.0; 2]);
         assert_eq!(w, [8.0; 2]);
     }
     for rings in families(4) {
-        assert_eq!(error_name(ring_weights(rings, &mut [0.0_f64; 3], &mut [0.0; 4])), "cosines");
-        assert_eq!(error_name(ring_weights(rings, &mut [0.0_f64; 4], &mut [0.0; 3])), "weights");
-        let grid = Grid { rings, longitudes: 3 };
+        assert_eq!(
+            error_name(ring_weights(rings, &mut [0.0_f64; 3], &mut [0.0; 4])),
+            "cosines"
+        );
+        assert_eq!(
+            error_name(ring_weights(rings, &mut [0.0_f64; 4], &mut [0.0; 3])),
+            "weights"
+        );
+        let grid = Grid {
+            rings,
+            longitudes: 3,
+        };
         let a = coefficients::<f64>(1);
         let mut map = [0.0; 12];
         let mut scratch = vec![0.0; grid.scratch_len(1).unwrap()];
-        assert_eq!(error_name(synthesis(&a, 1, grid, &mut [], &mut scratch)), "map");
-        assert_eq!(error_name(synthesis(&a, 1, grid, &mut map, &mut [])), "scratch");
-        assert_eq!(error_name(analysis(&map, grid, 1, &mut [], &mut scratch)), "coefficients");
+        assert_eq!(
+            error_name(synthesis(&a, 1, grid, &mut [], &mut scratch)),
+            "map"
+        );
+        assert_eq!(
+            error_name(synthesis(&a, 1, grid, &mut map, &mut [])),
+            "scratch"
+        );
+        assert_eq!(
+            error_name(analysis(&map, grid, 1, &mut [], &mut scratch)),
+            "coefficients"
+        );
         map[0] = f64::NAN;
-        assert_eq!(error_name(analysis(&map, grid, 1, &mut [Complex::ZERO; 3], &mut scratch)), "map");
+        assert_eq!(
+            error_name(analysis(
+                &map,
+                grid,
+                1,
+                &mut [Complex::ZERO; 3],
+                &mut scratch
+            )),
+            "map"
+        );
     }
     for rings in families(3) {
-        assert_eq!(error_name(Grid { rings, longitudes: 3 }.scratch_len(1)), "grid");
+        assert_eq!(
+            error_name(
+                Grid {
+                    rings,
+                    longitudes: 3
+                }
+                .scratch_len(1)
+            ),
+            "grid"
+        );
     }
 }
