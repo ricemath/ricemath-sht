@@ -19,3 +19,336 @@ fn constant_round_trip() {
     analysis(&map, grid, 0, &mut output, &mut scratch).unwrap();
     assert!((output[0].re - 2.0).abs() < 1e-14);
 }
+
+#[cfg(test)]
+fn replay<T: ricemath_sht::Float>() {
+    for row in common::rows("synthesis_at") {
+        assert!(row.error.is_empty());
+        let top = row.args[0].parse().unwrap();
+        let phi = T::from_f64(row.args[1].parse().unwrap());
+        let x = T::from_f64(row.args[2].parse().unwrap());
+        let parts: Vec<f64> = common::list(row.args[3]);
+        let a: Vec<_> = parts
+            .chunks_exact(2)
+            .map(|v| Complex::new(T::from_f64(v[0]), T::from_f64(v[1])))
+            .collect();
+        let got = synthesis_at(&a, top, phi, x).unwrap().to_f64();
+        let expected: f64 = row.value.parse().unwrap();
+        let scale: f64 = row.scale.parse().unwrap();
+        assert!((got - expected).abs() < 256.0 * T::EPSILON.to_f64() * scale);
+    }
+}
+
+#[test]
+fn synthesis_at_replays_every_fixture_in_both_types() {
+    replay::<f64>();
+    replay::<f32>();
+}
+
+#[cfg(test)]
+fn coefficients<T: ricemath_sht::Float>(top: usize) -> Vec<Complex<T>> {
+    let mut seed = 12345_u32;
+    let mut next = || {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        T::from_f64(f64::from(seed) / f64::from(u32::MAX) - 0.5)
+    };
+    (0..(top + 1) * (top + 2) / 2)
+        .map(|i| Complex::new(next(), if i <= top { T::ZERO } else { next() }))
+        .collect()
+}
+
+#[cfg(test)]
+fn round_trips<T: ricemath_sht::Float>() {
+    for top in [0_usize, 1, 7, 64, 255] {
+        for n in [2 * top + 1, (2 * top + 1).next_power_of_two()] {
+            let grid = Grid {
+                rings: Rings::GaussLegendre(top + 1),
+                longitudes: n,
+            };
+            let input = coefficients::<T>(top);
+            let mut map = vec![T::ZERO; (top + 1) * n];
+            let mut scratch = vec![T::ZERO; grid.scratch_len(top).unwrap()];
+            let mut output = vec![Complex::ZERO; input.len()];
+            synthesis(&input, top, grid, &mut map, &mut scratch).unwrap();
+            analysis(&map, grid, top, &mut output, &mut scratch).unwrap();
+            let limit = 8192.0 * T::EPSILON.to_f64();
+            for (a, b) in input.iter().zip(&output) {
+                assert!(
+                    (a.re.to_f64() - b.re.to_f64()).abs() < limit,
+                    "top={top}, n={n}: {a:?} {b:?}"
+                );
+                assert!((a.im.to_f64() - b.im.to_f64()).abs() < limit);
+            }
+            if top <= 7 {
+                let mut z = vec![T::ZERO; top + 1];
+                let mut w = z.clone();
+                ricemath_sht::gauss_legendre_rings(&mut z, &mut w).unwrap();
+                for (r, x) in z.iter().enumerate() {
+                    for j in 0..n {
+                        let phi = T::from_f64(
+                            core::f64::consts::TAU * f64::from(u32::try_from(j).unwrap())
+                                / f64::from(u32::try_from(n).unwrap()),
+                        );
+                        let direct = synthesis_at(&input, top, phi, *x).unwrap();
+                        assert!((map[r * n + j].to_f64() - direct.to_f64()).abs() < limit);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn analysis_of_synthesis_returns_coefficients() {
+    round_trips::<f64>();
+    round_trips::<f32>();
+}
+
+#[cfg(test)]
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-11 * (1.0 + b.abs()), "{a} != {b}");
+}
+
+#[test]
+fn uncertainties_match_direct_kernel_squares_and_values_match_bits() {
+    use ricemath_sht::{ComplexVariance, analysis_u, synthesis_u};
+    for n in [5, 6, 8, 9] {
+        let top = 2;
+        let grid = Grid {
+            rings: Rings::GaussLegendre(4),
+            longitudes: n,
+        };
+        let a = coefficients::<f64>(top);
+        let mut work = vec![0.0; grid.scratch_len(top).unwrap()];
+        let mut map = vec![0.0; 4 * n];
+        let mut u = map.clone();
+        let mut values = map.clone();
+        synthesis(&a, top, grid, &mut values, &mut work).unwrap();
+        for std_dev in [
+            vec![0.0],
+            vec![0.3],
+            (0..2 * a.len())
+                .map(|j| f64::from(u32::try_from(j).unwrap()) / 10.0)
+                .collect(),
+        ] {
+            synthesis_u(&a, &std_dev, top, grid, &mut map, &mut u, &mut work).unwrap();
+            assert!(
+                map.iter()
+                    .zip(&values)
+                    .all(|(a, b)| a.to_bits() == b.to_bits())
+            );
+            let mut variance = vec![0.0; map.len()];
+            for k in 0..2 * a.len() {
+                if k < 2 * (top + 1) && k % 2 == 1 {
+                    continue;
+                }
+                let mut basis = vec![Complex::ZERO; a.len()];
+                if k % 2 == 0 {
+                    basis[k / 2].re = 1.0;
+                } else {
+                    basis[k / 2].im = 1.0;
+                }
+                let mut kernel = vec![0.0; map.len()];
+                synthesis(&basis, top, grid, &mut kernel, &mut work).unwrap();
+                let s = std_dev[if std_dev.len() == 1 { 0 } else { k }];
+                for (v, h) in variance.iter_mut().zip(kernel) {
+                    *v += (h * s).powi(2);
+                }
+            }
+            for (u, v) in u.iter().zip(variance) {
+                close(u * u, v);
+            }
+        }
+        let mut output = vec![Complex::ZERO; a.len()];
+        let mut plain = output.clone();
+        let mut variances = vec![ComplexVariance::ZERO; a.len()];
+        analysis(&map, grid, top, &mut plain, &mut work).unwrap();
+        for std_dev in [
+            vec![0.0],
+            vec![0.4],
+            (0..map.len())
+                .map(|j| f64::from(u32::try_from(j).unwrap()) / 10.0)
+                .collect(),
+        ] {
+            analysis_u(
+                &map,
+                &std_dev,
+                grid,
+                top,
+                &mut output,
+                &mut variances,
+                &mut work,
+            )
+            .unwrap();
+            assert!(
+                output
+                    .iter()
+                    .zip(&plain)
+                    .all(|(a, b)| a.re.to_bits() == b.re.to_bits()
+                        && a.im.to_bits() == b.im.to_bits())
+            );
+            let mut direct = vec![ComplexVariance::ZERO; a.len()];
+            for j in 0..map.len() {
+                let mut basis = vec![0.0; map.len()];
+                basis[j] = 1.0;
+                let mut kernel = output.clone();
+                analysis(&basis, grid, top, &mut kernel, &mut work).unwrap();
+                let s = std_dev[if std_dev.len() == 1 { 0 } else { j }];
+                for (v, h) in direct.iter_mut().zip(kernel) {
+                    v.re += (s * h.re).powi(2);
+                    v.im += (s * h.im).powi(2);
+                    v.covariance += s * s * h.re * h.im;
+                }
+            }
+            for (got, want) in variances.iter().zip(direct) {
+                close(got.re, want.re);
+                close(got.im, want.im);
+                close(got.covariance, want.covariance);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+fn error_name<T>(result: Result<T, ricemath_sht::Error>) -> &'static str {
+    match result {
+        Err(
+            ricemath_sht::Error::InvalidInput { name, .. }
+            | ricemath_sht::Error::Length { name, .. },
+        ) => name,
+        other => {
+            assert!(other.is_err());
+            "other"
+        }
+    }
+}
+
+#[test]
+fn invalid_inputs_name_arguments_without_panics() {
+    use ricemath_sht::{ComplexVariance, analysis_u, coefficient_index, synthesis_u};
+    let grid = Grid {
+        rings: Rings::GaussLegendre(2),
+        longitudes: 3,
+    };
+    let a = coefficients::<f64>(1);
+    let mut map = [0.0; 6];
+    let mut u = map;
+    let mut work = vec![0.0; grid.scratch_len(1).unwrap()];
+    let mut output = [Complex::ZERO; 3];
+    let mut variance = [ComplexVariance::ZERO; 3];
+    assert_eq!(error_name(coefficient_index(usize::MAX, 0, 0)), "top");
+    assert_eq!(error_name(coefficient_index(1, 2, 0)), "l");
+    assert_eq!(error_name(coefficient_index(1, 0, 1)), "m");
+    assert_eq!(error_name(synthesis_at(&a, 1, f64::NAN, 0.0)), "longitude");
+    assert_eq!(error_name(synthesis_at(&a, 1, 0.0, 2.0)), "cosine");
+    assert_eq!(
+        error_name(synthesis_at(&[], 1, 0.0_f64, 0.0)),
+        "coefficients"
+    );
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let mut bad_a = a.clone();
+        bad_a[0].re = bad;
+        assert_eq!(
+            error_name(synthesis(&bad_a, 1, grid, &mut map, &mut work)),
+            "coefficients"
+        );
+        let mut bad_map = map;
+        bad_map[0] = bad;
+        assert_eq!(
+            error_name(analysis(&bad_map, grid, 1, &mut output, &mut work)),
+            "map"
+        );
+    }
+    let mut bad_a = a.clone();
+    bad_a[0].im = 1.0;
+    assert_eq!(
+        error_name(synthesis(&bad_a, 1, grid, &mut map, &mut work)),
+        "coefficients"
+    );
+    for rings in [
+        Rings::GaussLegendre(0),
+        Rings::GaussLegendre(1),
+        Rings::GaussLegendre(usize::MAX),
+        Rings::ClenshawCurtis(2),
+        Rings::Fejer(2),
+        Rings::DriscollHealy(2),
+    ] {
+        assert_eq!(
+            error_name(
+                Grid {
+                    rings,
+                    longitudes: 3
+                }
+                .scratch_len(1)
+            ),
+            "grid"
+        );
+    }
+    for longitudes in [0, 2, usize::MAX] {
+        assert_eq!(
+            error_name(Grid { longitudes, ..grid }.scratch_len(1)),
+            "grid"
+        );
+    }
+    assert_eq!(
+        error_name(synthesis(&a, 1, grid, &mut [], &mut work)),
+        "map"
+    );
+    assert_eq!(
+        error_name(synthesis(&a, 1, grid, &mut map, &mut [])),
+        "scratch"
+    );
+    assert_eq!(
+        error_name(analysis(&map, grid, 1, &mut [], &mut work)),
+        "coefficients"
+    );
+    for s in [
+        vec![],
+        vec![1.0, 2.0],
+        vec![-1.0],
+        vec![f64::NAN],
+        vec![f64::INFINITY],
+    ] {
+        assert_eq!(
+            error_name(synthesis_u(&a, &s, 1, grid, &mut map, &mut u, &mut work)),
+            "std_dev"
+        );
+        assert_eq!(
+            error_name(analysis_u(
+                &map,
+                &s,
+                grid,
+                1,
+                &mut output,
+                &mut variance,
+                &mut work
+            )),
+            "std_dev"
+        );
+    }
+    assert_eq!(
+        error_name(synthesis_u(
+            &a,
+            &[0.0],
+            1,
+            grid,
+            &mut map,
+            &mut [],
+            &mut work
+        )),
+        "uncertainty"
+    );
+    assert_eq!(
+        error_name(analysis_u(
+            &map,
+            &[0.0],
+            grid,
+            1,
+            &mut output,
+            &mut [],
+            &mut work
+        )),
+        "variance"
+    );
+    assert_eq!(map, [0.0; 6]);
+}
