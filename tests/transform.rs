@@ -23,7 +23,7 @@ fn constant_round_trip() {
 #[cfg(test)]
 fn replay<T: ricemath_sht::Float>() {
     for row in common::rows("synthesis_at") {
-        assert!(row.error.is_empty());
+        assert_eq!(row.error, "");
         let top = row.args[0].parse().unwrap();
         let phi = T::from_f64(row.args[1].parse().unwrap());
         let x = T::from_f64(row.args[2].parse().unwrap());
@@ -110,8 +110,8 @@ fn close(a: f64, b: f64) {
 }
 
 #[test]
-fn uncertainties_match_direct_kernel_squares_and_values_match_bits() {
-    use ricemath_sht::{ComplexVariance, analysis_u, synthesis_u};
+fn synthesis_uncertainties_match_direct_squares_and_bits() {
+    use ricemath_sht::synthesis_u;
     for n in [5, 6, 8, 9] {
         let top = 2;
         let grid = Grid {
@@ -159,6 +159,22 @@ fn uncertainties_match_direct_kernel_squares_and_values_match_bits() {
                 close(u * u, v);
             }
         }
+    }
+}
+
+#[test]
+fn analysis_uncertainties_match_direct_squares_and_bits() {
+    use ricemath_sht::{ComplexVariance, analysis_u};
+    for n in [5, 6, 8, 9] {
+        let top = 2;
+        let grid = Grid {
+            rings: Rings::GaussLegendre(4),
+            longitudes: n,
+        };
+        let a = coefficients::<f64>(top);
+        let mut work = vec![0.0; grid.scratch_len(top).unwrap()];
+        let mut map = vec![0.0; 4 * n];
+        synthesis(&a, top, grid, &mut map, &mut work).unwrap();
         let mut output = vec![Complex::ZERO; a.len()];
         let mut plain = output.clone();
         let mut variances = vec![ComplexVariance::ZERO; a.len()];
@@ -225,17 +241,15 @@ fn error_name<T>(result: Result<T, ricemath_sht::Error>) -> &'static str {
 
 #[test]
 fn invalid_inputs_name_arguments_without_panics() {
-    use ricemath_sht::{ComplexVariance, analysis_u, coefficient_index, synthesis_u};
+    use ricemath_sht::coefficient_index;
     let grid = Grid {
         rings: Rings::GaussLegendre(2),
         longitudes: 3,
     };
     let a = coefficients::<f64>(1);
     let mut map = [0.0; 6];
-    let mut u = map;
     let mut work = vec![0.0; grid.scratch_len(1).unwrap()];
     let mut output = [Complex::ZERO; 3];
-    let mut variance = [ComplexVariance::ZERO; 3];
     assert_eq!(error_name(coefficient_index(usize::MAX, 0, 0)), "top");
     assert_eq!(error_name(coefficient_index(1, 2, 0)), "l");
     assert_eq!(error_name(coefficient_index(1, 0, 1)), "m");
@@ -265,6 +279,17 @@ fn invalid_inputs_name_arguments_without_panics() {
         error_name(synthesis(&bad_a, 1, grid, &mut map, &mut work)),
         "coefficients"
     );
+}
+
+#[test]
+fn grid_and_buffer_errors_name_arguments() {
+    let grid = Grid {
+        rings: Rings::GaussLegendre(2),
+        longitudes: 3,
+    };
+    let a = coefficients::<f64>(1);
+    let mut map = [0.0; 6];
+    let mut work = vec![0.0; grid.scratch_len(1).unwrap()];
     for rings in [
         Rings::GaussLegendre(0),
         Rings::GaussLegendre(1),
@@ -302,6 +327,21 @@ fn invalid_inputs_name_arguments_without_panics() {
         error_name(analysis(&map, grid, 1, &mut [], &mut work)),
         "coefficients"
     );
+}
+
+#[test]
+fn invalid_deviations_name_std_dev_and_preserve_outputs() {
+    use ricemath_sht::{ComplexVariance, analysis_u, synthesis_u};
+    let grid = Grid {
+        rings: Rings::GaussLegendre(2),
+        longitudes: 3,
+    };
+    let a = coefficients::<f64>(1);
+    let mut map = [0.0; 6];
+    let mut work = vec![0.0; grid.scratch_len(1).unwrap()];
+    let mut output = [Complex::ZERO; 3];
+    let mut u = map;
+    let mut variance = [ComplexVariance::ZERO; 3];
     for s in [
         vec![],
         vec![1.0, 2.0],
