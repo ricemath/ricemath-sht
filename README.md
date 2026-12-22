@@ -17,6 +17,8 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 
 ## Functions
 
+- `Grid`, `Rings`, `coefficient_index`, `synthesis_at`
+- `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre grids
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 

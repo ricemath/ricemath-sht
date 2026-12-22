@@ -392,3 +392,55 @@ fn invalid_deviations_name_std_dev_and_preserve_outputs() {
     );
     assert_eq!(map, [0.0; 6]);
 }
+
+#[test]
+fn f32_uncertainty_values_match_bits_and_zero_errors_stay_zero() {
+    use ricemath_sht::{ComplexVariance, analysis_u, synthesis_u};
+    let top = 7;
+    let grid = Grid {
+        rings: Rings::GaussLegendre(9),
+        longitudes: 17,
+    };
+    let a = coefficients::<f32>(top);
+    let mut map = vec![0.0; 9 * 17];
+    let mut plain = map.clone();
+    let mut u = map.clone();
+    let mut scratch = vec![0.0; grid.scratch_len(top).unwrap()];
+    synthesis(&a, top, grid, &mut plain, &mut scratch).unwrap();
+    let mut out = vec![Complex::ZERO; a.len()];
+    let mut expected = out.clone();
+    let mut variance = vec![ComplexVariance::ZERO; a.len()];
+    for deviation in [0.0, 0.25] {
+        synthesis_u(&a, &[deviation], top, grid, &mut map, &mut u, &mut scratch).unwrap();
+        assert!(
+            map.iter()
+                .zip(&plain)
+                .all(|(a, b)| a.to_bits() == b.to_bits())
+        );
+        analysis(&map, grid, top, &mut expected, &mut scratch).unwrap();
+        analysis_u(
+            &map,
+            &[deviation],
+            grid,
+            top,
+            &mut out,
+            &mut variance,
+            &mut scratch,
+        )
+        .unwrap();
+        assert!(
+            out.iter()
+                .zip(&expected)
+                .all(|(a, b)| a.re.to_bits() == b.re.to_bits() && a.im.to_bits() == b.im.to_bits())
+        );
+        if deviation == 0.0 {
+            assert!(u.iter().all(|v| *v == 0.0));
+            assert!(variance.iter().all(|v| *v == ComplexVariance::ZERO));
+        }
+        assert!(
+            variance
+                .iter()
+                .all(|v| v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite())
+        );
+    }
+}
