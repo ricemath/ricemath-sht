@@ -7,9 +7,11 @@
 mod complex;
 mod error;
 mod float;
+mod fft;
 mod legendre;
 mod quadrature;
 mod uncertainty;
+mod transform;
 
 pub use complex::Complex;
 pub use error::Error;
@@ -17,3 +19,5 @@ pub use float::Float;
 pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
 pub use uncertainty::{ComplexVariance, Polar, polar};
+
+pub use transform::{Grid, Rings, coefficient_index, synthesis, analysis, synthesis_at};
