@@ -8,8 +8,9 @@ Each transform runs once. These times are observations, not pass conditions.
 |---|---:|---:|
 | 255 | 0.399081076 s | 0.326564909 s |
 | 1023 | 11.212106918 s | 12.093125023 s |
+| 4095 | 606.876599805s | 423.795903217s |
 
-The degree 4095 measurement is in progress.
+All three degree measurements completed.
 
 `tests/transform_timing.rs` is the standalone driver. It has no gate tests.
 Build the library with `cargo build --offline --release`. Compile the driver
