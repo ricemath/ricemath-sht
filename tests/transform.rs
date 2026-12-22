@@ -444,3 +444,15 @@ fn f32_uncertainty_values_match_bits_and_zero_errors_stay_zero() {
         );
     }
 }
+
+#[test]
+fn finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles() {
+    let a = coefficients::<f64>(7);
+    for phi in [f64::MAX, -f64::MAX, 0.0] {
+        for x in [-1.0, 0.0, 1.0] {
+            assert!(synthesis_at(&a, 7, phi, x).unwrap().is_finite());
+        }
+    }
+    let a = coefficients::<f32>(7);
+    assert!(synthesis_at(&a, 7, f32::MAX, 0.5).unwrap().is_finite());
+}

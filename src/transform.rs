@@ -145,14 +145,18 @@ pub fn synthesis_at<T: Float>(
         return Err(invalid("cosine", "must be finite and in [-1, 1]"));
     }
     let mut value = T::ZERO;
+    let (sine, cosine_longitude) = longitude.sin_cos();
+    let step = Complex::new(cosine_longitude, sine);
+    let mut phase = Complex::new(T::ONE, T::ZERO);
     for m in 0..=top {
-        let (s, c) = (number::<T>(m) * longitude).sin_cos();
+        let (s, c) = (phase.im, phase.re);
         let factor = if m == 0 { T::ONE } else { number(2) };
         for l in m..=top {
             if let Some(a) = coefficients.get(offset(top, m) + l - m) {
                 value = value + factor * legendre_value(m, l, cosine)? * (a.re * c - a.im * s);
             }
         }
+        phase = phase * step;
     }
     Ok(value)
 }
