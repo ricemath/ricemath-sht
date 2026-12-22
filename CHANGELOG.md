@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add equiangular ring weights and transforms with exact uncertainty propagation.
+
 - Add Gauss-Legendre synthesis and analysis with a private FFT.
 - Add exact variance propagation and real/imaginary covariance.
 

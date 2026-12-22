@@ -3,3 +3,4 @@ Read the plan and source rules before changing code.
 Start with failing Rust tests, then implement weights and check transforms.
 Keep fixtures fixed and run the declared gate before stopping.
 Added fixture, polynomial, round-trip and error tests. The first run checks that the missing ring_weights API fails before implementation. Odd Driscoll-Healy counts need interpolatory weights.
+Implemented cosine-sum weights and enabled equiangular transforms. All fixture, polynomial and round-trip tests pass in f32 and f64. Added direct uncertainty comparisons and invalid-deviation checks; next run the full gate.
