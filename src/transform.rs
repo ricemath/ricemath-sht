@@ -184,7 +184,9 @@ fn validate<T: Float>(
 }
 
 /// Write a real map, ring by ring from the north, with a private FFT per ring.
-/// Work is O(rings*top^2 + rings*n log n). Scratch uses [`Grid::scratch_len`].
+/// Work is O(rings^2 + rings*top^2 + rings*n log n). Scratch uses [`Grid::scratch_len`].
+/// Equiangular grids need `2*(top+1)` rings; Gauss-Legendre needs `top+1`.
+/// Each grid needs `2*top+1` longitudes or more.
 /// # Errors
 /// Names `coefficients`, `top`, `grid`, `map`, or `scratch`. Validation leaves the map unchanged.
 /// # Examples

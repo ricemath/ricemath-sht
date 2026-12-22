@@ -410,3 +410,40 @@ fn invalid_deviations_name_std_dev_on_each_grid() {
         }
     }
 }
+
+#[test]
+fn minimum_rules_and_gauss_delegation() {
+    for rings in [Rings::Fejer(1), Rings::DriscollHealy(1)] {
+        let (mut z, mut w) = ([0.0_f64], [0.0]);
+        ring_weights(rings, &mut z, &mut w).unwrap();
+        assert_eq!(w, [2.0]);
+        assert_eq!(
+            z[0],
+            if matches!(rings, Rings::Fejer(_)) {
+                libm::cos(core::f64::consts::FRAC_PI_2)
+            } else {
+                1.0
+            }
+        );
+    }
+    for n in [1, 2, 5, 16] {
+        let (mut z, mut w) = (vec![0.0_f64; n], vec![0.0; n]);
+        let (mut expected_z, mut expected_w) = (z.clone(), w.clone());
+        ricemath_sht::gauss_legendre_rings(&mut expected_z, &mut expected_w).unwrap();
+        ring_weights(Rings::GaussLegendre(n), &mut z, &mut w).unwrap();
+        assert_eq!(z, expected_z);
+        assert_eq!(w, expected_w);
+    }
+    for rings in families(2) {
+        let (mut z, mut w) = ([7.0_f64; 3], [8.0; 3]);
+        assert_eq!(error_name(ring_weights(rings, &mut z, &mut w)), "cosines");
+        assert_eq!(z, [7.0; 3]);
+        assert_eq!(w, [8.0; 3]);
+        assert_eq!(
+            error_name(ring_weights(rings, &mut z[..2], &mut w)),
+            "weights"
+        );
+        assert_eq!(z, [7.0; 3]);
+        assert_eq!(w, [8.0; 3]);
+    }
+}
