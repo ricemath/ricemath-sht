@@ -6,7 +6,10 @@ use ricemath_sht::{Complex, Grid, Rings, analysis, synthesis, synthesis_at};
 
 #[test]
 fn constant_round_trip() {
-    let grid = Grid { rings: Rings::GaussLegendre(1), longitudes: 1 };
+    let grid = Grid {
+        rings: Rings::GaussLegendre(1),
+        longitudes: 1,
+    };
     let mut map = [0.0_f64; 1];
     let mut scratch = vec![0.0; 128];
     let input = [Complex::new(2.0, 0.0)];
