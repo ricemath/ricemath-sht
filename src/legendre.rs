@@ -77,13 +77,16 @@ fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
             e -= 1;
         }
     }
-    let mf = m as f64;
+    // m is at most 16384 here, so the conversion is exact.
+    let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
+    let mut l = mf;
     let (mut prev, mut cur) = (0.0_f64, v);
     for i in 0..count {
         sink(i, unscale(cur, e));
         if i + 1 < count {
-            let l = mf + i as f64;
             let n = l + 1.0;
+            l = n;
+            let l = n - 1.0;
             let a = libm::sqrt((4.0 * n * n - 1.0) / (n * n - mf * mf));
             let b = libm::sqrt((l * l - mf * mf) / (4.0 * l * l - 1.0).max(1.0));
             let next = a * (x * cur - b * prev);
