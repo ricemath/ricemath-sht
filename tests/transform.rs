@@ -478,6 +478,7 @@ fn concentrated_sample_uncertainty_has_nonnegative_f32_variances() {
                 "n={n}: {variance:?}"
             );
             assert!(variance.im < 1e-6);
+            assert!(variance.covariance.abs() <= variance.re.sqrt() * variance.im.sqrt());
         }
     }
 }

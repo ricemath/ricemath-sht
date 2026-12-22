@@ -304,7 +304,8 @@ fn deviation<T: Float>(std_dev: &[T], i: usize) -> T {
 /// `std_dev` has one entry for all parts, or interleaved real and imaginary entries
 /// for each coefficient. The imaginary order-zero entries have no effect.
 /// Values have the same bits as [`synthesis`]. Legendre squares cost O(rings*top^2).
-/// Fourier squares use doubled frequencies. Scratch uses [`Grid::scratch_len`].
+/// Fourier squares use doubled frequencies. Negative variance from roundoff is clipped to zero.
+/// Scratch uses [`Grid::scratch_len`].
 /// # Errors
 /// The errors of [`synthesis`], plus `std_dev` for invalid deviations or length,
 /// and `uncertainty` for a wrong output length. Validation leaves outputs unchanged.
@@ -381,7 +382,8 @@ pub fn synthesis_u<T: Float>(
 /// `std_dev` has one entry for all map samples, or one entry per sample.
 /// Errors of different samples are independent. Values have the bits of [`analysis`].
 /// Legendre squares cost O(rings*top^2); Fourier squares use doubled frequencies.
-/// Scratch uses [`Grid::scratch_len`].
+/// Negative variance from roundoff is clipped to zero. Covariance is bounded by
+/// the product of the two standard uncertainties. Scratch uses [`Grid::scratch_len`].
 /// # Errors
 /// The errors of [`analysis`], plus `std_dev` for invalid deviations or length,
 /// and `variance` for a wrong output length. Validation leaves outputs unchanged.
@@ -427,13 +429,26 @@ pub fn analysis_u<T: Float>(
             for (v, p) in variance.iter_mut().skip(offset(top, m)).zip(p) {
                 let scale = *p * weight;
                 let scale = scale * scale / number::<T>(2);
-                v.re = v.re + scale * (sum + doubled.re);
+                v.re = v.re + scale * nonnegative(sum + doubled.re);
                 if m > 0 {
-                    v.im = v.im + scale * (sum - doubled.re);
+                    v.im = v.im + scale * nonnegative(sum - doubled.re);
                     v.covariance = v.covariance + scale * doubled.im;
                 }
             }
         }
     }
+    for v in variance {
+        let bound = v.re.sqrt() * v.im.sqrt();
+        if v.covariance > bound {
+            v.covariance = bound;
+        }
+        if v.covariance < -bound {
+            v.covariance = -bound;
+        }
+    }
     Ok(())
+}
+
+fn nonnegative<T: Float>(value: T) -> T {
+    if value < T::ZERO { T::ZERO } else { value }
 }
