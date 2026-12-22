@@ -460,19 +460,24 @@ fn finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles() {
 #[test]
 fn concentrated_sample_uncertainty_has_nonnegative_f32_variances() {
     use ricemath_sht::{ComplexVariance, analysis_u};
-    let grid = Grid {
-        rings: Rings::GaussLegendre(3),
-        longitudes: 5,
-    };
-    let map = [0.0_f32; 15];
-    let mut std_dev = map;
-    std_dev[0] = 1.0;
-    let mut a = [Complex::ZERO; 6];
-    let mut v = [ComplexVariance::ZERO; 6];
-    let mut scratch = vec![0.0; grid.scratch_len(2).unwrap()];
-    analysis_u(&map, &std_dev, grid, 2, &mut a, &mut v, &mut scratch).unwrap();
-    for variance in v {
-        assert!(variance.re >= 0.0 && variance.im >= 0.0, "{variance:?}");
-        assert!(variance.im < 1e-6);
+    for n in [5, 6, 7, 8, 9, 17, 31] {
+        let grid = Grid {
+            rings: Rings::GaussLegendre(3),
+            longitudes: n,
+        };
+        let map = vec![0.0_f32; 3 * n];
+        let mut std_dev = map.clone();
+        std_dev[0] = 1.0;
+        let mut a = [Complex::ZERO; 6];
+        let mut v = [ComplexVariance::ZERO; 6];
+        let mut scratch = vec![0.0; grid.scratch_len(2).unwrap()];
+        analysis_u(&map, &std_dev, grid, 2, &mut a, &mut v, &mut scratch).unwrap();
+        for variance in v {
+            assert!(
+                variance.re >= 0.0 && variance.im >= 0.0,
+                "n={n}: {variance:?}"
+            );
+            assert!(variance.im < 1e-6);
+        }
     }
 }
