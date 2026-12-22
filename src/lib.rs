@@ -7,11 +7,13 @@
 mod complex;
 mod error;
 mod float;
+mod legendre;
 mod quadrature;
 mod uncertainty;
 
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
 pub use uncertainty::{ComplexVariance, Polar, polar};

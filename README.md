@@ -17,6 +17,7 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 
 ## Functions
 
+- `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 
 ## Limits
