@@ -74,7 +74,7 @@ fn the_squares_sum_to_the_addition_theorem() {
             for m in 1..=l {
                 sum += 2.0 * legendre_value(m, l, x).unwrap().powi(2);
             }
-            let want = (2 * l + 1) as f64 / four_pi;
+            let want = f64::from(u32::try_from(2 * l + 1).unwrap()) / four_pi;
             assert!((sum - want).abs() <= 1e-11 * want, "{l} {x} {sum} {want}");
         }
     }
