@@ -6,7 +6,6 @@
 
 mod complex;
 mod error;
-mod fft;
 mod float;
 mod legendre;
 mod quadrature;
