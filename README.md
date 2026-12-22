@@ -44,9 +44,11 @@ Each transform runs once. These times are observations, not pass conditions.
 
 All three degree measurements completed.
 
-`tests/transform.rs` is the standalone driver. It has no gate tests.
+The `main` function in `tests/transform.rs` is the standalone timing driver.
+The gate uses the test harness and does not call this function.
 Build the library with `cargo build --offline --release`. Compile the driver
-with `rustc --edition=2024 --cfg test -C opt-level=3`. Pass the release library
+with `rustc --edition=2024 --cfg test -C opt-level=3 tests/transform.rs
+-o target/transform-timing`. Pass the release library
 with `--extern ricemath_sht=target/release/libricemath_sht.rlib`. Add each release
 dependency output directory with `-L dependency=<directory>`. Run the driver.
 
