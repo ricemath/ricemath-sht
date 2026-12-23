@@ -26,6 +26,7 @@
 //! The program checks each result against the fixture value, with the limit of the Rust test of
 //! that function. It ends with a failure status when one result does not agree.
 
+use core::fmt::Write as _;
 use ricemath_sht::{
     Complex, ComplexVariance, Error, Rings, equal_area_rings, gauss_legendre_rings,
     legendre_column, legendre_value, polar, power_spectrum, ring_weights, rotate, spin_value,
@@ -53,7 +54,7 @@ enum Item {
     Len(usize),
 }
 
-fn int(value: impl ToString) -> Item {
+fn int(value: &impl ToString) -> Item {
     Item::Int(value.to_string())
 }
 
@@ -66,7 +67,10 @@ fn encode(items: &[Item]) -> String {
         .map(|item| match item {
             Item::Int(v) => format!("i{v}"),
             Item::Text(t) => {
-                let hex: String = t.bytes().map(|b| format!("{b:02x}")).collect();
+                let hex: String = t.bytes().fold(String::new(), |mut h, b| {
+                    let _ = write!(h, "{b:02x}");
+                    h
+                });
                 format!("t{hex}")
             }
             Item::Float(v) => format!("{:016x}", v.to_bits()),
@@ -106,11 +110,10 @@ fn slice(values: &[f64]) -> Vec<Item> {
 }
 
 fn complexes(flat: &[f64]) -> Vec<Complex<f64>> {
-    flat.chunks_exact(2)
-        .map(|v| {
-            let part = |i: usize| v.get(i).copied().unwrap_or(0.0);
-            Complex::new(part(0), part(1))
-        })
+    let (pairs, _) = flat.as_chunks::<2>();
+    pairs
+        .iter()
+        .map(|[re, im]| Complex::new(*re, *im))
         .collect()
 }
 
@@ -141,7 +144,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let (mut z, mut w) = (vec![0.0_f64; n], vec![0.0_f64; n]);
             let outcome = gauss_legendre_rings(&mut z, &mut w).map(|()| [z, w].concat());
             Call {
-                args: vec![int(n)],
+                args: vec![int(&n)],
                 outcome,
                 limit: Limit::Plain(8.0),
             }
@@ -151,7 +154,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let x: f64 = parse(at(2))?;
             let mut out = vec![0.0_f64; (top + 1).saturating_sub(m)];
             let outcome = legendre_column(m, x, &mut out).map(|()| out);
-            let args = vec![int(m), int(top), Item::Float(x)];
+            let args = vec![int(&m), int(&top), Item::Float(x)];
             Call {
                 args,
                 outcome,
@@ -162,7 +165,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let (m, degree): (usize, usize) = (parse(at(0))?, parse(at(1))?);
             let x: f64 = parse(at(2))?;
             let outcome = legendre_value(m, degree, x).map(|v| vec![v]);
-            let args = vec![int(m), int(degree), Item::Float(x)];
+            let args = vec![int(&m), int(&degree), Item::Float(x)];
             Call {
                 args,
                 outcome,
@@ -180,19 +183,29 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             };
             let (mut z, mut w) = (vec![0.0_f64; n], vec![0.0_f64; n]);
             let outcome = ring_weights(rings, &mut z, &mut w).map(|()| w);
-            let args = vec![Item::Text(kind.to_owned()), int(n)];
+            let args = vec![Item::Text(kind.to_owned()), int(&n)];
             Call {
                 args,
                 outcome,
                 limit: scaled(64.0, true),
             }
         }
+        _ => return run_transform(name, a),
+    };
+    Ok(call)
+}
+
+fn run_transform(name: &str, a: &[&str]) -> Result<Call, String> {
+    let at = |i: usize| a.get(i);
+    let need = |i: usize| a.get(i).copied().ok_or("missing argument");
+    let scaled = |factor: f64, strict: bool| Limit::Scaled { factor, strict };
+    let call = match name {
         "synthesis_at" => {
             let top: usize = parse(at(0))?;
             let (phi, x): (f64, f64) = (parse(at(1))?, parse(at(2))?);
             let flat = floats(need(3)?)?;
             let outcome = synthesis_at(&complexes(&flat), top, phi, x).map(|v| vec![v]);
-            let mut args = vec![int(top), Item::Float(phi), Item::Float(x)];
+            let mut args = vec![int(&top), Item::Float(phi), Item::Float(x)];
             args.extend(slice(&flat));
             Call {
                 args,
@@ -205,7 +218,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let flat = floats(need(1)?)?;
             let mut out = vec![0.0_f64; top + 1];
             let outcome = power_spectrum(&complexes(&flat), top, &mut out).map(|()| out);
-            let mut args = vec![int(top)];
+            let mut args = vec![int(&top)];
             args.extend(slice(&flat));
             Call {
                 args,
@@ -222,7 +235,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let [alpha, beta, gamma] = angles;
             let outcome = rotate(&mut coefficients, top, alpha, beta, gamma, &mut scratch)
                 .map(|()| coefficients.iter().flat_map(|v| [v.re, v.im]).collect());
-            let mut args = vec![int(top)];
+            let mut args = vec![int(&top)];
             args.extend(angles.map(Item::Float));
             args.extend(slice(&flat));
             Call {
@@ -231,13 +244,22 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
                 limit: scaled(256.0, true),
             }
         }
+        _ => return run_other(name, a),
+    };
+    Ok(call)
+}
+
+fn run_other(name: &str, a: &[&str]) -> Result<Call, String> {
+    let at = |i: usize| a.get(i);
+    let scaled = |factor: f64, strict: bool| Limit::Scaled { factor, strict };
+    let call = match name {
         "wigner_d" => {
             let l: usize = parse(at(0))?;
             let beta: f64 = parse(at(1))?;
             let mut out = vec![0.0_f64; (2 * l + 1).pow(2)];
             let outcome = wigner_d(l, beta, &mut out).map(|()| out);
             Call {
-                args: vec![int(l), Item::Float(beta)],
+                args: vec![int(&l), Item::Float(beta)],
                 outcome,
                 limit: scaled(128.0, true),
             }
@@ -247,7 +269,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let degree: usize = parse(at(2))?;
             let theta: f64 = parse(at(3))?;
             let outcome = spin_value(spin, m, degree, theta).map(|v| vec![v]);
-            let args = vec![int(spin), int(m), int(degree), Item::Float(theta)];
+            let args = vec![int(&spin), int(&m), int(&degree), Item::Float(theta)];
             Call {
                 args,
                 outcome,
@@ -259,7 +281,7 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let mut out = vec![0.0_f64; 3 * (4 * n).saturating_sub(1)];
             let outcome = equal_area_rings(n, &mut out).map(|()| out);
             Call {
-                args: vec![int(n)],
+                args: vec![int(&n)],
                 outcome,
                 limit: scaled(128.0, true),
             }
@@ -359,14 +381,15 @@ pub(crate) fn render(out: &mut impl Write) -> Result<usize, String> {
                 )
             }
         };
-        text.push_str(&format!(
-            "R\tf64\t{number}\t{name}:{}\t{}\t{results}\t{code}\t{detail}\n",
+        let _ = writeln!(
+            text,
+            "R\tf64\t{number}\t{name}:{}\t{}\t{results}\t{code}\t{detail}",
             index + 1,
             encode(&call.args)
-        ));
+        );
         count += 1;
     }
-    text.push_str(&format!("END\t{count}\n"));
+    let _ = writeln!(text, "END\t{count}");
     out.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
     Ok(count)
 }

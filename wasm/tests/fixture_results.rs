@@ -19,7 +19,7 @@ fn every_fixture_row_has_one_line_or_a_listed_exception() {
     let rows = program::FIXTURES.lines().skip(2).count();
     let lines = text.lines().filter(|l| l.starts_with("R\t")).count();
     assert_eq!(lines + program::EXCEPTIONS.len(), rows);
-    assert!(program::EXCEPTIONS.is_empty());
+    assert_eq!(program::EXCEPTIONS, []);
     assert_eq!(text.lines().last(), Some(format!("END\t{lines}").as_str()));
 }
 
