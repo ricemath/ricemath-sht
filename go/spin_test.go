@@ -288,6 +288,7 @@ func TestSpinInputErrorsNameTheArgument(t *testing.T) {
 	_, e2 := SpinCoefficientIndex(5000, 0, 0)
 	_, e3 := SpinCoefficientIndex(1, 2, 0)
 	_, e4 := SpinCoefficientIndex(1, 0, 1)
+	cases = append(cases, errCase{e1, "n_side"}, errCase{e2, "top"}, errCase{e3, "l"}, errCase{e4, "m"})
 	for i, k := range cases {
 		if got := inputName(k.err); got != k.name {
 			t.Errorf("case %d: named %q, want %q (%v)", i, got, k.name, k.err)
