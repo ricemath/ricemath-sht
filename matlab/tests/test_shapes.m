@@ -253,6 +253,7 @@ end
 %! known = ricemath_sht_mex('functions');
 %! assert(numel(known), 28);
 %! for k = 1:numel(names)
-%!   assert(exist(fullfile('matlab', 'generated', '+ricemath', '+sht', [names{k} '.m']), 'file'), 2);
+%!   wrapper = fullfile('matlab', 'generated', '+ricemath', '+sht', [names{k} '.m']);
+%!   assert(exist(wrapper, 'file'), 2);
 %!   assert(any(strcmp(known, names{k})));
 %! end
