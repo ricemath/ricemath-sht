@@ -85,6 +85,224 @@ static bool same_shape(const mxArray *a, const mxArray *b)
     return memcmp(mxGetDimensions(a), mxGetDimensions(b), nd * sizeof(mwSize)) == 0;
 }
 
+static void store_result(void *data, bool single, size_t index, double value)
+{
+    if (single) {
+        ((float *)data)[index] = (float)value;
+    } else {
+        ((double *)data)[index] = value;
+    }
+}
+
+static double imag_at(const mxArray *array, size_t index)
+{
+    if (!mxIsComplex(array)) {
+        return 0.0;
+    }
+    if (mxIsSingle(array)) {
+        const float *data = (const float *)mxGetImagData(array);
+        return (double)data[index];
+    }
+    const double *data = (const double *)mxGetImagData(array);
+    return data[index];
+}
+
+/* ---- slice and buffer functions: vectors in, column vectors out ---- */
+
+static void *rm_alloc(size_t count, size_t size)
+{
+    return (count == 0U) ? NULL : mxCalloc(count, size);
+}
+
+static bool is_numeric_vector(const mxArray *a)
+{
+    const bool kind = mxIsNumeric(a) && (mxIsDouble(a) || mxIsSingle(a));
+    const mwSize *dims = mxGetDimensions(a);
+    return kind && (mxGetNumberOfDimensions(a) == 2) &&
+           ((dims[0] == 1U) || (dims[1] == 1U) || (mxGetNumberOfElements(a) == 0U));
+}
+
+static double scalar_value(const mxArray *a, const char *name, unsigned char kind)
+{
+    if (!mxIsNumeric(a) || mxIsComplex(a) || !(mxIsDouble(a) || mxIsSingle(a)) ||
+        (mxGetNumberOfElements(a) != 1U)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: must be a real double or single scalar", name);
+        return 0.0;
+    }
+    const double value = element_at(a, 0U);
+    if (!valid_value(value, kind)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: must be a representable integer in range", name);
+    }
+    return value;
+}
+
+static size_t rm_usize_arg(const mxArray *a, const char *name)
+{
+    return (size_t)scalar_value(a, name, RM_ARG_USIZE);
+}
+
+static int32_t rm_i32_arg(const mxArray *a, const char *name)
+{
+    return (int32_t)scalar_value(a, name, RM_ARG_I32);
+}
+
+static double rm_real_arg(const mxArray *a, const char *name)
+{
+    return scalar_value(a, name, RM_ARG_REAL);
+}
+
+static void *rm_in_real(const mxArray *a, const char *name, bool single, size_t *len)
+{
+    if (!is_numeric_vector(a) || mxIsComplex(a)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: must be a real double or single vector", name);
+        return NULL;
+    }
+    *len = mxGetNumberOfElements(a);
+    void *buf = rm_alloc(*len, single ? sizeof(float) : sizeof(double));
+    for (size_t i = 0; i < *len; i++) {
+        store_result(buf, single, i, element_at(a, i));
+    }
+    return buf;
+}
+
+static void *rm_in_complex(const mxArray *a, const char *name, bool single, size_t *len)
+{
+    if (!is_numeric_vector(a)) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s: must be a double or single vector", name);
+        return NULL;
+    }
+    *len = mxGetNumberOfElements(a);
+    void *buf = rm_alloc(*len, 2U * (single ? sizeof(float) : sizeof(double)));
+    for (size_t i = 0; i < *len; i++) {
+        store_result(buf, single, 2U * i, element_at(a, i));
+        store_result(buf, single, (2U * i) + 1U, imag_at(a, i));
+    }
+    return buf;
+}
+
+static mxArray *new_column(size_t count, size_t cols, bool single, mxComplexity part)
+{
+    return mxCreateNumericMatrix((mwSize)count, (mwSize)cols, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS,
+                                 part);
+}
+
+static double value_at(const void *data, bool single, size_t index)
+{
+    return single ? (double)((const float *)data)[index] : ((const double *)data)[index];
+}
+
+static mxArray *rm_out_real(const void *data, size_t count, bool single)
+{
+    mxArray *out = new_column(count, 1U, single, mxREAL);
+    for (size_t i = 0; i < count; i++) {
+        store_result(mxGetData(out), single, i, value_at(data, single, i));
+    }
+    return out;
+}
+
+static mxArray *rm_out_complex(const void *data, size_t count, bool single)
+{
+    mxArray *out = new_column(count, 1U, single, mxCOMPLEX);
+    for (size_t i = 0; i < count; i++) {
+        store_result(mxGetData(out), single, i, value_at(data, single, 2U * i));
+        store_result(mxGetImagData(out), single, i, value_at(data, single, (2U * i) + 1U));
+    }
+    return out;
+}
+
+static mxArray *rm_out_triples(const void *data, size_t count, bool single)
+{
+    mxArray *out = new_column(count, 3U, single, mxREAL);
+    for (size_t i = 0; i < count; i++) {
+        for (size_t j = 0; j < 3U; j++) {
+            store_result(mxGetData(out), single, i + (j * count), value_at(data, single, (3U * i) + j));
+        }
+    }
+    return out;
+}
+
+/* Length rule of docs/c-api.md. A length above the cap is an overflow. */
+#define RM_LEN_CAP (2147483648.0)
+
+static size_t rm_len_check(double value)
+{
+    if (!(value >= 0.0) || (value > RM_LEN_CAP)) {
+        mexErrMsgIdAndTxt("ricemath:sht:overflow", "length: the buffer length is too large");
+        return 0U;
+    }
+    return (size_t)value;
+}
+
+static size_t rm_len_mul(size_t a, size_t b)
+{
+    return rm_len_check((double)a * (double)b);
+}
+
+static size_t rm_len_add(size_t a, size_t b)
+{
+    return rm_len_check((double)a + (double)b);
+}
+
+static size_t rm_len_tri(size_t top)
+{
+    return rm_len_check(((double)top + 1.0) * ((double)top + 2.0) / 2.0);
+}
+
+static size_t rm_len_sq1(size_t top)
+{
+    return rm_len_check(((double)top + 1.0) * ((double)top + 1.0));
+}
+
+static size_t rm_len_wigner(size_t l)
+{
+    return rm_len_check(((2.0 * (double)l) + 1.0) * ((2.0 * (double)l) + 1.0));
+}
+
+static size_t rm_len_rot_scratch(size_t top)
+{
+    const double t = (double)top;
+    return rm_len_check((((2.0 * t) + 1.0) * ((2.0 * t) + 1.0)) + (2.0 * (t + 1.0)));
+}
+
+static size_t rm_len_pixels(size_t n_side)
+{
+    return rm_len_check(12.0 * (double)n_side * (double)n_side);
+}
+
+static size_t rm_len_rings3(size_t n_side)
+{
+    return (n_side == 0U) ? 0U : rm_len_check(3.0 * ((4.0 * (double)n_side) - 1.0));
+}
+
+static size_t rm_len_grid_scratch(int32_t kind, size_t count, size_t longitudes, size_t top)
+{
+    size_t out = 0;
+    const rm_sht_grid grid = { kind, count, longitudes };
+    const rm_sht_grid_scratch_len_args args = { grid, top, { &out, 1 } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_grid_scratch_len(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    return rm_len_check((double)out);
+}
+
+static size_t rm_len_spin_scratch(size_t top)
+{
+    size_t out = 0;
+    const rm_sht_spin_scratch_len_args args = { top, { &out, 1 } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_spin_scratch_len(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    return rm_len_check((double)out);
+}
+
+#include "ricemath_sht_mex_table.h"
+
 static const rm_entry *find_entry(const char *name)
 {
     for (size_t i = 0; i < RM_TABLE_COUNT; i++) {
