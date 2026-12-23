@@ -57,11 +57,11 @@ class PackageTests(unittest.TestCase):
 
     def test_errors(self) -> None:
         """Given rejected inputs, errors retain Rust details."""
-        for call, name in [
+        for call, name in (
             (lambda: sht.legendre_value(5, 3, 0.5), "degree"),
             (lambda: sht.spin_column(7, 0, 0.5, 4), "spin"),
             (lambda: sht.polar(0j, [0.1, 0.1, 0]), "value"),
-        ]:
+        ):
             error = rejected(call)
             assert isinstance(error, ValueError)
             assert error.name == name

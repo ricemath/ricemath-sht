@@ -30,7 +30,9 @@ def main() -> int:
         sys.path.insert(0, directory)
         pyrmathsht = importlib.import_module("pyrmathsht")
 
-        assert Path(pyrmathsht.__file__).is_relative_to(directory)
+        package_file = pyrmathsht.__file__
+        assert package_file is not None
+        assert Path(package_file).is_relative_to(directory)
         tests = unittest.defaultTestLoader.discover(str(HERE / "tests"))
         result = unittest.TextTestRunner(verbosity=2).run(tests)
         return 0 if result.wasSuccessful() else 1

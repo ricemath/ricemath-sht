@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
 from threading import Barrier
-from typing import Any, cast
+from typing import cast
 
 from test_package import rejected
 
@@ -36,11 +36,11 @@ def complexes(text: str) -> list[complex]:
 
 def flatten(values: object) -> list[float]:
     """Flatten public results for fixture and binary comparison."""
-    values = cast("Any", values)
     if isinstance(values, complex):
         return [values.real, values.imag]
     if isinstance(values, (int, float)):
         return [values]
+    assert isinstance(values, (list, tuple))
     return [v for item in values for v in flatten(item)]
 
 
@@ -131,9 +131,9 @@ class NumericTests(unittest.TestCase):
         grid = sht.Grid("gauss_legendre", 3, 5)
         top = 1
         coefficients = [complex(1, 0), complex(2, 0), complex(3, -0.5)]
-        samples = sht.synthesis(coefficients, top, grid)
+        samples = cast("list[float]", sht.synthesis(coefficients, top, grid))
         spin_coefficients = [complex(i, -i / 3) for i in range(4)]
-        spin_map = sht.spin_synthesis(1, spin_coefficients, 1, 1)
+        spin_map = cast("list[complex]", sht.spin_synthesis(1, spin_coefficients, 1, 1))
         cases = [
             (
                 "synthesis",
@@ -226,7 +226,7 @@ class NumericTests(unittest.TestCase):
         for name, function, fields, outputs, count in cases:
             with self.subTest(name=name):
                 plain = function(None)
-                for std in [0.0, 0.25, [0.1 + i / 100 for i in range(count)]]:
+                for std in (0.0, 0.25, [0.1 + i / 100 for i in range(count)]):
                     got = function(std)
                     raw = call(
                         name + "_u",
@@ -237,7 +237,7 @@ class NumericTests(unittest.TestCase):
                     assert bits(got[0]) == bits(plain)
                     if std == 0.0:
                         assert all(v == 0 for v in flatten(got[1:]))
-                for bad in [-1.0, math.nan, math.inf, [], [0.1, 0.2]]:
+                for bad in (-1.0, math.nan, math.inf, [], [0.1, 0.2]):
                     error = rejected(partial(function, bad))
                     assert error.name == "std_dev"
                     assert error.kind in ("invalid", "length")
@@ -248,26 +248,26 @@ class NumericTests(unittest.TestCase):
         grid = sht.Grid("gauss_legendre", 3, 5)
         coefficients = [1 + 0j, 2 + 0j, 3 - 0.5j]
         std = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
-        got = sht.synthesis(coefficients, 1, grid, std)[1]
+        got = cast("list[list[float]]", sht.synthesis(coefficients, 1, grid, std))[1]
         variance = [0.0] * 15
         for i, sigma in enumerate(std):
             if i in (1, 3):
                 continue
             basis = [0j] * 3
             basis[i // 2] = 1j if i % 2 else 1 + 0j
-            kernel = sht.synthesis(basis, 1, grid)
+            kernel = cast("list[float]", sht.synthesis(basis, 1, grid))
             variance = [v + (k * sigma) ** 2 for v, k in zip(variance, kernel, strict=False)]
         for uncertainty, expected in zip(got, variance, strict=False):
             assert math.isclose(uncertainty**2, expected, rel_tol=1e-12, abs_tol=1e-15)
 
     def test_limits_and_copy(self) -> None:
         """Given rejected sizes or rotation, no wrap or input mutation occurs."""
-        for value in [-1, 2**100]:
+        for value in (-1, 2**100):
             error = rejected(partial(sht.equal_area_pixels, value))
             assert isinstance(error, OverflowError)
             assert error.name == "n_side"
         original = [1 + 0j, 2 + 0j, 3 + 4j]
-        before = list(original)
+        before = original.copy()
         sht.rotate(original, 1, 0.1, 0.2, 0.3)
         assert original == before
         sht.spin_analysis_refined(1, [0j] * 12, 1, 1, 2)
@@ -282,7 +282,7 @@ class NumericTests(unittest.TestCase):
         phases = []
         powers = []
         power_sigma = 0.01
-        power = sht.power_spectrum([3 + 0j], 0, power_sigma)
+        power = cast("list[list[float]]", sht.power_spectrum([3 + 0j], 0, power_sigma))
         for _ in range(6000):
             noisy = value + complex(rng.gauss(0, sigma_re), rng.gauss(0, sigma_im))
             amplitudes.append(abs(noisy))

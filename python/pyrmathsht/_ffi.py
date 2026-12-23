@@ -122,26 +122,26 @@ def _grid(value: object) -> CGrid:
 
 
 def _encode(kind: str, value: object) -> object:
-    value = cast("Any", value)
+    item = cast("Any", value)
     if kind == "c":
-        return CComplex(value.real, value.imag)
+        return CComplex(item.real, item.imag)
     if kind == "v":
-        return Variance(*value)
+        return Variance(*item)
     return value
 
 
 def _decode(kind: str, value: object) -> object:
-    value = cast("Any", value)
+    item = cast("Any", value)
     if kind == "c":
-        return complex(value.re, value.im)
+        return complex(item.re, item.im)
     if kind == "v":
-        return [value.re, value.im, value.covariance]
+        return [item.re, item.im, item.covariance]
     if kind == "p":
         return [
-            value.amplitude,
-            value.amplitude_std_dev,
-            value.phase,
-            value.phase_std_dev,
+            item.amplitude,
+            item.amplitude_std_dev,
+            item.phase,
+            item.phase_std_dev,
         ]
     return value
 
@@ -231,9 +231,8 @@ def call(function: str, **fields: object) -> dict[str, Any]:
             outputs[name] = kind[1]
     detail = Detail()
     library = _library()
-    export = getattr(library, "rm_sht_" + function)
-    export.argtypes = [ARGUMENTS[function], ct.POINTER(Detail)]
-    export.restype = ct.c_int32
+    prototype = ct.CFUNCTYPE(ct.c_int32, ARGUMENTS[function], ct.POINTER(Detail))
+    export = prototype(("rm_sht_" + function, library))
     status = export(args, ct.byref(detail))
     if status:
         cls = ShtOverflowError if status == 3 else ShtError
