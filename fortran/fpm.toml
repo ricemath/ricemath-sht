@@ -7,7 +7,7 @@ description = "Fortran binding of the ricemath-sht spherical harmonic library (i
 auto-executables = false
 auto-examples = false
 auto-tests = false
-link = ["ricemath_sht_capi", "dl", "pthread", "m"]
+link = ["dl", "pthread", "m"]
 
 [install]
 library = true
