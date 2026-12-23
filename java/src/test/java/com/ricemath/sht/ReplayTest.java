@@ -134,7 +134,7 @@ public final class ReplayTest {
         }
         check(Math.abs(Sht.legendreValue(0, 2, 0.5f) - Sht.legendreValue(0, 2, 0.5)) < 1e-6, "f32 legendre");
         // Zero deviations give zero uncertainty, and the values equal the plain call.
-        double[] coef = {1.0, 0.0, 0.5, 0.25, 0.0, 0.0};
+        double[] coef = {1.0, 0.0, 0.5, 0.0, 0.25, 0.125};
         Grid grid = new Grid(Grid.Family.GAUSS_LEGENDRE, 2, 5);
         double[] plain = Sht.synthesis(coef, 1, grid);
         Sht.Uncertain u = Sht.synthesisU(coef, new double[] {0.0}, 1, grid);

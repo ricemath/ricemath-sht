@@ -76,7 +76,7 @@ public final class CoverageTest {
                 missing.add(name + " (not in java/README.md)");
             }
         }
-        if (count != 58 || !missing.isEmpty()) {
+        if (count != 56 || !missing.isEmpty()) {
             throw new AssertionError("header functions " + count + ", missing: " + missing);
         }
         for (String reason : EXCEPTIONS) {
