@@ -1,3 +1,0 @@
-Run: verify existing XLL UDF list/replay vs header; fix gaps; run fast checks.
-- 2026-12-23T19:02:07Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: AGENTS.md, capi/tests/smoke.c, csharp/.gitignore, csharp/Directory.Build.props, csharp/README.md, csharp/src/Loader.cs, csharp/src/Native.g.cs, csharp/src/RiceMath.Sht.csproj, csharp/src/Sht.Core.cs, csharp/src/Sht.g.cs, csharp/src/Types.cs, csharp/tests/Program.cs.
-Fixed -Werror unused helpers by adding bit checks (analysis, synthesis_u, analysis_u); lint fixes; harness 194 checks 0 fail, replay 311/311 0 diffs under wine. Remaining: bit checks for rotate_u, power_spectrum_u, spin_* (replay covers them).
