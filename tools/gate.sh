@@ -112,4 +112,36 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && have node; then node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --strict --erasableSyntaxOnly --noUncheckedIndexedAccess --verbatimModuleSyntax --allowImportingTsExtensions --module nodenext --target es2022 --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  fi
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else
+  echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+'; then
+  echo "eslint-disable without a rule and a reason"; exit 1
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && have node; then node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+step "Excel: custom functions under Node over the wasm module"
+if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sht-wasm
+  RICEMATH_SHT_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_sht_wasm.wasm" node --experimental-strip-types --test excel/tests/*.test.ts
+else
+  echo "SKIPPED: node or the rust target wasm32-unknown-unknown is not installed on this host"
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && have tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
 printf '\nGATE GREEN\n'
