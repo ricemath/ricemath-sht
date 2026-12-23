@@ -11,9 +11,9 @@ use Math::RiceMath::Sht qw(
 our $VERSION = '0.0.0';
 
 # Bit helpers: a double is 16 hex digits, a float is 8 hex digits.
-sub bits_to_double { my ($hex)   = @_; return unpack 'd<', pack 'Q<', hex $hex }
+sub bits_to_double { my ($hex)   = @_; return unpack q{d>}, pack q{H16}, $hex }
 sub double_to_bits { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value }
-sub bits_to_float  { my ($hex)   = @_; return unpack 'f<', pack 'L<', hex $hex }
+sub bits_to_float  { my ($hex)   = @_; return unpack q{f>}, pack q{H8}, $hex }
 sub float_to_bits  { my ($value) = @_; return sprintf '%08x', unpack 'L<', pack 'f<', $value }
 
 # One decoded item: [kind, value]. kind is i (integer), t (text), f (double) or n (slice).
@@ -63,7 +63,8 @@ my %TABLE = (
         ints => [0],
         call => sub {
             my ( $n, @rest ) = @_;
-            my ( @z, @w )    = ( (0) x $n, (0) x $n );
+            my @z = (0) x $n;
+            my @w = (0) x $n;
             gauss_legendre_rings( \@z, \@w );
             return ( @z, @w );
         },
@@ -95,7 +96,8 @@ my %TABLE = (
         call => sub {
             my ( $kind, $n ) = @_;
             my $code = $RING_KIND{$kind} // croak "unknown ring kind $kind";
-            my ( @z, @w ) = ( (0) x $n, (0) x $n );
+            my @z    = (0) x $n;
+            my @w    = (0) x $n;
             ring_weights( [ $code, $n, 0 ], \@z, \@w );
             return @w;
         },
