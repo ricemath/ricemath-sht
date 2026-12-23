@@ -211,6 +211,13 @@ pub(crate) const STATE_LEN: usize = 5;
 /// Write the start state `(v, e)` of a ring. The value `v` is stored as a fraction in [0.5, 1)
 /// and a power of 2, so that the parts stay in the range of `f32`.
 fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
+    if v == 0.0 {
+        // Keep the sign of the zero.
+        for (dst, src) in state.iter_mut().zip([v, 0.0, 0.0, 0.0, e]) {
+            *dst = T::from_f64(src);
+        }
+        return;
+    }
     let bits = v.to_bits();
     let field = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
     let fraction = f64::from_bits((bits & !(0x7ff_u64 << 52)) | (1022_u64 << 52));
@@ -230,7 +237,7 @@ fn state_load<T: Float>(state: &[T]) -> (f64, f64) {
     let power = state.get(3).map_or(0.0, |t| t.to_f64());
     let e = state.get(4).map_or(0.0, |t| t.to_f64());
     if fraction == 0.0 {
-        return (0.0, e);
+        return (state.first().map_or(0.0, |t| t.to_f64()), e);
     }
     // The power is an integer in [-1022, 1023] by construction.
     let mut scale = 1.0;
