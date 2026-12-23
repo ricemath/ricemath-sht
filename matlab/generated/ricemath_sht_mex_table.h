@@ -234,9 +234,9 @@ static const rm_entry rm_table[] = {
 static void rm_bcall_gauss_legendre_rings(const mxArray *const *a, mxArray **r, size_t want)
 {
     const size_t count = rm_usize_arg(a[0], "count");
-    const size_t cosines_len = count;
+    const size_t cosines_len = rm_len_of(count);
     double *const cosines = rm_alloc(cosines_len, sizeof(double));
-    const size_t weights_len = count;
+    const size_t weights_len = rm_len_of(count);
     double *const weights = rm_alloc(weights_len, sizeof(double));
     const rm_sht_gauss_legendre_rings_args args = { { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
@@ -256,9 +256,9 @@ static void rm_bcall_gauss_legendre_rings(const mxArray *const *a, mxArray **r, 
 static void rm_bcall_gauss_legendre_rings_f32(const mxArray *const *a, mxArray **r, size_t want)
 {
     const size_t count = rm_usize_arg(a[0], "count");
-    const size_t cosines_len = count;
+    const size_t cosines_len = rm_len_of(count);
     float *const cosines = rm_alloc(cosines_len, sizeof(float));
-    const size_t weights_len = count;
+    const size_t weights_len = rm_len_of(count);
     float *const weights = rm_alloc(weights_len, sizeof(float));
     const rm_sht_gauss_legendre_rings_f32_args args = { { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
@@ -280,7 +280,7 @@ static void rm_bcall_legendre_column(const mxArray *const *a, mxArray **r, size_
     const size_t m = rm_usize_arg(a[0], "m");
     const double cosine = rm_real_arg(a[1], "cosine");
     const size_t len = rm_usize_arg(a[2], "len");
-    const size_t out_len = len;
+    const size_t out_len = rm_len_of(len);
     double *const out = rm_alloc(out_len, sizeof(double));
     const rm_sht_legendre_column_args args = { m, cosine, { out, out_len } };
     rm_sht_detail detail;
@@ -299,7 +299,7 @@ static void rm_bcall_legendre_column_f32(const mxArray *const *a, mxArray **r, s
     const size_t m = rm_usize_arg(a[0], "m");
     const float cosine = (float)rm_real_arg(a[1], "cosine");
     const size_t len = rm_usize_arg(a[2], "len");
-    const size_t out_len = len;
+    const size_t out_len = rm_len_of(len);
     float *const out = rm_alloc(out_len, sizeof(float));
     const rm_sht_legendre_column_f32_args args = { m, cosine, { out, out_len } };
     rm_sht_detail detail;
@@ -318,9 +318,9 @@ static void rm_bcall_ring_weights(const mxArray *const *a, mxArray **r, size_t w
     const int32_t rings_kind = rm_i32_arg(a[0], "rings_kind");
     const size_t rings_count = rm_usize_arg(a[1], "rings_count");
     const size_t rings_longitudes = rm_usize_arg(a[2], "rings_longitudes");
-    const size_t cosines_len = rings_count;
+    const size_t cosines_len = rm_len_of(rings_count);
     double *const cosines = rm_alloc(cosines_len, sizeof(double));
-    const size_t weights_len = rings_count;
+    const size_t weights_len = rm_len_of(rings_count);
     double *const weights = rm_alloc(weights_len, sizeof(double));
     const rm_sht_ring_weights_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
@@ -342,9 +342,9 @@ static void rm_bcall_ring_weights_f32(const mxArray *const *a, mxArray **r, size
     const int32_t rings_kind = rm_i32_arg(a[0], "rings_kind");
     const size_t rings_count = rm_usize_arg(a[1], "rings_count");
     const size_t rings_longitudes = rm_usize_arg(a[2], "rings_longitudes");
-    const size_t cosines_len = rings_count;
+    const size_t cosines_len = rm_len_of(rings_count);
     float *const cosines = rm_alloc(cosines_len, sizeof(float));
-    const size_t weights_len = rings_count;
+    const size_t weights_len = rm_len_of(rings_count);
     float *const weights = rm_alloc(weights_len, sizeof(float));
     const rm_sht_ring_weights_f32_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
@@ -867,7 +867,7 @@ static void rm_bcall_spin_column(const mxArray *const *a, mxArray **r, size_t wa
     const int32_t m = rm_i32_arg(a[1], "m");
     const double theta = rm_real_arg(a[2], "theta");
     const size_t len = rm_usize_arg(a[3], "len");
-    const size_t out_len = len;
+    const size_t out_len = rm_len_of(len);
     double *const out = rm_alloc(out_len, sizeof(double));
     const rm_sht_spin_column_args args = { spin, m, theta, { out, out_len } };
     rm_sht_detail detail;
@@ -887,7 +887,7 @@ static void rm_bcall_spin_column_f32(const mxArray *const *a, mxArray **r, size_
     const int32_t m = rm_i32_arg(a[1], "m");
     const float theta = (float)rm_real_arg(a[2], "theta");
     const size_t len = rm_usize_arg(a[3], "len");
-    const size_t out_len = len;
+    const size_t out_len = rm_len_of(len);
     float *const out = rm_alloc(out_len, sizeof(float));
     const rm_sht_spin_column_f32_args args = { spin, m, theta, { out, out_len } };
     rm_sht_detail detail;

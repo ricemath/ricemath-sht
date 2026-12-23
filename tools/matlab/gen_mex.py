@@ -53,11 +53,11 @@ GRID_MAP = "rm_len_mul(grid_count, grid_longitudes)"
 BUFFERED: dict[str, dict[str, Any]] = {
     "gauss_legendre_rings": {
         "extra": [("count", "usize")],
-        "len": {"cosines": "count", "weights": "count"},
+        "len": {"cosines": "rm_len_of(count)", "weights": "rm_len_of(count)"},
     },
-    "legendre_column": {"extra": [("len", "usize")], "len": {"out": "len"}},
+    "legendre_column": {"extra": [("len", "usize")], "len": {"out": "rm_len_of(len)"}},
     "ring_weights": {
-        "len": {"cosines": "rings_count", "weights": "rings_count"},
+        "len": {"cosines": "rm_len_of(rings_count)", "weights": "rm_len_of(rings_count)"},
     },
     "synthesis_at": {"len": {"out": "1U"}},
     "synthesis": {"len": {"map": GRID_MAP}, "scratch": GRID_SCRATCH},
@@ -85,7 +85,7 @@ BUFFERED: dict[str, dict[str, Any]] = {
             "noise_bias": "rm_len_add(top, 1U)",
         },
     },
-    "spin_column": {"extra": [("len", "usize")], "len": {"out": "len"}},
+    "spin_column": {"extra": [("len", "usize")], "len": {"out": "rm_len_of(len)"}},
     "equal_area_rings": {"len": {"out": "rm_len_rings3(n_side)"}},
     "spin_synthesis": {"len": {"map": "rm_len_pixels(n_side)"}, "scratch": SPIN_SCRATCH},
     "spin_analysis": {"len": {"coefficients": "rm_len_sq1(top)"}, "scratch": SPIN_SCRATCH},

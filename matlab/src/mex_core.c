@@ -235,6 +235,11 @@ static size_t rm_len_check(double value)
     return (size_t)value;
 }
 
+static size_t rm_len_of(size_t value)
+{
+    return rm_len_check((double)value);
+}
+
 static size_t rm_len_mul(size_t a, size_t b)
 {
     return rm_len_check((double)a * (double)b);
