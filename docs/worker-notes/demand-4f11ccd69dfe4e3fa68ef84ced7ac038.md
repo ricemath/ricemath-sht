@@ -9,3 +9,4 @@ Coverage and structured-error checks pass. Added all-fixture replay on four thre
 The fixture replay now uses the same Legendre tolerance as Rust. Ring fixtures hold weights only; the replay now selects that output. The wheel has both licences, type marker and native library. Next: run the full gate.
 All seven Python tests pass from the extracted wheel in under one second. Ruff passes after formatting. The full project gate is running.
 Added fixed-seed Monte Carlo checks for polar and power first-derivative uncertainty. Corrected the wheel licence metadata paths. All Python checks run on wheel contents.
+All eight installed-wheel tests pass in about one second. The Monte Carlo check uses a scoped fixed-seed RNG lint exception, as the fixture generator does. Ruff passes.

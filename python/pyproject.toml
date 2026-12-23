@@ -20,3 +20,5 @@ extend = "../tools/lint/ruff.toml"
 "pyrmathsht/__init__.py" = ["A002", "E741", "PLR0913", "PLR0917"]
 # The build runs the resolved Cargo executable with fixed, offline arguments.
 "build_backend.py" = ["S603"]
+# Monte Carlo uses a fixed seed for repeatable numerical checks.
+"tests/test_numeric.py" = ["S311"]
