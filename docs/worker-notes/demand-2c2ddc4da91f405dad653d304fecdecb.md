@@ -13,3 +13,5 @@ The native package compiles and links to the static C library. No page checker e
 Added generated fixture replay and an independent C reference program for all 56 exports. The expanded R checks are running; next resolve failures and write the user help.
 
 Wrote the R user page and help, with examples and units. Fixed a reserved-word parse error in the fixture test. Next inspect full parity results and run the gate.
+
+The first full fixture run found a test parser failure in the polar rows. The gate is running. Next fix the parser, keep fixture values unchanged, and repeat the R checks.

@@ -11,4 +11,5 @@ gcc -std=c99 -Wall -Wextra -Werror -I capi/include r/tests/oracle.c target/relea
 export SHT_ORACLE="$build/oracle"
 export SHT_FIXTURES="$PWD/tests/fixtures/values.tsv"
 export R_LIBS="$build/library${R_LIBS:+:$R_LIBS}"
+Rscript -e 'tools::Rd2ex("r/man/ricemathsht.Rd", out = file.path(tempdir(), "sht-examples.R")); library(ricemathsht); source(file.path(tempdir(), "sht-examples.R"))'
 Rscript -e 'stopifnot(requireNamespace("ricemathsht", quietly=TRUE)); testthat::test_dir("r/tests/testthat", stop_on_failure=TRUE)'
