@@ -15,6 +15,29 @@ fn readme_power_limit_matches_max_degree() {
 }
 
 #[test]
+fn readme_no_stale_four_thousand_limit() {
+    let readme = read_doc("README.md");
+    assert!(
+        !readme.contains("The largest degree is 4096 in f64"),
+        "README.md must not give 4096 as the largest degree"
+    );
+}
+
+#[test]
+fn python_readme_max_degree_matches_exported_constant() {
+    let page = read_doc("python/README.md");
+    let module = read_doc("python/pyrmathsht/__init__.py");
+    assert!(
+        module.contains("MAX_DEGREE = 4096"),
+        "python package exports MAX_DEGREE = 4096"
+    );
+    assert!(
+        page.contains("`MAX_DEGREE` is 4096."),
+        "python/README.md must say: `MAX_DEGREE` is 4096."
+    );
+}
+
+#[test]
 fn functions_page_max_degree_matches_constant() {
     let page = read_doc("docs/pages/functions.md");
     let want = format!("`MAX_DEGREE`: {MAX_DEGREE}.");
