@@ -23,3 +23,5 @@ Fixture replay passes all 311 rows in both precisions in under 7 seconds. A test
 The gate reached the R tests and stopped at the shared-helper error. The fix is in place. The repeated R install and all precision checks are running.
 
 Focused R checks pass: fixture replay, all 56 C exports, uncertainty values, errors, and help examples. The full gate is running with the fixed bridge and tests.
+
+R checks finish in 8.5 seconds with 2031 passes and no warnings or skips. The Rd help passes its syntax check. No fixture changed. Waiting for the remaining gate checks.
