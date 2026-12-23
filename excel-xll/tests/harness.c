@@ -259,6 +259,123 @@ static void test_udfs(HMODULE xll)
     test_polar(polar);
 }
 
+
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is a part of this harness
+
+/* Every C export of ricemath_sht.h in scope (f64, no call-back) needs a UDF row. */
+#define EXPORT_LIST(E)                                                                    \
+    E(gauss_legendre_rings) E(legendre_column) E(legendre_value) E(ring_weights)          \
+    E(coefficient_index) E(synthesis_at) E(synthesis) E(analysis) E(synthesis_u)          \
+    E(analysis_u) E(wigner_d) E(rotate) E(rotate_u) E(power_spectrum) E(power_spectrum_u) \
+    E(spin_column) E(spin_value) E(equal_area_rings) E(spin_scratch_len)                  \
+    E(equal_area_pixels) E(spin_coefficient_index) E(spin_synthesis) E(spin_analysis)     \
+    E(spin_analysis_refined) E(spin_synthesis_u) E(spin_analysis_u) E(polar)              \
+    E(grid_scratch_len)
+
+static void test_exports(void)
+{
+    char message[TEXT_CAP];
+#define EXPORT_CHECK(name_)                                                            \
+    (void)snprintf(message, sizeof message, "export rm_sht_" #name_ " has no UDF row"); \
+    check(is_registered(#name_), message);
+    EXPORT_LIST(EXPORT_CHECK)
+#undef EXPORT_CHECK
+}
+
+/* ---- one valid input for each new UDF: the UDF gives the bits of the C library ---- */
+
+#define MAX_RANGE 64U
+typedef struct {
+    XLOPER12 range;
+    XLOPER12 cells[MAX_RANGE];
+} range_box;
+
+static XLOPER12 *make_box(range_box *box, const double *values, size_t count)
+{
+    make_range(&box->range, box->cells, (int32_t)count);
+    for (size_t i = 0U; i < count; i++) {
+        box->cells[i].val.num = values[i];
+    }
+    return &box->range;
+}
+
+/* The result is a row-major array of rows x columns equal to the expected values. */
+static int rows_equal(const XLOPER12 *r, size_t rows, size_t columns, const double *want)
+{
+    if (r == NULL || r->xltype != xltypeMulti || (size_t)r->val.array.rows != rows ||
+        (size_t)r->val.array.columns != columns) {
+        return 0;
+    }
+    for (size_t i = 0U; i < rows * columns; i++) {
+        if (r->val.array.lparray[i].xltype != xltypeNum ||
+            !same_bits(r->val.array.lparray[i].val.num, want[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int number_equal(const XLOPER12 *r, double want)
+{
+    return r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, want);
+}
+
+typedef XLOPER12 *(*fn_q1)(XLOPER12 *);
+
+static const double k_coef[12] = {1.0, 0.0, 0.5, 0.0, -0.75, 0.0, 0.3, -0.2, 0.1, 0.4, -0.6, 0.7};
+static const double k_std[12] = {0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2};
+static const double k_grid[3] = {0.0, 3.0, 5.0};
+
+static void flat_complex(double *dst, const rm_sht_complex *src, size_t n)
+{
+    for (size_t i = 0U; i < n; i++) {
+        dst[2U * i] = src[i].re;
+        dst[(2U * i) + 1U] = src[i].im;
+    }
+}
+
+static void flat_five(double *dst, const rm_sht_complex *src, const rm_sht_complexvariance *var, size_t n)
+{
+    for (size_t i = 0U; i < n; i++) {
+        dst[5U * i] = src[i].re;
+        dst[(5U * i) + 1U] = src[i].im;
+        dst[(5U * i) + 2U] = var[i].re;
+        dst[(5U * i) + 3U] = var[i].im;
+        dst[(5U * i) + 4U] = var[i].covariance;
+    }
+}
+
+static void test_sizes(HMODULE xll)
+{
+    rm_sht_detail detail;
+    size_t out = 0U;
+    range_box box;
+    rm_sht_grid grid = {0, 3U, 5U};
+    fn_d1 pixels = (fn_d1)find(xll, "xll_equal_area_pixels");
+    fn_d1 spin_len = (fn_d1)find(xll, "xll_spin_scratch_len");
+    fn_d3 index = (fn_d3)find(xll, "xll_coefficient_index");
+    fn_d3 spin_index = (fn_d3)find(xll, "xll_spin_coefficient_index");
+    fn_d2 grid_len = (fn_d2)find(xll, "xll_grid_scratch_len");
+    memset(&detail, 0, sizeof detail);
+    { rm_sht_equal_area_pixels_args a = {2U, {&out, 1U}};
+      check(rm_sht_equal_area_pixels(a, &detail) == RM_SHT_OK, "C equal_area_pixels");
+      check(pixels != NULL && number_equal(pixels(2.0), (double)out), "equal_area_pixels bits"); }
+    { rm_sht_spin_scratch_len_args a = {2U, {&out, 1U}};
+      check(rm_sht_spin_scratch_len(a, &detail) == RM_SHT_OK, "C spin_scratch_len");
+      check(spin_len != NULL && number_equal(spin_len(2.0), (double)out), "spin_scratch_len bits"); }
+    { rm_sht_coefficient_index_args a = {2U, 2U, 1U, {&out, 1U}};
+      check(rm_sht_coefficient_index(a, &detail) == RM_SHT_OK, "C coefficient_index");
+      check(index != NULL && number_equal(index(2.0, 2.0, 1.0), (double)out), "coefficient_index bits"); }
+    { rm_sht_spin_coefficient_index_args a = {2U, 2U, -1, {&out, 1U}};
+      check(rm_sht_spin_coefficient_index(a, &detail) == RM_SHT_OK, "C spin_coefficient_index");
+      check(spin_index != NULL && number_equal(spin_index(2.0, 2.0, -1.0), (double)out),
+            "spin_coefficient_index bits"); }
+    { rm_sht_grid_scratch_len_args a = {grid, 2U, {&out, 1U}};
+      check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK, "C grid_scratch_len");
+      check(grid_len != NULL && number_equal(((fn_qd1)grid_len)(make_box(&box, k_grid, 3U), 2.0), (double)out),
+            "grid_scratch_len bits"); }
+}
+
 static void test_results_file(const char *path)
 {
     char line[512];

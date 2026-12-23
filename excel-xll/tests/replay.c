@@ -316,7 +316,7 @@ static size_t split(char *text, char **out, size_t capacity)
 static int has_large_integer(const replay_row *row)
 {
     for (size_t i = 0U; i < row->nargs; i++) {
-        if (row->arg[i][0] == 'i' && fabs(strtod(&row->arg[i][1], NULL)) > REPLAY_EXACT) {
+        if (row->arg[i][0] == 'i' && (strtod(&row->arg[i][1], NULL) > REPLAY_EXACT || strtod(&row->arg[i][1], NULL) < -REPLAY_EXACT)) {
             return 1;
         }
     }
