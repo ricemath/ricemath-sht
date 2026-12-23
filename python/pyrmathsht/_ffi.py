@@ -218,7 +218,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
         element = ELEMENT[kind[1]]
         initial = fields.get(name + "_init")
         if kind[0] == "i" or initial is not None:
-            values = value if initial is None else initial
+            values = cast("Any", value if initial is None else initial)
             buffer = (element * len(values))(*(_encode(kind[1], v) for v in values))
         else:
             if value < 0 or value * ct.sizeof(element) > 2**31 - 1:

@@ -40,6 +40,21 @@ class PackageTests(unittest.TestCase):
                 for parameter in signature.parameters.values():
                     assert parameter.annotation is not inspect.Parameter.empty
 
+    def test_package_metadata(self) -> None:
+        """Given Cargo metadata, Python has its version, licences and no dependencies."""
+        cargo = (ROOT / "Cargo.toml").read_text()
+        project = (ROOT / "python/pyproject.toml").read_text()
+        version = re.search(r'^version = "([^\"]+)"', cargo, re.MULTILINE)
+        assert version is not None
+        assert sht.__version__ == version[1]
+        assert f'version = "{version[1]}"' in project
+        assert 'requires-python = ">=3.10"' in project
+        assert "dependencies = []" in project
+        assert (ROOT / "python/LICENSE-MIT").read_bytes() == (ROOT / "LICENSE-MIT").read_bytes()
+        assert (ROOT / "python/LICENSE-APACHE").read_bytes() == (
+            ROOT / "LICENSE-APACHE"
+        ).read_bytes()
+
     def test_errors(self) -> None:
         """Given rejected inputs, errors retain Rust details."""
         for call, name in [
