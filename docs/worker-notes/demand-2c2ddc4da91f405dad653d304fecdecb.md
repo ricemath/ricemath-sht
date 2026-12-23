@@ -19,3 +19,7 @@ The first full fixture run found a test parser failure in the polar rows. The ga
 Fixed the fixture scale default without changing fixtures. Added all uncertainty shape and invalid-input checks, plus executable help examples. Next confirm the focused checks and complete the gate.
 
 Fixture replay passes all 311 rows in both precisions in under 7 seconds. A test helper was isolated by testthat; moved it to a shared helper file. Initialized C output buffers and stopped returning work arrays.
+
+The gate reached the R tests and stopped at the shared-helper error. The fix is in place. The repeated R install and all precision checks are running.
+
+Focused R checks pass: fixture replay, all 56 C exports, uncertainty values, errors, and help examples. The full gate is running with the fixed bridge and tests.
