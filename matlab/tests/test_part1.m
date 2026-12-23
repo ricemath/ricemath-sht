@@ -1,11 +1,11 @@
 function test_part1()
-%TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
-%
-%   test('test_part1') runs the %!test blocks below. The expected bits come from the
-%   results file of the Rust core (RICEMATH_SHT_RESULTS), written by the example
-%   fixture_results of the wasm crate: one Rust run, no typed value.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
+    %
+    %   test('test_part1') runs the %!test blocks below. The expected bits come from the
+    %   results file of the Rust core (RICEMATH_SHT_RESULTS), written by the example
+    %   fixture_results of the wasm crate: one Rust run, no typed value.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function row = rust_row(name)
@@ -29,7 +29,7 @@ end
 %!  if text(1) == 'i'
 %!    v = str2double(text(2:end));
 %!  else
-%!    v = typecast(uint64(hex2dec(text(1:8))) * uint64(2^32) + uint64(hex2dec(text(9:16))), 'double');
+%!    v = typecast(hex_bits(text), 'double');
 %!  end
 %!endfunction
 %!function b = hex_bits(text)
@@ -104,6 +104,7 @@ end
 %! known = ricemath_sht_mex('functions');
 %! assert(numel(names) > 0);
 %! for k = 1:numel(names)
-%!   assert(exist(fullfile('matlab', 'generated', '+ricemath', '+sht', [names{k} '.m']), 'file'), 2);
+%!   wrapper = fullfile('matlab', 'generated', '+ricemath', '+sht', [names{k} '.m']);
+%!   assert(exist(wrapper, 'file'), 2);
 %!   assert(any(strcmp(known, names{k})));
 %! end
