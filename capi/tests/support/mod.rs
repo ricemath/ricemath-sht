@@ -4,12 +4,18 @@ use ricemath_sht_capi::{Detail, Input, Output};
 
 #[cfg(test)]
 pub(crate) fn input<T>(data: &[T]) -> Input<T> {
-    Input { ptr: data.as_ptr(), len: data.len() }
+    Input {
+        ptr: data.as_ptr(),
+        len: data.len(),
+    }
 }
 
 #[cfg(test)]
 pub(crate) fn output<T>(data: &mut [T]) -> Output<T> {
-    Output { ptr: data.as_mut_ptr(), len: data.len() }
+    Output {
+        ptr: data.as_mut_ptr(),
+        len: data.len(),
+    }
 }
 
 #[cfg(test)]
@@ -18,19 +24,27 @@ pub(crate) trait Bits {
 }
 #[cfg(test)]
 impl Bits for f64 {
-    fn bits(&self) -> Vec<u64> { vec![self.to_bits()] }
+    fn bits(&self) -> Vec<u64> {
+        vec![self.to_bits()]
+    }
 }
 #[cfg(test)]
 impl Bits for f32 {
-    fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] }
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::from(self.to_bits())]
+    }
 }
 #[cfg(test)]
 impl Bits for usize {
-    fn bits(&self) -> Vec<u64> { vec![u64::try_from(*self).unwrap()] }
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::try_from(*self).unwrap()]
+    }
 }
 #[cfg(test)]
 impl<T: Bits> Bits for Complex<T> {
-    fn bits(&self) -> Vec<u64> { [self.re.bits(), self.im.bits()].concat() }
+    fn bits(&self) -> Vec<u64> {
+        [self.re.bits(), self.im.bits()].concat()
+    }
 }
 #[cfg(test)]
 impl<T: Bits> Bits for ComplexVariance<T> {
@@ -41,15 +55,22 @@ impl<T: Bits> Bits for ComplexVariance<T> {
 #[cfg(test)]
 impl<T: Bits> Bits for Polar<T> {
     fn bits(&self) -> Vec<u64> {
-        [self.amplitude.bits(), self.amplitude_std_dev.bits(), self.phase.bits(),
-        self.phase_std_dev.bits()].concat()
+        [
+            self.amplitude.bits(),
+            self.amplitude_std_dev.bits(),
+            self.phase.bits(),
+            self.phase_std_dev.bits(),
+        ]
+        .concat()
     }
 }
 
 #[cfg(test)]
 pub(crate) fn bits<T: Bits>(a: &[T], b: &[T]) {
     assert_eq!(a.len(), b.len());
-    for (x, y) in a.iter().zip(b) { assert_eq!(x.bits(), y.bits()); }
+    for (x, y) in a.iter().zip(b) {
+        assert_eq!(x.bits(), y.bits());
+    }
 }
 
 #[cfg(test)]
