@@ -23,16 +23,18 @@ const LIMIT: f64 = f64::from_bits((1023 + 128) << 52);
 const INV_SQRT_4PI: f64 = 0.282_094_791_773_878_14;
 
 /// The value `v * 2^(256 e)` for `e <= 0`, or 0 when it is below the range.
-fn unscale(v: f64, e: i32) -> f64 {
-    if e == 0 {
+fn unscale(v: f64, e: f64) -> f64 {
+    if e == 0.0 {
         return v;
     }
-    if e < -8 {
+    if e < -8.0 {
         return 0.0;
     }
     let mut r = v;
-    for _ in 0..e.unsigned_abs() {
+    let mut k = e;
+    while k < 0.0 {
         r *= SMALL;
+        k += 1.0;
     }
     r
 }
@@ -60,45 +62,243 @@ fn check(m: usize, count: usize, x: f64) -> Result<(), Error> {
     Ok(())
 }
 
-/// Run the recurrence for the degrees `m` to `m + count - 1` and give each value to `sink`.
-fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
-    let s = libm::sqrt((1.0 - x * x).max(0.0));
-    let mut v = INV_SQRT_4PI;
-    let mut e: i32 = 0;
-    let mut k = 1.0_f64;
-    for _ in 0..m {
-        v *= -libm::sqrt((2.0 * k + 1.0) / (2.0 * k)) * s;
-        k += 1.0;
-        if v == 0.0 {
-            break;
-        }
-        if v.abs() < TINY {
-            v *= BIG;
-            e -= 1;
+/// The factor `sqrt((2 k + 1) / (2 k))` of the start value, for the step `k - 1`.
+fn start_factor(index: usize) -> f64 {
+    // index is at most 16384 here, so the conversion is exact.
+    let k = f64::from(u32::try_from(index).unwrap_or(u32::MAX)) + 1.0;
+    libm::sqrt((2.0 * k + 1.0) / (2.0 * k))
+}
+
+/// Number of slots of the table of the start factors for the degrees `0..=top`.
+#[must_use]
+pub(crate) const fn start_len(top: usize) -> usize {
+    3 * (top + 1)
+}
+
+/// Compute the start factors once for all orders.
+pub(crate) fn fill_start<T: Float>(top: usize, start: &mut [T]) {
+    for (i, slot) in start.chunks_exact_mut(3).take(top + 1).enumerate() {
+        for (dst, src) in slot.iter_mut().zip(split::<T>(start_factor(i))) {
+            *dst = src;
         }
     }
+}
+
+/// The two recurrence coefficients that give the step with index `i` for the order `mf`.
+fn coefficients(mf: f64, i: usize) -> (f64, f64) {
+    // i is at most 16384 here, so the conversion is exact.
+    let n = mf + f64::from(u32::try_from(i).unwrap_or(u32::MAX)) + 1.0;
+    let l = n - 1.0;
+    let a = libm::sqrt((4.0 * n * n - 1.0) / (n * n - mf * mf));
+    let b = libm::sqrt((l * l - mf * mf) / (4.0 * l * l - 1.0).max(1.0));
+    (a, b)
+}
+
+/// Number of slots of the table of one order: three slots for each of the two coefficients of
+/// each of the degrees `0..=top`.
+#[must_use]
+pub(crate) const fn table_len(top: usize) -> usize {
+    6 * (top + 1)
+}
+
+/// Split an `f64` into three parts of type `T` whose exact sum is the value.
+fn split<T: Float>(v: f64) -> [T; 3] {
+    let hi = T::from_f64(v);
+    let r1 = v - hi.to_f64();
+    let mid = T::from_f64(r1);
+    let lo = T::from_f64(r1 - mid.to_f64());
+    [hi, mid, lo]
+}
+
+/// The value that `split` stored.
+fn join<T: Float>(parts: &[T]) -> f64 {
+    if T::EPSILON.to_f64() <= f64::EPSILON {
+        // The first part of an `f64` holds the whole value.
+        return parts.first().map_or(0.0, |p| p.to_f64());
+    }
+    let mut sum = 0.0;
+    for p in parts.iter().take(3) {
+        sum += p.to_f64();
+    }
+    sum
+}
+
+/// Compute the recurrence coefficients of the order `m` once, for `count` degrees.
+pub(crate) fn fill_table<T: Float>(m: usize, count: usize, table: &mut [T]) {
     // m is at most 16384 here, so the conversion is exact.
     let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
-    let mut l = mf;
+    for (i, slot) in table
+        .chunks_exact_mut(6)
+        .take(count.saturating_sub(1))
+        .enumerate()
+    {
+        let (a, b) = coefficients(mf, i);
+        let (pa, pb) = (split::<T>(a), split::<T>(b));
+        for (dst, src) in slot.iter_mut().zip(pa.iter().chain(pb.iter())) {
+            *dst = *src;
+        }
+    }
+}
+
+/// Run the recurrence for the degrees `m` to `m + count - 1` and give each value to `sink`.
+/// `coef` gives the two coefficients of step `i`.
+fn walk_with(
+    m: usize,
+    count: usize,
+    x: f64,
+    coef: impl Fn(usize, f64) -> (f64, f64),
+    start: impl Fn(usize) -> f64,
+    sink: impl FnMut(usize, f64),
+) {
+    let mut v = INV_SQRT_4PI;
+    let mut e = 0.0_f64;
+    for k in 0..m {
+        if !advance(&mut v, &mut e, start(k), x) {
+            break;
+        }
+    }
+    run(m, count, (v, e), x, coef, sink);
+}
+
+/// One step of the start value: from order `k` to order `k + 1`. It gives `false` when the value
+/// is 0, and then later steps change nothing.
+fn advance(v: &mut f64, e: &mut f64, factor: f64, x: f64) -> bool {
+    let s = libm::sqrt((1.0 - x * x).max(0.0));
+    *v *= -factor * s;
+    if *v == 0.0 {
+        return false;
+    }
+    if v.abs() < TINY {
+        *v *= BIG;
+        *e -= 1.0;
+    }
+    true
+}
+
+/// The upward recurrence from the start value `(v, e)` of the order `m`.
+fn run(
+    m: usize,
+    count: usize,
+    start: (f64, f64),
+    x: f64,
+    coef: impl Fn(usize, f64) -> (f64, f64),
+    mut sink: impl FnMut(usize, f64),
+) {
+    let (v, mut e) = start;
+    // m is at most 16384 here, so the conversion is exact.
+    let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
     let (mut prev, mut cur) = (0.0_f64, v);
     for i in 0..count {
         sink(i, unscale(cur, e));
         if i + 1 < count {
-            let n = l + 1.0;
-            l = n;
-            let l = n - 1.0;
-            let a = libm::sqrt((4.0 * n * n - 1.0) / (n * n - mf * mf));
-            let b = libm::sqrt((l * l - mf * mf) / (4.0 * l * l - 1.0).max(1.0));
+            let (a, b) = coef(i, mf);
             let next = a * (x * cur - b * prev);
             prev = cur;
             cur = next;
-            if e < 0 && cur.abs() > LIMIT {
+            if e < 0.0 && cur.abs() > LIMIT {
                 cur *= SMALL;
                 prev *= SMALL;
-                e += 1;
+                e += 1.0;
             }
         }
     }
+}
+
+/// Number of slots for the start value of one ring: three for the fraction, one for its power
+/// of 2 as two factors, and one for the exponent of the scaling.
+pub(crate) const STATE_LEN: usize = 6;
+
+/// Write the start state `(v, e)` of a ring. The value `v` is stored as a fraction in [0.5, 1)
+/// and a power of 2, so that the parts stay in the range of `f32`.
+fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
+    if v == 0.0 {
+        // Keep the sign of the zero.
+        for (dst, src) in state.iter_mut().zip([v, 0.0, 0.0, 1.0, 1.0, e]) {
+            *dst = T::from_f64(src);
+        }
+        return;
+    }
+    let bits = v.to_bits();
+    let field = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    let fraction = f64::from_bits((bits & !(0x7ff_u64 << 52)) | (1022_u64 << 52));
+    let power = field - 1022;
+    let first = power / 2;
+    let pow2 = |k: i32| f64::from_bits(u64::try_from(1023 + k).unwrap_or(0) << 52);
+    let (parts, rest) = state.split_at_mut(3.min(state.len()));
+    for (dst, src) in parts.iter_mut().zip(split::<T>(fraction)) {
+        *dst = src;
+    }
+    for (dst, src) in rest.iter_mut().zip([pow2(first), pow2(power - first), e]) {
+        *dst = T::from_f64(src);
+    }
+}
+
+/// Read the start state `(v, e)` of a ring.
+fn state_load<T: Float>(state: &[T]) -> (f64, f64) {
+    let fraction = state.get(..3).map_or(0.0, join);
+    let e = state.get(5).map_or(0.0, |t| t.to_f64());
+    if fraction == 0.0 {
+        return (state.first().map_or(0.0, |t| t.to_f64()), e);
+    }
+    let first = state.get(3).map_or(1.0, |t| t.to_f64());
+    let second = state.get(4).map_or(1.0, |t| t.to_f64());
+    let scale = first * second;
+    (fraction * scale, e)
+}
+
+/// Set the start state of a ring to the order 0.
+pub(crate) fn state_init<T: Float>(state: &mut [T]) {
+    state_store(state, INV_SQRT_4PI, 0.0);
+}
+
+/// Move the start state of a ring from the order `m - 1` to the order `m`, with the factor table
+/// from `fill_start`. Do it for each order in turn, from 1.
+pub(crate) fn state_advance<T: Float>(m: usize, cosine: T, start: &[T], state: &mut [T]) {
+    let factor = match start.get(3 * (m - 1)..3 * m) {
+        Some(parts) => join(parts),
+        None => 0.0,
+    };
+    let (mut v, mut e) = state_load(state);
+    if v == 0.0 {
+        return;
+    }
+    advance(&mut v, &mut e, factor, cosine.to_f64());
+    state_store(state, v, e);
+}
+
+/// Like [`column_from_table`], with the start value of the ring from `state_advance`.
+pub(crate) fn column_from_state<T: Float>(
+    m: usize,
+    cosine: T,
+    state: &[T],
+    table: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    let x = cosine.to_f64();
+    check(m, out.len(), x)?;
+    let count = out.len();
+    let (v, e) = state_load(state);
+    let coef = |i: usize, _mf: f64| table_coef(table, i);
+    run(m, count, (v, e), x, coef, |i, value| {
+        if let Some(slot) = out.get_mut(i) {
+            *slot = T::from_f64(value);
+        }
+    });
+    Ok(())
+}
+
+/// The coefficients of step `i` from the table of an order.
+fn table_coef<T: Float>(table: &[T], i: usize) -> (f64, f64) {
+    let start = 6 * i;
+    match (table.get(start..start + 3), table.get(start + 3..start + 6)) {
+        (Some(a), Some(b)) => (join(a), join(b)),
+        _ => (0.0, 0.0),
+    }
+}
+
+/// Run the recurrence and compute the coefficients on the way.
+fn walk(m: usize, count: usize, x: f64, sink: impl FnMut(usize, f64)) {
+    walk_with(m, count, x, |i, mf| coefficients(mf, i), start_factor, sink);
 }
 
 /// Gives the latitude part of the wave patterns on a sphere for one order and many degrees at
