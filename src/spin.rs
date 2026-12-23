@@ -613,10 +613,6 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
 /// assert!(bad.is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the buffers of the caller are separate arguments"
-)]
 pub fn spin_synthesis_u<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -699,10 +695,6 @@ pub fn spin_synthesis_u<T: Float>(
 /// assert!(bad.is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the buffers of the caller are separate arguments"
-)]
 pub fn spin_analysis_u<T: Float>(
     spin: i32,
     map: &[Complex<T>],

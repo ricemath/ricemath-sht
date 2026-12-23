@@ -60,9 +60,12 @@ fn pixels(n: usize) -> Vec<(f64, f64)> {
     let mut rings = vec![0.0; 3 * (4 * n - 1)];
     equal_area_rings(n, &mut rings).unwrap();
     let mut out = vec![];
-    for r in rings.chunks(3) {
-        for j in 0..r[1] as usize {
-            out.push((r[0], r[2] + std::f64::consts::TAU * j as f64 / r[1]));
+    for (k, r) in rings.chunks(3).enumerate() {
+        let near = (k + 1).min(4 * n - k - 1);
+        let count = if near < n { 4 * near } else { 4 * n };
+        for j in 0..count {
+            let turn = f64::from(u32::try_from(j).unwrap()) / r[1];
+            out.push((r[0], r[2] + core::f64::consts::TAU * turn));
         }
     }
     out
@@ -79,7 +82,10 @@ fn rings_have_equal_area_pixels() {
         let mut rings = vec![0.0_f64; 3 * (4 * n - 1)];
         equal_area_rings(n, &mut rings).unwrap();
         let total: f64 = rings.chunks(3).map(|r| r[1]).sum();
-        assert_eq!(total as usize, equal_area_pixels(n).unwrap());
+        assert_eq!(
+            total,
+            f64::from(u32::try_from(equal_area_pixels(n).unwrap()).unwrap())
+        );
         // The band of ring i has the area 4 pi count / pixels, so its z extent is
         // 2 count / pixels. In the north the centre is the middle of the band.
         let mut cumulative = 0.0;
@@ -87,7 +93,7 @@ fn rings_have_equal_area_pixels() {
         for r in rings.chunks(3).take(2 * n - 1) {
             cumulative += r[1];
             let lower = 1.0 - 2.0 * cumulative / total;
-            assert!((r[0] - 0.5 * (upper + lower)).abs() < 1e-13, "n {n}");
+            assert!((r[0] - f64::midpoint(upper, lower)).abs() < 1e-13, "n {n}");
             upper = lower;
         }
         let mean: f64 = rings.chunks(3).map(|r| r[0] * r[1]).sum::<f64>() / total;
@@ -144,7 +150,7 @@ fn column_agrees_with_value_and_large_order_is_finite() {
         }
     }
     let mut col = [0.0_f64; 3];
-    spin_column(2, 3000, 1.570_796_3, &mut col).unwrap();
+    spin_column(2, 3000, core::f64::consts::FRAC_PI_2, &mut col).unwrap();
     assert!(col.iter().all(|v| v.is_finite() && v.abs() < 30.0));
 }
 
@@ -256,7 +262,7 @@ fn synthesis_u_matches_direct_sum_and_bits() {
 fn analysis_u_matches_direct_sum_and_bits() {
     let (n, top) = (2, 3);
     let mut seed = 5;
-    let w = std::f64::consts::PI / (3.0 * 4.0);
+    let w = core::f64::consts::PI / (3.0 * 4.0);
     for spin in [-1_i32, 0, 2] {
         let map: Vec<Complex<f64>> = (0..48)
             .map(|_| Complex::new(random(&mut seed), random(&mut seed)))
@@ -301,7 +307,7 @@ fn monte_carlo_agrees_with_variance() {
     let mut a = vec![Complex::new(0.0, 0.0); 4];
     let mut var = vec![ComplexVariance::ZERO; 4];
     spin_analysis_u(2, &map, &sd, n, top, &mut a, &mut var, &mut work).unwrap();
-    let mut sums = vec![(0.0, 0.0); 4];
+    let mut sums = [(0.0, 0.0); 4];
     for _ in 0..runs {
         // The sum of 12 uniforms minus 6 is close to a unit normal.
         let mut g = || (0..12).map(|_| 0.5 * random(&mut seed) + 0.5).sum::<f64>() - 6.0;
