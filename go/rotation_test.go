@@ -13,6 +13,30 @@ func pairs[T Float](flat []float64) []Complex[T] {
 	return out
 }
 
+// rotateRow calls Rotate for the arguments of one fixture row and gives the flat coefficients.
+func rotateRow[T Float](args []string) ([]T, error) {
+	top, err := integer(args[0])
+	if err != nil {
+		return nil, err
+	}
+	angles, err := floatArgs(args[1:4])
+	if err != nil {
+		return nil, err
+	}
+	flat, err := list(args[4])
+	if err != nil {
+		return nil, err
+	}
+	a := pairs[T](flat)
+	scratch := make([]T, (2*top+1)*(2*top+1)+2*(top+1))
+	err = Rotate(a, top, fromF64[T](angles[0]), fromF64[T](angles[1]), fromF64[T](angles[2]), scratch)
+	out := make([]T, 0, 2*len(a))
+	for _, v := range a {
+		out = append(out, v.Re, v.Im)
+	}
+	return out, err
+}
+
 func rotationFixtures[T Float](t *testing.T) {
 	t.Helper()
 	eps := float64(epsilon[T]())
@@ -126,33 +150,7 @@ func wignerHighDegree[T Float](t *testing.T) {
 	betas := []float64{0.000_001, 0.5, math.Pi / 2, 2.25, math.Pi, -0.75}
 	for _, beta := range betas {
 		mustNil(t, WignerD(l, fromF64[T](beta), d))
-		worst := 0.0
-		for _, r := range []int{0, 1, 255, 511, 1024, 1536, 2047, 2048} {
-			for _, u := range []int{r, (r + 1) % n, (r + 37) % n} {
-				dot := 0.0
-				for j := range n {
-					dot += float64(d[r*n+j]) * float64(d[u*n+j])
-				}
-				want := 0.0
-				if r == u {
-					want = 1
-				}
-				worst = max(worst, math.Abs(dot-want))
-			}
-		}
-		// Endpoint entries have a closed binomial form independent of the recurrence.
-		s, c := math.Sincos(beta / 2)
-		logChoose := 0.0
-		for b := range n {
-			if b > 0 {
-				logChoose += math.Log(float64(n-b) / float64(b))
-			}
-			want := math.Exp(0.5*logChoose + float64(n-1-b)*math.Log(math.Abs(c)) + float64(b)*math.Log(math.Abs(s)))
-			if s < 0 && b%2 == 1 {
-				want = -want
-			}
-			worst = max(worst, math.Abs(float64(d[b])-want))
-		}
+		worst := max(orthonormalError(d, n), endpointError(d, n, beta))
 		t.Logf("degree=1024 %s beta=%v max_error=%e", typeName[T](), beta, worst)
 		if !(worst < 8192*float64(epsilon[T]())) {
 			t.Fatalf("beta=%v error=%v", beta, worst)
@@ -163,6 +161,44 @@ func wignerHighDegree[T Float](t *testing.T) {
 			}
 		}
 	}
+}
+
+// orthonormalError gives the largest deviation of some dot products of rows of d from 0 or 1.
+func orthonormalError[T Float](d []T, n int) float64 {
+	worst := 0.0
+	for _, r := range []int{0, 1, 255, 511, 1024, 1536, 2047, 2048} {
+		for _, u := range []int{r, (r + 1) % n, (r + 37) % n} {
+			dot := 0.0
+			for j := range n {
+				dot += float64(d[r*n+j]) * float64(d[u*n+j])
+			}
+			want := 0.0
+			if r == u {
+				want = 1
+			}
+			worst = max(worst, math.Abs(dot-want))
+		}
+	}
+	return worst
+}
+
+// endpointError gives the largest deviation of the first row from its closed binomial form,
+// which is independent of the recurrence.
+func endpointError[T Float](d []T, n int, beta float64) float64 {
+	worst := 0.0
+	s, c := math.Sincos(beta / 2)
+	logChoose := 0.0
+	for b := range n {
+		if b > 0 {
+			logChoose += math.Log(float64(n-b) / float64(b))
+		}
+		want := math.Exp(0.5*logChoose + float64(n-1-b)*math.Log(math.Abs(c)) + float64(b)*math.Log(math.Abs(s)))
+		if s < 0 && b%2 == 1 {
+			want = -want
+		}
+		worst = max(worst, math.Abs(float64(d[b])-want))
+	}
+	return worst
 }
 
 func TestRotationDegree1024Stability(t *testing.T) {
