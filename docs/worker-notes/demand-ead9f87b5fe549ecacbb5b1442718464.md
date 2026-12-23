@@ -13,3 +13,5 @@ Fixture replay tests are in place. I am fixing test formatting and lint errors b
 - 2026-12-23T03:15:57Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/include/ricemath_sht.h, capi/src/f32_api.rs, capi/src/f64_api.rs, capi/src/lib.rs, capi/tests/boundary.rs, capi/tests/example.c, capi/tests/f32_cases.rs, capi/tests/f64_cases.rs.
 All fixture families pass in both precisions. A detail overlap test exposed a write into output storage; the boundary now rejects it without writing.
 The first gate stopped at the Python lint baseline check. I will fix the generator diagnostics without changing that baseline.
+C lint, the C99 smoke test, four threads, and the example output now pass. The header needed a distinct polar-result type name because C types and functions share a namespace.
+All 63 C API integration tests pass. The full gate is running the existing Rust tests and doctests next.
