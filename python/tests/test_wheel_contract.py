@@ -34,8 +34,7 @@ def built_library() -> Path | None:
 
 def run(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
     """Run the current interpreter in isolated mode."""
-    return subprocess.run(  # noqa: S603
-        [sys.executable, "-I", "-c", *args],
+    return subprocess.run(        [sys.executable, "-I", "-c", *args],
         cwd=cwd,
         capture_output=True,
         text=True,
@@ -54,8 +53,7 @@ class WheelContract(unittest.TestCase):
     def test_no_library_is_tracked(self) -> None:
         """No built library is a tracked file."""
         listing = subprocess.run(
-            ["git", "ls-files", "python"],  # noqa: S607
-            cwd=ROOT,
+            ["git", "ls-files", "python"],            cwd=ROOT,
             capture_output=True,
             text=True,
             check=False,
