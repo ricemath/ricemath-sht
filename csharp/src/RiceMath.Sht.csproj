@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Sht</AssemblyName>
+    <RootNamespace>RiceMath.Sht</RootNamespace>
+    <PackageId>RiceMath.Sht</PackageId>
+    <Version>0.0.0</Version>
+    <Description>Spherical harmonic transforms with uncertainty, over the ricemath-sht C library.</Description>
+  </PropertyGroup>
+</Project>

@@ -114,6 +114,12 @@ assert root.find("m:scm/m:url", ns) is not None, "pom.xml lacks scm"
 assert root.find("m:dependencies", ns) is None, "pom.xml has a dependency"
 PY
 
+step "C# binding: dotnet build (warnings are errors), dotnet format, tests"
+if ! command -v dotnet >/dev/null 2>&1; then
+  echo "STOP: dotnet (the .NET 10 SDK) is not installed. The C# steps cannot run."; exit 1
+fi
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+bash csharp/tests/run.sh
 
 step "R package install and header tests"
 if have R && have Rscript; then
