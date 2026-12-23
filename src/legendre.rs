@@ -204,22 +204,51 @@ fn run(
     }
 }
 
-/// 2^100: the start value is stored times this, so that the parts stay in the range of `f32`.
-const STORE: f64 = f64::from_bits((1023 + 100) << 52);
-/// 2^-100.
-const UNSTORE: f64 = f64::from_bits((1023 - 100) << 52);
+/// Number of slots for the start value of one ring: three for the fraction, one for its power
+/// of 2 and one for the exponent of the scaling.
+pub(crate) const STATE_LEN: usize = 5;
 
-/// Number of slots for the start value of one ring: three for the value, one for the exponent.
-pub(crate) const STATE_LEN: usize = 4;
+/// Write the start state `(v, e)` of a ring. The value `v` is stored as a fraction in [0.5, 1)
+/// and a power of 2, so that the parts stay in the range of `f32`.
+fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
+    let bits = v.to_bits();
+    let field = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
+    let fraction = f64::from_bits((bits & !(0x7ff_u64 << 52)) | (1022_u64 << 52));
+    let power = f64::from(field - 1022);
+    let (parts, rest) = state.split_at_mut(3.min(state.len()));
+    for (dst, src) in parts.iter_mut().zip(split::<T>(fraction)) {
+        *dst = src;
+    }
+    for (dst, src) in rest.iter_mut().zip([power, e]) {
+        *dst = T::from_f64(src);
+    }
+}
+
+/// Read the start state `(v, e)` of a ring.
+fn state_load<T: Float>(state: &[T]) -> (f64, f64) {
+    let fraction = state.get(..3).map_or(0.0, join);
+    let power = state.get(3).map_or(0.0, |t| t.to_f64());
+    let e = state.get(4).map_or(0.0, |t| t.to_f64());
+    if fraction == 0.0 {
+        return (0.0, e);
+    }
+    // The power is an integer in [-1022, 1023] by construction.
+    let mut scale = 1.0;
+    let mut k = power;
+    while k > 0.0 {
+        scale *= 2.0;
+        k -= 1.0;
+    }
+    while k < 0.0 {
+        scale *= 0.5;
+        k += 1.0;
+    }
+    (fraction * scale, e)
+}
 
 /// Set the start state of a ring to the order 0.
 pub(crate) fn state_init<T: Float>(state: &mut [T]) {
-    for (dst, src) in state.iter_mut().zip(split::<T>(INV_SQRT_4PI * STORE)) {
-        *dst = src;
-    }
-    if let Some(e) = state.get_mut(3) {
-        *e = T::ZERO;
-    }
+    state_store(state, INV_SQRT_4PI, 0.0);
 }
 
 /// Move the start state of a ring from the order `m - 1` to the order `m`, with the factor table
@@ -229,18 +258,12 @@ pub(crate) fn state_advance<T: Float>(m: usize, cosine: T, start: &[T], state: &
         Some(parts) => join(parts),
         None => 0.0,
     };
-    let mut v = state.get(..3).map_or(0.0, join) * UNSTORE;
-    let mut e = state.get(3).map_or(0.0, |t| t.to_f64());
+    let (mut v, mut e) = state_load(state);
     if v == 0.0 {
         return;
     }
     advance(&mut v, &mut e, factor, cosine.to_f64());
-    for (dst, src) in state.iter_mut().zip(split::<T>(v * STORE)) {
-        *dst = src;
-    }
-    if let Some(slot) = state.get_mut(3) {
-        *slot = T::from_f64(e);
-    }
+    state_store(state, v, e);
 }
 
 /// Like [`column_from_table`], with the start value of the ring from `state_advance`.
@@ -254,8 +277,7 @@ pub(crate) fn column_from_state<T: Float>(
     let x = cosine.to_f64();
     check(m, out.len(), x)?;
     let count = out.len();
-    let v = state.get(..3).map_or(0.0, join) * UNSTORE;
-    let e = state.get(3).map_or(0.0, |t| t.to_f64());
+    let (v, e) = state_load(state);
     let coef = |i: usize, _mf: f64| table_coef(table, i);
     run(m, count, (v, e), x, coef, |i, value| {
         if let Some(slot) = out.get_mut(i) {
