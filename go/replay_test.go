@@ -135,7 +135,7 @@ func errorRowOK(err error, r fixtureRow) error {
 		return fmt.Errorf("no error, want %s", r.errKind)
 	}
 	if !kindMatches(err, r.errKind) {
-		return fmt.Errorf("error %v, want kind %s", err, r.errKind)
+		return fmt.Errorf("error %w, want kind %s", err, r.errKind)
 	}
 	var in *InvalidInputError
 	var ln *LengthError

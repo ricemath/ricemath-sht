@@ -319,40 +319,28 @@ func TestPowerSpectrumInvalidInputsNameArgumentsAndPreserveOutputs(t *testing.T)
 	work := make([]float64, 3)
 	var none []float64
 	inf := math.Inf(1)
-	cases := []struct {
-		err  error
-		name string
-	}{
-		{WignerD(math.MaxInt, 0, out), "l"},
-		{WignerD(1, 0, out), "out"},
-		{WignerD(0, math.NaN(), out), "beta"},
-		{Rotate(a, math.MaxInt, 0, 0, 0, work), "top"},
-		{Rotate(a, 0, 0, 0, 0, none), "scratch"},
-		{Rotate(a, 0, inf, 0, 0, work), "alpha"},
-		{Rotate(a, 0, 0, math.NaN(), 0, work), "beta"},
-		{Rotate(a, 0, 0, 0, -inf, work), "gamma"},
-		{Rotate(nil, 0, 0, 0, 0, work), "coefficients"},
-		{RotateU(a, []float64{0}, 0, 0, 0, 0, nil, work), "uncertainty"},
-		{PowerSpectrum(a, 0, none), "out"},
-		{PowerSpectrumU(a, []float64{0}, 0, out, nil, bias), "uncertainty"},
-		{PowerSpectrumU(a, []float64{0}, 0, out, std, nil), "noise_bias"},
-	}
+	cases := make([]namedError, 0, 26)
+	cases = append(cases,
+		namedError{WignerD(math.MaxInt, 0, out), "l"},
+		namedError{WignerD(1, 0, out), "out"},
+		namedError{WignerD(0, math.NaN(), out), "beta"},
+		namedError{Rotate(a, math.MaxInt, 0, 0, 0, work), "top"},
+		namedError{Rotate(a, 0, 0, 0, 0, none), "scratch"},
+		namedError{Rotate(a, 0, inf, 0, 0, work), "alpha"},
+		namedError{Rotate(a, 0, 0, math.NaN(), 0, work), "beta"},
+		namedError{Rotate(a, 0, 0, 0, -inf, work), "gamma"},
+		namedError{Rotate(nil, 0, 0, 0, 0, work), "coefficients"},
+		namedError{RotateU(a, []float64{0}, 0, 0, 0, 0, nil, work), "uncertainty"},
+		namedError{PowerSpectrum(a, 0, none), "out"},
+		namedError{PowerSpectrumU(a, []float64{0}, 0, out, nil, bias), "uncertainty"},
+		namedError{PowerSpectrumU(a, []float64{0}, 0, out, std, nil), "noise_bias"})
 	for _, s := range [][]float64{nil, {-1}, {math.NaN()}, {inf}, make([]float64, 3)} {
 		cases = append(cases,
-			struct {
-				err  error
-				name string
-			}{RotateU(a, s, 0, 0, 0, 0, u, work), "std_dev"},
-			struct {
-				err  error
-				name string
-			}{PowerSpectrumU(a, s, 0, out, std, bias), "std_dev"})
+			namedError{RotateU(a, s, 0, 0, 0, 0, u, work), "std_dev"},
+			namedError{PowerSpectrumU(a, s, 0, out, std, bias), "std_dev"})
 	}
 	for _, bad := range []Complex[float64]{NewComplex(math.NaN(), 0), NewComplex(0, 1.0), NewComplex(1, inf)} {
-		cases = append(cases, struct {
-			err  error
-			name string
-		}{PowerSpectrum([]Complex[float64]{bad}, 0, out), "coefficients"})
+		cases = append(cases, namedError{PowerSpectrum([]Complex[float64]{bad}, 0, out), "coefficients"})
 	}
 	for i, c := range cases {
 		if got := inputName(c.err); got != c.name {
@@ -458,4 +446,10 @@ func TestPowerSpectrumZeroDeviationAtLargeFiniteCoefficient(t *testing.T) {
 	if u[0] != 0 || bias[0] != 0 {
 		t.Fatal(u, bias)
 	}
+}
+
+// namedError is an error and the input name that it must give.
+type namedError struct {
+	err  error
+	name string
 }

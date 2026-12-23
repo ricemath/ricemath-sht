@@ -10,9 +10,9 @@ func gaussReplay[T Float](t *testing.T) {
 			if err != nil {
 				return nil, err
 			}
-			z, w := make([]T, n), make([]T, n)
-			err = GaussLegendreRings(z, w)
-			return append(z, w...), err
+			both := make([]T, 2*n)
+			err = GaussLegendreRings(both[:n], both[n:])
+			return both, err
 		},
 		func(_, _ float64) float64 { return 8 * float64(epsilon[T]()) })
 	t.Logf("%s gauss_legendre_rings: %v", typeName[T](), rep)

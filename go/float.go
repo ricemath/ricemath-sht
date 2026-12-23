@@ -8,6 +8,7 @@
 // Other algorithms than libm: cos, ln, exp, sinCos, atan2 and hypot use the Go math package. For
 // float32 they are computed in float64 and rounded to float32. The results agree with the Rust
 // results within the tolerances of the fixtures, not always to the last bit.
+
 package sht
 
 import "math"
