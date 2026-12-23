@@ -548,3 +548,89 @@ test fixture_rows_f64_and_f32 ... ok
 test uncertainty_direct_sums_bits_and_zeros ... ok
 test inverse_power_and_degree_locality ... ok
 test fixed_seed_power_monte_carlo ... ok
+test degree_1024_stability ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.28s
+
+     Running tests/spin.rs (target/debug/build/ricemath-sht/5127be105d477a55/out/spin-5127be105d477a55)
+
+running 9 tests
+test input_errors_name_the_argument ... ok
+test column_agrees_with_value_and_large_order_is_finite ... ok
+test rings_have_equal_area_pixels ... ok
+test spin_zero_matches_scalar_transform ... ok
+test fixture_rows_f64_and_f32 ... ok
+test analysis_u_matches_direct_sum_and_bits ... ok
+test synthesis_u_matches_direct_sum_and_bits ... ok
+test monte_carlo_agrees_with_variance ... ok
+test analysis_error_is_measured_and_refinement_reduces_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/transform.rs (target/debug/build/ricemath-sht/27aa3796a636cc5f/out/transform-27aa3796a636cc5f)
+
+running 11 tests
+test invalid_deviations_name_std_dev_and_preserve_outputs ... ok
+test invalid_inputs_name_arguments_without_panics ... ok
+test grid_and_buffer_errors_name_arguments ... ok
+test synthesis_at_replays_every_fixture_in_both_types ... ok
+test finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles ... ok
+test constant_round_trip ... ok
+test concentrated_sample_uncertainty_has_nonnegative_f32_variances ... ok
+test f32_uncertainty_values_match_bits_and_zero_errors_stay_zero ... ok
+test synthesis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_of_synthesis_returns_coefficients ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.24s
+
+   Doc-tests ricemath_sht
+
+running 27 tests
+test src/rings.rs - rings::ring_weights (line 31) ... ok
+test src/legendre.rs - legendre::legendre_column (line 130) ... ok
+test src/legendre.rs - legendre::legendre_value (line 177) ... ok
+test src/rotation.rs - rotation::power_spectrum_u (line 439) ... ok
+test src/quadrature.rs - quadrature::gauss_legendre_rings (line 29) ... ok
+test src/rotation.rs - rotation::power_spectrum (line 393) ... ok
+test src/rotation.rs - rotation::rotate (line 263) ... ok
+test src/rotation.rs - rotation::rotate_u (line 327) ... ok
+test src/rotation.rs - rotation::wigner_d (line 83) ... ok
+test src/spin.rs - spin::equal_area_pixels (line 320) ... ok
+test src/spin.rs - spin::spin_analysis (line 551) ... ok
+test src/spin.rs - spin::equal_area_rings (line 263) ... ok
+test src/spin.rs - spin::spin_coefficient_index (line 346) ... ok
+test src/spin.rs - spin::spin_analysis_u (line 798) ... ok
+test src/spin.rs - spin::spin_column (line 173) ... ok
+test src/spin.rs - spin::spin_analysis_refined (line 634) ... ok
+test src/spin.rs - spin::spin_synthesis (line 471) ... ok
+test src/spin.rs - spin::spin_synthesis_u (line 707) ... ok
+test src/spin.rs - spin::spin_value (line 210) ... ok
+test src/transform.rs - transform::Grid::scratch_len (line 92) ... ok
+test src/transform.rs - transform::analysis (line 299) ... ok
+test src/transform.rs - transform::synthesis_at (line 162) ... ok
+test src/transform.rs - transform::analysis_u (line 473) ... ok
+test src/transform.rs - transform::synthesis_u (line 385) ... ok
+test src/uncertainty.rs - uncertainty::polar (line 58) ... ok
+test src/transform.rs - transform::coefficient_index (line 117) ... ok
+test src/transform.rs - transform::synthesis (line 235) ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.72s; merged doctests compilation took 0.70s
+
+== cargo doc, warnings are errors
+    Checking ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+ Documenting ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+    Checking ricemath-sht-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi)
+ Documenting ricemath-sht-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi)
+ Documenting ricemath-sht-wasm v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/target/doc/ricemath_sht/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.98s
+
+GATE GREEN
