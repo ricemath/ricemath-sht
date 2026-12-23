@@ -91,27 +91,28 @@ __declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **opers
 
 typedef XLOPER12 *(*fn_d3)(double, double, double);
 typedef XLOPER12 *(*fn_d1)(double);
-typedef XLOPER12 *(*fn_q2)(const XLOPER12 *, const XLOPER12 *);
+typedef XLOPER12 *(*fn_q2)(XLOPER12 *, XLOPER12 *);
 
-static void *find(HMODULE xll, const char *name)
+typedef union {
+    FARPROC proc;
+    void (*generic)(void);
+} proc_union;
+
+static void (*find(HMODULE xll, const char *name))(void)
 {
-    FARPROC found = GetProcAddress(xll, name);
-    void *out = NULL;
-    memcpy(&out, &found, sizeof found);
-    return out;
+    proc_union found;
+    found.proc = GetProcAddress(xll, name);
+    check(found.proc != NULL, name);
+    return found.generic;
 }
-
-/* A fn_x pointer from an exported name. */
-#define LOAD(var, type, xll, name) \
-    do {                           \
-        void *p_ = find(xll, name); \
-        check(p_ != NULL, name);   \
-        memcpy(&(var), &p_, sizeof p_); \
-    } while (0)
 
 static int same_bits(double a, double b)
 {
-    return memcmp(&a, &b, sizeof a) == 0;
+    uint64_t x = 0U;
+    uint64_t y = 0U;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
 }
 
 static int is_error(const XLOPER12 *r, int32_t code)
@@ -159,91 +160,103 @@ static void test_registration(void)
     check(g_registered_count == expected, "no extra registration");
 }
 
-static void test_udfs(HMODULE xll)
+static void test_column(fn_d3 column)
 {
-    fn_d3 column = NULL;
-    fn_d3 scalar = NULL;
-    fn_d1 rings = NULL;
-    fn_q2 polar = NULL;
-    double want[64];
+    double want[8];
     rm_sht_detail detail;
+    rm_sht_legendre_column_args args = {1U, 0.3, {want, 5U}};
+    memset(&detail, 0, sizeof detail);
+    check(rm_sht_legendre_column(args, &detail) == RM_SHT_OK, "C legendre_column");
+    check(is_multi(column(1.0, 0.3, 5.0), 5, 1, want), "legendre_column bits");
+    check(is_error(column(0.0, 2.0, 3.0), xlerrNum), "legendre_column cosine 2");
+    check(is_error(column(1.5, 0.3, 5.0), xlerrNum), "legendre_column m 1.5");
+    check(is_error(column(0.0, 0.3, 0.0), xlerrNum), "legendre_column count 0");
+    check(is_error(column(9007199254740994.0, 0.3, 5.0), xlerrNum), "legendre_column m above 2^53");
+}
+
+static void test_scalar(fn_d3 scalar)
+{
+    double one = 0.0;
+    rm_sht_detail detail;
+    rm_sht_legendre_value_args args = {2U, 4U, 0.5, {&one, 1U}};
+    const XLOPER12 *r = NULL;
+    memset(&detail, 0, sizeof detail);
+    check(rm_sht_legendre_value(args, &detail) == RM_SHT_OK, "C legendre_value");
+    r = scalar(2.0, 4.0, 0.5);
+    check(r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, one), "legendre_value bits");
+    check(is_error(scalar(5.0, 2.0, 0.5), xlerrNum), "legendre_value degree below m");
+    check(is_error(scalar(-1.0, 2.0, 0.5), xlerrNum), "legendre_value m negative");
+}
+
+static void test_rings(fn_d1 rings)
+{
+    double want[10];
+    rm_sht_detail detail;
+    rm_sht_gauss_legendre_rings_args args = {{want, 5U}, {&want[5], 5U}};
+    memset(&detail, 0, sizeof detail);
+    check(rm_sht_gauss_legendre_rings(args, &detail) == RM_SHT_OK, "C gauss_legendre_rings");
+    check(is_multi(rings(5.0), 5, 2, want), "gauss_legendre_rings bits");
+    check(is_error(rings(0.0), xlerrNum), "gauss_legendre_rings count 0");
+}
+
+static void make_range(XLOPER12 *range, XLOPER12 *cells, int32_t columns)
+{
+    memset(range, 0, sizeof *range);
+    range->xltype = xltypeMulti;
+    range->val.array.lparray = cells;
+    range->val.array.rows = 1;
+    range->val.array.columns = columns;
+    for (int32_t i = 0; i < columns; i++) {
+        memset(&cells[i], 0, sizeof cells[i]);
+        cells[i].xltype = xltypeNum;
+    }
+}
+
+static void test_polar(fn_q2 polar)
+{
+    double want[4];
+    rm_sht_detail detail;
+    rm_sht_polar_result out;
+    rm_sht_polar_args args = {{3.0, 4.0}, {0.01, 0.02, 0.001}, {&out, 1U}};
     XLOPER12 value[2];
     XLOPER12 variance[3];
     XLOPER12 vrange;
     XLOPER12 srange;
-
-    LOAD(column, fn_d3, xll, "xll_legendre_column");
-    LOAD(scalar, fn_d3, xll, "xll_legendre_value");
-    LOAD(rings, fn_d1, xll, "xll_gauss_legendre_rings");
-    LOAD(polar, fn_q2, xll, "xll_polar");
-    if (column == NULL || scalar == NULL || rings == NULL || polar == NULL) {
-        return;
-    }
     memset(&detail, 0, sizeof detail);
-
-    {
-        rm_sht_legendre_column_args args = {1U, 0.3, {want, 5U}};
-        check(rm_sht_legendre_column(args, &detail) == RM_SHT_OK, "C legendre_column");
-        check(is_multi(column(1.0, 0.3, 5.0), 5, 1, want), "legendre_column bits");
-        check(is_error(column(0.0, 2.0, 3.0), xlerrNum), "legendre_column cosine 2");
-        check(is_error(column(1.5, 0.3, 5.0), xlerrNum), "legendre_column m 1.5");
-        check(is_error(column(0.0, 0.3, 0.0), xlerrNum), "legendre_column count 0");
-        check(is_error(column(9007199254740994.0, 0.3, 5.0), xlerrNum), "legendre_column m above 2^53");
-    }
-    {
-        double one = 0.0;
-        rm_sht_legendre_value_args args = {2U, 4U, 0.5, {&one, 1U}};
-        const XLOPER12 *r = NULL;
-        check(rm_sht_legendre_value(args, &detail) == RM_SHT_OK, "C legendre_value");
-        r = scalar(2.0, 4.0, 0.5);
-        check(r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, one), "legendre_value bits");
-        check(is_error(scalar(5.0, 2.0, 0.5), xlerrNum), "legendre_value degree below m");
-        check(is_error(scalar(-1.0, 2.0, 0.5), xlerrNum), "legendre_value m negative");
-    }
-    {
-        rm_sht_gauss_legendre_rings_args args = {{want, 5U}, {&want[5], 5U}};
-        check(rm_sht_gauss_legendre_rings(args, &detail) == RM_SHT_OK, "C gauss_legendre_rings");
-        check(is_multi(rings(5.0), 5, 2, want), "gauss_legendre_rings bits");
-        check(is_error(rings(0.0), xlerrNum), "gauss_legendre_rings count 0");
-    }
-
-    memset(value, 0, sizeof value);
-    memset(variance, 0, sizeof variance);
-    for (size_t i = 0U; i < 2U; i++) {
-        value[i].xltype = xltypeNum;
-    }
-    for (size_t i = 0U; i < 3U; i++) {
-        variance[i].xltype = xltypeNum;
-    }
+    memset(&out, 0, sizeof out);
+    make_range(&vrange, value, 2);
+    make_range(&srange, variance, 3);
     value[0].val.num = 3.0;
     value[1].val.num = 4.0;
     variance[0].val.num = 0.01;
     variance[1].val.num = 0.02;
     variance[2].val.num = 0.001;
-    memset(&vrange, 0, sizeof vrange);
-    vrange.xltype = xltypeMulti;
-    vrange.val.array.lparray = value;
-    vrange.val.array.rows = 1;
-    vrange.val.array.columns = 2;
-    srange = vrange;
-    srange.val.array.lparray = variance;
-    srange.val.array.columns = 3;
-    {
-        rm_sht_polar_result out;
-        rm_sht_polar_args args = {{3.0, 4.0}, {0.01, 0.02, 0.001}, {&out, 1U}};
-        memset(&out, 0, sizeof out);
-        check(rm_sht_polar(args, &detail) == RM_SHT_OK, "C polar");
-        want[0] = out.amplitude;
-        want[1] = out.amplitude_std_dev;
-        want[2] = out.phase;
-        want[3] = out.phase_std_dev;
-        check(is_multi(polar(&vrange, &srange), 1, 4, want), "polar bits");
-    }
+    check(rm_sht_polar(args, &detail) == RM_SHT_OK, "C polar");
+    want[0] = out.amplitude;
+    want[1] = out.amplitude_std_dev;
+    want[2] = out.phase;
+    want[3] = out.phase_std_dev;
+    check(is_multi(polar(&vrange, &srange), 1, 4, want), "polar bits");
     value[0].val.num = 0.0;
     value[1].val.num = 0.0;
     check(is_error(polar(&vrange, &srange), xlerrNum), "polar zero value");
     srange.val.array.columns = 2;
     check(is_error(polar(&vrange, &srange), xlerrValue), "polar wrong variance length");
+}
+
+static void test_udfs(HMODULE xll)
+{
+    fn_d3 column = (fn_d3)find(xll, "xll_legendre_column");
+    fn_d3 scalar = (fn_d3)find(xll, "xll_legendre_value");
+    fn_d1 rings = (fn_d1)find(xll, "xll_gauss_legendre_rings");
+    fn_q2 polar = (fn_q2)find(xll, "xll_polar");
+    if (column == NULL || scalar == NULL || rings == NULL || polar == NULL) {
+        return;
+    }
+    test_column(column);
+    test_scalar(scalar);
+    test_rings(rings);
+    test_polar(polar);
 }
 
 static void test_results_file(const char *path)
@@ -277,7 +290,7 @@ int main(int argc, char **argv)
         (void)fprintf(stderr, "FAIL: cannot load %s (error %lu)\n", argv[1], GetLastError());
         return 1;
     }
-    LOAD(auto_open, int (*)(void), xll, "xlAutoOpen");
+    auto_open = (int (*)(void))find(xll, "xlAutoOpen");
     if (auto_open != NULL) {
         check(auto_open() == 1, "xlAutoOpen returns 1");
         test_registration();

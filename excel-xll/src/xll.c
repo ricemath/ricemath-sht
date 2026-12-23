@@ -1,7 +1,7 @@
 /* Excel XLL over the static library of capi/. 64-bit Windows only. */
 #include <stdint.h>
 #include <string.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): the API comes in through windows.h
+#include <windows.h>
 
 #include "ricemath_sht.h"
 #include "udf_list.h"
@@ -15,6 +15,11 @@
 static _Thread_local XLOPER12 g_result;
 static _Thread_local XLOPER12 g_cells[XLL_MAX_CELLS];
 static _Thread_local double g_values[XLL_MAX_CELLS];
+
+typedef union {
+    FARPROC proc;
+    void (*generic)(void);
+} xll_proc_union;
 
 static xll_excel12v_fn g_excel12v;
 
@@ -124,7 +129,7 @@ static size_t cell_total(const XLOPER12 *multi)
 }
 
 /* Asks Excel for the range as an array, copies the numbers, frees the array. */
-static int read_coerced(const XLOPER12 *arg, double *out, size_t capacity, size_t *count)
+static int read_coerced(XLOPER12 *arg, double *out, size_t capacity, size_t *count)
 {
     XLOPER12 coerced;
     XLOPER12 target;
@@ -135,7 +140,7 @@ static int read_coerced(const XLOPER12 *arg, double *out, size_t capacity, size_
     memset(&target, 0, sizeof target);
     target.xltype = xltypeInt;
     target.val.w = xltypeMulti;
-    args[0] = (XLOPER12 *)(uintptr_t)arg;
+    args[0] = arg;
     args[1] = &target;
     if (excel_call(xlCoerce, 2, args, &coerced) == xlretSuccess && is_type(&coerced, xltypeMulti)) {
         status = copy_cells(coerced.val.array.lparray, cell_total(&coerced), out, capacity, count);
@@ -145,7 +150,7 @@ static int read_coerced(const XLOPER12 *arg, double *out, size_t capacity, size_
 }
 
 /* Reads numbers row by row from a range argument. Returns 0 for success. */
-static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_t *count)
+static int read_numbers(XLOPER12 *arg, double *out, size_t capacity, size_t *count)
 {
     *count = 0U;
     if (arg == NULL) {
@@ -218,7 +223,7 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
         return result_multi(g_values, (uint32_t)length, 2U);                                  \
     }
 
-#define XLL_ARGS_POLAR const XLOPER12 *value, const XLOPER12 *variance
+#define XLL_ARGS_POLAR XLOPER12 *value, XLOPER12 *variance
 #define XLL_BODY_POLAR(name)                                                               \
     XLL_API XLOPER12 *xll_##name(XLL_ARGS_POLAR);                                       \
     XLL_API XLOPER12 *xll_##name(XLL_ARGS_POLAR)          \
@@ -320,11 +325,12 @@ XLL_API int xlAutoOpen(void);
 XLL_API int xlAutoOpen(void)
 {
     XLOPER12 dll;
-    FARPROC found = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    if (found == NULL) {
+    xll_proc_union found;
+    found.proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    if (found.proc == NULL) {
         return 0;
     }
-    memcpy(&g_excel12v, &found, sizeof found);
+    g_excel12v = (xll_excel12v_fn)found.generic;
     memset(&dll, 0, sizeof dll);
     if (excel_call(xlGetName, 0, NULL, &dll) != xlretSuccess) {
         return 0;
