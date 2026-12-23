@@ -49,11 +49,11 @@ class WheelContract(unittest.TestCase):
     def test_loader_looks_in_lib_first(self) -> None:
         """The loader tries _lib/ before the old place."""
         source = (PYTHON / "pyrmathsht" / "_ffi.py").read_text()
-        self.assertLess(source.index('"_lib"'), source.index("here / name)"))
+        assert source.index('"_lib"') < source.index("here / name)")
 
     def test_no_library_is_tracked(self) -> None:
         """No built library is a tracked file."""
-        listing = subprocess.run(  # noqa: S603
+        listing = subprocess.run(
             ["git", "ls-files", "python"],  # noqa: S607
             cwd=ROOT,
             capture_output=True,
@@ -62,7 +62,7 @@ class WheelContract(unittest.TestCase):
         )
         if listing.returncode != 0:
             self.skipTest("git is not available")
-        self.assertEqual([n for n in listing.stdout.split() if n.endswith(SUFFIXES)], [])
+        assert [n for n in listing.stdout.split() if n.endswith(SUFFIXES)] == []
 
     def test_wheel_has_one_library_and_works_alone(self) -> None:
         """The wheel holds one library and it works from an empty folder."""
@@ -82,16 +82,16 @@ class WheelContract(unittest.TestCase):
             dist = work / "dist"
             dist.mkdir()
             build = run(BUILD, str(copy), str(dist))
-            self.assertEqual(build.returncode, 0, build.stderr)
+            assert build.returncode == 0, build.stderr
             with zipfile.ZipFile(dist / build.stdout.strip()) as archive:
                 libraries = [n for n in archive.namelist() if n.endswith(SUFFIXES)]
-                self.assertEqual(libraries, ["pyrmathsht/_lib/" + NAME])
+                assert libraries == ["pyrmathsht/_lib/" + NAME]
                 empty = work / "empty"
                 empty.mkdir()
                 archive.extractall(empty)
             result = run(CALL, str(empty), cwd=empty)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertAlmostEqual(float(result.stdout), 0.28209479177387814, places=12)
+            assert result.returncode == 0, result.stderr
+            assert abs(float(result.stdout) - 0.28209479177387814) < 1e-12
 
 
 if __name__ == "__main__":

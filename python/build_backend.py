@@ -48,11 +48,8 @@ def build_wheel(
             msg = "pyproject.toml has no version"
             raise ValueError(msg)
         release = version[1]
-    if prebuilt.is_file():
-        data = prebuilt.read_bytes()
-    else:
-        data = _compile(library)
-    return _write_wheel(wheel_directory, release, library, data)
+    content = prebuilt.read_bytes() if prebuilt.is_file() else _compile(library)
+    return _write_wheel(wheel_directory, release, library, content)
 
 
 def _compile(library: str) -> bytes:
@@ -82,7 +79,7 @@ def _compile(library: str) -> bytes:
     return (target / "release" / library).read_bytes()
 
 
-def _write_wheel(wheel_directory: str, release: str, library: str, data: bytes) -> str:
+def _write_wheel(wheel_directory: str, release: str, library: str, content: bytes) -> str:
     """Write the wheel with exactly one C library in pyrmathsht/_lib/."""
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     tag = "py3-none-" + platform
@@ -93,7 +90,7 @@ def _write_wheel(wheel_directory: str, release: str, library: str, data: bytes) 
         for path in (HERE / "pyrmathsht").iterdir()
         if path.suffix == ".py" or path.name == "py.typed"
     }
-    files["pyrmathsht/_lib/" + library] = data
+    files["pyrmathsht/_lib/" + library] = content
     for license_file in ("LICENSE-MIT", "LICENSE-APACHE"):
         files[dist + "/licenses/" + license_file] = (HERE / license_file).read_bytes()
     metadata = (
