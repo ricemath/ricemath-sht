@@ -192,7 +192,7 @@ fn uncertainty_checks<T: Float>() {
         assert_eq!(x.re.to_f64().to_bits(), y.re.to_f64().to_bits());
         assert_eq!(x.im.to_f64().to_bits(), y.im.to_f64().to_bits());
     }
-    let mut direct = vec![ComplexVariance::ZERO; input.len()];
+    let mut direct = vec![ComplexVariance::<T>::ZERO; input.len()];
     for (j, s) in sigma.iter().enumerate() {
         if j % 2 == 1 && j / 2 <= top {
             continue;

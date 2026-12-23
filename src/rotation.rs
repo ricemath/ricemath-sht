@@ -132,11 +132,13 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
         let next = (-2.0 * diagonal(a, num(b) - num(l), s, c) / s * at(row, b)
             - libm::sqrt(num(b) * num(n - b)) * prev)
             / libm::sqrt(num(b + 1) * num(n - 1 - b));
-        put(row, b + 1, next);
         if next.abs() > 1e10 {
             for x in row.iter_mut().take(b + 2).skip(active_start) {
-                *x = T::from_f64(x.to_f64() * 1e-10);
+                *x = T::from_f64(x.to_f64() / next.abs());
             }
+            put(row, b + 1, next / next.abs());
+        } else {
+            put(row, b + 1, next);
         }
         while active_start < b && at(row, active_start).abs() < 1e-30 {
             put(row, active_start, 0.0);
@@ -151,11 +153,13 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
         let prev = (-2.0 * diagonal(a, num(b) - num(l), s, c) / s * at(row, b)
             - libm::sqrt(num(b + 1) * num(n - 1 - b)) * next)
             / libm::sqrt(num(b) * num(n - b));
-        put(row, b - 1, prev);
         if prev.abs() > 1e10 {
             for x in row.iter_mut().take(active_end).skip(b - 1) {
-                *x = T::from_f64(x.to_f64() * 1e-10);
+                *x = T::from_f64(x.to_f64() / prev.abs());
             }
+            put(row, b - 1, prev / prev.abs());
+        } else {
+            put(row, b - 1, prev);
         }
         while active_end > b + 1 && at(row, active_end - 1).abs() < 1e-30 {
             active_end -= 1;
