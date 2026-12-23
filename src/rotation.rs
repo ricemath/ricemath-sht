@@ -191,13 +191,19 @@ fn kernels<T: Float>(
     gamma: T,
 ) -> (Complex<f64>, Complex<f64>) {
     let n = 2 * l + 1;
-    let p = phase(num(m) * alpha.to_f64() + num(k) * gamma.to_f64());
+    let p = phase(
+        num(m) * (alpha.to_f64() % core::f64::consts::TAU)
+            + num(k) * (gamma.to_f64() % core::f64::consts::TAU),
+    );
     let positive = at(d, (l + m) * n + l + k);
     let mut re = Complex::new(p.re * positive, p.im * positive);
     if k == 0 {
         return (re, Complex::ZERO);
     }
-    let q = phase(num(m) * alpha.to_f64() - num(k) * gamma.to_f64());
+    let q = phase(
+        num(m) * (alpha.to_f64() % core::f64::consts::TAU)
+            - num(k) * (gamma.to_f64() % core::f64::consts::TAU),
+    );
     let negative = at(d, (l + m) * n + l - k) * if k % 2 == 0 { 1.0 } else { -1.0 };
     let neg = Complex::new(q.re * negative, q.im * negative);
     let diff = re - neg;

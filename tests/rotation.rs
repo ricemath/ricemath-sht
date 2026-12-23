@@ -175,7 +175,7 @@ fn degree_1024_stability() {
 
 #[cfg(test)]
 fn uncertainty_checks<T: Float>() {
-    use ricemath_sht::{ComplexVariance, power_spectrum_u, rotate_u};
+    use ricemath_sht::{ComplexVariance, rotate_u};
     let top = 3;
     let input = samples::<T>(top);
     let sigma: Vec<_> = (0..2 * input.len())
@@ -216,6 +216,31 @@ fn uncertainty_checks<T: Float>() {
         assert!((x.im.to_f64() - y.im.to_f64()).abs() < limit);
         assert!((x.covariance.to_f64() - y.covariance.to_f64()).abs() < limit);
     }
+    rotate_u(
+        &mut a,
+        &[T::ZERO],
+        top,
+        alpha,
+        beta,
+        gamma,
+        &mut u,
+        &mut work,
+    )
+    .unwrap();
+    assert!(
+        u.iter()
+            .all(|v| v.re == T::ZERO && v.im == T::ZERO && v.covariance == T::ZERO)
+    );
+}
+#[cfg(test)]
+fn power_uncertainty_checks<T: Float>() {
+    use ricemath_sht::power_spectrum_u;
+    let top = 3;
+    let input = samples::<T>(top);
+    let sigma: Vec<_> = (0..2 * input.len())
+        .map(|i| T::from_f64(0.01 * (number(i) + 1.0)))
+        .collect();
+    let limit = 128.0 * T::EPSILON.to_f64();
     let (mut p, mut std, mut bias) = (
         vec![T::ZERO; top + 1],
         vec![T::ZERO; top + 1],
@@ -248,21 +273,6 @@ fn uncertainty_checks<T: Float>() {
         assert!((std.to_f64() - variance.sqrt()).abs() < limit);
         assert!((bias.to_f64() - noise).abs() < limit);
     }
-    rotate_u(
-        &mut a,
-        &[T::ZERO],
-        top,
-        alpha,
-        beta,
-        gamma,
-        &mut u,
-        &mut work,
-    )
-    .unwrap();
-    assert!(
-        u.iter()
-            .all(|v| v.re == T::ZERO && v.im == T::ZERO && v.covariance == T::ZERO)
-    );
     power_spectrum_u(&input, &[T::ZERO], top, &mut p, &mut std, &mut bias).unwrap();
     assert!(std.iter().chain(&bias).all(|x| *x == T::ZERO));
 }
@@ -270,6 +280,8 @@ fn uncertainty_checks<T: Float>() {
 fn uncertainty_direct_sums_bits_and_zeros() {
     uncertainty_checks::<f64>();
     uncertainty_checks::<f32>();
+    power_uncertainty_checks::<f64>();
+    power_uncertainty_checks::<f32>();
 }
 
 #[cfg(test)]
@@ -375,7 +387,7 @@ fn fixed_seed_power_monte_carlo() {
             let delta = q[l] - p[l];
             sum[l] += delta;
             squares[l] += delta * delta;
-            centered[l] += (q[l] + r[l]) * 0.5 - p[l];
+            centered[l] += q[l].midpoint(r[l]) - p[l];
         }
     }
     for l in 0..=top {
