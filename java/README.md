@@ -1,6 +1,6 @@
 # ricemath-sht for Java
 
-Languages: Java (this page), [Python](../python/README.md), [C](../docs/c-api.md).
+Languages: Java (this page), [C# and .NET](../csharp/README.md), [Python](../python/README.md), [C](../docs/c-api.md).
 
 This library does spherical harmonic transforms. It turns a map on a sphere into
 coefficients and back. It also rotates coefficients, computes the power at each degree,

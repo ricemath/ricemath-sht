@@ -45,16 +45,16 @@ static void check_rm_sht_synthesis(void)
 {
     rm_sht_complex coefficients[3] = {{0}};
     double map[6] = {0};
-    double scratch[64] = {0};
-    const rm_sht_synthesis_args args = { .coefficients = { coefficients, 3 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_synthesis_args args = { .coefficients = { coefficients, 3 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .scratch = { scratch, 512 } };
     assert(rm_sht_synthesis(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_analysis(void)
 {
     double map[6] = {0};
     rm_sht_complex coefficients[3] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_analysis_args args = { .map = { map, 6 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_analysis_args args = { .map = { map, 6 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_analysis(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_synthesis_u(void)
@@ -63,8 +63,8 @@ static void check_rm_sht_synthesis_u(void)
     double std_dev[1] = {0};
     double map[6] = {0};
     double uncertainty[6] = {0};
-    double scratch[64] = {0};
-    const rm_sht_synthesis_u_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .uncertainty = { uncertainty, 6 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_synthesis_u_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .uncertainty = { uncertainty, 6 }, .scratch = { scratch, 512 } };
     assert(rm_sht_synthesis_u(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_analysis_u(void)
@@ -73,8 +73,8 @@ static void check_rm_sht_analysis_u(void)
     double std_dev[1] = {0};
     rm_sht_complex coefficients[3] = {{0}};
     rm_sht_complexvariance variance[3] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_analysis_u_args args = { .map = { map, 6 }, .std_dev = { std_dev, 1 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .variance = { variance, 3 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_analysis_u_args args = { .map = { map, 6 }, .std_dev = { std_dev, 1 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .variance = { variance, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_analysis_u(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_wigner_d(void)
@@ -86,8 +86,8 @@ static void check_rm_sht_wigner_d(void)
 static void check_rm_sht_rotate(void)
 {
     rm_sht_complex coefficients[3] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_rotate_args args = { .coefficients = { coefficients, 3 }, .top = 1, .alpha = 0.3, .beta = 0.3, .gamma = 0.3, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_rotate_args args = { .coefficients = { coefficients, 3 }, .top = 1, .alpha = 0.3, .beta = 0.3, .gamma = 0.3, .scratch = { scratch, 512 } };
     assert(rm_sht_rotate(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_rotate_u(void)
@@ -95,8 +95,8 @@ static void check_rm_sht_rotate_u(void)
     rm_sht_complex coefficients[3] = {{0}};
     double std_dev[1] = {0};
     rm_sht_complexvariance uncertainty[3] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_rotate_u_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .alpha = 0.3, .beta = 0.3, .gamma = 0.3, .uncertainty = { uncertainty, 3 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_rotate_u_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .alpha = 0.3, .beta = 0.3, .gamma = 0.3, .uncertainty = { uncertainty, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_rotate_u(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_power_spectrum(void)
@@ -156,16 +156,16 @@ static void check_rm_sht_spin_synthesis(void)
 {
     rm_sht_complex coefficients[4] = {{0}};
     rm_sht_complex map[12] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_spin_synthesis_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .top = 1, .n_side = 1, .map = { map, 12 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_spin_synthesis_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .top = 1, .n_side = 1, .map = { map, 12 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_synthesis(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis(void)
 {
     rm_sht_complex map[12] = {{0}};
     rm_sht_complex coefficients[4] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_spin_analysis_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_spin_analysis_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis_refined(void)
@@ -174,8 +174,8 @@ static void check_rm_sht_spin_analysis_refined(void)
     rm_sht_complex coefficients[4] = {{0}};
     rm_sht_complex residual[12] = {{0}};
     rm_sht_complex delta[4] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_spin_analysis_refined_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .iterations = 2, .coefficients = { coefficients, 4 }, .residual = { residual, 12 }, .delta = { delta, 4 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_spin_analysis_refined_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .iterations = 2, .coefficients = { coefficients, 4 }, .residual = { residual, 12 }, .delta = { delta, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis_refined(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_synthesis_u(void)
@@ -184,8 +184,8 @@ static void check_rm_sht_spin_synthesis_u(void)
     double std_dev[1] = {0};
     rm_sht_complex map[12] = {{0}};
     rm_sht_complexvariance variance[12] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_spin_synthesis_u_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .std_dev = { std_dev, 1 }, .top = 1, .n_side = 1, .map = { map, 12 }, .variance = { variance, 12 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_spin_synthesis_u_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .std_dev = { std_dev, 1 }, .top = 1, .n_side = 1, .map = { map, 12 }, .variance = { variance, 12 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_synthesis_u(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis_u(void)
@@ -194,8 +194,8 @@ static void check_rm_sht_spin_analysis_u(void)
     double std_dev[1] = {0};
     rm_sht_complex coefficients[4] = {{0}};
     rm_sht_complexvariance variance[4] = {{0}};
-    double scratch[64] = {0};
-    const rm_sht_spin_analysis_u_args args = { .spin = 0, .map = { map, 12 }, .std_dev = { std_dev, 1 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .variance = { variance, 4 }, .scratch = { scratch, 64 } };
+    double scratch[512] = {0};
+    const rm_sht_spin_analysis_u_args args = { .spin = 0, .map = { map, 12 }, .std_dev = { std_dev, 1 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .variance = { variance, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis_u(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_polar(void)
@@ -253,16 +253,16 @@ static void check_rm_sht_synthesis_f32(void)
 {
     rm_sht_complex_f32 coefficients[3] = {{0}};
     float map[6] = {0};
-    float scratch[64] = {0};
-    const rm_sht_synthesis_f32_args args = { .coefficients = { coefficients, 3 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_synthesis_f32_args args = { .coefficients = { coefficients, 3 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .scratch = { scratch, 512 } };
     assert(rm_sht_synthesis_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_analysis_f32(void)
 {
     float map[6] = {0};
     rm_sht_complex_f32 coefficients[3] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_analysis_f32_args args = { .map = { map, 6 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_analysis_f32_args args = { .map = { map, 6 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_analysis_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_synthesis_u_f32(void)
@@ -271,8 +271,8 @@ static void check_rm_sht_synthesis_u_f32(void)
     float std_dev[1] = {0};
     float map[6] = {0};
     float uncertainty[6] = {0};
-    float scratch[64] = {0};
-    const rm_sht_synthesis_u_f32_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .uncertainty = { uncertainty, 6 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_synthesis_u_f32_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .grid = { 0, 2, 3 }, .map = { map, 6 }, .uncertainty = { uncertainty, 6 }, .scratch = { scratch, 512 } };
     assert(rm_sht_synthesis_u_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_analysis_u_f32(void)
@@ -281,8 +281,8 @@ static void check_rm_sht_analysis_u_f32(void)
     float std_dev[1] = {0};
     rm_sht_complex_f32 coefficients[3] = {{0}};
     rm_sht_complexvariance_f32 variance[3] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_analysis_u_f32_args args = { .map = { map, 6 }, .std_dev = { std_dev, 1 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .variance = { variance, 3 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_analysis_u_f32_args args = { .map = { map, 6 }, .std_dev = { std_dev, 1 }, .grid = { 0, 2, 3 }, .top = 1, .coefficients = { coefficients, 3 }, .variance = { variance, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_analysis_u_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_wigner_d_f32(void)
@@ -294,8 +294,8 @@ static void check_rm_sht_wigner_d_f32(void)
 static void check_rm_sht_rotate_f32(void)
 {
     rm_sht_complex_f32 coefficients[3] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_rotate_f32_args args = { .coefficients = { coefficients, 3 }, .top = 1, .alpha = 0.3F, .beta = 0.3F, .gamma = 0.3F, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_rotate_f32_args args = { .coefficients = { coefficients, 3 }, .top = 1, .alpha = 0.3F, .beta = 0.3F, .gamma = 0.3F, .scratch = { scratch, 512 } };
     assert(rm_sht_rotate_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_rotate_u_f32(void)
@@ -303,8 +303,8 @@ static void check_rm_sht_rotate_u_f32(void)
     rm_sht_complex_f32 coefficients[3] = {{0}};
     float std_dev[1] = {0};
     rm_sht_complexvariance_f32 uncertainty[3] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_rotate_u_f32_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .alpha = 0.3F, .beta = 0.3F, .gamma = 0.3F, .uncertainty = { uncertainty, 3 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_rotate_u_f32_args args = { .coefficients = { coefficients, 3 }, .std_dev = { std_dev, 1 }, .top = 1, .alpha = 0.3F, .beta = 0.3F, .gamma = 0.3F, .uncertainty = { uncertainty, 3 }, .scratch = { scratch, 512 } };
     assert(rm_sht_rotate_u_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_power_spectrum_f32(void)
@@ -364,16 +364,16 @@ static void check_rm_sht_spin_synthesis_f32(void)
 {
     rm_sht_complex_f32 coefficients[4] = {{0}};
     rm_sht_complex_f32 map[12] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_spin_synthesis_f32_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .top = 1, .n_side = 1, .map = { map, 12 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_spin_synthesis_f32_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .top = 1, .n_side = 1, .map = { map, 12 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_synthesis_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis_f32(void)
 {
     rm_sht_complex_f32 map[12] = {{0}};
     rm_sht_complex_f32 coefficients[4] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_spin_analysis_f32_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_spin_analysis_f32_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis_refined_f32(void)
@@ -382,8 +382,8 @@ static void check_rm_sht_spin_analysis_refined_f32(void)
     rm_sht_complex_f32 coefficients[4] = {{0}};
     rm_sht_complex_f32 residual[12] = {{0}};
     rm_sht_complex_f32 delta[4] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_spin_analysis_refined_f32_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .iterations = 2, .coefficients = { coefficients, 4 }, .residual = { residual, 12 }, .delta = { delta, 4 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_spin_analysis_refined_f32_args args = { .spin = 0, .map = { map, 12 }, .n_side = 1, .top = 1, .iterations = 2, .coefficients = { coefficients, 4 }, .residual = { residual, 12 }, .delta = { delta, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis_refined_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_synthesis_u_f32(void)
@@ -392,8 +392,8 @@ static void check_rm_sht_spin_synthesis_u_f32(void)
     float std_dev[1] = {0};
     rm_sht_complex_f32 map[12] = {{0}};
     rm_sht_complexvariance_f32 variance[12] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_spin_synthesis_u_f32_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .std_dev = { std_dev, 1 }, .top = 1, .n_side = 1, .map = { map, 12 }, .variance = { variance, 12 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_spin_synthesis_u_f32_args args = { .spin = 0, .coefficients = { coefficients, 4 }, .std_dev = { std_dev, 1 }, .top = 1, .n_side = 1, .map = { map, 12 }, .variance = { variance, 12 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_synthesis_u_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_spin_analysis_u_f32(void)
@@ -402,8 +402,8 @@ static void check_rm_sht_spin_analysis_u_f32(void)
     float std_dev[1] = {0};
     rm_sht_complex_f32 coefficients[4] = {{0}};
     rm_sht_complexvariance_f32 variance[4] = {{0}};
-    float scratch[64] = {0};
-    const rm_sht_spin_analysis_u_f32_args args = { .spin = 0, .map = { map, 12 }, .std_dev = { std_dev, 1 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .variance = { variance, 4 }, .scratch = { scratch, 64 } };
+    float scratch[512] = {0};
+    const rm_sht_spin_analysis_u_f32_args args = { .spin = 0, .map = { map, 12 }, .std_dev = { std_dev, 1 }, .n_side = 1, .top = 1, .coefficients = { coefficients, 4 }, .variance = { variance, 4 }, .scratch = { scratch, 512 } };
     assert(rm_sht_spin_analysis_u_f32(args, NULL) == RM_SHT_OK);
 }
 static void check_rm_sht_polar_f32(void)
