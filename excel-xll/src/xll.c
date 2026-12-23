@@ -107,7 +107,6 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
 {
     XLOPER12 coerced;
     XLOPER12 target;
-    XLOPER12 *args[2];
     const XLOPER12 *cells = NULL;
     size_t total = 0U;
     int status = 1;
@@ -130,6 +129,7 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
         cells = arg->val.array.lparray;
         total = (size_t)arg->val.array.rows * (size_t)arg->val.array.columns;
     } else {
+        XLOPER12 *args[2];
         memset(&target, 0, sizeof target);
         target.xltype = xltypeInt;
         target.val.w = xltypeMulti;
@@ -342,8 +342,8 @@ XLL_API int xlAutoFree12(XLOPER12 *oper)
 
 XLL_API XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action)
 {
-    static _Thread_local XCHAR name[16];
-    static const char text[] = "ricemath sht";
+    static _Thread_local XCHAR name[XLL_MAX_TEXT + 2U];
+    const char *text = "ricemath sht";
     if (!(is_type(action, xltypeNum) && action->val.num == 1.0) &&
         !(is_type(action, xltypeInt) && action->val.w == 1)) {
         return result_error(xlerrValue);

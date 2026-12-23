@@ -138,18 +138,18 @@ static int is_multi(const XLOPER12 *r, int32_t rows, int32_t columns, const doub
 
 static void test_registration(void)
 {
-#define EXPECT(name, id, shape, types, argnames, help)                              \
+#define EXPECT(name_, id_, shape_, types_, argnames_, help_)                            \
     {                                                                               \
         int found = 0;                                                              \
         for (size_t i = 0U; i < g_registered_count; i++) {                          \
-            if (strcmp(g_registered[i].name, "SHT." id) == 0) {                     \
+            if (strcmp(g_registered[i].name, "SHT." id_) == 0) {                     \
                 found++;                                                            \
-                check(strcmp(g_registered[i].types, types) == 0, "type text " id);  \
-                check(strcmp(g_registered[i].procedure, "xll_" #name) == 0,         \
-                      "procedure " id);                                             \
+                check(strcmp(g_registered[i].types, types_) == 0, "type text " id_);  \
+                check(strcmp(g_registered[i].procedure, "xll_" #name_) == 0,         \
+                      "procedure " id_);                                             \
             }                                                                       \
         }                                                                           \
-        check(found == 1, "registered once: " id);                                  \
+        check(found == 1, "registered once: " id_);                                  \
         expected++;                                                                 \
     }
     size_t expected = 0U;

@@ -53,7 +53,7 @@ enum {
  * the bit xlSpecial is set. Without it Excel reads another function. */
 enum {
     xlSpecial = 0x4000,
-    xlFree = 0 | xlSpecial,
+    xlFree = xlSpecial, /* function number 0 */
     xlCoerce = 2 | xlSpecial,
     xlGetName = 9 | xlSpecial,
     xlfRegister = 149

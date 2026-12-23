@@ -249,7 +249,7 @@ step "XLL: clang-tidy and cppcheck"
 xll_need clang-tidy
 xll_need cppcheck
 MINGW_INC=$(echo | "$XLL_CC" -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ \(\/.*mingw32.*\)$/-isystem \1/p' | tr '\n' ' ')
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet --target=x86_64-w64-mingw32 excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 -Icapi/include -Iexcel-xll/src $MINGW_INC
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src $MINGW_INC
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 
 step "XLL: UDF harness under wine"
