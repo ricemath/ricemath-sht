@@ -458,6 +458,65 @@ static void test_transforms(HMODULE xll)
       check(synth != NULL && rows_equal(synth(make_box(&box, k_coef, 12U), 2.0, make_box(&box2, k_grid, 3U), 15.0, (double)scratch_len), 15U, 1U, map), "synthesis bits"); }
 }
 
+typedef XLOPER12 *(*fn_synth_u)(XLOPER12 *, XLOPER12 *, double, XLOPER12 *, double, double, double);
+typedef XLOPER12 *(*fn_analysis)(XLOPER12 *, XLOPER12 *, double, double, double);
+typedef XLOPER12 *(*fn_analysis_u)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double, double);
+
+/* analysis, synthesis_u and analysis_u: one valid input each, the UDF gives the C bits. */
+static void test_uncertainty(HMODULE xll)
+{
+    rm_sht_detail detail;
+    rm_sht_complex c[6];
+    rm_sht_complex back[6];
+    rm_sht_complexvariance var[6];
+    double map[15];
+    double sigma[15];
+    double unc[15];
+    double flat[64];
+    double scratch[256];
+    range_box box_c;
+    range_box box_s;
+    range_box box_g;
+    range_box box_m;
+    rm_sht_grid g = {0, 3U, 5U};
+    fn_analysis analysis = (fn_analysis)find(xll, "xll_analysis");
+    fn_synth_u synth_u = (fn_synth_u)find(xll, "xll_synthesis_u");
+    fn_analysis_u analysis_u = (fn_analysis_u)find(xll, "xll_analysis_u");
+    memset(&detail, 0, sizeof detail);
+    for (size_t i = 0U; i < 6U; i++) {
+        c[i].re = k_coef[2U * i];
+        c[i].im = k_coef[(2U * i) + 1U];
+    }
+    for (size_t i = 0U; i < 15U; i++) {
+        sigma[i] = 0.05;
+    }
+    { rm_sht_synthesis_u_args a = {{c, 6U}, {k_std, 12U}, 2U, g, {map, 15U}, {unc, 15U}, {scratch, 256U}};
+      check(rm_sht_synthesis_u(a, &detail) == RM_SHT_OK, "C synthesis_u");
+      for (size_t i = 0U; i < 15U; i++) {
+          flat[2U * i] = map[i];
+          flat[(2U * i) + 1U] = unc[i];
+      }
+      check(synth_u != NULL &&
+                rows_equal(synth_u(make_box(&box_c, k_coef, 12U), make_box(&box_s, k_std, 12U), 2.0,
+                                   make_box(&box_g, k_grid, 3U), 15.0, 15.0, 256.0), 15U, 2U, flat),
+            "synthesis_u bits"); }
+    { rm_sht_analysis_args a = {{map, 15U}, g, 2U, {back, 6U}, {scratch, 256U}};
+      check(rm_sht_analysis(a, &detail) == RM_SHT_OK, "C analysis");
+      flat_complex(flat, back, 6U);
+      check(analysis != NULL &&
+                rows_equal(analysis(make_box(&box_m, map, 15U), make_box(&box_g, k_grid, 3U), 2.0, 6.0, 256.0),
+                           6U, 2U, flat),
+            "analysis bits"); }
+    { rm_sht_analysis_u_args a = {{map, 15U}, {sigma, 15U}, g, 2U, {back, 6U}, {var, 6U}, {scratch, 256U}};
+      check(rm_sht_analysis_u(a, &detail) == RM_SHT_OK, "C analysis_u");
+      flat_five(flat, back, var, 6U);
+      check(analysis_u != NULL &&
+                rows_equal(analysis_u(make_box(&box_m, map, 15U), make_box(&box_s, sigma, 15U),
+                                      make_box(&box_g, k_grid, 3U), 2.0, 6.0, 6.0, 256.0),
+                           6U, 5U, flat),
+            "analysis_u bits"); }
+}
+
 static void test_results_file(const char *path)
 {
     char line[512];
@@ -498,6 +557,7 @@ int main(int argc, char **argv)
         test_sizes(xll);
         test_simple(xll);
         test_transforms(xll);
+        test_uncertainty(xll);
         test_replay(xll, argv[2]);
     }
     test_results_file(argv[2]);
