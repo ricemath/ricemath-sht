@@ -255,7 +255,7 @@ func TestSpinInputErrorsNameTheArgument(t *testing.T) {
 	n, top := 1, 1
 	a := make([]Complex[float64], 4)
 	for i := range a {
-		a[i] = NewComplex(1, 0)
+		a[i] = NewComplex(1.0, 0)
 	}
 	mapValue := make([]Complex[float64], 12)
 	work := make([]float64, SpinScratchLen(top))
@@ -341,7 +341,7 @@ func TestSpinSynthesisUMatchesDirectSumAndBits(t *testing.T) {
 			}
 		}
 		for p, px := range spinPixels(t, n) {
-			checkSynthesisVariance(t, spin, top, a, sd, px, variance[p])
+			checkSynthesisVariance(t, spin, top, sd, px, variance[p])
 		}
 		zero := make([]ComplexVariance[float64], 48)
 		if err := SpinSynthesisU(spin, a, []float64{0}, top, n, mapValue, zero, work); err != nil {
@@ -355,7 +355,7 @@ func TestSpinSynthesisUMatchesDirectSumAndBits(t *testing.T) {
 	}
 }
 
-func checkSynthesisVariance(t *testing.T, spin int32, top int, a, sd []float64, px pixel, v ComplexVariance[float64]) {
+func checkSynthesisVariance(t *testing.T, spin int32, top int, sd []float64, px pixel, v ComplexVariance[float64]) {
 	t.Helper()
 	var s0, s1, s2 float64
 	for l := absInt32(spin); l <= top; l++ {
@@ -375,7 +375,6 @@ func checkSynthesisVariance(t *testing.T, spin int32, top int, a, sd []float64, 
 	if math.Abs(v.Re-s0) > 1e-11 || math.Abs(v.Im-s1) > 1e-11 || math.Abs(v.Covariance-s2) > 1e-11 {
 		t.Fatalf("spin %d: %v vs %g %g %g", spin, v, s0, s1, s2)
 	}
-	_ = a
 }
 
 func TestSpinAnalysisUMatchesDirectSumAndBits(t *testing.T) {
@@ -542,7 +541,7 @@ func TestSpinAnalysisRefinedChecksBufferLengths(t *testing.T) {
 	}
 	// The constant map of the Rust example.
 	for i := range mapValue {
-		mapValue[i] = NewComplex(1, 0)
+		mapValue[i] = NewComplex(1.0, 0)
 	}
 	bufs.Delta = make([]Complex[float64], 4)
 	if err := SpinAnalysisRefined(0, mapValue, 1, 1, 2, a, bufs); err != nil {
