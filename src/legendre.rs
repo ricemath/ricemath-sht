@@ -101,12 +101,23 @@ fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
     }
 }
 
+/// Gives the latitude part of the wave patterns on a sphere for one order and many degrees at
+/// once. Use it to build a transform of your own or to check a pattern.
+///
 /// Write the orthonormal associated Legendre functions of order `m` for the degrees
 /// `m, m + 1, ...` at `cosine`: `out[i]` is the function of degree `m + i`.
 ///
 /// The function is `(-1)^m sqrt((2 l + 1) / (4 pi) (l - m)! / (l + m)!) P_l^m(cosine)`, with the
 /// Condon-Shortley sign in the factor `(-1)^m`. The recurrence runs in `f64` with a separate
 /// exponent, so it is stable to degree 4096 and beyond; a value below the range of `f64` gives 0.
+///
+/// # How it fits
+///
+/// [`synthesis`](crate::synthesis) and [`analysis`](crate::analysis) read one such column for
+/// each ring. [`legendre_value`](crate::legendre_value) gives one item without a buffer. The
+/// functions are [associated Legendre
+/// polynomials](https://en.wikipedia.org/wiki/Associated_Legendre_polynomials) with a unit
+/// norm.
 ///
 /// # Errors
 ///
@@ -142,10 +153,19 @@ pub fn legendre_column<T: Float>(m: usize, cosine: T, out: &mut [T]) -> Result<(
     Ok(())
 }
 
+/// Gives one value of the latitude part of a wave pattern on a sphere, for one order and one
+/// degree. Use it when you need one degree and not a whole column.
+///
 /// The orthonormal associated Legendre function of order `m` and degree `degree` at `x`.
 ///
 /// It is the last item of `legendre_column(m, x, out)` with `out.len() == degree - m + 1`, and it
 /// needs no buffer.
+///
+/// # How it fits
+///
+/// [`synthesis_at`](crate::synthesis_at) calls it for each coefficient. For many degrees of one
+/// order, [`legendre_column`](crate::legendre_column) is cheaper. See [associated Legendre
+/// polynomials](https://en.wikipedia.org/wiki/Associated_Legendre_polynomials).
 ///
 /// # Errors
 ///

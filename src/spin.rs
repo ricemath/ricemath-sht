@@ -150,10 +150,19 @@ fn first_degree(spin: i32, m: i32) -> usize {
     usize::try_from(m.abs().max(spin.abs())).unwrap_or(0)
 }
 
+/// Gives the spin-weighted wave patterns of one order for many degrees at once. Use it to build
+/// a transform of your own for fields that have spin.
+///
 /// The spin-weighted function of order `m` for the degrees from `max(|m|, |spin|)`, without the
 /// factor `e^(i m phi)`. `out[i]` is the value for degree `max(|m|, |spin|) + i`; the number of
 /// degrees is `out.len()`. The three-term recurrence in degree is scaled, so large orders do
 /// not underflow. Angles are in radians, `spin` is from -2 to 2 and the degree limit is 4096.
+///
+/// # How it fits
+///
+/// [`spin_value`](crate::spin_value) gives one item. [`spin_synthesis`](crate::spin_synthesis)
+/// and [`spin_analysis`](crate::spin_analysis) use these columns. See [spin-weighted spherical
+/// harmonics](https://en.wikipedia.org/wiki/Spin-weighted_spherical_harmonics).
 ///
 /// # Errors
 /// `InvalidInput` names `spin`, `m` or `theta`. `Length` names `out` when it is empty, and
@@ -178,9 +187,19 @@ pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Resu
     Ok(())
 }
 
+/// Gives one value of the spin-weighted wave pattern of one degree and one order. Use it to
+/// check a single pattern of a field that has spin.
+///
 /// The value of the spin-weighted function of order `m` and degree `degree` at `theta`, without
 /// the factor `e^(i m phi)`. It needs no buffer. It is the last item of [`spin_column`] for the
 /// same arguments.
+///
+/// # How it fits
+///
+/// [`spin_column`](crate::spin_column) gives many degrees at once.
+/// [`spin_synthesis`](crate::spin_synthesis) and [`spin_analysis`](crate::spin_analysis) use
+/// these patterns. See [spin-weighted spherical
+/// harmonics](https://en.wikipedia.org/wiki/Spin-weighted_spherical_harmonics).
 ///
 /// # Errors
 /// `InvalidInput` names `spin`, `m`, `theta`, or `degree` when it is below `max(|m|, |spin|)`
@@ -221,10 +240,19 @@ fn ring(n: usize, i: usize) -> (f64, usize, f64) {
     (z, count, core::f64::consts::TAU * shift / num(count))
 }
 
+/// Lists the rings of the equal-area pixel grid: for each ring the cosine of the colatitude,
+/// the number of pixels and the first longitude. Use it to place the pixels.
+///
 /// The rings of the equal-area grid with `12 n_side^2` pixels (Gorski et al. 2005).
 /// There are `4 n_side - 1` rings from the north. For each ring `out` holds three values: the
 /// cosine of the colatitude of its pixel centres, the number of pixels, and the first longitude
 /// in radians. All pixels have the same area.
+///
+/// # How it fits
+///
+/// [`equal_area_pixels`](crate::equal_area_pixels) gives the total number of pixels. The map of
+/// [`spin_synthesis`](crate::spin_synthesis) holds the pixels ring by ring in this order. The
+/// layout is that of [HEALPix](https://en.wikipedia.org/wiki/HEALPix).
 ///
 /// # Errors
 /// `InvalidInput` names `n_side` when it is 0 or above 4096. `Length` names `out` when its length
@@ -259,13 +287,30 @@ fn check_side(n_side: usize) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells how many work slots the spin transforms need for a top degree. Call it before you make
+/// the scratch buffer.
+///
 /// The scratch length that the transforms need for degree `top`: `5 * top + 3`.
+///
+/// # How it fits
+///
+/// It is the spin counterpart of [`Grid::scratch_len`](crate::Grid::scratch_len). Use it with
+/// [`spin_synthesis`](crate::spin_synthesis) and [`spin_analysis`](crate::spin_analysis).
 #[must_use]
 pub const fn spin_scratch_len(top: usize) -> usize {
     5 * top + 3
 }
 
+/// Gives the number of pixels of the equal-area grid. Use it to make a map buffer of the right
+/// size.
+///
 /// The number of pixels of the grid: `12 n_side^2`.
+///
+/// # How it fits
+///
+/// The map that [`spin_synthesis`](crate::spin_synthesis) writes and
+/// [`spin_analysis`](crate::spin_analysis) reads has this length.
+/// [`equal_area_rings`](crate::equal_area_rings) gives the layout.
 ///
 /// # Errors
 /// `InvalidInput` names `n_side` when it is 0 or above 4096.
@@ -281,9 +326,17 @@ pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
     Ok(12 * n_side * n_side)
 }
 
+/// Tells where the coefficient of one degree and one order sits in the coefficient array of a
+/// spin field. Use it to read or write one coefficient.
+///
 /// The index of degree `l` and order `m` (from `-l` to `l`) in the coefficients of a complex field
 /// of top degree `top`: the orders go from `-top` to `top` and the degrees rise inside an order.
 /// The length of the coefficients is `(top + 1)^2`.
+///
+/// # How it fits
+///
+/// [`spin_synthesis`](crate::spin_synthesis) and [`spin_analysis`](crate::spin_analysis) use
+/// this layout. The layout for real maps is [`coefficient_index`](crate::coefficient_index).
 ///
 /// # Errors
 /// `InvalidInput` names `top`, `l` or `m`.
@@ -394,9 +447,19 @@ fn dev<T: Float>(std_dev: &[T], i: usize) -> (f64, f64) {
     (a * a, b * b)
 }
 
+/// Builds a map of a field that has spin on the equal-area grid from its coefficients. Use it
+/// to see the field that the coefficients describe.
+///
 /// Synthesize a spin-`spin` map on the equal-area grid from the coefficients.
 /// Each pixel is `sum over l, m of a_lm * sY_lm`. The cost is O(pixels * top).
 /// `scratch` has at least [`spin_scratch_len`]`(top)` items.
+///
+/// # How it fits
+///
+/// This is the inverse of [`spin_analysis`](crate::spin_analysis).
+/// [`spin_synthesis_u`](crate::spin_synthesis_u) adds uncertainty.
+/// [`equal_area_pixels`](crate::equal_area_pixels) gives the map length. See [spin-weighted
+/// spherical harmonics](https://en.wikipedia.org/wiki/Spin-weighted_spherical_harmonics).
 ///
 /// # Errors
 /// `InvalidInput` names `spin`, `n_side`, `top` or `coefficients` (not finite); `Length` names
@@ -463,11 +526,21 @@ pub fn spin_synthesis<T: Float>(
     Ok(())
 }
 
+/// Finds the coefficients of a field that has spin, measured on the equal-area grid. Use it to
+/// learn which patterns the field holds.
+///
 /// Analyze a spin-`spin` map on the equal-area grid: `a_lm = w * sum over pixels of f * conj(sY_lm)`
 /// with the equal weight `w = 4 pi / (12 n_side^2)`.
 /// The weights are equal, so the sum is not an exact quadrature: the result of a band-limited
 /// map has an error. Measured with `n_side = 8`, top degree 15 and random coefficients, the largest error of a coefficient, relative to the largest coefficient, is 0.033 for spin 0 and 0.031 for spin 2. With three repeats, [`spin_analysis_refined`] gives 7e-5 and 5e-5. The function repeats the
 /// analysis on the rest and makes it smaller. The cost is O(pixels * top).
+///
+/// # How it fits
+///
+/// This is the inverse of [`spin_synthesis`](crate::spin_synthesis), with the error that the
+/// text above gives. For a lower error use
+/// [`spin_analysis_refined`](crate::spin_analysis_refined).
+/// [`spin_analysis_u`](crate::spin_analysis_u) adds uncertainty.
 ///
 /// # Errors
 /// The errors of [`spin_synthesis`], with `map` for a value that is not finite.
@@ -538,10 +611,20 @@ pub struct RefineBuffers<'a, T> {
     pub scratch: &'a mut [T],
 }
 
+/// Finds the coefficients like [`spin_analysis`](crate::spin_analysis) and then repeats the
+/// analysis on what is left over, to make the error smaller. Use it when the plain analysis is
+/// not accurate enough.
+///
 /// Analysis that repeats on the rest: `a` starts as [`spin_analysis`] of the map; then `iterations`
 /// times the map minus the synthesis of `a` is analyzed and added to `a`. It makes the error of
 /// the equal-weight analysis smaller for a band-limited map. `residual` has the length of the
 /// map and `delta` has the length of the coefficients.
+///
+/// # How it fits
+///
+/// It calls [`spin_analysis`](crate::spin_analysis) and
+/// [`spin_synthesis`](crate::spin_synthesis). Use it in place of the plain analysis when you
+/// can afford the repeats.
 ///
 /// # Errors
 /// The errors of [`spin_analysis`], and `Length` names `residual` or `delta`.
@@ -598,6 +681,9 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
     }
 }
 
+/// Builds a spin map like [`spin_synthesis`](crate::spin_synthesis) and also gives the
+/// variances of each pixel. Use it when your coefficients have errors.
+///
 /// [`spin_synthesis`] with the exact variances of the pixels.
 /// `std_dev` is one value for all parts, or interleaved real and imaginary values for each
 /// coefficient (`2 * (top+1)^2` items). The errors of the parts are independent. The map is
@@ -605,6 +691,12 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
 /// the squares of the real and the imaginary part of each term. The sums run over the degrees
 /// first, then over the orders with the squared phase. The values have the same bits as
 /// [`spin_synthesis`]. `variance` has the length of the map.
+///
+/// # How it fits
+///
+/// It is the uncertainty form of [`spin_synthesis`](crate::spin_synthesis). For the other
+/// direction see [`spin_analysis_u`](crate::spin_analysis_u). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`spin_synthesis`], `std_dev` for a value that is negative or not finite or a
@@ -680,6 +772,9 @@ pub fn spin_synthesis_u<T: Float>(
     Ok(())
 }
 
+/// Finds spin coefficients like [`spin_analysis`](crate::spin_analysis) and also gives the
+/// variances of each one. Use it when the pixels of your map have errors.
+///
 /// [`spin_analysis`] with the exact variances of the coefficients.
 /// `std_dev` is one value for all parts, or interleaved real and imaginary values for each
 /// pixel (`2 * 12 n_side^2` items). The errors of the parts are independent. The analysis is
@@ -687,6 +782,12 @@ pub fn spin_synthesis_u<T: Float>(
 /// pixels of the squared phase are done once, then they are weighted by the square of the
 /// function at the ring. The coefficients have the same bits as [`spin_analysis`].
 /// `variance` has the length of the coefficients.
+///
+/// # How it fits
+///
+/// It is the uncertainty form of [`spin_analysis`](crate::spin_analysis). For the other
+/// direction see [`spin_synthesis_u`](crate::spin_synthesis_u). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// The errors of [`spin_analysis`], `std_dev` for a value that is negative or not finite or a
