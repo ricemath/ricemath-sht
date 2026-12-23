@@ -11,7 +11,13 @@ fn each_action_has_a_full_commit_id() {
     let mut count = 0;
     for line in text.lines().filter(|l| l.contains("uses:")) {
         let spec = line.split("uses:").nth(1).unwrap().trim();
-        let id = spec.split('@').nth(1).unwrap().split_whitespace().next().unwrap();
+        let id = spec
+            .split('@')
+            .nth(1)
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap();
         assert_eq!(id.len(), 40, "{line}");
         assert!(id.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
         assert!(!spec.starts_with("ricemath/"), "{line}");

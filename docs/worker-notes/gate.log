@@ -1,0 +1,89 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+fixtures: OK
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+    Checking ricemath-sht-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi)
+    Checking ricemath-sht-wasm v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.49s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+
+== C header matches exports
+C header matches exports
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+   Compiling ricemath-sht-capi v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.38s
+
+== C99 smoke and four threads
+
+== documented C example
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi/tests/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi/tests/smoke.c.
+3272 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== Python package lint and offline wheel tests
+All checks passed!
+SKIPPED: mypy is not installed
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_equal_area_boundary (test_limits.LimitTests.test_equal_area_boundary)
+Given n_side 4096 and 4097, when counted, then only 4096 passes. ... ok
+test_legendre_degree_boundary (test_limits.LimitTests.test_legendre_degree_boundary)
+Given degree 16384, when evaluated, then Python returns the Rust value. ... ok
+test_max_degree_matches_rust (test_limits.LimitTests.test_max_degree_matches_rust)
+Given the Rust constant, when read, then Python has the same limit. ... ok
+test_rotation_degree_boundary (test_limits.LimitTests.test_rotation_degree_boundary)
+Given rotation limits, when coefficients are empty, then degree is checked. ... ok
+test_scalar_degree_boundary (test_limits.LimitTests.test_scalar_degree_boundary)
+Given scalar limits, when indexed or sized, then only supported degrees pass. ... ok
+test_spin_allocation_limits (test_limits.LimitTests.test_spin_allocation_limits)
+Given an excessive spin size, when called, then no C buffer is allocated. ... ok
+test_spin_degree_boundary (test_limits.LimitTests.test_spin_degree_boundary)
+Given spin degrees 4096 and 4097, when called, then only 4096 passes. ... ok
+test_documented_examples (test_numeric.NumericTests.test_documented_examples)
+Given each public example, its output is correct. ... ok
+test_exact_linear_variance (test_numeric.NumericTests.test_exact_linear_variance)
+Given independent input deviations, synthesis matches the direct kernel sum. ... ok
+test_fixtures_four_threads (test_numeric.NumericTests.test_fixtures_four_threads)
+Given generated fixtures, four callers reproduce their values. ... ok
+test_limits_and_copy (test_numeric.NumericTests.test_limits_and_copy)
+Given rejected sizes or rotation, no wrap or input mutation occurs. ... ok
+test_nonlinear_uncertainty_monte_carlo (test_numeric.NumericTests.test_nonlinear_uncertainty_monte_carlo)
+Given small Gaussian errors, first derivatives match seeded Monte Carlo. ... ok
+test_uncertainty_bits_and_errors (test_numeric.NumericTests.test_uncertainty_bits_and_errors)
+Given each uncertainty path, values and variances match the Rust C export. ... ok
+test_errors (test_package.PackageTests.test_errors)
+Given rejected inputs, errors retain Rust details. ... ok
+test_package_metadata (test_package.PackageTests.test_package_metadata)
+Given Cargo metadata, Python has its version, licences and no dependencies. ... ok
+test_public_coverage (test_package.PackageTests.test_public_coverage)
+Given Rust functions, each has a documented, typed Python entry. ... ok
+test_loader_looks_in_lib_first (test_wheel_contract.WheelContract.test_loader_looks_in_lib_first)
+The loader tries _lib/ before the old place. ... ok
+test_no_library_is_tracked (test_wheel_contract.WheelContract.test_no_library_is_tracked)
+No built library is a tracked file. ... ok
+test_wheel_has_one_library_and_works_alone (test_wheel_contract.WheelContract.test_wheel_has_one_library_and_works_alone)
+The wheel holds one library and it works from an empty folder. ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.037s
+
+OK
+
+== Java binding: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all
+    Finished `release` profile [optimized] target(s) in 0.02s
