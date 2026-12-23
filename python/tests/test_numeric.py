@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import doctest
 import math
+import random
+import statistics
 import struct
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -269,3 +271,27 @@ class NumericTests(unittest.TestCase):
         sht.rotate(original, 1, 0.1, 0.2, 0.3)
         assert original == before
         sht.spin_analysis_refined(1, [0j] * 12, 1, 1, 2)
+
+    def test_nonlinear_uncertainty_monte_carlo(self) -> None:
+        """Given small Gaussian errors, first derivatives match seeded Monte Carlo."""
+        rng = random.Random(74931)
+        value = 3 + 4j
+        sigma_re, sigma_im = 0.005, 0.007
+        predicted = sht.polar(value, [sigma_re**2, sigma_im**2, 0.0])
+        amplitudes = []
+        phases = []
+        powers = []
+        power_sigma = 0.01
+        power = sht.power_spectrum([3 + 0j], 0, power_sigma)
+        for _ in range(6000):
+            noisy = value + complex(rng.gauss(0, sigma_re), rng.gauss(0, sigma_im))
+            amplitudes.append(abs(noisy))
+            phases.append(math.atan2(noisy.imag, noisy.real))
+            sample = 3 + rng.gauss(0, power_sigma)
+            powers.append(sht.power_spectrum([complex(sample, 0)], 0)[0])
+        assert math.isclose(statistics.stdev(amplitudes), predicted[1], rel_tol=0.05)
+        assert math.isclose(statistics.stdev(phases), predicted[3], rel_tol=0.05)
+        assert math.isclose(statistics.stdev(powers), power[1][0], rel_tol=0.05)
+        expected_mean = power[0][0] + power[2][0]
+        mean_error = abs(statistics.mean(powers) - expected_mean)
+        assert mean_error < 5 * power[1][0] / math.sqrt(len(powers))
