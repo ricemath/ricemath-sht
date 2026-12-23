@@ -218,44 +218,64 @@ def buffered_info(name: str, fields: list, small: dict, docs: dict) -> dict:
     }
 
 
-def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
-    """Return the C text of the call function of one slice or buffer export."""
-    short = info["name"][len("rm_sht_") :]
-    sfx = "_f32" if f32 else ""
+def buffered_inputs(info: dict, *, f32: bool) -> list[str]:
+    """Return the C lines that read the inputs of a slice or buffer function."""
     flt = "float" if f32 else "double"
-    spec = info["spec"]
-    index = {n: i for i, (n, _) in enumerate(info["inputs"])}
-    lines = [
-        f"static void rm_bcall_{short}{sfx}(const mxArray *const *a, mxArray **r, size_t want)",
-        "{",
-    ]
-    for fname, kind in info["inputs"]:
-        at = f'a[{index[fname]}], "{fname}"'
+    sfx = "_f32" if f32 else ""
+    inplace = info["spec"].get("inplace", [])
+    lines = []
+    for k, (fname, kind) in enumerate(info["inputs"]):
+        at = f'a[{k}], "{fname}"'
         if kind == "usize":
             lines.append(f"    const size_t {fname} = rm_usize_arg({at});")
         elif kind == "i32":
             lines.append(f"    const int32_t {fname} = rm_i32_arg({at});")
         elif kind == "real":
-            lines.append(f"    const {flt} {fname} = {cast('double', f'rm_real_arg({at})', f32=f32)};")
+            value = cast("double", f"rm_real_arg({at})", f32=f32)
+            lines.append(f"    const {flt} {fname} = {value};")
         else:
             helper = "rm_in_real" if kind == "vec" else "rm_in_complex"
             elt = flt if kind == "vec" else f"rm_sht_complex{sfx}"
-            const = "" if fname in spec.get("inplace", []) else "const "
+            const = "" if fname in inplace else "const "
+            call = f"{helper}({at}, {str(f32).lower()}, &{fname}_len)"
             lines.append(f"    size_t {fname}_len = 0U;")
-            lines.append(
-                f"    {const}{elt} *const {fname} = {helper}({at}, {str(f32).lower()}, &{fname}_len);"
-            )
-    out_elt = {"real": flt, "complex": f"rm_sht_complex{sfx}", "triple": f"rm_sht_complexvariance{sfx}"}
+            lines.append(f"    {const}{elt} *const {fname} = {call};")
+    return lines
+
+
+def buffered_outputs(info: dict, *, f32: bool) -> list[str]:
+    """Return the C lines that size and allocate the result and work buffers."""
+    flt = "float" if f32 else "double"
+    sfx = "_f32" if f32 else ""
+    spec = info["spec"]
+    elts = {
+        "real": flt,
+        "complex": f"rm_sht_complex{sfx}",
+        "triple": f"rm_sht_complexvariance{sfx}",
+    }
+    lines = []
     for fname, kind in info["outputs"]:
         if fname in spec.get("inplace", []):
             continue
+        elt = elts[kind]
         lines.append(f"    const size_t {fname}_len = {spec['len'][fname]};")
-        lines.append(
-            f"    {out_elt[kind]} *const {fname} = rm_alloc({fname}_len, sizeof({out_elt[kind]}));"
-        )
+        lines.append(f"    {elt} *const {fname} = rm_alloc({fname}_len, sizeof({elt}));")
     if "scratch" in spec:
         lines.append(f"    const size_t scratch_len = {spec['scratch']};")
         lines.append(f"    {flt} *const scratch = rm_alloc(scratch_len, sizeof({flt}));")
+    return lines
+
+
+def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
+    """Return the C text of the call function of one slice or buffer export."""
+    short = info["name"][len("rm_sht_") :]
+    sfx = "_f32" if f32 else ""
+    lines = [
+        f"static void rm_bcall_{short}{sfx}(const mxArray *const *a, mxArray **r, size_t want)",
+        "{",
+        *buffered_inputs(info, f32=f32),
+        *buffered_outputs(info, f32=f32),
+    ]
     inits = []
     for ctype, fname in info["fields"]:
         base = strip32(ctype)
