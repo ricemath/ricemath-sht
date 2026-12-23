@@ -82,7 +82,7 @@ use doubled frequencies through the same private FFT.
 Wigner matrices use row order with orders from `-l` to `l`.
 Rotation uses `D_ab = exp(-i a alpha) d_ab(beta) exp(-i b gamma)`.
 The degree limit for Wigner matrices and rotations is 1024 in both floats.
-Power uses the transform degree limit of 4096.
+Power uses the transform degree limit of 16384.
 Rotation changes coefficients in place. Its real scratch buffer needs at least
 `(2*top+1)^2 + 2*(top+1)` entries. Each degree uses only that degree.
 Wigner matrix work is O(l^2). Rotation work is O(top^3).
