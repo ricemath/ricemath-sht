@@ -4,8 +4,18 @@
 //! A call gives a function number, the address of an argument struct in linear memory, and the
 //! address of an error detail record. The struct has the layout of the C API on wasm32.
 use ricemath_sht_capi::Detail;
-use ricemath_sht_capi::f64_api::*;
-use std::alloc::{Layout, alloc_zeroed, dealloc};
+use ricemath_sht_capi::f64_api::{
+    rm_sht_analysis, rm_sht_analysis_u, rm_sht_coefficient_index, rm_sht_equal_area_pixels,
+    rm_sht_equal_area_rings, rm_sht_gauss_legendre_rings, rm_sht_grid_scratch_len,
+    rm_sht_legendre_column, rm_sht_legendre_value, rm_sht_polar, rm_sht_power_spectrum,
+    rm_sht_power_spectrum_u, rm_sht_ring_weights, rm_sht_rotate, rm_sht_rotate_u,
+    rm_sht_spin_analysis, rm_sht_spin_analysis_refined, rm_sht_spin_analysis_u,
+    rm_sht_spin_coefficient_index, rm_sht_spin_column, rm_sht_spin_scratch_len,
+    rm_sht_spin_synthesis, rm_sht_spin_synthesis_u, rm_sht_spin_value, rm_sht_synthesis,
+    rm_sht_synthesis_at, rm_sht_synthesis_u, rm_sht_wigner_d,
+};
+extern crate alloc;
+use alloc::alloc::{Layout, alloc_zeroed, dealloc};
 
 /// Number of function numbers that `rm_sht_call` accepts.
 pub const FUNCTION_COUNT: u32 = 28;
@@ -55,8 +65,7 @@ macro_rules! call {
         // for a detail record. Both live in this module's memory.
         unsafe {
             $function(
-                core::ptr::with_exposed_provenance::<ricemath_sht_capi::f64_api::$args>($a)
-                    .read(),
+                core::ptr::with_exposed_provenance::<ricemath_sht_capi::f64_api::$args>($a).read(),
                 core::ptr::with_exposed_provenance_mut::<Detail>($d),
             )
         }
@@ -72,7 +81,12 @@ macro_rules! call {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_call(id: u32, args: usize, detail: usize) -> i32 {
     match id {
-        0 => call!(rm_sht_gauss_legendre_rings, GaussLegendreRingsArgs, args, detail),
+        0 => call!(
+            rm_sht_gauss_legendre_rings,
+            GaussLegendreRingsArgs,
+            args,
+            detail
+        ),
         1 => call!(rm_sht_legendre_column, LegendreColumnArgs, args, detail),
         2 => call!(rm_sht_legendre_value, LegendreValueArgs, args, detail),
         3 => call!(rm_sht_ring_weights, RingWeightsArgs, args, detail),
@@ -92,10 +106,20 @@ pub unsafe extern "C" fn rm_sht_call(id: u32, args: usize, detail: usize) -> i32
         17 => call!(rm_sht_equal_area_rings, EqualAreaRingsArgs, args, detail),
         18 => call!(rm_sht_spin_scratch_len, SpinScratchLenArgs, args, detail),
         19 => call!(rm_sht_equal_area_pixels, EqualAreaPixelsArgs, args, detail),
-        20 => call!(rm_sht_spin_coefficient_index, SpinCoefficientIndexArgs, args, detail),
+        20 => call!(
+            rm_sht_spin_coefficient_index,
+            SpinCoefficientIndexArgs,
+            args,
+            detail
+        ),
         21 => call!(rm_sht_spin_synthesis, SpinSynthesisArgs, args, detail),
         22 => call!(rm_sht_spin_analysis, SpinAnalysisArgs, args, detail),
-        23 => call!(rm_sht_spin_analysis_refined, SpinAnalysisRefinedArgs, args, detail),
+        23 => call!(
+            rm_sht_spin_analysis_refined,
+            SpinAnalysisRefinedArgs,
+            args,
+            detail
+        ),
         24 => call!(rm_sht_spin_synthesis_u, SpinSynthesisUArgs, args, detail),
         25 => call!(rm_sht_spin_analysis_u, SpinAnalysisUArgs, args, detail),
         26 => call!(rm_sht_polar, PolarArgs, args, detail),
