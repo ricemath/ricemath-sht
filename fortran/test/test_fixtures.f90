@@ -29,7 +29,8 @@ program test_fixtures
     args = line(t1 + 1:t2 - 1)
     vals = line(t3 + 1:t4 - 1)
     scale_text = trim(line(t4 + 1:))
-    read (scale_text, *) scale
+    scale = 1.0_dp
+    if (len_trim(scale_text) > 0) read (scale_text, *) scale
     call run_case(name, args, vals, scale)
   end do
   close (unit)
@@ -89,6 +90,12 @@ contains
       n = nint(a(1))
       allocate (r(2*n))
       call sht_gauss_legendre_rings(r(:n), r(n + 1:), st)
+      call check_status(name, st)
+      call compare(name, r, w, scale)
+    case ("equal_area_rings")
+      a = numbers(args)
+      allocate (r(3*(4*nint(a(1)) - 1)))
+      call sht_equal_area_rings(nint(a(1)), r, st)
       call check_status(name, st)
       call compare(name, r, w, scale)
     case ("legendre_column")

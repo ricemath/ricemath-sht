@@ -117,9 +117,9 @@ contains
     call expect(maxval(abs(back - back2)) < 1.0e-14_dp, "analysis_u equals analysis")
     call expect(all(var(1, :) >= 0.0_dp), "variance is not negative")
     call sht_power_spectrum(c, top, pw, st)
-    call sht_power_spectrum(c, top, pu, st, std_dev=sd(1:3), uncertainty=pw, noise_bias=nb)
+    call sht_power_spectrum(c, top, pu, st, std_dev=sd(1:6), uncertainty=pw, noise_bias=nb)
     call expect(st == SHT_OK, "power_spectrum_u status")
-    call sht_rotate(back, top, 0.1_dp, 0.2_dp, 0.3_dp, st, std_dev=sd(1:3), uncertainty=var)
+    call sht_rotate(back, top, 0.1_dp, 0.2_dp, 0.3_dp, st, std_dev=sd(1:6), uncertainty=var)
     call expect(st == SHT_OK, "rotate_u status")
   end subroutine test_uncertainty
 
