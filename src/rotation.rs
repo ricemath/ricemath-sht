@@ -109,8 +109,11 @@ pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error>
 
 fn diagonal(a: f64, b: f64, s: f64, c: f64) -> f64 {
     // Half-angle identities avoid cancellation at beta close to zero or pi.
-    if c >= 0.0 { (a - b) + b * s * s / (1.0 + c) }
-    else { (a + b) - b * s * s / (1.0 - c) }
+    if c >= 0.0 {
+        (a - b) + b * s * s / (1.0 + c)
+    } else {
+        (a + b) - b * s * s / (1.0 - c)
+    }
 }
 
 fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
@@ -135,10 +138,10 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
                 *x = T::from_f64(x.to_f64() * 1e-10);
             }
         }
-            while active_start < b && at(row, active_start).abs() < 1e-30 {
-                put(row, active_start, 0.0);
-                active_start += 1;
-            }
+        while active_start < b && at(row, active_start).abs() < 1e-30 {
+            put(row, active_start, 0.0);
+            active_start += 1;
+        }
     }
     let left = (at(row, split), at(row, split + 1));
     put(row, n - 1, 1.0);
@@ -154,10 +157,10 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
                 *x = T::from_f64(x.to_f64() * 1e-10);
             }
         }
-            while active_end > b + 1 && at(row, active_end - 1).abs() < 1e-30 {
-                active_end -= 1;
-                put(row, active_end, 0.0);
-            }
+        while active_end > b + 1 && at(row, active_end - 1).abs() < 1e-30 {
+            active_end -= 1;
+            put(row, active_end, 0.0);
+        }
     }
     let right = (at(row, split), at(row, split + 1));
     let ratio = (left.0 * right.0 + left.1 * right.1) / (right.0 * right.0 + right.1 * right.1);
