@@ -27,13 +27,15 @@ fn readme_no_stale_four_thousand_limit() {
 fn python_readme_max_degree_matches_exported_constant() {
     let page = read_doc("python/README.md");
     let module = read_doc("python/pyrmathsht/__init__.py");
+    let module_want = format!("MAX_DEGREE = {MAX_DEGREE}");
     assert!(
-        module.contains("MAX_DEGREE = 4096"),
-        "python package exports MAX_DEGREE = 4096"
+        module.contains(&module_want),
+        "python package exports {module_want}"
     );
+    let page_want = format!("`MAX_DEGREE` is {MAX_DEGREE}.");
     assert!(
-        page.contains("`MAX_DEGREE` is 4096."),
-        "python/README.md must say: `MAX_DEGREE` is 4096."
+        page.contains(&page_want),
+        "python/README.md must say: {page_want}"
     );
 }
 

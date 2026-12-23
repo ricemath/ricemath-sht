@@ -91,7 +91,7 @@ def integer(value: int, name: str, *, signed: bool = False) -> int:
     return value
 
 
-def bounded(value: int, name: str, maximum: int = 4096) -> int:
+def bounded(value: int, name: str, maximum: int) -> int:
     """Reject unsupported sizes before allocating output storage."""
     integer(value, name)
     if value > maximum:
