@@ -10,18 +10,21 @@ P/Invoke (`LibraryImport`). It has no other package.
 
 ## Install
 
-You need the .NET 10 SDK and the C library `ricemath_sht_capi`.
-Build the C library from the repository:
+You need the .NET 10 SDK. Add the package. It holds the C library for each platform, so you install nothing else:
+
+```text
+dotnet add package RiceMath.Sht
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
+No platform is left out. The package has no other package as a dependency.
+
+To build from the repository instead, build the C library, then the assembly:
 
 ```text
 cargo build --release --manifest-path capi/Cargo.toml
-```
-
-Then build the assembly and reference it from your project:
-
-```text
 dotnet build csharp/src/RiceMath.Sht.csproj
-dotnet add package RiceMath.Sht
 ```
 
 The loader looks for the C library in this order:
