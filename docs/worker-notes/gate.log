@@ -87,3 +87,36 @@ OK
 
 == Java binding: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all
     Finished `release` profile [optimized] target(s) in 0.02s
+CoverageTest ok: 56 header functions
+ErrorTest ok
+ReplayTest ok: 311 rows, 4 threads
+CoverageTest ok: 56 header functions
+ErrorTest ok
+ReplayTest ok: 311 rows, 4 threads
+
+== R package install and header tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemathsht’ ...
+** this is package ‘ricemathsht’ version ‘0.0.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/capi/include"  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c bridge.c -o bridge.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathsht.so bridge.o /home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work/target/release/libricemath_sht_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /tmp/skybuild-worker-demand-678d512ed873409aa64c9877141a41ef/tmp.P31C38uHkd/library/00LOCK-package/00new/ricemathsht/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathsht)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2031 ]
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
