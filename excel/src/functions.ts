@@ -368,7 +368,9 @@ const RING_KINDS = ["gauss-legendre", "clenshaw-curtis", "fejer", "driscoll-heal
 function gridOf(rings: number, count: number, longitudes: number): Grid {
   const kind = RING_KINDS[rings];
   if (!Number.isInteger(rings) || kind === undefined) {
-    throw new Error("#NUM! rings: must be 0 to 3 (gauss-legendre, clenshaw-curtis, fejer, driscoll-healy)");
+    throw new Error(
+      "#NUM! rings: must be 0 to 3 (gauss-legendre, clenshaw-curtis, fejer, driscoll-healy)",
+    );
   }
   return { rings: kind, count, longitudes };
 }

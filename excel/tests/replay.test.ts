@@ -17,7 +17,9 @@ wasm.initSync(readFileSync(path));
 setEngine({ f64: wasm });
 
 const EPS = Number.EPSILON;
-const ROWS = readFixtures(fileURLToPath(new URL("../../tests/fixtures/values.tsv", import.meta.url)));
+const ROWS = readFixtures(
+  fileURLToPath(new URL("../../tests/fixtures/values.tsv", import.meta.url)),
+);
 
 /** Wrapper members that have no custom function, by a rule of this row. */
 const EXEMPT = ["ShtError", "gridScratchLen", "init", "initSync", "memoryBytes"];
@@ -110,7 +112,11 @@ const CASES: Record<string, Case> = {
   ring_weights: {
     custom: (a) =>
       fns.ringWeights(KIND_INDEX[a[0] ?? ""] ?? -1, num(a[1])).map((r) => r[1] ?? Number.NaN),
-    direct: (a) => Array.from(wasm.ringWeights({ rings: KINDS[a[0] ?? ""] ?? "fejer", count: num(a[1]), longitudes: 0 }).weights),
+    direct: (a) =>
+      Array.from(
+        wasm.ringWeights({ rings: KINDS[a[0] ?? ""] ?? "fejer", count: num(a[1]), longitudes: 0 })
+          .weights,
+      ),
     limit: rel(64),
   },
   synthesis_at: {
@@ -123,7 +129,10 @@ const CASES: Record<string, Case> = {
 function same(got: readonly number[], want: readonly number[], row: FixtureRow): void {
   assert.equal(got.length, want.length, `line ${String(row.line)}: length`);
   got.forEach((v, i) => {
-    assert.ok(Object.is(v, want[i]), `line ${String(row.line)} item ${String(i)}: ${String(v)} vs ${String(want[i])}`);
+    assert.ok(
+      Object.is(v, want[i]),
+      `line ${String(row.line)} item ${String(i)}: ${String(v)} vs ${String(want[i])}`,
+    );
   });
 }
 
@@ -147,7 +156,10 @@ await test("every fixture row of a bound function replays through its custom fun
     assert.equal(got.length, row.value.length, `line ${String(row.line)}: value length`);
     got.forEach((v, i) => {
       const e = row.value[i] ?? Number.NaN;
-      assert.ok(Math.abs(v - e) <= c.limit(row.scale, e), `line ${String(row.line)} item ${String(i)}: ${String(v)} vs ${String(e)}`);
+      assert.ok(
+        Math.abs(v - e) <= c.limit(row.scale, e),
+        `line ${String(row.line)} item ${String(i)}: ${String(v)} vs ${String(e)}`,
+      );
     });
     replayed += 1;
   }
@@ -170,7 +182,14 @@ await test("every wrapper member has a custom function", async (): Promise<void>
 await test("the names that the wrapper does not give are an exact list", async (): Promise<void> => {
   await Promise.resolve();
   const members = new Set(Object.keys(wasm));
-  const named = ["rotateU", "powerSpectrumU", "spinSynthesisU", "spinAnalysisU", "synthesisU", "analysisU"];
+  const named = [
+    "rotateU",
+    "powerSpectrumU",
+    "spinSynthesisU",
+    "spinAnalysisU",
+    "synthesisU",
+    "analysisU",
+  ];
   assert.deepEqual(UNBOUND, []);
   for (const n of named) {
     assert.ok(!members.has(n), `${n} is now a wrapper member: bind it`);
@@ -184,10 +203,22 @@ await test("the _u functions equal the wrapper with stdDev bit for bit", async (
   const flat = c.flat();
   const u = fns.powerSpectrumU(c, [[0.1]], 1);
   const w = wasm.powerSpectrum(flat, 1, { stdDev: 0.1 });
-  same(u.map((r) => Number(r[0])), Array.from(w.power), ROWS[0] as FixtureRow);
-  same(u.map((r) => Number(r[2])), Array.from(w.noiseBias), ROWS[0] as FixtureRow);
+  same(
+    u.map((r) => Number(r[0])),
+    Array.from(w.power),
+    ROWS[0] as FixtureRow,
+  );
+  same(
+    u.map((r) => Number(r[2])),
+    Array.from(w.noiseBias),
+    ROWS[0] as FixtureRow,
+  );
   const r = fns.rotateU(c, [[0.1]], 1, 0.1, 0.2, 0.3);
   const d = wasm.rotate(flat, 1, 0.1, 0.2, 0.3, { stdDev: 0.1 });
-  same(r.map((x) => Number(x[0])), Array.from(d.coefficients).filter((_, i) => i % 2 === 0), ROWS[0] as FixtureRow);
+  same(
+    r.map((x) => Number(x[0])),
+    Array.from(d.coefficients).filter((_, i) => i % 2 === 0),
+    ROWS[0] as FixtureRow,
+  );
   assert.throws(() => fns.ringWeights(9, 4), /#NUM! rings/);
 });
