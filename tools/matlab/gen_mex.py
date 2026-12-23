@@ -18,6 +18,7 @@ import re
 import sys
 import textwrap
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_sht.h"
@@ -64,7 +65,9 @@ def parse_fields(body: str) -> list[tuple[str, str]]:
 def parse_header(text: str) -> tuple[dict, dict]:
     """Return (small structs, argument structs) found in the header text."""
     small, args = {}, {}
-    for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.DOTALL):
+    for body, name in re.findall(
+        r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.DOTALL
+    ):
         fields = parse_fields(re.sub(r"\s+", " ", body))
         if name.endswith("_args"):
             args[name[: -len("_args")]] = fields
@@ -83,7 +86,7 @@ def parse_docs(text: str) -> dict[str, str]:
     return out
 
 
-def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, object]:
+def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, Any]:
     """Return ('bound', info) or ('skipped', reason) for one f64 function."""
     result = None
     for ctype, fname in fields:
@@ -100,7 +103,12 @@ def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, obj
         return "skipped", "no out"
     if not docs.get(name, "").startswith("Returns"):
         return "skipped", "buffer result"
-    return "bound", {"name": name, "fields": fields, "result": result, "doc": docs[name]}
+    return "bound", {
+        "name": name,
+        "fields": fields,
+        "result": result,
+        "doc": docs[name],
+    }
 
 
 def cast(ctype: str, expr: str, *, f32: bool) -> str:
@@ -231,19 +239,27 @@ def table_text(bound: list, small: dict) -> str:
         lines.extend(call_function(info, small, f32=f32) for f32 in (False, True))
         names = ", ".join(f'"{n}"' for n, _ in info["inputs"])
         kinds = ", ".join(ARG_MACRO[k] for _, k in info["inputs"])
-        lines.append(f"static const char *const rm_in_{short}[] = {{ {names} }};")
-        lines.append(f"static const unsigned char rm_kind_{short}[] = {{ {kinds} }};")
+        lines.extend(
+            (
+                f"static const char *const rm_in_{short}[] = {{ {names} }};",
+                f"static const unsigned char rm_kind_{short}[] = {{ {kinds} }};",
+            )
+        )
     lines += ["", "static const rm_entry rm_table[] = {"]
     for info in bound:
         short = info["name"][len("rm_sht_") :]
         polar_result = info["result"] == "rm_sht_output_polar"
         outs = "rm_out_polar" if polar_result else "NULL"
         n_out = len(polar) if polar_result else 1
-        lines.append(
-            f'    {{ "{short}", rm_in_{short}, rm_kind_{short}, {len(info["inputs"])}U, {outs}, '
-            f"{n_out}U,"
+        lines.extend(
+            (
+                (
+                    f'    {{ "{short}", rm_in_{short}, rm_kind_{short}, '
+                    f"{len(info['inputs'])}U, {outs}, {n_out}U,"
+                ),
+                f"      rm_call_{short}, rm_call_{short}_f32 }},",
+            )
         )
-        lines.append(f"      rm_call_{short}, rm_call_{short}_f32 }},")
     lines += ["};", f"#define RM_TABLE_COUNT {len(bound)}U", "#endif", ""]
     return "\n".join(lines)
 
@@ -266,11 +282,18 @@ def wrapper_text(info: dict) -> str:
     lines = [f"function out = {short}({', '.join(args)})"]
     lines.append(f"%{upper} {head[0]}")
     lines += [f"%   {line}" for line in head[1:]]
-    lines += ["%", f"%   out = ricemath.sht.{short}({', '.join(args)})", "%", "%   Inputs:"]
+    lines += [
+        "%",
+        f"%   out = ricemath.sht.{short}({', '.join(args)})",
+        "%",
+        "%   Inputs:",
+    ]
     for name, kind in info["inputs"]:
-        what = {"real": "real array", "usize": "nonnegative integer array", "i32": "integer array"}[
-            kind
-        ]
+        what = {
+            "real": "real array",
+            "usize": "nonnegative integer array",
+            "i32": "integer array",
+        }[kind]
         unit = UNITS.get(name, "count" if kind != "real" else "sample units")
         lines.append(f"%     {name}: {what}, unit {unit}")
     lines += [
@@ -280,8 +303,12 @@ def wrapper_text(info: dict) -> str:
         "%   Outputs:",
     ]
     if polar:
-        lines.append("%     out: struct with fields amplitude, amplitude_std_dev, phase,")
-        lines.append("%     phase_std_dev (phase in radians), each an array of the input size.")
+        lines.extend(
+            (
+                "%     out: struct with fields amplitude, amplitude_std_dev, phase,",
+                "%     phase_std_dev (phase in radians), each an array of the input size.",
+            )
+        )
     else:
         lines.append("%     out: array of the input size.")
     lines += [
@@ -342,17 +369,21 @@ def check(files: dict[str, str]) -> str:
         if rel not in files or not path.is_file() or old != new:
             diff += difflib.unified_diff(old, new, f"disk/{rel}", f"generated/{rel}")
             if rel not in files or not path.is_file():
-                diff.append(f"gen_mex: {rel} is {'stale' if rel not in files else 'missing'}\n")
+                diff.append(
+                    f"gen_mex: {rel} is {'stale' if rel not in files else 'missing'}\n"
+                )
     return "".join(diff)
 
 
 def main() -> int:
     """Run the generator."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="fail when files differ")
     group.add_argument("--list", action="store_true", help="print the bound functions")
-    group.add_argument("--list-skipped", action="store_true", help="print the skipped ones")
+    group.add_argument(
+        "--list-skipped", action="store_true", help="print the skipped ones"
+    )
     opts = parser.parse_args()
     if opts.list or opts.list_skipped:
         bound, skipped, _ = collect()
@@ -366,7 +397,9 @@ def main() -> int:
         diff = check(files)
         if diff:
             sys.stdout.write(diff)
-            print("gen_mex: matlab/generated/ is out of date; run tools/matlab/gen_mex.py")
+            print(
+                "gen_mex: matlab/generated/ is out of date; run tools/matlab/gen_mex.py"
+            )
             return 1
         print(f"gen_mex: {len(files)} generated files match")
         return 0
