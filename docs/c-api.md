@@ -1,0 +1,316 @@
+# C API
+
+Build with `cargo build --offline --release -p ricemath-sht-capi`.
+The static library is `target/release/libricemath_sht_capi.a`.
+A platform shared library is built too. The header is `capi/include/ricemath_sht.h`.
+
+Link a C99 program as follows:
+
+~~~sh
+gcc -std=c99 -I capi/include capi/tests/example.c \
+  target/release/libricemath_sht_capi.a -ldl -lpthread -lm -o example
+./example
+~~~
+
+The example prints `index=4`. The gate checks this output.
+The static library needs the platform system libraries.
+Use the shared library with `-L target/release -lricemath_sht_capi`.
+Set the platform library search path when using the shared library.
+
+## Calls and storage
+
+Each function takes its argument struct by value, then an optional detail pointer.
+Pass NULL when no detail is needed.
+Each buffer is a pointer and a length. Lengths count elements, not bytes.
+Even a scalar result uses an output buffer with length one.
+All output and work elements must be initialized before the call.
+A null buffer pointer is valid only with length zero.
+Pointers must have the alignment of their element type.
+Storage must remain live for the whole call. Mutable storage must be exclusive.
+Input buffers may overlap each other. Other overlaps are errors.
+The detail buffer must not overlap any buffer.
+An overlap returns an error without writing the detail.
+
+Unsuffixed functions use double. The _f32 functions use float.
+Each has its own argument struct.
+For example, rm_sht_analysis_f32 takes rm_sht_analysis_f32_args.
+The generated header defines all fields.
+C size_t maps Rust usize. C int32_t maps Rust i32.
+The generic Rust float parameter maps to double or float.
+This Rust API has no 128-bit integer arguments or text results.
+Complex values have real and imaginary fields.
+C aggregate initialization replaces the Rust Complex::new constructor.
+
+Grid kind is 0 for Gauss-Legendre, 1 for Clenshaw-Curtis,
+2 for Fejer, and 3 for Driscoll-Healy.
+Count is the ring count. Longitudes is the sample count on each ring.
+Ring_weights ignores longitudes.
+Real map coefficients use nonnegative order, order first, then degree.
+Order-zero imaginary parts must be zero. Spin transforms use signed orders.
+The Rust library docs give the normalization and degree limits.
+
+## Buffers and units
+
+For a real transform at degree top, coefficients have
+(top+1)*(top+2)/2 complex elements.
+Map buffers have grid.count*grid.longitudes real elements.
+Use rm_sht_grid_scratch_len for scratch size.
+A real uncertainty buffer has one element per output.
+A complex variance buffer has one triple per output.
+
+A spin transform has (top+1)*(top+1) complex coefficients.
+Its map has 12*n_side*n_side complex elements.
+Use rm_sht_spin_scratch_len for scratch size.
+Refined analysis needs residual with the map length and delta with the coefficient length.
+Equal-area ring output has 3*(4*n_side-1) real elements.
+Rotation scratch needs (2*top+1)*(2*top+1)+2*(top+1) real elements.
+Wigner output has (2*l+1)*(2*l+1) real elements.
+Power output, its uncertainty, and noise bias each have top+1 elements.
+
+Transform kernels are dimensionless, so transforms preserve sample units.
+Variance and covariance have squared sample units.
+Polar amplitude and its standard uncertainty have the value unit.
+Polar phase and its standard uncertainty are in radians.
+Quadrature weights integrate over the dimensionless cosine coordinate.
+
+## Functions
+
+Each name below has both an unsuffixed and an _f32 export.
+The input and output names match the Rust function.
+The out buffer of a scalar function holds its result.
+
+### rm_sht_gauss_legendre_rings
+
+Writes ring cosines and quadrature weights. Both buffers have the same length.
+
+Fields: `cosines`, `weights`.
+
+### rm_sht_legendre_column
+
+Writes degrees m through m + out.len - 1. Input cosine is dimensionless.
+
+Fields: `m`, `cosine`, `out`.
+
+### rm_sht_legendre_value
+
+Returns the normalized associated Legendre value at cosine x.
+
+Fields: `m`, `degree`, `x`, `out`.
+
+### rm_sht_ring_weights
+
+Writes ring cosines and quadrature weights for the selected family.
+
+Fields: `rings`, `cosines`, `weights`.
+
+### rm_sht_coefficient_index
+
+Returns the index in order-first triangular storage. Orders are nonnegative.
+
+Fields: `top`, `l`, `m`, `out`.
+
+### rm_sht_synthesis_at
+
+Returns one real map sample. Longitude is in radians. Cosine is dimensionless.
+
+Fields: `coefficients`, `top`, `longitude`, `cosine`, `out`.
+
+### rm_sht_synthesis
+
+Writes a real map, ring first and then longitude.
+
+Fields: `coefficients`, `top`, `grid`, `map`, `scratch`.
+
+### rm_sht_analysis
+
+Writes the nonnegative-order harmonic coefficients of a real map.
+
+Fields: `map`, `grid`, `top`, `coefficients`, `scratch`.
+
+### rm_sht_synthesis_u
+
+Writes synthesis values and their standard uncertainties.
+
+Fields: `coefficients`, `std_dev`, `top`, `grid`, `map`, `uncertainty`, `scratch`.
+
+### rm_sht_analysis_u
+
+Writes analysis values and complex variances and covariances.
+
+Fields: `map`, `std_dev`, `grid`, `top`, `coefficients`, `variance`, `scratch`.
+
+### rm_sht_wigner_d
+
+Writes the (2l+1) squared Wigner matrix, row first. Beta is in radians.
+
+Fields: `l`, `beta`, `out`.
+
+### rm_sht_rotate
+
+Rotates coefficients in place. Euler angles alpha, beta and gamma are in radians.
+
+Fields: `coefficients`, `top`, `alpha`, `beta`, `gamma`, `scratch`.
+
+### rm_sht_rotate_u
+
+Rotates coefficients in place and writes complex variances and covariances.
+
+Fields: `coefficients`, `std_dev`, `top`, `alpha`, `beta`, `gamma`, `uncertainty`, `scratch`.
+
+### rm_sht_power_spectrum
+
+Writes power at each degree. Its unit is the squared coefficient unit.
+
+Fields: `coefficients`, `top`, `out`.
+
+### rm_sht_power_spectrum_u
+
+Writes power, standard uncertainty, and additive noise bias.
+
+Fields: `coefficients`, `std_dev`, `top`, `out`, `uncertainty`, `noise_bias`.
+
+### rm_sht_spin_column
+
+Writes a spin-weighted column without the longitude factor. Theta is in radians.
+
+Fields: `spin`, `m`, `theta`, `out`.
+
+### rm_sht_spin_value
+
+Returns one spin-weighted value without the longitude factor. Theta is in radians.
+
+Fields: `spin`, `m`, `degree`, `theta`, `out`.
+
+### rm_sht_equal_area_rings
+
+Writes triples of cosine, pixel count and first longitude in radians.
+
+Fields: `n_side`, `out`.
+
+### rm_sht_spin_scratch_len
+
+Returns 5 * top + 3 scratch elements. Overflow returns status 3.
+
+Fields: `top`, `out`.
+
+### rm_sht_equal_area_pixels
+
+Returns the number of pixels, 12 * n_side squared.
+
+Fields: `n_side`, `out`.
+
+### rm_sht_spin_coefficient_index
+
+Returns the signed-order harmonic index for degree l and order m.
+
+Fields: `top`, `l`, `m`, `out`.
+
+### rm_sht_spin_synthesis
+
+Writes the complex map on equal-area rings.
+
+Fields: `spin`, `coefficients`, `top`, `n_side`, `map`, `scratch`.
+
+### rm_sht_spin_analysis
+
+Writes signed-order coefficients from an equal-area complex map.
+
+Fields: `spin`, `map`, `n_side`, `top`, `coefficients`, `scratch`.
+
+### rm_sht_spin_analysis_refined
+
+Writes coefficients with the stated number of residual corrections. It uses residual, delta and scratch buffers.
+
+Fields: `spin`, `map`, `n_side`, `top`, `iterations`, `coefficients`, `residual`, `delta`, `scratch`.
+
+### rm_sht_spin_synthesis_u
+
+Writes the complex map with exact variances and covariances.
+
+Fields: `spin`, `coefficients`, `std_dev`, `top`, `n_side`, `map`, `variance`, `scratch`.
+
+### rm_sht_spin_analysis_u
+
+Writes coefficients with exact variances and covariances.
+
+Fields: `spin`, `map`, `std_dev`, `n_side`, `top`, `coefficients`, `variance`, `scratch`.
+
+### rm_sht_polar
+
+Returns amplitude, phase, and their standard uncertainties. Phase is in radians.
+
+Fields: `value`, `variance`, `out`.
+
+### rm_sht_grid_scratch_len
+
+Returns the required real-transform scratch length in real elements.
+
+Fields: `grid`, `top`, `out`.
+
+## Uncertainty
+
+Each measured-sample operation has an explicit _u function.
+For example, rm_sht_synthesis_u_f32 uses float.
+Std_dev has one finite, nonnegative standard uncertainty for all sample parts,
+or one value for each part.
+Complex inputs use interleaved real and imaginary deviations.
+Errors of different samples and of their real and imaginary parts are independent.
+A wrong std_dev gives an input or length error that names std_dev.
+
+Linear variances are exact sums of squared kernels.
+Real outputs report standard uncertainty.
+Complex outputs report variance of the real part, variance of the imaginary part,
+and their covariance.
+Power and polar uncertainty use the first derivative.
+Power noise bias is an exact additive noise bias.
+Polar returns an error when a value is zero within its uncertainty.
+It then gives no phase number.
+The value path has the same bits as the plain function.
+Zero deviations give zero uncertainty.
+
+## Errors and concurrency
+
+All functions return int32_t status:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Invalid input, alignment, grid kind, or overlap |
+| 2 | Wrong length |
+| 3 | Integer size or address range overflow |
+| 4 | Null nonempty buffer |
+| 5 | Internal failure |
+
+On error, result and work buffers are unchanged.
+Detail contains status, argument name and reason in zero-terminated UTF-8.
+On success, detail is unchanged.
+No detail is written when its pointer is null, misaligned, or overlapping.
+A C caller must supply live storage. Address checks cannot prove this.
+
+There is no thread-local state. Each call uses caller storage.
+Normal calls allocate no memory.
+The boundary catches Rust unwinding panics and returns status 5.
+Keep the default unwind panic strategy for this containment.
+Concurrent calls must use separate mutable storage.
+The gate runs four concurrent C callers.
+
+## Complete example
+
+The gate checks this text against capi/tests/example.c.
+
+~~~c
+#include "ricemath_sht.h"
+#include <stdio.h>
+
+int main(void)
+{
+    size_t result = 0;
+    const rm_sht_coefficient_index_args args = { 2, 2, 1, { &result, 1 } };
+    if (rm_sht_coefficient_index(args, NULL) != RM_SHT_OK) {
+        return 1;
+    }
+    (void)printf("index=%zu\n", result);
+    return 0;
+}
+
+~~~

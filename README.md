@@ -93,3 +93,7 @@ Release matrix times were 0.08 to 0.26 seconds for each tested angle and type.
 These times are observations, not pass conditions.
 Run `cargo test --offline --release --test rotation -- --nocapture`
 to repeat the measurements. Existing transform timings are above.
+
+The C99 API is in capi/. It has f64 and f32 exports for each operation.
+See [docs/c-api.md](docs/c-api.md) for buffers, status codes and a complete example.
+Build it with cargo build --offline --release -p ricemath-sht-capi.
