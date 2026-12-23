@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add Wigner matrices through degree 1024 and degree-local coefficient rotations.
+- Add spin-weighted functions, transforms with exact uncertainty on the equal-area grid, and equal-area rings.
 - Add exact rotation covariance and angular power with derivative uncertainty and noise bias.
 
 - Add equiangular ring weights and transforms with exact uncertainty propagation.
