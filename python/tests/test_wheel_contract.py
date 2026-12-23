@@ -8,6 +8,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
+__all__ = ["WheelContract"]
+
 PYTHON = Path(__file__).resolve().parents[1]
 ROOT = PYTHON.parent
 SUFFIXES = (".so", ".dylib", ".dll")
