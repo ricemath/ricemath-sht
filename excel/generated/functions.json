@@ -1,0 +1,844 @@
+{
+  "functions": [
+    {
+      "id": "LEGENDRE_COLUMN",
+      "name": "LEGENDRE_COLUMN",
+      "description": "Normalised associated Legendre functions of order m, degrees m to m + n - 1, as a column.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Order, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cosine",
+          "description": "Cosine of the colatitude, a number from -1 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of degrees, a whole number from 1 to 16385 - m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEGENDRE_VALUE",
+      "name": "LEGENDRE_VALUE",
+      "description": "One normalised associated Legendre function.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Order, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Degree, a whole number from m to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Cosine of the colatitude, a number from -1 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAUSS_LEGENDRE_RINGS",
+      "name": "GAUSS_LEGENDRE_RINGS",
+      "description": "Ring cosines and weights of the Gauss-Legendre grid, as two columns.",
+      "parameters": [
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLAR",
+      "name": "POLAR",
+      "description": "Amplitude and phase of a complex value with its uncertainty.",
+      "parameters": [
+        {
+          "name": "value",
+          "description": "Range of the real and imaginary parts, in the unit of the value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "variance",
+          "description": "Range of the variance of re, variance of im and covariance, in unit squared.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIGNER_D",
+      "name": "WIGNER_D",
+      "description": "Real Wigner d matrix of one degree.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Rotation angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROTATE",
+      "name": "ROTATE",
+      "description": "Rotates complex coefficients by three Euler angles.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "First angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Second angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Third angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROTATE_U",
+      "name": "ROTATE_U",
+      "description": "Rotates complex coefficients and gives the uncertainty.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "First angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Second angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma",
+          "description": "Third angle, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SPECTRUM",
+      "name": "POWER_SPECTRUM",
+      "description": "Power at each degree from 0 to top.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SPECTRUM_U",
+      "name": "POWER_SPECTRUM_U",
+      "description": "Power at each degree with its uncertainty and noise bias.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_COLUMN",
+      "name": "SPIN_COLUMN",
+      "description": "Spin-weighted harmonics of one order for degrees from |spin| or |m|, as a column.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Order, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude, a number from 0 to pi in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of degrees, a whole number from 1 to 16385.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_VALUE",
+      "name": "SPIN_VALUE",
+      "description": "One spin-weighted harmonic.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Order, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Colatitude, a number from 0 to pi in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUAL_AREA_RINGS",
+      "name": "EQUAL_AREA_RINGS",
+      "description": "Cosine, pixel count and first longitude of each equal-area ring.",
+      "parameters": [
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_SCRATCH_LEN",
+      "name": "SPIN_SCRATCH_LEN",
+      "description": "Number of values that the spin transforms need as scratch.",
+      "parameters": [
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUAL_AREA_PIXELS",
+      "name": "EQUAL_AREA_PIXELS",
+      "description": "Number of pixels of the equal-area grid.",
+      "parameters": [
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPIN_COEFFICIENT_INDEX",
+      "name": "SPIN_COEFFICIENT_INDEX",
+      "description": "Index of a spin coefficient in the coefficient list.",
+      "parameters": [
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Degree, a whole number from 0 to top.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Order, a whole number from -l to l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPIN_SYNTHESIS",
+      "name": "SPIN_SYNTHESIS",
+      "description": "Complex map on the equal-area rings from spin coefficients.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_SYNTHESIS_U",
+      "name": "SPIN_SYNTHESIS_U",
+      "description": "Complex map on the equal-area rings, with its variance.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_ANALYSIS",
+      "name": "SPIN_ANALYSIS",
+      "description": "Spin coefficients of a complex map on the equal-area rings.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "map",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_ANALYSIS_U",
+      "name": "SPIN_ANALYSIS_U",
+      "description": "Spin coefficients of a complex map, with their variance.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "map",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIN_ANALYSIS_REFINED",
+      "name": "SPIN_ANALYSIS_REFINED",
+      "description": "Spin coefficients of a complex map, refined by iterations.",
+      "parameters": [
+        {
+          "name": "spin",
+          "description": "Spin weight, a whole number from -16384 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "map",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Pixels on a side, a whole number from 1 to 8192.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iterations",
+          "description": "Number of iterations, a whole number from 0 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RING_WEIGHTS",
+      "name": "RING_WEIGHTS",
+      "description": "Ring cosines and weights of a ring family.",
+      "parameters": [
+        {
+          "name": "rings",
+          "description": "Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COEFFICIENT_INDEX",
+      "name": "COEFFICIENT_INDEX",
+      "description": "Index of a coefficient in the coefficient list.",
+      "parameters": [
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Degree, a whole number from 0 to top.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Order, a whole number from 0 to l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SYNTHESIS_AT",
+      "name": "SYNTHESIS_AT",
+      "description": "Value of a real field at one point.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitude",
+          "description": "Longitude, a number in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cosine",
+          "description": "Cosine of the colatitude, a number from -1 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SYNTHESIS",
+      "name": "SYNTHESIS",
+      "description": "Real map on a grid from coefficients.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rings",
+          "description": "Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudes",
+          "description": "Samples on each ring, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYNTHESIS_U",
+      "name": "SYNTHESIS_U",
+      "description": "Real map on a grid from coefficients, with the uncertainty.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rings",
+          "description": "Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudes",
+          "description": "Samples on each ring, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANALYSIS",
+      "name": "ANALYSIS",
+      "description": "Coefficients of a real map on a grid.",
+      "parameters": [
+        {
+          "name": "map",
+          "description": "Column of the map, ring by ring, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rings",
+          "description": "Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudes",
+          "description": "Samples on each ring, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANALYSIS_U",
+      "name": "ANALYSIS_U",
+      "description": "Coefficients of a real map on a grid, with their variance.",
+      "parameters": [
+        {
+          "name": "map",
+          "description": "Column of the map, ring by ring, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rings",
+          "description": "Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "count",
+          "description": "Number of rings, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "longitudes",
+          "description": "Samples on each ring, a whole number from 1 to 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

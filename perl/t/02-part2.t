@@ -254,7 +254,8 @@ close $fh;
 for my $name (@Math::RiceMath::Sht::EXPORT_OK) {
     like( $source, qr/^=head2[ ]\Q$name\E\(/mx, "$name has POD" );
 }
-is( scalar @Math::RiceMath::Sht::EXPORT_OK, 18, 'nine functions and nine _f32 twins are exported' );
+cmp_ok( scalar @Math::RiceMath::Sht::EXPORT_OK,
+    '>=', 18, 'nine functions and nine _f32 twins of part 2 are exported' );
 
 done_testing;
 

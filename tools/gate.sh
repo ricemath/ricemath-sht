@@ -316,4 +316,41 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -v -- ' -- [^ ]'; then
+  echo "FAILED: mh:ignore_style without a reason"; exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+,[^)]*"[^"]+"\)'; then
+  echo "FAILED: pragma Justify without a reason"; exit 1
+fi
+need_tool mh_style
+need_tool mh_lint
+need_tool mh_metric
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+
+step "MATLAB: MEX gateway C lint"
+need_tool mkoctfile
+need_tool gcc
+need_tool clang-tidy
+need_tool cppcheck
+OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC --suppress='*:'"$OCT_INC"'/*' matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+need_tool octave
+need_tool mkoctfile
+cargo build --offline --locked $J --release -p ricemath-sht-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sht_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sht_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-sht-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_SHT_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
 printf '\nGATE GREEN\n'

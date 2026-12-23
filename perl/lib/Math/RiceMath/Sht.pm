@@ -11,6 +11,8 @@ our $VERSION = '0.0.0';
 # One line for each public function: name, then the argument names with their kinds.
 #   size, real, int: a number.  ir, ic, icv: an input array ref of reals, of
 #   flat complex pairs (re, im) or of flat triples (re, im, covariance).
+#   grid: [kind, count, longitudes].  bufs: a hash ref of the buffers of spin_analysis_refined.
+#   hr, hs: a hidden output that the sub returns (a real or a size).
 #   or, oc, ocv: an output array ref that the call fills.  cx, cv: a scalar complex
 #   [re, im] or complex variance [re, im, covariance].  op: the result hash (hidden).
 my @TABLE = (
@@ -51,26 +53,173 @@ my @TABLE = (
             [ noise_bias   => 'or' ],
         ],
     ],
+    [ spin_column => [ [ spin => 'int' ], [ m => 'int' ], [ theta => 'real' ], [ out => 'or' ] ] ],
+    [   spin_value => [
+            [ spin   => 'int' ],
+            [ m      => 'int' ],
+            [ degree => 'size' ],
+            [ theta  => 'real' ],
+            [ out    => 'hr' ],
+        ],
+    ],
+    [ equal_area_rings  => [ [ n_side => 'size' ], [ out => 'or' ] ] ],
+    [ spin_scratch_len  => [ [ top    => 'size' ], [ out => 'hs' ] ] ],
+    [ equal_area_pixels => [ [ n_side => 'size' ], [ out => 'hs' ] ] ],
+    [   spin_coefficient_index =>
+            [ [ top => 'size' ], [ l => 'size' ], [ m => 'int' ], [ out => 'hs' ] ]
+    ],
+    [   spin_synthesis => [
+            [ spin         => 'int' ],
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ n_side       => 'size' ],
+            [ map          => 'oc' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   spin_analysis => [
+            [ spin         => 'int' ],
+            [ map          => 'ic' ],
+            [ n_side       => 'size' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   spin_analysis_refined => [
+            [ spin         => 'int' ],
+            [ map          => 'ic' ],
+            [ n_side       => 'size' ],
+            [ top          => 'size' ],
+            [ iterations   => 'size' ],
+            [ coefficients => 'oc' ],
+            [ buffers      => 'bufs' ],
+        ],
+    ],
+    [   spin_synthesis_u => [
+            [ spin         => 'int' ],
+            [ coefficients => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ n_side       => 'size' ],
+            [ map          => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   spin_analysis_u => [
+            [ spin         => 'int' ],
+            [ map          => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ n_side       => 'size' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [ ring_weights => [ [ rings => 'grid' ], [ cosines => 'or' ], [ weights => 'or' ] ] ],
+    [   coefficient_index =>
+            [ [ top => 'size' ], [ l => 'size' ], [ m => 'size' ], [ out => 'hs' ] ]
+    ],
+    [   synthesis_at => [
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ longitude    => 'real' ],
+            [ cosine       => 'real' ],
+            [ out          => 'hr' ],
+        ],
+    ],
+    [   synthesis => [
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ grid         => 'grid' ],
+            [ map          => 'or' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   analysis => [
+            [ map          => 'ir' ],
+            [ grid         => 'grid' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   synthesis_u => [
+            [ coefficients => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ grid         => 'grid' ],
+            [ map          => 'or' ],
+            [ uncertainty  => 'or' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   analysis_u => [
+            [ map          => 'ir' ],
+            [ std_dev      => 'ir' ],
+            [ grid         => 'grid' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
 );
 
 our @EXPORT_OK;
 
+# Hidden kinds: the caller does not pass them. op gives a hash, hr a real, hs a size.
+my %HIDDEN     = ( op => 1,    hr => 1, hs => 1 );
+my %FFI_KIND   = ( hr => 'or', hs => 'os' );
+my @BUFFER_KEY = ( [ residual => 'oc' ], [ delta => 'oc' ], [ scratch => 'or' ] );
+
+# The spec for the FFI layer: a bufs item gives three arrays, hidden kinds become arrays.
+sub _ffi_spec {
+    my ($spec) = @_;
+    my @flat;
+    for my $item ( @{$spec} ) {
+        my ( $name, $kind ) = @{$item};
+        push @flat, $kind eq 'bufs' ? @BUFFER_KEY : [ $name, $FFI_KIND{$kind} // $kind ];
+    }
+    return \@flat;
+}
+
+# The FFI values for one call: the user values in order, a fresh array for a hidden kind.
+sub _ffi_values {
+    my ( $name, $spec, $values ) = @_;
+    my @all;
+    for my $item ( @{$spec} ) {
+        my $kind = $item->[1];
+        if    ( $kind eq 'op' )                  { push @all, [ 0, 0, 0, 0 ] }
+        elsif ( $kind eq 'hr' || $kind eq 'hs' ) { push @all, [0] }
+        elsif ( $kind eq 'bufs' ) {
+            my $given = shift @{$values};
+            croak "$name: buffers must be a hash reference" if ref $given ne 'HASH';
+            for my $key (@BUFFER_KEY) {
+                croak "$name: buffers needs the key $key->[0]" if !exists $given->{ $key->[0] };
+                push @all, $given->{ $key->[0] };
+            }
+        }
+        else { push @all, shift @{$values} }
+    }
+    return \@all;
+}
+
 sub _make {
     my ( $name, $cname, $type, $spec ) = @_;
-    my @user       = grep { $_->[1] ne 'op' } @{$spec};
-    my $want       = scalar @user;
-    my $has_result = grep { $_->[1] eq 'op' } @{$spec};
+    my $want     = grep { !$HIDDEN{ $_->[1] } } @{$spec};
+    my ($hidden) = grep { $HIDDEN{ $_->[1] } } @{$spec};
+    my $ffi_spec = _ffi_spec($spec);
     return sub {
         croak "$name: $want arguments expected" if @_ != $want;
-        my @values = @_;
-        my @all;
-        for my $item ( @{$spec} ) {
-            push @all, $item->[1] eq 'op' ? [ 0, 0, 0, 0 ] : shift @values;
-        }
-        Math::RiceMath::Sht::FFI::call( $cname, $type, $spec, \@all );
-        return 1 if !$has_result;
+        my $all = _ffi_values( $name, $spec, [@_] );
+        Math::RiceMath::Sht::FFI::call( $cname, $type, $ffi_spec, $all );
+        return 1             if !$hidden;
+        return $all->[-1][0] if $hidden->[1] ne 'op';
         my %result;
-        @result{qw(amplitude amplitude_std_dev phase phase_std_dev)} = @{ $all[-1] };
+        @result{qw(amplitude amplitude_std_dev phase phase_std_dev)} = @{ $all->[-1] };
         return \%result;
     };
 }
@@ -110,6 +259,9 @@ Output arguments are array references that the call fills in place.
 A complex array is a flat list of re, im pairs.
 A complex variance array is a flat list of re, im, covariance triples.
 Each function returns 1, except C<polar>, which returns a hash ref.
+A function with a single scalar result (C<spin_value>, C<spin_scratch_len>, C<equal_area_pixels>,
+C<spin_coefficient_index>, C<coefficient_index>, C<synthesis_at>) returns that number.
+A grid is C<[kind, count, longitudes]>; a missing longitudes value is 0.
 
 =head1 FUNCTIONS
 
@@ -186,6 +338,150 @@ Fills the power, its uncertainty and the noise bias for each degree.
 =head2 power_spectrum_u_f32( coefficients, std_dev, top, out, uncertainty, noise_bias )
 
 The float twin of C<power_spectrum_u>.
+
+=head2 spin_column( spin, m, theta, out )
+
+Fills C<out> (one value) with the spin-weighted function of order C<m> at colatitude C<theta>.
+
+=head2 spin_column_f32( spin, m, theta, out )
+
+The float twin of C<spin_column>.
+
+=head2 spin_value( spin, m, degree, theta )
+
+Returns the spin-weighted function of one degree.
+
+=head2 spin_value_f32( spin, m, degree, theta )
+
+The float twin of C<spin_value>.
+
+=head2 equal_area_rings( n_side, out )
+
+Fills C<out> with three values for each of the C<4 n_side - 1> rings: the cosine of the colatitude, the pixel count and the first longitude.
+
+=head2 equal_area_rings_f32( n_side, out )
+
+The float twin of C<equal_area_rings>.
+
+=head2 spin_scratch_len( top )
+
+Returns the scratch length that the spin transforms need for C<top>.
+
+=head2 spin_scratch_len_f32( top )
+
+The float twin of C<spin_scratch_len>.
+
+=head2 equal_area_pixels( n_side )
+
+Returns the pixel count C<12 n_side**2> of the equal-area grid.
+
+=head2 equal_area_pixels_f32( n_side )
+
+The float twin of C<equal_area_pixels>.
+
+=head2 spin_coefficient_index( top, l, m )
+
+Returns the index of degree C<l> and signed order C<m> in a spin coefficient array.
+
+=head2 spin_coefficient_index_f32( top, l, m )
+
+The float twin of C<spin_coefficient_index>.
+
+=head2 spin_synthesis( spin, coefficients, top, n_side, map, scratch )
+
+Fills the complex C<map> of the equal-area grid from the coefficients.
+
+=head2 spin_synthesis_f32( spin, coefficients, top, n_side, map, scratch )
+
+The float twin of C<spin_synthesis>.
+
+=head2 spin_analysis( spin, map, n_side, top, coefficients, scratch )
+
+Fills the coefficients from the complex C<map> of the equal-area grid.
+
+=head2 spin_analysis_f32( spin, map, n_side, top, coefficients, scratch )
+
+The float twin of C<spin_analysis>.
+
+=head2 spin_analysis_refined( spin, map, n_side, top, iterations, coefficients, buffers )
+
+Analyzes like C<spin_analysis> and repeats on the residual. C<buffers> is a hash ref with the array refs C<residual>, C<delta> and C<scratch>.
+
+=head2 spin_analysis_refined_f32( spin, map, n_side, top, iterations, coefficients, buffers )
+
+The float twin of C<spin_analysis_refined>.
+
+=head2 spin_synthesis_u( spin, coefficients, std_dev, top, n_side, map, variance, scratch )
+
+Synthesizes the map and gives its complex variance triples in C<variance>.
+
+=head2 spin_synthesis_u_f32( spin, coefficients, std_dev, top, n_side, map, variance, scratch )
+
+The float twin of C<spin_synthesis_u>.
+
+=head2 spin_analysis_u( spin, map, std_dev, n_side, top, coefficients, variance, scratch )
+
+Analyzes the map and gives the complex variance triples of the coefficients in C<variance>.
+
+=head2 spin_analysis_u_f32( spin, map, std_dev, n_side, top, coefficients, variance, scratch )
+
+The float twin of C<spin_analysis_u>.
+
+=head2 ring_weights( rings, cosines, weights )
+
+Fills the ring cosines and weights. C<rings> is C<[kind, count]>: kind 0 Gauss-Legendre, 1 Clenshaw-Curtis, 2 Fejer, 3 Driscoll-Healy.
+
+=head2 ring_weights_f32( rings, cosines, weights )
+
+The float twin of C<ring_weights>.
+
+=head2 coefficient_index( top, l, m )
+
+Returns the index of degree C<l> and order C<m> in a real coefficient array.
+
+=head2 coefficient_index_f32( top, l, m )
+
+The float twin of C<coefficient_index>.
+
+=head2 synthesis_at( coefficients, top, longitude, cosine )
+
+Returns the value of the real map at one point.
+
+=head2 synthesis_at_f32( coefficients, top, longitude, cosine )
+
+The float twin of C<synthesis_at>.
+
+=head2 synthesis( coefficients, top, grid, map, scratch )
+
+Fills the real C<map> from the coefficients. C<grid> is C<[kind, count, longitudes]>.
+
+=head2 synthesis_f32( coefficients, top, grid, map, scratch )
+
+The float twin of C<synthesis>.
+
+=head2 analysis( map, grid, top, coefficients, scratch )
+
+Fills the coefficients from the real C<map>.
+
+=head2 analysis_f32( map, grid, top, coefficients, scratch )
+
+The float twin of C<analysis>.
+
+=head2 synthesis_u( coefficients, std_dev, top, grid, map, uncertainty, scratch )
+
+Synthesizes the map and gives its standard uncertainty in C<uncertainty>.
+
+=head2 synthesis_u_f32( coefficients, std_dev, top, grid, map, uncertainty, scratch )
+
+The float twin of C<synthesis_u>.
+
+=head2 analysis_u( map, std_dev, grid, top, coefficients, variance, scratch )
+
+Analyzes the map and gives the complex variance triples of the coefficients in C<variance>.
+
+=head2 analysis_u_f32( map, std_dev, grid, top, coefficients, variance, scratch )
+
+The float twin of C<analysis_u>.
 
 =head1 ERRORS
 
