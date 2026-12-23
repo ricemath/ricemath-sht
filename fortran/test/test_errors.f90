@@ -33,7 +33,7 @@ contains
   subroutine test_bad_input()
     real(dp) :: out(4), cos2(2), w2(2), v
     complex(dp) :: c(3), coef(10)
-    real(dp) :: map(2), sd(1), unc(2)
+    real(dp) :: map(2), sd(1), unc(2), unc2(2)
     integer :: st, idx, n
     type(sht_grid) :: g
 
@@ -65,7 +65,7 @@ contains
     call sht_synthesis(c, 1, g, map, st, std_dev=sd)
     call expect(st == SHT_INVALID, "std_dev without uncertainty")
     sd = -1.0_dp
-    call sht_power_spectrum(c, 1, out(1:2), st, std_dev=sd, uncertainty=unc, noise_bias=unc)
+    call sht_power_spectrum(c, 1, out(1:2), st, std_dev=sd, uncertainty=unc, noise_bias=unc2)
     call expect(st /= SHT_OK, "std_dev of wrong length")
     call sht_rotate(coef, 5000, 0.0_dp, 0.0_dp, 0.0_dp, st)
     call expect(st == SHT_INVALID, "top above the limit of rotate")
@@ -100,7 +100,7 @@ contains
   subroutine test_uncertainty()
     integer, parameter :: top = 1
     complex(dp) :: c(3), back(3), back2(3)
-    real(dp) :: map(6), map2(6), unc(6), sd(3), var(3, 3), pw(2), pu(2), nb(2)
+    real(dp) :: map(6), map2(6), unc(6), sd(6), var(3, 3), pw(2), pu(2), nb(2)
     type(sht_grid) :: g
     integer :: st
     g = sht_grid(SHT_GAUSS_LEGENDRE, 2, 3)

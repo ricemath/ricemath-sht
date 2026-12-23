@@ -63,6 +63,11 @@ if have R && have Rscript; then
     echo "SKIPPED: R package testthat is not installed"
   fi
 fi
+step "Fortran package build and tests"
+if have gfortran && have fpm; then
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  bash fortran/check.sh
+fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

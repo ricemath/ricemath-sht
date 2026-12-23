@@ -29,7 +29,7 @@
     real(@K@), intent(out), target :: value
     integer, intent(out) :: status
     type(rm_sht_legendre_value@S@_args) :: a
-    real(@K@), target :: buf(1)
+    real(@K@), target :: out(1)
     value = 0
     if (m < 0 .or. degree < 0) then
       status = SHT_INVALID
@@ -38,9 +38,9 @@
     a%m = int(m, c_size_t)
     a%degree = int(degree, c_size_t)
     a%x = x
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_legendre_value@S@(a, c_null_ptr)
-    value = buf(1)
+    value = out(1)
   end subroutine sht_legendre_value@S@
 
   subroutine sht_ring_weights@S@(rings, cosines, weights, status)
@@ -63,7 +63,7 @@
     integer, intent(out) :: index
     integer, intent(out) :: status
     type(rm_sht_coefficient_index@S@_args) :: a
-    integer(c_size_t), target :: buf(1)
+    integer(c_size_t), target :: out(1)
     index = -1
     if (top < 0 .or. l < 0 .or. m < 0) then
       status = SHT_INVALID
@@ -72,9 +72,9 @@
     a%top = int(top, c_size_t)
     a%l = int(l, c_size_t)
     a%m = int(m, c_size_t)
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_coefficient_index@S@(a, c_null_ptr)
-    if (status == SHT_OK) index = int(buf(1))
+    if (status == SHT_OK) index = int(out(1))
   end subroutine sht_coefficient_index@S@
 
   subroutine sht_synthesis_at@S@(coefficients, top, longitude, cosine, value, status)
@@ -84,7 +84,7 @@
     real(@K@), intent(out) :: value
     integer, intent(out) :: status
     type(rm_sht_synthesis_at@S@_args) :: a
-    real(@K@), target :: buf(1)
+    real(@K@), target :: out(1)
     value = 0
     if (top < 0) then
       status = SHT_INVALID
@@ -94,9 +94,9 @@
     a%top = int(top, c_size_t)
     a%longitude = longitude
     a%cosine = cosine
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_synthesis_at@S@(a, c_null_ptr)
-    value = buf(1)
+    value = out(1)
   end subroutine sht_synthesis_at@S@
 
   subroutine sht_grid_scratch_len@S@(grid, top, n, status)
@@ -105,7 +105,7 @@
     integer, intent(out) :: n
     integer, intent(out) :: status
     type(rm_sht_grid_scratch_len@S@_args) :: a
-    integer(c_size_t), target :: buf(1)
+    integer(c_size_t), target :: out(1)
     n = 0
     if (top < 0 .or. .not. grid_ok(grid)) then
       status = SHT_INVALID
@@ -113,9 +113,9 @@
     end if
     a%grid = c_grid(grid)
     a%top = int(top, c_size_t)
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_grid_scratch_len@S@(a, c_null_ptr)
-    if (status == SHT_OK) n = int(buf(1))
+    if (status == SHT_OK) n = int(out(1))
   end subroutine sht_grid_scratch_len@S@
 
   subroutine sht_synthesis@S@(coefficients, top, grid, map, status, std_dev, uncertainty)
@@ -323,7 +323,7 @@
     real(@K@), intent(out) :: value
     integer, intent(out) :: status
     type(rm_sht_spin_value@S@_args) :: a
-    real(@K@), target :: buf(1)
+    real(@K@), target :: out(1)
     value = 0
     if (degree < 0) then
       status = SHT_INVALID
@@ -333,9 +333,9 @@
     a%m = int(m, c_int32_t)
     a%degree = int(degree, c_size_t)
     a%theta = theta
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_spin_value@S@(a, c_null_ptr)
-    value = buf(1)
+    value = out(1)
   end subroutine sht_spin_value@S@
 
   subroutine sht_equal_area_rings@S@(n_side, out, status)
@@ -357,16 +357,16 @@
     integer, intent(out) :: n
     integer, intent(out) :: status
     type(rm_sht_spin_scratch_len@S@_args) :: a
-    integer(c_size_t), target :: buf(1)
+    integer(c_size_t), target :: out(1)
     n = 0
     if (top < 0) then
       status = SHT_INVALID
       return
     end if
     a%top = int(top, c_size_t)
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_spin_scratch_len@S@(a, c_null_ptr)
-    if (status == SHT_OK) n = int(buf(1))
+    if (status == SHT_OK) n = int(out(1))
   end subroutine sht_spin_scratch_len@S@
 
   subroutine sht_equal_area_pixels@S@(n_side, n, status)
@@ -374,16 +374,16 @@
     integer, intent(out) :: n
     integer, intent(out) :: status
     type(rm_sht_equal_area_pixels@S@_args) :: a
-    integer(c_size_t), target :: buf(1)
+    integer(c_size_t), target :: out(1)
     n = 0
     if (n_side < 0) then
       status = SHT_INVALID
       return
     end if
     a%n_side = int(n_side, c_size_t)
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_equal_area_pixels@S@(a, c_null_ptr)
-    if (status == SHT_OK) n = int(buf(1))
+    if (status == SHT_OK) n = int(out(1))
   end subroutine sht_equal_area_pixels@S@
 
   subroutine sht_spin_coefficient_index@S@(top, l, m, index, status)
@@ -391,7 +391,7 @@
     integer, intent(out) :: index
     integer, intent(out) :: status
     type(rm_sht_spin_coefficient_index@S@_args) :: a
-    integer(c_size_t), target :: buf(1)
+    integer(c_size_t), target :: out(1)
     index = -1
     if (top < 0 .or. l < 0) then
       status = SHT_INVALID
@@ -400,9 +400,9 @@
     a%top = int(top, c_size_t)
     a%l = int(l, c_size_t)
     a%m = int(m, c_int32_t)
-    @P(a, buf)
+    @P(a, out)
     status = rm_sht_spin_coefficient_index@S@(a, c_null_ptr)
-    if (status == SHT_OK) index = int(buf(1))
+    if (status == SHT_OK) index = int(out(1))
   end subroutine sht_spin_coefficient_index@S@
 
   subroutine sht_spin_synthesis@S@(spin, coefficients, top, n_side, map, status, std_dev, variance)
