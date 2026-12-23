@@ -1,6 +1,9 @@
-.perlcriticrc
-.perltidyrc
+lib/Math/RiceMath/Sht/Error.pm
+lib/Math/RiceMath/Sht/FFI.pm
+lib/Math/RiceMath/Sht.pm
 Makefile.PL
 MANIFEST
-lib/Math/RiceMath/Sht.pm
+.perlcriticrc
+.perltidyrc
 t/00-dist.t
+t/02-part2.t
