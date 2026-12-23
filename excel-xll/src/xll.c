@@ -52,17 +52,20 @@ static XLOPER12 *result_number(double value)
     return &g_result;
 }
 
-/* The cells of g_values, row by row, as a rows x columns array. */
+/* A rows x columns array. The source holds the columns one after the other. */
 static XLOPER12 *result_multi(const double *values, uint32_t rows, uint32_t columns)
 {
     uint32_t total = rows * columns;
     if (rows == 0U || columns == 0U || total > XLL_MAX_CELLS) {
         return result_error(xlerrNum);
     }
-    for (uint32_t i = 0U; i < total; i++) {
-        memset(&g_cells[i], 0, sizeof g_cells[i]);
-        g_cells[i].xltype = xltypeNum;
-        g_cells[i].val.num = values[i];
+    for (uint32_t i = 0U; i < rows; i++) {
+        for (uint32_t j = 0U; j < columns; j++) {
+            XLOPER12 *cell = &g_cells[(i * columns) + j];
+            memset(cell, 0, sizeof *cell);
+            cell->xltype = xltypeNum;
+            cell->val.num = values[((size_t)j * rows) + i];
+        }
     }
     memset(&g_result, 0, sizeof g_result);
     g_result.xltype = xltypeMulti;
@@ -198,7 +201,6 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
     XLL_API XLOPER12 *xll_##name(double count)                                             \
     {                                                                                      \
         size_t length = 0U;                                                                \
-        double table[2U * (XLL_MAX_CELLS / 2U)];                                           \
         rm_sht_detail detail;                                                              \
         if (!to_size(count, &length) || length == 0U || length > XLL_MAX_CELLS / 2U) {     \
             return result_error(xlerrNum);                                                 \
@@ -209,11 +211,7 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
         if (status != RM_SHT_OK) {                                                         \
             return result_status(status);                                                  \
         }                                                                                  \
-        for (size_t i = 0U; i < length; i++) {                                             \
-            table[2U * i] = g_values[i];                                                   \
-            table[(2U * i) + 1U] = g_values[length + i];                                   \
-        }                                                                                  \
-        return result_multi(table, (uint32_t)length, 2U);                                  \
+        return result_multi(g_values, (uint32_t)length, 2U);                                  \
     }
 
 #define XLL_BODY_POLAR(name)                                                               \
