@@ -292,7 +292,7 @@ static int to_length(double value, size_t limit, size_t *out)
 static int load_complex(XLOPER12 *arg, rm_sht_complex *dst, size_t *count)
 {
     size_t total = 0U;
-    if (read_numbers(arg, g_pack, XLL_MAX_COMPLEX * 2U, &total) != 0 || total == 0U || total % 2U != 0U) {
+    if (read_numbers(arg, g_pack, (size_t)XLL_MAX_COMPLEX * 2U, &total) != 0 || total == 0U || total % 2U != 0U) {
         return 1;
     }
     *count = total / 2U;
