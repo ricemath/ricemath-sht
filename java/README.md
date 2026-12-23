@@ -8,7 +8,32 @@ and carries the uncertainty of your samples through each step. It has the packag
 `com.ricemath.sht`. It calls the ricemath-sht C library with the Java Foreign Function
 and Memory API. It has no JNI code and no other Java package.
 
-## Install
+## Install from Maven Central
+
+Add one dependency. The jar holds the C library for each platform, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sht</artifactId>
+  <version>0.0.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-sht:0.0.0'
+```
+
+The jar holds these platforms: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64,
+windows-x86_64 and windows-aarch64. The loader reads `native/<os>-<arch>/<file>` from the jar,
+writes it to a private temporary folder and loads it. On another platform the error names the
+platform and the property `ricemath.sht.lib`.
+
+## Install from the repository
 
 You need Java 22 or later and the C library `ricemath_sht_capi`.
 Build the C library from the repository:
@@ -34,7 +59,7 @@ The library is found in this order:
 
 1. The file named by the system property `ricemath.sht.lib`.
 2. The file named by the environment variable `RICEMATH_SHT_LIB`.
-3. A library packed in the jar.
+3. The library packed in the jar for your platform.
 4. The system library path.
 
 When none works, the error names the property `ricemath.sht.lib` and the expected
