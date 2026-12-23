@@ -54,6 +54,30 @@ step "Python package lint and offline wheel tests"
 if have ruff; then ruff check python; fi
 if have mypy; then mypy python/pyrmathsht; fi
 python3 -I python/check.py
+step "Java binding: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all"
+if ! command -v javac >/dev/null 2>&1 || ! command -v javadoc >/dev/null 2>&1; then
+  echo "STOP: javac and javadoc (JDK 22 or later) are not installed. The Java steps cannot run."; exit 1
+fi
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+case "$(uname -s)" in
+  Darwin) JLIB="$PWD/target/release/libricemath_sht_capi.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) JLIB="$PWD/target/release/ricemath_sht_capi.dll" ;;
+  *) JLIB="$PWD/target/release/libricemath_sht_capi.so" ;;
+esac
+JOUT=$(mktemp -d)
+JMAIN=$(find java/src/main/java -name '*.java' | sort)
+JTEST=$(find java/src/test/java -name '*.java' | sort)
+# shellcheck disable=SC2086
+javac -Xlint:all -Werror --release 22 -d "$JOUT/main" $JMAIN
+# shellcheck disable=SC2086
+javac -Xlint:all -Werror --release 22 -cp "$JOUT/main" -d "$JOUT/test" $JTEST
+for f in $JTEST; do
+  c=$(basename "$f" .java)
+  case "$c" in *Test) java --enable-native-access=ALL-UNNAMED -Dricemath.sht.lib="$JLIB" -cp "$JOUT/main:$JOUT/test" "com.ricemath.sht.$c" ;; esac
+done
+# shellcheck disable=SC2086
+javadoc -Xdoclint:all -Werror -quiet -d "$JOUT/doc" $JMAIN
+
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
