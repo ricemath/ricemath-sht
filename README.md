@@ -21,6 +21,7 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 - `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre and equiangular grids
 - `ring_weights`: Clenshaw-Curtis, Fejer and Driscoll-Healy quadrature
 - `wigner_d`, `rotate`, `rotate_u`, `power_spectrum`, `power_spectrum_u`
+- `spin_value`, `spin_column`, `equal_area_rings`, `equal_area_pixels`, `spin_coefficient_index`, `spin_scratch_len`, `spin_synthesis`, `spin_analysis`, `spin_analysis_refined`, `spin_synthesis_u`, `spin_analysis_u`
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 
