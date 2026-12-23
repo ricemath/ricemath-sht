@@ -26,7 +26,7 @@ SIMPLE = {
 STRUCT = re.compile(
     r"typedef struct \{\n(.*?)\} (rm_sht_\w+_args);\n"
     r"int32_t (rm_sht_\w+)\(\w+ args, rm_sht_detail \*detail\);",
-    re.S,
+    re.DOTALL,
 )
 
 
@@ -45,15 +45,15 @@ def low_level(header):
         types.append("  type, bind(C) :: " + tname)
         for line in body.strip().splitlines():
             ctype, name = line.strip().rstrip(";").rsplit(" ", 1)
-            types.append("    %s :: %s" % (field_type(ctype), name))
+            types.append(f"    {field_type(ctype)} :: {name}")
         types.append("  end type " + tname)
         ifaces.append(
-            '    function %s(args, detail) bind(C, name="%s") result(r)\n'
-            "      import :: c_int32_t, c_ptr, %s\n"
-            "      type(%s), value :: args\n"
+            f'    function {fname}(args, detail) bind(C, name="{fname}") result(r)\n'
+            f"      import :: c_int32_t, c_ptr, {tname}\n"
+            f"      type({tname}), value :: args\n"
             "      type(c_ptr), value :: detail\n"
             "      integer(c_int32_t) :: r\n"
-            "    end function %s" % (fname, fname, tname, tname, fname)
+            f"    end function {fname}"
         )
     return "\n".join(types), "\n".join(ifaces)
 
@@ -128,7 +128,7 @@ STATUS_TEXT = """\
   end function c_grid
 """
 
-PUBLIC_RE = re.compile(r"^ *(?:subroutine|function) (sht_\w+?)@S@\(", re.M)
+PUBLIC_RE = re.compile(r"^ *(?:subroutine|function) (sht_\w+?)@S@\(", re.MULTILINE)
 PTR_RE = re.compile(r"@(PV?)\((\w+), (\w+)\)")
 
 
@@ -138,8 +138,10 @@ def expand(template, suffix, kind):
     def ptr(m):
         dim = ", 2" if m.group(1) == "PV" else ""
         a, x = m.group(2), m.group(3)
-        return "%s%%%s%%ptr = c_loc(%s); %s%%%s%%len = size(%s%s, kind=c_size_t)" % (
-            a, x, x, a, x, x, dim)
+        return (
+            f"{a}%{x}%ptr = c_loc({x}); "
+            f"{a}%{x}%len = size({x}{dim}, kind=c_size_t)"
+        )
 
     return PTR_RE.sub(ptr, text)
 
