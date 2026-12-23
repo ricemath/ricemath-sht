@@ -39,6 +39,9 @@ func lengthExact(name string, found, expected int) error {
 	return nil
 }
 
+// toInt32 gives i limited to the range of int32.
+func toInt32(i int) int32 { return int32(min(max(i, math.MinInt32), math.MaxInt32)) }
+
 func absInt32(m int32) int { return int(math.Abs(float64(m))) }
 
 func firstDegree(spin, m int32) int { return max(absInt32(m), absInt32(spin)) }
@@ -51,7 +54,7 @@ func logFactorial(n int32) float64 {
 // walkStart gives the log scale and the start value of the recurrence.
 func walkStart(spin, m int32, c, s float64) (scale, cur float64) {
 	a, b := m, -spin
-	l0 := int32(firstDegree(spin, m))
+	l0 := toInt32(firstDegree(spin, m))
 	s0 := max(b-a, 0)
 	p := 2*l0 + b - a - 2*s0
 	q := a - b + 2*s0
@@ -382,7 +385,7 @@ func SpinSynthesis[T Float](spin int32, coefficients []Complex[T], top int, nSid
 		r := ring(nSide, i)
 		theta := math.Acos(r.z)
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			n := column(spin, m, theta, top, col)
 			first := start(spin, m, top)
 			var sre, sim float64
@@ -405,7 +408,7 @@ func synthesisRing[T Float](top int, r ringInfo, offset int, rest []T, mapValue 
 	for j := range r.count {
 		var vre, vim float64
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			s, c := math.Sincos(angle(m, j, r.count, r.phi0))
 			re, im := float64(rest[2*k]), float64(rest[2*k+1])
 			vre = vre + float64(re*c) - float64(im*s)
@@ -439,7 +442,7 @@ func SpinAnalysis[T Float](spin int32, mapValue []Complex[T], nSide int, top int
 		r := ring(nSide, i)
 		theta := math.Acos(r.z)
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			n := column(spin, m, theta, top, scratch)
 			fre, fim := analysisSum(m, r, mapValue[offset:offset+r.count])
 			first := start(spin, m, top)
@@ -545,7 +548,7 @@ func SpinSynthesisU[T Float](spin int32, coefficients []Complex[T], stdDev []T, 
 		r := ring(nSide, i)
 		theta := math.Acos(r.z)
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			n := column(spin, m, theta, top, col)
 			first := start(spin, m, top)
 			var gre, gim float64
@@ -569,7 +572,7 @@ func synthesisVariance[T Float](top int, r ringInfo, offset int, rest []T, varia
 	for j := range r.count {
 		var v0, v1, v2 float64
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			s, c := math.Sincos(angle(m, j, r.count, r.phi0))
 			gr, gi := float64(rest[2*k]), float64(rest[2*k+1])
 			v0 = v0 + float64(float64(c*c)*gr) + float64(float64(s*s)*gi)
@@ -612,7 +615,7 @@ func SpinAnalysisU[T Float](spin int32, mapValue []Complex[T], stdDev []T, nSide
 		r := ring(nSide, i)
 		theta := math.Acos(r.z)
 		for k := range 2*top + 1 {
-			m := int32(k - top)
+			m := toInt32(k - top)
 			n := column(spin, m, theta, top, scratch)
 			q := analysisVariance(m, r, offset, stdDev)
 			first := start(spin, m, top)

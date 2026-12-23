@@ -29,7 +29,7 @@ func replaySpinValue[T Float](t *testing.T) replayReport {
 			if err != nil {
 				return nil, err
 			}
-			v, err := SpinValue(int32(spin), int32(m), degree, T(theta))
+			v, err := SpinValue(toInt32(spin), toInt32(m), degree, T(theta))
 			return []T{v}, err
 		},
 		func(scale, _ float64) float64 { return 128 * float64(epsilon[T]()) * scale })
@@ -262,10 +262,12 @@ func TestSpinInputErrorsNameTheArgument(t *testing.T) {
 	bad := append([]Complex[float64](nil), a...)
 	bad[0] = NewComplex(math.Inf(1), 0)
 	c := append([]Complex[float64](nil), a...)
-	cases := []struct {
+	type errCase struct {
 		err  error
 		name string
-	}{
+	}
+	cases := make([]errCase, 0, 19)
+	cases = append(cases, []errCase{
 		{SpinColumn(3, 0, 1.0, out), "spin"},
 		{SpinColumn(0, 0, math.NaN(), out), "theta"},
 		{SpinColumn(0, 0, 1.0, nil), "out"},
@@ -281,24 +283,11 @@ func TestSpinInputErrorsNameTheArgument(t *testing.T) {
 		{SpinSynthesis(0, a, top, 0, mapValue, work), "n_side"},
 		{SpinSynthesis(0, bad, top, n, mapValue, work), "coefficients"},
 		{SpinAnalysis(0, mapValue[:4], n, top, c, work), "map"},
-	}
+	}...)
 	_, e1 := EqualAreaPixels(0)
 	_, e2 := SpinCoefficientIndex(5000, 0, 0)
 	_, e3 := SpinCoefficientIndex(1, 2, 0)
 	_, e4 := SpinCoefficientIndex(1, 0, 1)
-	cases = append(cases, struct {
-		err  error
-		name string
-	}{e1, "n_side"}, struct {
-		err  error
-		name string
-	}{e2, "top"}, struct {
-		err  error
-		name string
-	}{e3, "l"}, struct {
-		err  error
-		name string
-	}{e4, "m"})
 	for i, k := range cases {
 		if got := inputName(k.err); got != k.name {
 			t.Errorf("case %d: named %q, want %q (%v)", i, got, k.name, k.err)
@@ -359,7 +348,7 @@ func checkSynthesisVariance(t *testing.T, spin int32, top int, sd []float64, px 
 	t.Helper()
 	var s0, s1, s2 float64
 	for l := absInt32(spin); l <= top; l++ {
-		for m := -int32(l); m <= int32(l); m++ {
+		for m := -toInt32(l); m <= toInt32(l); m++ {
 			y, err := SpinValue(spin, m, l, math.Acos(px.z))
 			if err != nil {
 				t.Fatal(err)
@@ -408,7 +397,7 @@ func TestSpinAnalysisUMatchesDirectSumAndBits(t *testing.T) {
 		}
 		grid := spinPixels(t, n)
 		for l := absInt32(spin); l <= top; l++ {
-			for m := -int32(l); m <= int32(l); m++ {
+			for m := -toInt32(l); m <= toInt32(l); m++ {
 				var s0, s1, s2 float64
 				for p, px := range grid {
 					y0, err := SpinValue(spin, m, l, math.Acos(px.z))
@@ -470,8 +459,8 @@ func TestSpinMonteCarloAgreesWithVariance(t *testing.T) {
 			t.Fatal(err)
 		}
 		for i := range sums {
-			sums[i][0] += math.Pow(b[i].Re-a[i].Re, 2) / float64(runs)
-			sums[i][1] += math.Pow(b[i].Im-a[i].Im, 2) / float64(runs)
+			sums[i][0] += square(b[i].Re-a[i].Re) / float64(runs)
+			sums[i][1] += square(b[i].Im-a[i].Im) / float64(runs)
 		}
 	}
 	for i, v := range variance {
@@ -497,7 +486,7 @@ func TestSpinAnalysisErrorIsMeasuredAndRefinementReducesIt(t *testing.T) {
 		seed := uint64(3)
 		a := spinCoefficients(top, &seed)
 		for l := range absInt32(spin) {
-			for m := -int32(l); m <= int32(l); m++ {
+			for m := -toInt32(l); m <= toInt32(l); m++ {
 				a[mustIndex(t, top, l, m)] = Complex[float64]{}
 			}
 		}
