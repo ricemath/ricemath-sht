@@ -4,9 +4,9 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use overload
-  q{""}    => sub { $_[0]->message },
-  'bool'   => sub { 1 },
-  fallback => 1;
+    q{""}    => sub { $_[0]->message },
+    'bool'   => sub {1},
+    fallback => 1;
 
 our $VERSION = '0.0.0';
 
@@ -52,7 +52,7 @@ sub kind_name { return ( split /::/x, ref $_[0] )[-1] }
 sub message {
     my ($self) = @_;
     my @part = ( $self->kind_name );
-    push @part, "field $self->{field}" if defined $self->{field} && length $self->{field};
+    push @part, "field $self->{field}" if defined $self->{field}  && length $self->{field};
     push @part, $self->{reason}        if defined $self->{reason} && length $self->{reason};
     push @part, $self->{message}       if defined $self->{message};
     return join ': ', @part;

@@ -15,12 +15,13 @@ our $VERSION = '0.0.0';
 #   [re, im] or complex variance [re, im, covariance].  op: the result hash (hidden).
 my @TABLE = (
     [ legendre_column => [ [ m => 'size' ], [ cosine => 'real' ], [ out => 'or' ] ] ],
-    [ legendre_value  => [ [ m => 'size' ], [ degree => 'size' ], [ x => 'real' ], [ out => 'or' ] ] ],
+    [   legendre_value =>
+            [ [ m => 'size' ], [ degree => 'size' ], [ x => 'real' ], [ out => 'or' ] ]
+    ],
     [ gauss_legendre_rings => [ [ cosines => 'or' ], [ weights => 'or' ] ] ],
-    [ polar => [ [ value => 'cx' ], [ variance => 'cv' ], [ out => 'op' ] ] ],
-    [ wigner_d => [ [ l => 'size' ], [ beta => 'real' ], [ out => 'or' ] ] ],
-    [
-        rotate => [
+    [ polar    => [ [ value => 'cx' ],   [ variance => 'cv' ],   [ out => 'op' ] ] ],
+    [ wigner_d => [ [ l     => 'size' ], [ beta     => 'real' ], [ out => 'or' ] ] ],
+    [   rotate => [
             [ coefficients => 'oc' ],
             [ top          => 'size' ],
             [ alpha        => 'real' ],
@@ -29,8 +30,7 @@ my @TABLE = (
             [ scratch      => 'or' ],
         ],
     ],
-    [
-        rotate_u => [
+    [   rotate_u => [
             [ coefficients => 'oc' ],
             [ std_dev      => 'ir' ],
             [ top          => 'size' ],
@@ -42,8 +42,7 @@ my @TABLE = (
         ],
     ],
     [ power_spectrum => [ [ coefficients => 'ic' ], [ top => 'size' ], [ out => 'or' ] ] ],
-    [
-        power_spectrum_u => [
+    [   power_spectrum_u => [
             [ coefficients => 'ic' ],
             [ std_dev      => 'ir' ],
             [ top          => 'size' ],
@@ -58,8 +57,8 @@ our @EXPORT_OK;
 
 sub _make {
     my ( $name, $cname, $type, $spec ) = @_;
-    my @user = grep { $_->[1] ne 'op' } @{$spec};
-    my $want = scalar @user;
+    my @user       = grep { $_->[1] ne 'op' } @{$spec};
+    my $want       = scalar @user;
     my $has_result = grep { $_->[1] eq 'op' } @{$spec};
     return sub {
         croak "$name: $want arguments expected" if @_ != $want;

@@ -2,8 +2,8 @@ package Math::RiceMath::Sht::FFI;
 
 use strict;
 use warnings;
-use Carp qw(croak);
-use Cwd qw(abs_path);
+use Carp           qw(croak);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -31,9 +31,9 @@ sub library_path {
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_sht_capi.$ext" );
     return $file if -f $file;
     push @tried, $file;
-    return "${ERR}::LibraryNotFound"->throw(
-        message    => 'C library not found; tried ' . join( ' and ', @tried ),
-    );
+    return
+        "${ERR}::LibraryNotFound"
+        ->throw( message => 'C library not found; tried ' . join( ' and ', @tried ), );
 }
 
 my $ffi;
@@ -60,7 +60,12 @@ sub _ffi {
 sub _detail_class {
     _ffi();
     if ( !$detail_ready ) {
-        _define( 'detail', sint32 => 'kind', 'string(32)' => 'argument', 'string(128)' => 'reason' );
+        _define(
+            'detail',
+            sint32        => 'kind',
+            'string(32)'  => 'argument',
+            'string(128)' => 'reason'
+        );
         $detail_ready = 1;
     }
     return "${PKG}::detail";
@@ -69,12 +74,12 @@ sub _detail_class {
 # kind => [ perl pack format or undef, layout builder ]
 sub _layout {
     my ( $type, $name, $kind ) = @_;
-    return ( size_t => $name )                               if $kind eq 'size';
-    return ( $type => $name )                                if $kind eq 'real';
-    return ( sint32 => $name )                               if $kind eq 'int';
-    return ( $type => "${name}_re", $type => "${name}_im" )  if $kind eq 'cx';
+    return ( size_t => $name ) if $kind eq 'size';
+    return ( $type  => $name ) if $kind eq 'real';
+    return ( sint32 => $name ) if $kind eq 'int';
+    return ( $type => "${name}_re", $type => "${name}_im" ) if $kind eq 'cx';
     return ( $type => "${name}_re", $type => "${name}_im", $type => "${name}_cov" )
-      if $kind eq 'cv';
+        if $kind eq 'cv';
     return ( opaque => "${name}_ptr", size_t => "${name}_len" );
 }
 
@@ -96,7 +101,7 @@ my %WIDTH = ( ir => 1, or => 1, ic => 2, oc => 2, icv => 3, ocv => 3, op => 4 );
 sub _buffer {
     my ( $name, $kind, $fmt, $value, $keep ) = @_;
     my $width = $WIDTH{$kind};
-    croak "argument $name: array reference expected" if ref $value ne 'ARRAY';
+    croak "argument $name: array reference expected"           if ref $value ne 'ARRAY';
     croak "argument $name: count must be a multiple of $width" if @{$value} % $width;
     my $bytes = pack "${fmt}*", @{$value};
     push @{$keep}, \$bytes;
@@ -127,7 +132,7 @@ sub call {
         elsif ( $kind eq 'cx' || $kind eq 'cv' ) {
             my @part = $kind eq 'cx' ? qw(re im) : qw(re im cov);
             croak "argument $name: array reference expected" if ref $value ne 'ARRAY';
-            @field{ map { "${name}_$_" } @part } = @{$value}[ 0 .. $#part ];
+            @field{ map {"${name}_$_"} @part } = @{$value}[ 0 .. $#part ];
         }
         else {
             $field{$name} = $value;
