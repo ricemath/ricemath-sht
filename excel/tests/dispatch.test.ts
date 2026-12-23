@@ -17,7 +17,7 @@ function same(a: readonly number[], b: readonly number[]): void {
   });
 }
 
-test("engine() before setEngine throws", (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
