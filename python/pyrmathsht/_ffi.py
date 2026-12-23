@@ -107,6 +107,20 @@ def _library() -> ct.CDLL:
     return ct.CDLL(str(path))
 
 
+def _grid(value: object) -> CGrid:
+    """Convert a public grid without exposing C storage."""
+    grid = cast("Any", value)
+    families = ["gauss_legendre", "clenshaw_curtis", "fejer", "driscoll_healy"]
+    if grid.rings not in families:
+        kind = "invalid"
+        raise ShtError(kind, "rings", "unknown ring family")
+    return CGrid(
+        families.index(grid.rings),
+        integer(grid.count, "count"),
+        integer(grid.longitudes, "longitudes"),
+    )
+
+
 def _encode(kind: str, value: object) -> object:
     value = cast("Any", value)
     if kind == "c":
@@ -196,7 +210,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
             if kind in ("z", "i"):
                 value = integer(value, name, signed=kind == "i")
             elif kind == "g":
-                value = value.c_grid()
+                value = _grid(value)
             else:
                 value = _encode(kind, value)
             setattr(args, name, value)

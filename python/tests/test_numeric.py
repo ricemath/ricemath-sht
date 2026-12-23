@@ -8,10 +8,10 @@ import math
 import struct
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from threading import Barrier
 from typing import Any, cast
-from functools import partial
 
 from test_package import rejected
 
@@ -60,7 +60,7 @@ def replay(row: list[str]) -> str:
     elif name == "legendre_value":
         got = sht.legendre_value(int(a[0]), int(a[1]), float(a[2]))
     elif name == "ring_weights":
-        got = sht.ring_weights(sht.Grid(a[0], int(a[1])))
+        got = sht.ring_weights(sht.Grid(a[0], int(a[1])))[1]
     elif name == "synthesis_at":
         got = sht.synthesis_at(complexes(a[3]), int(a[0]), float(a[1]), float(a[2]))
     else:
@@ -71,7 +71,8 @@ def replay(row: list[str]) -> str:
     # Use the Rust tolerance from tests/legendre.rs for Legendre rows.
     tolerance = 32768 * math.ulp(1.0) if name.startswith("legendre_") else 1e-12
     assert all(
-        abs(x - y) <= tolerance * max(1, float(scale)) for x, y in zip(got, want, strict=False)
+        abs(x - y) <= tolerance * max(1, float(scale or "1"))
+        for x, y in zip(got, want, strict=False)
     ), name
     return name
 

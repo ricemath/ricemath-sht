@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add pyrmathsht for Python 3.10 or later, with no Python dependencies.
+- Add offline wheels with the C library, typed functions and structured errors.
+- Add four-thread fixture replay and uncertainty bit checks to the gate.
+
 - Add Wigner matrices through degree 1024 and degree-local coefficient rotations.
 - Add spin-weighted functions, transforms with exact uncertainty on the equal-area grid, and equal-area rings.
 - Add exact rotation covariance and angular power with derivative uncertainty and noise bias.
