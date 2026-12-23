@@ -242,6 +242,29 @@ static const replay_entry g_entries[] = {
 
 /* ---- comparison ---- */
 
+static int multi_size_ok(size_t rows, size_t columns, const replay_row *row, const replay_layout *layout)
+{
+    if (layout->kind == LAYOUT_COLUMNS) {
+        return rows == layout->rows && columns == layout->columns;
+    }
+    if (layout->kind == LAYOUT_SECOND) {
+        return columns == 2U && rows == row->nwant;
+    }
+    return rows * columns == row->nwant;
+}
+
+/* The index in the results of the cell (i, j), or SIZE_MAX when the cell is not compared. */
+static size_t multi_index(size_t i, size_t j, size_t rows, size_t columns, const replay_layout *layout)
+{
+    if (layout->kind == LAYOUT_COLUMNS) {
+        return (j * rows) + i;
+    }
+    if (layout->kind == LAYOUT_SECOND) {
+        return j == 0U ? SIZE_MAX : i;
+    }
+    return (i * columns) + j;
+}
+
 static const char *compare_multi(const XLOPER12 *got, const replay_row *row, const replay_layout *layout)
 {
     size_t rows = 0U;
@@ -251,25 +274,15 @@ static const char *compare_multi(const XLOPER12 *got, const replay_row *row, con
     }
     rows = (size_t)got->val.array.rows;
     columns = (size_t)got->val.array.columns;
-    if (layout->kind == LAYOUT_COLUMNS && (rows != layout->rows || columns != layout->columns)) {
-        return "array size";
-    }
-    if (layout->kind == LAYOUT_SECOND && (columns != 2U || rows != row->nwant)) {
-        return "array size";
-    }
-    if (layout->kind != LAYOUT_SECOND && rows * columns != row->nwant) {
+    if (!multi_size_ok(rows, columns, row, layout)) {
         return "array size";
     }
     for (size_t i = 0U; i < rows; i++) {
         for (size_t j = 0U; j < columns; j++) {
             const XLOPER12 *cell = &got->val.array.lparray[(i * columns) + j];
-            size_t index = (i * columns) + j;
-            index = layout->kind == LAYOUT_COLUMNS ? (j * rows) + i : index;
-            index = layout->kind == LAYOUT_SECOND ? i : index;
-            if (layout->kind == LAYOUT_SECOND && j == 0U) {
-                continue;
-            }
-            if (cell->xltype != xltypeNum || !same_bits(cell->val.num, row->want[index])) {
+            const size_t index = multi_index(i, j, rows, columns, layout);
+            if (index != SIZE_MAX &&
+                (cell->xltype != xltypeNum || !same_bits(cell->val.num, row->want[index]))) {
                 return "bits differ";
             }
         }
@@ -326,7 +339,6 @@ static int has_large_integer(const replay_row *row)
 /* Fills g_row from the fields. Returns 0 for success. */
 static int load_row(char **field)
 {
-    size_t k = 0U;
     g_row.bad = 0;
     g_row.status = (int)strtol(field[6], NULL, 10);
     g_row.nargs = split(field[4], g_row.arg, REPLAY_TOKENS);
@@ -334,7 +346,7 @@ static int load_row(char **field)
     if (strcmp(field[5], "-") != 0) {
         char *items[REPLAY_TOKENS];
         size_t count = split(field[5], items, REPLAY_TOKENS);
-        for (k = 0U; k < count; k++) {
+        for (size_t k = 0U; k < count; k++) {
             g_row.nwant += parse_hex(items[k], &g_row.want[k]) ? 1U : 0U;
         }
         return g_row.nwant != count;
@@ -424,14 +436,14 @@ static void replay_line(HMODULE xll, char **field, replay_counts *counts)
 
 static void replay_text(HMODULE xll, replay_counts *counts)
 {
-    char *field[REPLAY_FIELDS];
+    char *field[REPLAY_FIELDS] = {NULL};
     size_t n = 0U;
     char *at = g_line;
     if (strncmp(g_line, "END\t", 4U) == 0) {
         counts->end = strtoul(&g_line[4], NULL, 10);
         return;
     }
-    at[strcspn(at, "\r\n")] = '\0';
+    g_line[strcspn(g_line, "\r\n") % REPLAY_LINE] = '\0';
     while (n < REPLAY_FIELDS) {
         field[n++] = at;
         at = strchr(at, '\t');

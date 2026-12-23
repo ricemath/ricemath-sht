@@ -138,22 +138,27 @@ static int is_multi(const XLOPER12 *r, int32_t rows, int32_t columns, const doub
     return 1;
 }
 
+/* Checks that one UDF is registered once with the type text and the procedure of the list. */
+static void expect_registered(const char *id, const char *types, const char *procedure)
+{
+    int found = 0;
+    char name[TEXT_CAP];
+    (void)snprintf(name, sizeof name, "SHT.%s", id);
+    for (size_t i = 0U; i < g_registered_count; i++) {
+        if (strcmp(g_registered[i].name, name) == 0) {
+            found++;
+            check(strcmp(g_registered[i].types, types) == 0, "type text");
+            check(strcmp(g_registered[i].procedure, procedure) == 0, "procedure");
+        }
+    }
+    check(found == 1, name);
+}
+
 static void test_registration(void)
 {
-#define EXPECT(name_, id_, shape_, types_, argnames_, help_)                            \
-    {                                                                               \
-        int found = 0;                                                              \
-        for (size_t i = 0U; i < g_registered_count; i++) {                          \
-            if (strcmp(g_registered[i].name, "SHT." id_) == 0) {                     \
-                found++;                                                            \
-                check(strcmp(g_registered[i].types, types_) == 0, "type text " id_);  \
-                check(strcmp(g_registered[i].procedure, "xll_" #name_) == 0,         \
-                      "procedure " id_);                                             \
-            }                                                                       \
-        }                                                                           \
-        check(found == 1, "registered once: " id_);                                  \
-        expected++;                                                                 \
-    }
+#define EXPECT(name_, id_, shape_, types_, argnames_, help_) \
+    expect_registered(id_, types_, "xll_" #name_);           \
+    expected++;
     size_t expected = 0U;
     XLL_UDF_LIST(EXPECT)
 #undef EXPECT
@@ -381,7 +386,6 @@ static void test_simple(HMODULE xll)
 {
     rm_sht_detail detail;
     double want[64];
-    double both[8];
     double one = 0.0;
     range_box box;
     range_box box2;
@@ -420,6 +424,7 @@ static void test_simple(HMODULE xll)
       check(at != NULL && number_equal(at(make_box(&box, k_coef, 12U), 2.0, 0.4, 0.3), one), "synthesis_at bits"); }
     { rm_sht_ring_weights_args a = {ring_grid, {want, 4U}, {&want[4], 4U}};
       check(rm_sht_ring_weights(a, &detail) == RM_SHT_OK, "C ring_weights");
+      double both[8];
       for (size_t i = 0U; i < 4U; i++) {
           both[2U * i] = want[i];
           both[(2U * i) + 1U] = want[4U + i];
@@ -432,8 +437,6 @@ static void test_transforms(HMODULE xll)
     rm_sht_detail detail;
     rm_sht_complex c[6];
     rm_sht_complex rotated[6];
-    double flat[64];
-    double map[15];
     double scratch[256];
     size_t scratch_len = 0U;
     range_box box;
@@ -447,13 +450,15 @@ static void test_transforms(HMODULE xll)
         c[i].im = k_coef[(2U * i) + 1U];
         rotated[i] = c[i];
     }
-    { rm_sht_rotate_args a = {{rotated, 6U}, 2U, 0.3, 0.7, -0.4, {scratch, 31U}};
+    { double flat[64];
+      rm_sht_rotate_args a = {{rotated, 6U}, 2U, 0.3, 0.7, -0.4, {scratch, 31U}};
       check(rm_sht_rotate(a, &detail) == RM_SHT_OK, "C rotate");
       flat_complex(flat, rotated, 6U);
       check(rotate != NULL && rows_equal(rotate(make_box(&box, k_coef, 12U), 2.0, 0.3, 0.7, -0.4, 31.0), 6U, 2U, flat), "rotate bits"); }
     { rm_sht_grid_scratch_len_args a = {g, 2U, {&scratch_len, 1U}};
       check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK && scratch_len <= 256U, "C grid scratch for synthesis"); }
-    { rm_sht_synthesis_args a = {{c, 6U}, 2U, g, {map, 15U}, {scratch, scratch_len}};
+    { double map[15];
+      rm_sht_synthesis_args a = {{c, 6U}, 2U, g, {map, 15U}, {scratch, scratch_len}};
       check(rm_sht_synthesis(a, &detail) == RM_SHT_OK, "C synthesis");
       check(synth != NULL && rows_equal(synth(make_box(&box, k_coef, 12U), 2.0, make_box(&box2, k_grid, 3U), 15.0, (double)scratch_len), 15U, 1U, map), "synthesis bits"); }
 }
@@ -468,7 +473,6 @@ static void test_uncertainty(HMODULE xll)
     rm_sht_detail detail;
     rm_sht_complex c[6];
     rm_sht_complex back[6];
-    rm_sht_complexvariance var[6];
     double map[15];
     double sigma[15];
     double unc[15];
@@ -507,7 +511,8 @@ static void test_uncertainty(HMODULE xll)
                 rows_equal(analysis(make_box(&box_m, map, 15U), make_box(&box_g, k_grid, 3U), 2.0, 6.0, 256.0),
                            6U, 2U, flat),
             "analysis bits"); }
-    { rm_sht_analysis_u_args a = {{map, 15U}, {sigma, 15U}, g, 2U, {back, 6U}, {var, 6U}, {scratch, 256U}};
+    { rm_sht_complexvariance var[6];
+      rm_sht_analysis_u_args a = {{map, 15U}, {sigma, 15U}, g, 2U, {back, 6U}, {var, 6U}, {scratch, 256U}};
       check(rm_sht_analysis_u(a, &detail) == RM_SHT_OK, "C analysis_u");
       flat_five(flat, back, var, 6U);
       check(analysis_u != NULL &&
