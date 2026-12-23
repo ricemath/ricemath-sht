@@ -44,6 +44,7 @@ function result = is_count_error(caught)
     % True when the gateway says that the function has fewer results than asked.
     result = strcmp(caught.identifier, 'ricemath:sht:invalid') ...
         && ~isempty(regexp(caught.message, ' gives (one result|\d+ results)$', 'once'));
+    % The text is "<name> gives one result" or "<name> gives <n> results".
 end
 
 function out = call_with_status(name, args, count)
@@ -74,10 +75,12 @@ function err = status_struct(caught)
         kind_name = 'internal';
     end
     err.kind_name = kind_name;
-    err.message = caught.message;
-    split = strfind(caught.message, ': ');
+    % Octave puts the name of the MEX file before the text of the gateway.
+    text = regexprep(caught.message, '^ricemath_sht_mex: ', '');
+    err.message = text;
+    split = strfind(text, ': ');
     if ~isempty(split)
-        err.argument = caught.message(1:split(1) - 1);
-        err.reason = caught.message(split(1) + 2:end);
+        err.argument = text(1:split(1) - 1);
+        err.reason = text(split(1) + 2:end);
     end
 end
