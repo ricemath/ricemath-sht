@@ -107,6 +107,12 @@ pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error>
     Ok(())
 }
 
+fn diagonal(a: f64, b: f64, s: f64, c: f64) -> f64 {
+    // Half-angle identities avoid cancellation at beta close to zero or pi.
+    if c >= 0.0 { (a - b) + b * s * s / (1.0 + c) }
+    else { (a + b) - b * s * s / (1.0 - c) }
+}
+
 fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
     let n = 2 * l + 1;
     let a = num(r) - num(l);
@@ -117,31 +123,41 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
         .count()
         .min(n - 2);
     put(row, 0, if s > 0.0 && r % 2 == 1 { -1.0 } else { 1.0 });
+    let mut active_start = 0;
     for b in 0..=split {
         let prev = if b == 0 { 0.0 } else { at(row, b - 1) };
-        let next = (-2.0 * (a - (num(b) - num(l)) * c) / s * at(row, b)
+        let next = (-2.0 * diagonal(a, num(b) - num(l), s, c) / s * at(row, b)
             - libm::sqrt(num(b) * num(n - b)) * prev)
             / libm::sqrt(num(b + 1) * num(n - 1 - b));
         put(row, b + 1, next);
         if next.abs() > 1e10 {
-            for x in row.iter_mut().take(b + 2) {
+            for x in row.iter_mut().take(b + 2).skip(active_start) {
                 *x = T::from_f64(x.to_f64() * 1e-10);
             }
         }
+            while active_start < b && at(row, active_start).abs() < 1e-30 {
+                put(row, active_start, 0.0);
+                active_start += 1;
+            }
     }
     let left = (at(row, split), at(row, split + 1));
     put(row, n - 1, 1.0);
+    let mut active_end = n;
     for b in (split + 1..n).rev() {
         let next = if b + 1 == n { 0.0 } else { at(row, b + 1) };
-        let prev = (-2.0 * (a - (num(b) - num(l)) * c) / s * at(row, b)
+        let prev = (-2.0 * diagonal(a, num(b) - num(l), s, c) / s * at(row, b)
             - libm::sqrt(num(b + 1) * num(n - 1 - b)) * next)
             / libm::sqrt(num(b) * num(n - b));
         put(row, b - 1, prev);
         if prev.abs() > 1e10 {
-            for x in row.iter_mut().skip(b - 1) {
+            for x in row.iter_mut().take(active_end).skip(b - 1) {
                 *x = T::from_f64(x.to_f64() * 1e-10);
             }
         }
+            while active_end > b + 1 && at(row, active_end - 1).abs() < 1e-30 {
+                active_end -= 1;
+                put(row, active_end, 0.0);
+            }
     }
     let right = (at(row, split), at(row, split + 1));
     let ratio = (left.0 * right.0 + left.1 * right.1) / (right.0 * right.0 + right.1 * right.1);

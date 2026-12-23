@@ -145,7 +145,7 @@ fn high_degree<T: Float>() {
         // Endpoint entries have a closed binomial form independent of the recurrence.
         let (s, c) = (beta / 2.0).sin_cos();
         let mut log_choose = 0.0;
-        for b in 0..n {
+        for (b, value) in d.iter().take(n).enumerate() {
             if b > 0 {
                 log_choose += (number(n - b) / number(b)).ln();
             }
@@ -153,7 +153,7 @@ fn high_degree<T: Float>() {
                 (0.5 * log_choose + number(n - 1 - b) * c.abs().ln() + number(b) * s.abs().ln())
                     .exp()
                     * if s < 0.0 && b % 2 == 1 { -1.0 } else { 1.0 };
-            error = error.max((d[b].to_f64() - expected).abs());
+            error = error.max((value.to_f64() - expected).abs());
         }
         eprintln!(
             "degree=1024 eps={} beta={beta} max_error={error:e} elapsed={:?}",
