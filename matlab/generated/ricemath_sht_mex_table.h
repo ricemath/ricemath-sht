@@ -5,9 +5,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #define RM_MEX_VERSION "0.0.0"
-#define RM_ARG_REAL 0
-#define RM_ARG_USIZE 1
-#define RM_ARG_I32 2
 #define RM_MAX_IN 5
 #define RM_MAX_OUT 4
 typedef int32_t (*rm_call_fn)(const double *in, double *res, rm_sht_detail *detail);
@@ -241,7 +238,7 @@ static void rm_bcall_gauss_legendre_rings(const mxArray *const *a, mxArray **r, 
     double *const cosines = rm_alloc(cosines_len, sizeof(double));
     const size_t weights_len = count;
     double *const weights = rm_alloc(weights_len, sizeof(double));
-    const rm_sht_gauss_legendre_rings_args args = { { cosines_*ptr, cosines_len }, { weights_*ptr, weights_len } };
+    const rm_sht_gauss_legendre_rings_args args = { { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_gauss_legendre_rings(args, &detail);
@@ -263,7 +260,7 @@ static void rm_bcall_gauss_legendre_rings_f32(const mxArray *const *a, mxArray *
     float *const cosines = rm_alloc(cosines_len, sizeof(float));
     const size_t weights_len = count;
     float *const weights = rm_alloc(weights_len, sizeof(float));
-    const rm_sht_gauss_legendre_rings_f32_args args = { { cosines_*ptr, cosines_len }, { weights_*ptr, weights_len } };
+    const rm_sht_gauss_legendre_rings_f32_args args = { { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_gauss_legendre_rings_f32(args, &detail);
@@ -285,7 +282,7 @@ static void rm_bcall_legendre_column(const mxArray *const *a, mxArray **r, size_
     const size_t len = rm_usize_arg(a[2], "len");
     const size_t out_len = len;
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_legendre_column_args args = { m, cosine, { out_*ptr, out_len } };
+    const rm_sht_legendre_column_args args = { m, cosine, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_legendre_column(args, &detail);
@@ -304,7 +301,7 @@ static void rm_bcall_legendre_column_f32(const mxArray *const *a, mxArray **r, s
     const size_t len = rm_usize_arg(a[2], "len");
     const size_t out_len = len;
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_legendre_column_f32_args args = { m, cosine, { out_*ptr, out_len } };
+    const rm_sht_legendre_column_f32_args args = { m, cosine, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_legendre_column_f32(args, &detail);
@@ -325,7 +322,7 @@ static void rm_bcall_ring_weights(const mxArray *const *a, mxArray **r, size_t w
     double *const cosines = rm_alloc(cosines_len, sizeof(double));
     const size_t weights_len = rings_count;
     double *const weights = rm_alloc(weights_len, sizeof(double));
-    const rm_sht_ring_weights_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines_*ptr, cosines_len }, { weights_*ptr, weights_len } };
+    const rm_sht_ring_weights_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_ring_weights(args, &detail);
@@ -349,7 +346,7 @@ static void rm_bcall_ring_weights_f32(const mxArray *const *a, mxArray **r, size
     float *const cosines = rm_alloc(cosines_len, sizeof(float));
     const size_t weights_len = rings_count;
     float *const weights = rm_alloc(weights_len, sizeof(float));
-    const rm_sht_ring_weights_f32_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines_*ptr, cosines_len }, { weights_*ptr, weights_len } };
+    const rm_sht_ring_weights_f32_args args = { { rings_kind, rings_count, rings_longitudes }, { cosines, cosines_len }, { weights, weights_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_ring_weights_f32(args, &detail);
@@ -373,7 +370,7 @@ static void rm_bcall_synthesis_at(const mxArray *const *a, mxArray **r, size_t w
     const double cosine = rm_real_arg(a[3], "cosine");
     const size_t out_len = 1U;
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_synthesis_at_args args = { { coefficients_*ptr, coefficients_len }, top, longitude, cosine, { out_*ptr, out_len } };
+    const rm_sht_synthesis_at_args args = { { coefficients, coefficients_len }, top, longitude, cosine, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis_at(args, &detail);
@@ -394,7 +391,7 @@ static void rm_bcall_synthesis_at_f32(const mxArray *const *a, mxArray **r, size
     const float cosine = (float)rm_real_arg(a[3], "cosine");
     const size_t out_len = 1U;
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_synthesis_at_f32_args args = { { coefficients_*ptr, coefficients_len }, top, longitude, cosine, { out_*ptr, out_len } };
+    const rm_sht_synthesis_at_f32_args args = { { coefficients, coefficients_len }, top, longitude, cosine, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis_at_f32(args, &detail);
@@ -418,7 +415,7 @@ static void rm_bcall_synthesis(const mxArray *const *a, mxArray **r, size_t want
     double *const map = rm_alloc(map_len, sizeof(double));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_synthesis_args args = { { coefficients_*ptr, coefficients_len }, top, { grid_kind, grid_count, grid_longitudes }, { map_*ptr, map_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_synthesis_args args = { { coefficients, coefficients_len }, top, { grid_kind, grid_count, grid_longitudes }, { map, map_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis(args, &detail);
@@ -442,7 +439,7 @@ static void rm_bcall_synthesis_f32(const mxArray *const *a, mxArray **r, size_t 
     float *const map = rm_alloc(map_len, sizeof(float));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_synthesis_f32_args args = { { coefficients_*ptr, coefficients_len }, top, { grid_kind, grid_count, grid_longitudes }, { map_*ptr, map_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_synthesis_f32_args args = { { coefficients, coefficients_len }, top, { grid_kind, grid_count, grid_longitudes }, { map, map_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis_f32(args, &detail);
@@ -466,7 +463,7 @@ static void rm_bcall_analysis(const mxArray *const *a, mxArray **r, size_t want)
     rm_sht_complex *const coefficients = rm_alloc(coefficients_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_analysis_args args = { { map_*ptr, map_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients_*ptr, coefficients_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_analysis_args args = { { map, map_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients, coefficients_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_analysis(args, &detail);
@@ -490,7 +487,7 @@ static void rm_bcall_analysis_f32(const mxArray *const *a, mxArray **r, size_t w
     rm_sht_complex_f32 *const coefficients = rm_alloc(coefficients_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_analysis_f32_args args = { { map_*ptr, map_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients_*ptr, coefficients_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_analysis_f32_args args = { { map, map_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients, coefficients_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_analysis_f32(args, &detail);
@@ -518,7 +515,7 @@ static void rm_bcall_synthesis_u(const mxArray *const *a, mxArray **r, size_t wa
     double *const uncertainty = rm_alloc(uncertainty_len, sizeof(double));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_synthesis_u_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, { grid_kind, grid_count, grid_longitudes }, { map_*ptr, map_len }, { uncertainty_*ptr, uncertainty_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_synthesis_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, { grid_kind, grid_count, grid_longitudes }, { map, map_len }, { uncertainty, uncertainty_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis_u(args, &detail);
@@ -549,7 +546,7 @@ static void rm_bcall_synthesis_u_f32(const mxArray *const *a, mxArray **r, size_
     float *const uncertainty = rm_alloc(uncertainty_len, sizeof(float));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_synthesis_u_f32_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, { grid_kind, grid_count, grid_longitudes }, { map_*ptr, map_len }, { uncertainty_*ptr, uncertainty_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_synthesis_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, { grid_kind, grid_count, grid_longitudes }, { map, map_len }, { uncertainty, uncertainty_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_synthesis_u_f32(args, &detail);
@@ -580,7 +577,7 @@ static void rm_bcall_analysis_u(const mxArray *const *a, mxArray **r, size_t wan
     rm_sht_complexvariance *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_analysis_u_args args = { { map_*ptr, map_len }, { std_dev_*ptr, std_dev_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients_*ptr, coefficients_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_analysis_u_args args = { { map, map_len }, { std_dev, std_dev_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients, coefficients_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_analysis_u(args, &detail);
@@ -611,7 +608,7 @@ static void rm_bcall_analysis_u_f32(const mxArray *const *a, mxArray **r, size_t
     rm_sht_complexvariance_f32 *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance_f32));
     const size_t scratch_len = rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_analysis_u_f32_args args = { { map_*ptr, map_len }, { std_dev_*ptr, std_dev_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients_*ptr, coefficients_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_analysis_u_f32_args args = { { map, map_len }, { std_dev, std_dev_len }, { grid_kind, grid_count, grid_longitudes }, top, { coefficients, coefficients_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_analysis_u_f32(args, &detail);
@@ -632,7 +629,7 @@ static void rm_bcall_wigner_d(const mxArray *const *a, mxArray **r, size_t want)
     const double beta = rm_real_arg(a[1], "beta");
     const size_t out_len = rm_len_wigner(l);
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_wigner_d_args args = { l, beta, { out_*ptr, out_len } };
+    const rm_sht_wigner_d_args args = { l, beta, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_wigner_d(args, &detail);
@@ -650,7 +647,7 @@ static void rm_bcall_wigner_d_f32(const mxArray *const *a, mxArray **r, size_t w
     const float beta = (float)rm_real_arg(a[1], "beta");
     const size_t out_len = rm_len_wigner(l);
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_wigner_d_f32_args args = { l, beta, { out_*ptr, out_len } };
+    const rm_sht_wigner_d_f32_args args = { l, beta, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_wigner_d_f32(args, &detail);
@@ -672,7 +669,7 @@ static void rm_bcall_rotate(const mxArray *const *a, mxArray **r, size_t want)
     const double gamma = rm_real_arg(a[4], "gamma");
     const size_t scratch_len = rm_len_rot_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_rotate_args args = { { coefficients_*ptr, coefficients_len }, top, alpha, beta, gamma, { scratch_*ptr, scratch_len } };
+    const rm_sht_rotate_args args = { { coefficients, coefficients_len }, top, alpha, beta, gamma, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_rotate(args, &detail);
@@ -694,7 +691,7 @@ static void rm_bcall_rotate_f32(const mxArray *const *a, mxArray **r, size_t wan
     const float gamma = (float)rm_real_arg(a[4], "gamma");
     const size_t scratch_len = rm_len_rot_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_rotate_f32_args args = { { coefficients_*ptr, coefficients_len }, top, alpha, beta, gamma, { scratch_*ptr, scratch_len } };
+    const rm_sht_rotate_f32_args args = { { coefficients, coefficients_len }, top, alpha, beta, gamma, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_rotate_f32(args, &detail);
@@ -720,7 +717,7 @@ static void rm_bcall_rotate_u(const mxArray *const *a, mxArray **r, size_t want)
     rm_sht_complexvariance *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance));
     const size_t scratch_len = rm_len_rot_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_rotate_u_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, alpha, beta, gamma, { uncertainty_*ptr, uncertainty_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_rotate_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, alpha, beta, gamma, { uncertainty, uncertainty_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_rotate_u(args, &detail);
@@ -749,7 +746,7 @@ static void rm_bcall_rotate_u_f32(const mxArray *const *a, mxArray **r, size_t w
     rm_sht_complexvariance_f32 *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance_f32));
     const size_t scratch_len = rm_len_rot_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_rotate_u_f32_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, alpha, beta, gamma, { uncertainty_*ptr, uncertainty_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_rotate_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, alpha, beta, gamma, { uncertainty, uncertainty_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_rotate_u_f32(args, &detail);
@@ -771,7 +768,7 @@ static void rm_bcall_power_spectrum(const mxArray *const *a, mxArray **r, size_t
     const size_t top = rm_usize_arg(a[1], "top");
     const size_t out_len = rm_len_add(top, 1U);
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_power_spectrum_args args = { { coefficients_*ptr, coefficients_len }, top, { out_*ptr, out_len } };
+    const rm_sht_power_spectrum_args args = { { coefficients, coefficients_len }, top, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_power_spectrum(args, &detail);
@@ -790,7 +787,7 @@ static void rm_bcall_power_spectrum_f32(const mxArray *const *a, mxArray **r, si
     const size_t top = rm_usize_arg(a[1], "top");
     const size_t out_len = rm_len_add(top, 1U);
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_power_spectrum_f32_args args = { { coefficients_*ptr, coefficients_len }, top, { out_*ptr, out_len } };
+    const rm_sht_power_spectrum_f32_args args = { { coefficients, coefficients_len }, top, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_power_spectrum_f32(args, &detail);
@@ -815,7 +812,7 @@ static void rm_bcall_power_spectrum_u(const mxArray *const *a, mxArray **r, size
     double *const uncertainty = rm_alloc(uncertainty_len, sizeof(double));
     const size_t noise_bias_len = rm_len_add(top, 1U);
     double *const noise_bias = rm_alloc(noise_bias_len, sizeof(double));
-    const rm_sht_power_spectrum_u_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, { out_*ptr, out_len }, { uncertainty_*ptr, uncertainty_len }, { noise_bias_*ptr, noise_bias_len } };
+    const rm_sht_power_spectrum_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, { out, out_len }, { uncertainty, uncertainty_len }, { noise_bias, noise_bias_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_power_spectrum_u(args, &detail);
@@ -846,7 +843,7 @@ static void rm_bcall_power_spectrum_u_f32(const mxArray *const *a, mxArray **r, 
     float *const uncertainty = rm_alloc(uncertainty_len, sizeof(float));
     const size_t noise_bias_len = rm_len_add(top, 1U);
     float *const noise_bias = rm_alloc(noise_bias_len, sizeof(float));
-    const rm_sht_power_spectrum_u_f32_args args = { { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, { out_*ptr, out_len }, { uncertainty_*ptr, uncertainty_len }, { noise_bias_*ptr, noise_bias_len } };
+    const rm_sht_power_spectrum_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, { out, out_len }, { uncertainty, uncertainty_len }, { noise_bias, noise_bias_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_power_spectrum_u_f32(args, &detail);
@@ -872,7 +869,7 @@ static void rm_bcall_spin_column(const mxArray *const *a, mxArray **r, size_t wa
     const size_t len = rm_usize_arg(a[3], "len");
     const size_t out_len = len;
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_spin_column_args args = { spin, m, theta, { out_*ptr, out_len } };
+    const rm_sht_spin_column_args args = { spin, m, theta, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_column(args, &detail);
@@ -892,7 +889,7 @@ static void rm_bcall_spin_column_f32(const mxArray *const *a, mxArray **r, size_
     const size_t len = rm_usize_arg(a[3], "len");
     const size_t out_len = len;
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_spin_column_f32_args args = { spin, m, theta, { out_*ptr, out_len } };
+    const rm_sht_spin_column_f32_args args = { spin, m, theta, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_column_f32(args, &detail);
@@ -909,7 +906,7 @@ static void rm_bcall_equal_area_rings(const mxArray *const *a, mxArray **r, size
     const size_t n_side = rm_usize_arg(a[0], "n_side");
     const size_t out_len = rm_len_rings3(n_side);
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_equal_area_rings_args args = { n_side, { out_*ptr, out_len } };
+    const rm_sht_equal_area_rings_args args = { n_side, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_equal_area_rings(args, &detail);
@@ -926,7 +923,7 @@ static void rm_bcall_equal_area_rings_f32(const mxArray *const *a, mxArray **r, 
     const size_t n_side = rm_usize_arg(a[0], "n_side");
     const size_t out_len = rm_len_rings3(n_side);
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_equal_area_rings_f32_args args = { n_side, { out_*ptr, out_len } };
+    const rm_sht_equal_area_rings_f32_args args = { n_side, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_equal_area_rings_f32(args, &detail);
@@ -949,7 +946,7 @@ static void rm_bcall_spin_synthesis(const mxArray *const *a, mxArray **r, size_t
     rm_sht_complex *const map = rm_alloc(map_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_spin_synthesis_args args = { spin, { coefficients_*ptr, coefficients_len }, top, n_side, { map_*ptr, map_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_synthesis_args args = { spin, { coefficients, coefficients_len }, top, n_side, { map, map_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_synthesis(args, &detail);
@@ -972,7 +969,7 @@ static void rm_bcall_spin_synthesis_f32(const mxArray *const *a, mxArray **r, si
     rm_sht_complex_f32 *const map = rm_alloc(map_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_spin_synthesis_f32_args args = { spin, { coefficients_*ptr, coefficients_len }, top, n_side, { map_*ptr, map_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_synthesis_f32_args args = { spin, { coefficients, coefficients_len }, top, n_side, { map, map_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_synthesis_f32(args, &detail);
@@ -995,7 +992,7 @@ static void rm_bcall_spin_analysis(const mxArray *const *a, mxArray **r, size_t 
     rm_sht_complex *const coefficients = rm_alloc(coefficients_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_spin_analysis_args args = { spin, { map_*ptr, map_len }, n_side, top, { coefficients_*ptr, coefficients_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_args args = { spin, { map, map_len }, n_side, top, { coefficients, coefficients_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis(args, &detail);
@@ -1018,7 +1015,7 @@ static void rm_bcall_spin_analysis_f32(const mxArray *const *a, mxArray **r, siz
     rm_sht_complex_f32 *const coefficients = rm_alloc(coefficients_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_spin_analysis_f32_args args = { spin, { map_*ptr, map_len }, n_side, top, { coefficients_*ptr, coefficients_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_f32_args args = { spin, { map, map_len }, n_side, top, { coefficients, coefficients_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis_f32(args, &detail);
@@ -1046,7 +1043,7 @@ static void rm_bcall_spin_analysis_refined(const mxArray *const *a, mxArray **r,
     rm_sht_complex *const delta = rm_alloc(delta_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_spin_analysis_refined_args args = { spin, { map_*ptr, map_len }, n_side, top, iterations, { coefficients_*ptr, coefficients_len }, { residual_*ptr, residual_len }, { delta_*ptr, delta_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_refined_args args = { spin, { map, map_len }, n_side, top, iterations, { coefficients, coefficients_len }, { residual, residual_len }, { delta, delta_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis_refined(args, &detail);
@@ -1080,7 +1077,7 @@ static void rm_bcall_spin_analysis_refined_f32(const mxArray *const *a, mxArray 
     rm_sht_complex_f32 *const delta = rm_alloc(delta_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_spin_analysis_refined_f32_args args = { spin, { map_*ptr, map_len }, n_side, top, iterations, { coefficients_*ptr, coefficients_len }, { residual_*ptr, residual_len }, { delta_*ptr, delta_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_refined_f32_args args = { spin, { map, map_len }, n_side, top, iterations, { coefficients, coefficients_len }, { residual, residual_len }, { delta, delta_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis_refined_f32(args, &detail);
@@ -1113,7 +1110,7 @@ static void rm_bcall_spin_synthesis_u(const mxArray *const *a, mxArray **r, size
     rm_sht_complexvariance *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_spin_synthesis_u_args args = { spin, { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, n_side, { map_*ptr, map_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_synthesis_u_args args = { spin, { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, n_side, { map, map_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_synthesis_u(args, &detail);
@@ -1143,7 +1140,7 @@ static void rm_bcall_spin_synthesis_u_f32(const mxArray *const *a, mxArray **r, 
     rm_sht_complexvariance_f32 *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_spin_synthesis_u_f32_args args = { spin, { coefficients_*ptr, coefficients_len }, { std_dev_*ptr, std_dev_len }, top, n_side, { map_*ptr, map_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_synthesis_u_f32_args args = { spin, { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, n_side, { map, map_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_synthesis_u_f32(args, &detail);
@@ -1173,7 +1170,7 @@ static void rm_bcall_spin_analysis_u(const mxArray *const *a, mxArray **r, size_
     rm_sht_complexvariance *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const rm_sht_spin_analysis_u_args args = { spin, { map_*ptr, map_len }, { std_dev_*ptr, std_dev_len }, n_side, top, { coefficients_*ptr, coefficients_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_u_args args = { spin, { map, map_len }, { std_dev, std_dev_len }, n_side, top, { coefficients, coefficients_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis_u(args, &detail);
@@ -1203,7 +1200,7 @@ static void rm_bcall_spin_analysis_u_f32(const mxArray *const *a, mxArray **r, s
     rm_sht_complexvariance_f32 *const variance = rm_alloc(variance_len, sizeof(rm_sht_complexvariance_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const rm_sht_spin_analysis_u_f32_args args = { spin, { map_*ptr, map_len }, { std_dev_*ptr, std_dev_len }, n_side, top, { coefficients_*ptr, coefficients_len }, { variance_*ptr, variance_len }, { scratch_*ptr, scratch_len } };
+    const rm_sht_spin_analysis_u_f32_args args = { spin, { map, map_len }, { std_dev, std_dev_len }, n_side, top, { coefficients, coefficients_len }, { variance, variance_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_spin_analysis_u_f32(args, &detail);

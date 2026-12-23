@@ -13,6 +13,9 @@
 #include "mex.h"
 #include "ricemath_sht.h"
 
+#define RM_ARG_REAL 0
+#define RM_ARG_USIZE 1
+#define RM_ARG_I32 2
 #define RM_ID_INVALID "ricemath:sht:invalid"
 #define RM_EXACT_LIMIT (9007199254740992.0)
 #define RM_NAME_CAP 64U

@@ -261,7 +261,7 @@ def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
         base = strip32(ctype)
         if ctype in SCALARS:
             inits.append(fname)
-        elif base in small:
+        elif base in small and base not in SLICE_IN and base not in BUFFER_OUT:
             inits.append("{ " + ", ".join(f"{fname}_{sub}" for _, sub in small[base]) + " }")
         else:
             inits.append(f"{{ {fname}, {fname}_len }}")
@@ -391,9 +391,6 @@ def table_text(bound_all: list, small: dict) -> str:
         "#include <stddef.h>",
         "#include <stdint.h>",
         f'#define RM_MEX_VERSION "{cargo_version()}"',
-        "#define RM_ARG_REAL 0",
-        "#define RM_ARG_USIZE 1",
-        "#define RM_ARG_I32 2",
         f"#define RM_MAX_IN {max(len(b['inputs']) for b in bound)}",
         f"#define RM_MAX_OUT {max(4, len(polar))}",
         "typedef int32_t (*rm_call_fn)(const double *in, double *res, rm_sht_detail *detail);",
