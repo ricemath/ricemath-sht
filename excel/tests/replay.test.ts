@@ -7,7 +7,6 @@ import type { Grid } from "../../wasm/js/index.d.ts";
 import { setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
 import { list, readFixtures } from "./lib/fixtures.ts";
-import type { FixtureRow } from "./lib/fixtures.ts";
 
 const path = process.env.RICEMATH_SHT_WASM;
 if (path === undefined || path === "") {
@@ -47,7 +46,10 @@ interface Case {
   readonly limit: (scale: number, expected: number) => number;
 }
 
-const rel = (k: number) => (scale: number) => k * EPS * scale;
+const rel =
+  (k: number): Case["limit"] =>
+  (scale) =>
+    k * EPS * scale;
 const flatOf = (v: ArrayLike<number> | number): number[] =>
   typeof v === "number" ? [v] : Array.from(v);
 
@@ -126,7 +128,11 @@ const CASES: Record<string, Case> = {
   },
 };
 
-function same(got: readonly number[], want: readonly number[], row: FixtureRow): void {
+function same(
+  got: readonly number[],
+  want: readonly number[],
+  row: { readonly line: number },
+): void {
   assert.equal(got.length, want.length, `line ${String(row.line)}: length`);
   got.forEach((v, i) => {
     assert.ok(
@@ -206,19 +212,19 @@ await test("the _u functions equal the wrapper with stdDev bit for bit", async (
   same(
     u.map((r) => Number(r[0])),
     Array.from(w.power),
-    ROWS[0] as FixtureRow,
+    { line: 0 },
   );
   same(
     u.map((r) => Number(r[2])),
     Array.from(w.noiseBias),
-    ROWS[0] as FixtureRow,
+    { line: 0 },
   );
   const r = fns.rotateU(c, [[0.1]], 1, 0.1, 0.2, 0.3);
   const d = wasm.rotate(flat, 1, 0.1, 0.2, 0.3, { stdDev: 0.1 });
   same(
     r.map((x) => Number(x[0])),
     Array.from(d.coefficients).filter((_, i) => i % 2 === 0),
-    ROWS[0] as FixtureRow,
+    { line: 0 },
   );
   assert.throws(() => fns.ringWeights(9, 4), /#NUM! rings/);
 });
