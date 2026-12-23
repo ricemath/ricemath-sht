@@ -7,7 +7,7 @@
 use self::fft::{get, number, set, transform};
 use crate::{
     Complex, ComplexVariance, Error, Float, MAX_DEGREE,
-    legendre::{column_from_table, fill_table, table_len},
+    legendre::{column_from_table, fill_start, fill_table, start_len, table_len},
     legendre_column, legendre_value, ring_weights,
 };
 
@@ -78,8 +78,8 @@ impl Grid {
     ///
     /// Number of real scratch slots needed by either transform, including uncertainty.
     ///
-    /// The rule is `2*rings + top+1 + 2*n + 4*next_power_of_two(2*n-1) + 6*(top+1) + 2*rings*(top+1)`.
-    /// The last two terms hold the coefficient table of one order and the sums of all rings.
+    /// The rule is `2*rings + top+1 + 2*n + 4*next_power_of_two(2*n-1) + 9*(top+1) + 2*rings*(top+1)`.
+    /// The last two terms hold the tables of the start factors and of one order, and the sums of all rings.
     ///
     /// # How it fits
     ///
@@ -93,7 +93,7 @@ impl Grid {
     /// # Examples
     /// ```
     /// use ricemath_sht::{Grid, Rings};
-    /// assert_eq!(Grid { rings: Rings::GaussLegendre(1), longitudes: 1 }.scratch_len(0)?, 17);
+    /// assert_eq!(Grid { rings: Rings::GaussLegendre(1), longitudes: 1 }.scratch_len(0)?, 20);
     /// # Ok::<(), ricemath_sht::Error>(())
     /// ```
     pub fn scratch_len(self, top: usize) -> Result<usize, Error> {
@@ -103,6 +103,7 @@ impl Grid {
             + 1
             + 2 * n
             + 4 * (2 * n - 1).next_power_of_two()
+            + start_len(top)
             + table_len(top)
             + 2 * r * (top + 1))
     }
@@ -263,13 +264,15 @@ pub fn synthesis<T: Float>(
     let (column, rest) = rest.split_at_mut(top + 1);
     let (fourier, rest) = rest.split_at_mut(2 * n);
     let (work, rest) = rest.split_at_mut(4 * (2 * n - 1).next_power_of_two());
+    let (start, rest) = rest.split_at_mut(start_len(top));
     let (table, spectra) = rest.split_at_mut(table_len(top));
+    fill_start(top, start);
     let per_ring = top + 1;
     for m in 0..=top {
         let p = column.get_mut(..top + 1 - m).unwrap_or(&mut []);
         fill_table(m, p.len(), table);
         for (ring, x) in z.iter().enumerate() {
-            column_from_table(m, *x, table, p)?;
+            column_from_table(m, *x, start, table, p)?;
             let mut v = Complex::ZERO;
             for (a, p) in coefficients.iter().skip(offset(top, m)).zip(p.iter()) {
                 v = v + Complex::new(a.re * *p, a.im * *p);
@@ -340,7 +343,9 @@ pub fn analysis<T: Float>(
     let (column, rest) = rest.split_at_mut(top + 1);
     let (fourier, rest) = rest.split_at_mut(2 * n);
     let (work, rest) = rest.split_at_mut(4 * (2 * n - 1).next_power_of_two());
+    let (start, rest) = rest.split_at_mut(start_len(top));
     let (table, spectra) = rest.split_at_mut(table_len(top));
+    fill_start(top, start);
     let per_ring = top + 1;
     coefficients.fill(Complex::ZERO);
     for (ring, row) in map.chunks_exact(n).enumerate() {
@@ -357,7 +362,7 @@ pub fn analysis<T: Float>(
         fill_table(m, p.len(), table);
         for (ring, (x, weight)) in z.iter().zip(w.iter()).enumerate() {
             let weight = *weight * T::from_f64(core::f64::consts::TAU) / number(n);
-            column_from_table(m, *x, table, p)?;
+            column_from_table(m, *x, start, table, p)?;
             let v = get(spectra, ring * per_ring + m);
             for (a, p) in coefficients.iter_mut().skip(offset(top, m)).zip(p.iter()) {
                 let scale = *p * weight;

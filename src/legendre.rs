@@ -60,6 +60,28 @@ fn check(m: usize, count: usize, x: f64) -> Result<(), Error> {
     Ok(())
 }
 
+/// The factor `sqrt((2 k + 1) / (2 k))` of the start value, for the step `k - 1`.
+fn start_factor(index: usize) -> f64 {
+    // index is at most 16384 here, so the conversion is exact.
+    let k = f64::from(u32::try_from(index).unwrap_or(u32::MAX)) + 1.0;
+    libm::sqrt((2.0 * k + 1.0) / (2.0 * k))
+}
+
+/// Number of slots of the table of the start factors for the degrees `0..=top`.
+#[must_use]
+pub(crate) const fn start_len(top: usize) -> usize {
+    3 * (top + 1)
+}
+
+/// Compute the start factors once for all orders.
+pub(crate) fn fill_start<T: Float>(top: usize, start: &mut [T]) {
+    for (i, slot) in start.chunks_exact_mut(3).take(top + 1).enumerate() {
+        for (dst, src) in slot.iter_mut().zip(split::<T>(start_factor(i))) {
+            *dst = src;
+        }
+    }
+}
+
 /// The two recurrence coefficients that give the step with index `i` for the order `mf`.
 fn coefficients(mf: f64, i: usize) -> (f64, f64) {
     // i is at most 16384 here, so the conversion is exact.
@@ -119,15 +141,14 @@ fn walk_with(
     count: usize,
     x: f64,
     coef: impl Fn(usize, f64) -> (f64, f64),
+    start: impl Fn(usize) -> f64,
     mut sink: impl FnMut(usize, f64),
 ) {
     let s = libm::sqrt((1.0 - x * x).max(0.0));
     let mut v = INV_SQRT_4PI;
     let mut e: i32 = 0;
-    let mut k = 1.0_f64;
-    for _ in 0..m {
-        v *= -libm::sqrt((2.0 * k + 1.0) / (2.0 * k)) * s;
-        k += 1.0;
+    for k in 0..m {
+        v *= -start(k) * s;
         if v == 0.0 {
             break;
         }
@@ -157,13 +178,14 @@ fn walk_with(
 
 /// Run the recurrence and compute the coefficients on the way.
 fn walk(m: usize, count: usize, x: f64, sink: impl FnMut(usize, f64)) {
-    walk_with(m, count, x, |i, mf| coefficients(mf, i), sink);
+    walk_with(m, count, x, |i, mf| coefficients(mf, i), start_factor, sink);
 }
 
 /// Like [`legendre_column`], with the coefficients of the order `m` from `fill_table`.
 pub(crate) fn column_from_table<T: Float>(
     m: usize,
     cosine: T,
+    start: &[T],
     table: &[T],
     out: &mut [T],
 ) -> Result<(), Error> {
@@ -173,11 +195,15 @@ pub(crate) fn column_from_table<T: Float>(
     let coef = |i: usize, _mf: f64| {
         let start = 6 * i;
         match (table.get(start..start + 3), table.get(start + 3..start + 6)) {
-            (Some(a), Some(b)) => (a[0].to_f64(), b[0].to_f64()),
+            (Some(a), Some(b)) => (join(a), join(b)),
             _ => (0.0, 0.0),
         }
     };
-    walk_with(m, count, x, coef, |i, v| {
+    let first = |k: usize| match start.get(3 * k..3 * k + 3) {
+        Some(parts) => join(parts),
+        None => 0.0,
+    };
+    walk_with(m, count, x, coef, first, |i, v| {
         if let Some(slot) = out.get_mut(i) {
             *slot = T::from_f64(v);
         }
