@@ -205,15 +205,15 @@ fn run(
 }
 
 /// Number of slots for the start value of one ring: three for the fraction, one for its power
-/// of 2 and one for the exponent of the scaling.
-pub(crate) const STATE_LEN: usize = 5;
+/// of 2 as two factors, and one for the exponent of the scaling.
+pub(crate) const STATE_LEN: usize = 6;
 
 /// Write the start state `(v, e)` of a ring. The value `v` is stored as a fraction in [0.5, 1)
 /// and a power of 2, so that the parts stay in the range of `f32`.
 fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
     if v == 0.0 {
         // Keep the sign of the zero.
-        for (dst, src) in state.iter_mut().zip([v, 0.0, 0.0, 0.0, e]) {
+        for (dst, src) in state.iter_mut().zip([v, 0.0, 0.0, 1.0, 1.0, e]) {
             *dst = T::from_f64(src);
         }
         return;
@@ -221,12 +221,14 @@ fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
     let bits = v.to_bits();
     let field = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
     let fraction = f64::from_bits((bits & !(0x7ff_u64 << 52)) | (1022_u64 << 52));
-    let power = f64::from(field - 1022);
+    let power = field - 1022;
+    let first = power / 2;
+    let pow2 = |k: i32| f64::from_bits(u64::try_from(1023 + k).unwrap_or(0) << 52);
     let (parts, rest) = state.split_at_mut(3.min(state.len()));
     for (dst, src) in parts.iter_mut().zip(split::<T>(fraction)) {
         *dst = src;
     }
-    for (dst, src) in rest.iter_mut().zip([power, e]) {
+    for (dst, src) in rest.iter_mut().zip([pow2(first), pow2(power - first), e]) {
         *dst = T::from_f64(src);
     }
 }
@@ -234,22 +236,13 @@ fn state_store<T: Float>(state: &mut [T], v: f64, e: f64) {
 /// Read the start state `(v, e)` of a ring.
 fn state_load<T: Float>(state: &[T]) -> (f64, f64) {
     let fraction = state.get(..3).map_or(0.0, join);
-    let power = state.get(3).map_or(0.0, |t| t.to_f64());
-    let e = state.get(4).map_or(0.0, |t| t.to_f64());
+    let e = state.get(5).map_or(0.0, |t| t.to_f64());
     if fraction == 0.0 {
         return (state.first().map_or(0.0, |t| t.to_f64()), e);
     }
-    // The power is an integer in [-1022, 1023] by construction.
-    let mut scale = 1.0;
-    let mut k = power;
-    while k > 0.0 {
-        scale *= 2.0;
-        k -= 1.0;
-    }
-    while k < 0.0 {
-        scale *= 0.5;
-        k += 1.0;
-    }
+    let first = state.get(3).map_or(1.0, |t| t.to_f64());
+    let second = state.get(4).map_or(1.0, |t| t.to_f64());
+    let scale = first * second;
     (fraction * scale, e)
 }
 
