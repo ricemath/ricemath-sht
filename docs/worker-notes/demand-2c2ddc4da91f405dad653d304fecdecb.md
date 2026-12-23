@@ -15,3 +15,5 @@ Added generated fixture replay and an independent C reference program for all 56
 Wrote the R user page and help, with examples and units. Fixed a reserved-word parse error in the fixture test. Next inspect full parity results and run the gate.
 
 The first full fixture run found a test parser failure in the polar rows. The gate is running. Next fix the parser, keep fixture values unchanged, and repeat the R checks.
+
+Fixed the fixture scale default without changing fixtures. Added all uncertainty shape and invalid-input checks, plus executable help examples. Next confirm the focused checks and complete the gate.

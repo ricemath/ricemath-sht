@@ -38,7 +38,7 @@ test_that("Given generated fixtures, When R calls the header, Then values agree"
       want <- numbers(row$value)
       tolerance <- if (precision == "f32") 2e-4 else if (startsWith(row[["function"]], "legendre_")) 32768 * .Machine$double.eps else 1e-12
       expect_length(got, length(want))
-      expect_true(all(abs(got - want) <= tolerance * max(1, as.numeric(row$scale))),
+      expect_true(all(abs(got - want) <= tolerance * if (is.na(row$scale) || row$scale == "") 1 else max(1, as.numeric(row$scale))),
                   info = paste(row[["function"]], row$args, precision))
     }
   }
