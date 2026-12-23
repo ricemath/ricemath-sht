@@ -2,4 +2,23 @@
 
 ## Unreleased
 
+- Add pyrmathsht for Python 3.10 or later, with no Python dependencies.
+- Add offline wheels with the C library, typed functions and structured errors.
+- Add four-thread fixture replay and uncertainty bit checks to the gate.
+
+- Add Wigner matrices through degree 1024 and degree-local coefficient rotations.
+- Add spin-weighted functions, transforms with exact uncertainty on the equal-area grid, and equal-area rings.
+- Add exact rotation covariance and angular power with derivative uncertainty and noise bias.
+
+- Add equiangular ring weights and transforms with exact uncertainty propagation.
+
+- Add Gauss-Legendre synthesis and analysis with a private FFT.
+- Add exact variance propagation and real/imaginary covariance.
+
+- `legendre_column` and `legendre_value`: orthonormal associated Legendre functions, stable to degree 4096.
 - Seed: `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`, the error type, the fixtures and the gate.
+
+- Add the C99 library with f64 and f32 exports for all operations.
+- Add a generated header, fixture replay, error checks and a four-thread C test.
+- Share the C boundary code and test cases across both float types.
+- Add C build and link instructions and a checked example.

@@ -14,3 +14,17 @@ version = "0.0.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-sht-capi"
+version = "0.0.0"
+dependencies = [
+ "ricemath-sht",
+]
+
+[[package]]
+name = "ricemath-sht-wasm"
+version = "0.0.0"
+dependencies = [
+ "ricemath-sht-capi",
+]

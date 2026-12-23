@@ -37,8 +37,17 @@ pub struct Polar<T> {
     pub phase_std_dev: T,
 }
 
+/// Turns a complex number and its variances into an amplitude and a phase, each with a standard
+/// uncertainty. Use it to read one coefficient as a size and an angle.
+///
 /// The amplitude and the phase of `value` with their standard uncertainties, by the first
 /// derivative.
+///
+/// # How it fits
+///
+/// Use it on a coefficient and its variance from [`analysis_u`](crate::analysis_u),
+/// [`rotate_u`](crate::rotate_u) or [`spin_analysis_u`](crate::spin_analysis_u). See
+/// [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `value` or `variance` is not finite, when a variance is

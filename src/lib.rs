@@ -1,17 +1,53 @@
 //! Spherical harmonic transforms for f32 and f64 on Gauss-Legendre and equiangular grids, rotation of the coefficients, angular power spectra, spin-weighted transforms and equal-area grids, with uncertainties. `no_std`, no allocation, bit-identical on every platform through libm.
 //!
 //! The seed has `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`. `PLAN.md` lists the functions that follow.
+//!
+//! In plain words: the library turns a map on a sphere into a short list of smooth wave patterns
+//! ([spherical harmonics](https://en.wikipedia.org/wiki/Spherical_harmonics)), and turns the
+//! patterns back into a map. It can also rotate the patterns, find the power at each size of
+//! pattern, and carry measurement errors through each step.
+//!
+//! # How it fits
+//!
+//! - Rings of a grid: [`gauss_legendre_rings`], [`ring_weights`].
+//! - Shape functions: [`legendre_column`], [`legendre_value`].
+//! - Real maps: [`coefficient_index`], [`synthesis`], [`analysis`], [`synthesis_at`], and the
+//!   forms with uncertainty [`synthesis_u`] and [`analysis_u`].
+//! - Rotation and power: [`wigner_d`], [`rotate`], [`power_spectrum`], and [`rotate_u`] and
+//!   [`power_spectrum_u`].
+//! - Fields with spin on an equal-area grid: [`spin_synthesis`], [`spin_analysis`],
+//!   [`equal_area_rings`] and the other `spin_*` functions.
+//! - Amplitude and phase with uncertainties: [`polar`].
 #![no_std]
 #![forbid(unsafe_code)]
 
 mod complex;
 mod error;
 mod float;
+mod legendre;
 mod quadrature;
+mod rings;
+mod rotation;
+mod spin;
+mod transform;
 mod uncertainty;
 
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
+pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
+pub use rings::ring_weights;
 pub use uncertainty::{ComplexVariance, Polar, polar};
+
+pub use transform::{
+    Grid, Rings, analysis, analysis_u, coefficient_index, synthesis, synthesis_at, synthesis_u,
+};
+
+pub use rotation::{power_spectrum, power_spectrum_u, rotate, rotate_u, wigner_d};
+
+pub use spin::{
+    RefineBuffers, equal_area_pixels, equal_area_rings, spin_analysis, spin_analysis_refined,
+    spin_analysis_u, spin_coefficient_index, spin_column, spin_scratch_len, spin_synthesis,
+    spin_synthesis_u, spin_value,
+};

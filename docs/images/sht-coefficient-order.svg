@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" font-family="sans-serif" font-size="14" role="img">
+<title>Where each coefficient sits in the array, for top degree 2</title>
+<desc>A small triangle of boxes. Each box is one coefficient of degree l and order m, and it shows its index in the array. Order 0 holds degrees 0, 1 and 2 at indices 0, 1 and 2. Order 1 holds degrees 1 and 2 at indices 3 and 4. Order 2 holds degree 2 at index 5. This is the order that coefficient_index gives: order first, then degree. For example coefficient_index(2, 2, 1) is 4.</desc>
+<text x="20" y="28">Top degree 2. The number in each box is its index in the array.</text>
+<line x1="70" y1="56" x2="70" y2="230" stroke="currentColor" stroke-width="1.5"/>
+<line x1="70" y1="230" x2="400" y2="230" stroke="currentColor" stroke-width="1.5"/>
+<text x="12" y="50">degree l</text>
+<text x="170" y="272">order m (stored from 0 up)</text>
+<g fill="none" stroke="#4a90d9" stroke-width="2">
+<rect x="90" y="170" width="70" height="46"/><rect x="90" y="115" width="70" height="46"/><rect x="90" y="60" width="70" height="46"/>
+<rect x="200" y="115" width="70" height="46"/><rect x="200" y="60" width="70" height="46"/>
+<rect x="310" y="60" width="70" height="46"/>
+</g>
+<g text-anchor="middle" font-size="16">
+<text x="125" y="199">0</text><text x="125" y="144">1</text><text x="125" y="89">2</text>
+<text x="235" y="144">3</text><text x="235" y="89">4</text>
+<text x="345" y="89">5</text>
+</g>
+<g text-anchor="middle">
+<text x="125" y="248">m = 0</text><text x="235" y="248">m = 1</text><text x="345" y="248">m = 2</text>
+</g>
+<g>
+<text x="62" y="199" text-anchor="end">0</text><text x="62" y="144" text-anchor="end">1</text><text x="62" y="89" text-anchor="end">2</text>
+</g>
+<text x="410" y="90" fill="#d9822b">coefficient_index(2, 2, 1) = 4</text>
+<text x="410" y="115">Order first, then degree.</text>
+<text x="410" y="140">Boxes with l &lt; m do not exist.</text>
+</svg>

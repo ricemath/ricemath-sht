@@ -1,0 +1,17 @@
+[package]
+name = "ricemath-sht-wasm"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "WebAssembly build of ricemath-sht with numbered exports and no wasm-bindgen."
+
+[lib]
+name = "ricemath_sht_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-sht-capi = { path = "../capi" }
+
+[lints]
+workspace = true
