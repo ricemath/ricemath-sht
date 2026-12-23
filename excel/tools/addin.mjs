@@ -2,7 +2,14 @@
 // Commands: functions-json [--check], check-manifest, build <out>.
 // Option: --root <dir> takes the repository root from <dir> (for tests).
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,9 +68,12 @@ function splitParams(text) {
 function parseSources(root) {
   const dir = join(root, "excel/src");
   const found = [];
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(dir)
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const text = readFileSync(join(dir, file), "utf8");
-    const re = /\/\*\*((?:(?!\*\/)[\s\S])*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+)\{/gu;
+    const re =
+      /\/\*\*((?:(?!\*\/)[\s\S])*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*([^{]+)\{/gu;
     for (const m of text.matchAll(re)) {
       if (!m[1].includes("@customfunction")) {
         continue;
@@ -190,7 +200,8 @@ function functionsJson(root, check) {
 /** Checks that the tags balance. Gives the root text or fails. */
 function checkWellFormed(xml) {
   const stack = [];
-  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([\w:.-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/gu;
+  const re =
+    /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([\w:.-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/gu;
   let seen = 0;
   for (const m of xml.matchAll(re)) {
     if (m[2] === undefined) {
@@ -238,7 +249,9 @@ function checkManifest(root) {
   if (!/<Namespace resid="Functions\.Namespace"\s*\/>/u.test(xml)) {
     fail("manifest.xml: CustomFunctions has no Namespace element");
   }
-  const urls = [...xml.matchAll(/<bt:Url id="[^"]*"[^>]*DefaultValue="([^"]*)"/gu)].map((m) => m[1]);
+  const urls = [...xml.matchAll(/<bt:Url id="[^"]*"[^>]*DefaultValue="([^"]*)"/gu)].map(
+    (m) => m[1],
+  );
   const source = attr(xml, "SourceLocation", "DefaultValue");
   if (source !== undefined) {
     urls.push(source);
@@ -260,7 +273,16 @@ function build(root, out) {
   mkdirSync(dist, { recursive: true });
   const tsc = spawnSync(
     "tsc",
-    ["-p", join(root, "excel/tsconfig.json"), "--noEmit", "false", "--outDir", dist, "--rootDir", root],
+    [
+      "-p",
+      join(root, "excel/tsconfig.json"),
+      "--noEmit",
+      "false",
+      "--outDir",
+      dist,
+      "--rootDir",
+      root,
+    ],
     { stdio: "inherit" },
   );
   if (tsc.status !== 0) {

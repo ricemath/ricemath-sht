@@ -48,7 +48,12 @@ await test("functions.json matches the JSDoc and holds 27 functions", async (): 
 await test("one changed @param makes --check fail and name the function", async (): Promise<void> => {
   await Promise.resolve();
   const root = copyRoot();
-  edit(root, "excel/src/functions.ts", "@param degree Degree, a whole", "@param degree Grade, a whole");
+  edit(
+    root,
+    "excel/src/functions.ts",
+    "@param degree Degree, a whole",
+    "@param degree Grade, a whole",
+  );
   const r = run(root, "functions-json", "--check");
   assert.notEqual(r.status, 0);
   assert.match(r.text, /LEGENDRE_VALUE/);
@@ -57,7 +62,12 @@ await test("one changed @param makes --check fail and name the function", async 
 await test("a @param without text fails and names the function", async (): Promise<void> => {
   await Promise.resolve();
   const root = copyRoot();
-  edit(root, "excel/src/functions.ts", " * @param count Number of rings, a whole number from 1 to 65535.", " * @param count");
+  edit(
+    root,
+    "excel/src/functions.ts",
+    " * @param count Number of rings, a whole number from 1 to 65535.",
+    " * @param count",
+  );
   const r = run(root, "functions-json");
   assert.notEqual(r.status, 0);
   assert.match(r.text, /GAUSS_LEGENDRE_RINGS/);
@@ -72,7 +82,12 @@ await test("the manifest passes check-manifest", async (): Promise<void> => {
 await test("a wrong namespace fails check-manifest", async (): Promise<void> => {
   await Promise.resolve();
   const root = copyRoot();
-  edit(root, "excel/manifest.xml", 'id="Functions.Namespace" DefaultValue="SHT"', 'id="Functions.Namespace" DefaultValue="XYZ"');
+  edit(
+    root,
+    "excel/manifest.xml",
+    'id="Functions.Namespace" DefaultValue="SHT"',
+    'id="Functions.Namespace" DefaultValue="XYZ"',
+  );
   const r = run(root, "check-manifest");
   assert.notEqual(r.status, 0);
   assert.match(r.text, /namespace/);
@@ -81,7 +96,12 @@ await test("a wrong namespace fails check-manifest", async (): Promise<void> => 
 await test("a resource that the build does not write fails check-manifest", async (): Promise<void> => {
   await Promise.resolve();
   const root = copyRoot();
-  edit(root, "excel/manifest.xml", "https://localhost:3000/functions.json", "https://localhost:3000/other.json");
+  edit(
+    root,
+    "excel/manifest.xml",
+    "https://localhost:3000/functions.json",
+    "https://localhost:3000/other.json",
+  );
   const r = run(root, "check-manifest");
   assert.notEqual(r.status, 0);
   assert.match(r.text, /other\.json/);
