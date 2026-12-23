@@ -25,13 +25,14 @@ fn detail_overlap_does_not_write_output_storage() {
     #[derive(Debug)]
     struct Aligned(Detail);
     let mut storage = Aligned(Detail::default());
-    let ptr = &raw mut storage.0;
+    let base = &raw mut storage;
+    let ptr = base.cast::<Detail>();
     let args = CoefficientIndexArgs {
         top: 1,
         l: 1,
         m: 0,
         out: Output {
-            ptr: ptr.cast::<usize>(),
+            ptr: base.cast::<usize>(),
             len: 1,
         },
     };
