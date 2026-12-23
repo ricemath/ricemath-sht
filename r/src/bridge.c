@@ -47,9 +47,11 @@ static SEXP call_gauss_legendre_rings(SEXP args) {
     rm_sht_detail detail = {0};
     size_t n_cosines = natural(field(args, "cosines"), "cosines");
     double *p_cosines = (double *)R_alloc(n_cosines, sizeof(double));
+    memset(p_cosines, 0, n_cosines * sizeof(double));
     a.cosines = (rm_sht_output_real){p_cosines, n_cosines};
     size_t n_weights = natural(field(args, "weights"), "weights");
     double *p_weights = (double *)R_alloc(n_weights, sizeof(double));
+    memset(p_weights, 0, n_weights * sizeof(double));
     a.weights = (rm_sht_output_real){p_weights, n_weights};
     status_error(rm_sht_gauss_legendre_rings(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -74,6 +76,7 @@ static SEXP call_legendre_column(SEXP args) {
     a.cosine = (double)scalar(field(args, "cosine"), "cosine");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_legendre_column(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -95,6 +98,7 @@ static SEXP call_legendre_value(SEXP args) {
     a.x = (double)scalar(field(args, "x"), "x");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_legendre_value(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -114,9 +118,11 @@ static SEXP call_ring_weights(SEXP args) {
     a.rings = grid_value(field(args, "rings"));
     size_t n_cosines = natural(field(args, "cosines"), "cosines");
     double *p_cosines = (double *)R_alloc(n_cosines, sizeof(double));
+    memset(p_cosines, 0, n_cosines * sizeof(double));
     a.cosines = (rm_sht_output_real){p_cosines, n_cosines};
     size_t n_weights = natural(field(args, "weights"), "weights");
     double *p_weights = (double *)R_alloc(n_weights, sizeof(double));
+    memset(p_weights, 0, n_weights * sizeof(double));
     a.weights = (rm_sht_output_real){p_weights, n_weights};
     status_error(rm_sht_ring_weights(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -142,6 +148,7 @@ static SEXP call_coefficient_index(SEXP args) {
     a.m = natural(field(args, "m"), "m");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_coefficient_index(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -168,6 +175,7 @@ static SEXP call_synthesis_at(SEXP args) {
     a.cosine = (double)scalar(field(args, "cosine"), "cosine");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_synthesis_at(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -193,23 +201,21 @@ static SEXP call_synthesis(SEXP args) {
     a.grid = grid_value(field(args, "grid"));
     size_t n_map = natural(field(args, "map"), "map");
     double *p_map = (double *)R_alloc(n_map, sizeof(double));
+    memset(p_map, 0, n_map * sizeof(double));
     a.map = (rm_sht_output_real){p_map, n_map};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_synthesis(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_map = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { REAL(out_map)[i] = (double)p_map[i]; }
     SET_VECTOR_ELT(result, 0, out_map);
     SET_STRING_ELT(names, 0, Rf_mkChar("map"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -225,23 +231,21 @@ static SEXP call_analysis(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex *p_coefficients = (rm_sht_complex *)R_alloc(n_coefficients, sizeof(rm_sht_complex));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex));
     a.coefficients = (rm_sht_output_complex){p_coefficients, n_coefficients};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_analysis(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -262,16 +266,19 @@ static SEXP call_synthesis_u(SEXP args) {
     a.grid = grid_value(field(args, "grid"));
     size_t n_map = natural(field(args, "map"), "map");
     double *p_map = (double *)R_alloc(n_map, sizeof(double));
+    memset(p_map, 0, n_map * sizeof(double));
     a.map = (rm_sht_output_real){p_map, n_map};
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     double *p_uncertainty = (double *)R_alloc(n_uncertainty, sizeof(double));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(double));
     a.uncertainty = (rm_sht_output_real){p_uncertainty, n_uncertainty};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_synthesis_u(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_map = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { REAL(out_map)[i] = (double)p_map[i]; }
     SET_VECTOR_ELT(result, 0, out_map);
@@ -280,12 +287,8 @@ static SEXP call_synthesis_u(SEXP args) {
     for (size_t i = 0; i < n_uncertainty; ++i) { REAL(out_uncertainty)[i] = (double)p_uncertainty[i]; }
     SET_VECTOR_ELT(result, 1, out_uncertainty);
     SET_STRING_ELT(names, 1, Rf_mkChar("uncertainty"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -306,16 +309,19 @@ static SEXP call_analysis_u(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex *p_coefficients = (rm_sht_complex *)R_alloc(n_coefficients, sizeof(rm_sht_complex));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex));
     a.coefficients = (rm_sht_output_complex){p_coefficients, n_coefficients};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance *p_variance = (rm_sht_complexvariance *)R_alloc(n_variance, sizeof(rm_sht_complexvariance));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance));
     a.variance = (rm_sht_output_complexvariance){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_analysis_u(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -324,12 +330,8 @@ static SEXP call_analysis_u(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -340,6 +342,7 @@ static SEXP call_wigner_d(SEXP args) {
     a.beta = (double)scalar(field(args, "beta"), "beta");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_wigner_d(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -367,20 +370,17 @@ static SEXP call_rotate(SEXP args) {
     a.gamma = (double)scalar(field(args, "gamma"), "gamma");
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_rotate(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -403,13 +403,15 @@ static SEXP call_rotate_u(SEXP args) {
     a.gamma = (double)scalar(field(args, "gamma"), "gamma");
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     rm_sht_complexvariance *p_uncertainty = (rm_sht_complexvariance *)R_alloc(n_uncertainty, sizeof(rm_sht_complexvariance));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(rm_sht_complexvariance));
     a.uncertainty = (rm_sht_output_complexvariance){p_uncertainty, n_uncertainty};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_rotate_u(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -418,12 +420,8 @@ static SEXP call_rotate_u(SEXP args) {
     for (size_t i = 0; i < n_uncertainty; ++i) { REAL(out_uncertainty)[3*i+0] = p_uncertainty[i].re; REAL(out_uncertainty)[3*i+1] = p_uncertainty[i].im; REAL(out_uncertainty)[3*i+2] = p_uncertainty[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_uncertainty);
     SET_STRING_ELT(names, 1, Rf_mkChar("uncertainty"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -438,6 +436,7 @@ static SEXP call_power_spectrum(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_power_spectrum(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -467,12 +466,15 @@ static SEXP call_power_spectrum_u(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     double *p_uncertainty = (double *)R_alloc(n_uncertainty, sizeof(double));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(double));
     a.uncertainty = (rm_sht_output_real){p_uncertainty, n_uncertainty};
     size_t n_noise_bias = natural(field(args, "noise_bias"), "noise_bias");
     double *p_noise_bias = (double *)R_alloc(n_noise_bias, sizeof(double));
+    memset(p_noise_bias, 0, n_noise_bias * sizeof(double));
     a.noise_bias = (rm_sht_output_real){p_noise_bias, n_noise_bias};
     status_error(rm_sht_power_spectrum_u(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -502,6 +504,7 @@ static SEXP call_spin_column(SEXP args) {
     a.theta = (double)scalar(field(args, "theta"), "theta");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_spin_column(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -524,6 +527,7 @@ static SEXP call_spin_value(SEXP args) {
     a.theta = (double)scalar(field(args, "theta"), "theta");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_spin_value(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -543,6 +547,7 @@ static SEXP call_equal_area_rings(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_out = natural(field(args, "out"), "out");
     double *p_out = (double *)R_alloc(n_out, sizeof(double));
+    memset(p_out, 0, n_out * sizeof(double));
     a.out = (rm_sht_output_real){p_out, n_out};
     status_error(rm_sht_equal_area_rings(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -562,6 +567,7 @@ static SEXP call_spin_scratch_len(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_spin_scratch_len(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -581,6 +587,7 @@ static SEXP call_equal_area_pixels(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_equal_area_pixels(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -602,6 +609,7 @@ static SEXP call_spin_coefficient_index(SEXP args) {
     a.m = signed_integer(field(args, "m"), "m");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_spin_coefficient_index(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -628,23 +636,21 @@ static SEXP call_spin_synthesis(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_map = natural(field(args, "map"), "map");
     rm_sht_complex *p_map = (rm_sht_complex *)R_alloc(n_map, sizeof(rm_sht_complex));
+    memset(p_map, 0, n_map * sizeof(rm_sht_complex));
     a.map = (rm_sht_output_complex){p_map, n_map};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_spin_synthesis(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_map = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { COMPLEX(out_map)[i].r = p_map[i].re; COMPLEX(out_map)[i].i = p_map[i].im; }
     SET_VECTOR_ELT(result, 0, out_map);
     SET_STRING_ELT(names, 0, Rf_mkChar("map"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -661,23 +667,21 @@ static SEXP call_spin_analysis(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex *p_coefficients = (rm_sht_complex *)R_alloc(n_coefficients, sizeof(rm_sht_complex));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex));
     a.coefficients = (rm_sht_output_complex){p_coefficients, n_coefficients};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -695,37 +699,29 @@ static SEXP call_spin_analysis_refined(SEXP args) {
     a.iterations = natural(field(args, "iterations"), "iterations");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex *p_coefficients = (rm_sht_complex *)R_alloc(n_coefficients, sizeof(rm_sht_complex));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex));
     a.coefficients = (rm_sht_output_complex){p_coefficients, n_coefficients};
     size_t n_residual = natural(field(args, "residual"), "residual");
     rm_sht_complex *p_residual = (rm_sht_complex *)R_alloc(n_residual, sizeof(rm_sht_complex));
+    memset(p_residual, 0, n_residual * sizeof(rm_sht_complex));
     a.residual = (rm_sht_output_complex){p_residual, n_residual};
     size_t n_delta = natural(field(args, "delta"), "delta");
     rm_sht_complex *p_delta = (rm_sht_complex *)R_alloc(n_delta, sizeof(rm_sht_complex));
+    memset(p_delta, 0, n_delta * sizeof(rm_sht_complex));
     a.delta = (rm_sht_output_complex){p_delta, n_delta};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis_refined(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 4));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 4));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_residual = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_residual * 1));
-    for (size_t i = 0; i < n_residual; ++i) { COMPLEX(out_residual)[i].r = p_residual[i].re; COMPLEX(out_residual)[i].i = p_residual[i].im; }
-    SET_VECTOR_ELT(result, 1, out_residual);
-    SET_STRING_ELT(names, 1, Rf_mkChar("residual"));
-    SEXP out_delta = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_delta * 1));
-    for (size_t i = 0; i < n_delta; ++i) { COMPLEX(out_delta)[i].r = p_delta[i].re; COMPLEX(out_delta)[i].i = p_delta[i].im; }
-    SET_VECTOR_ELT(result, 2, out_delta);
-    SET_STRING_ELT(names, 2, Rf_mkChar("delta"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 3, out_scratch);
-    SET_STRING_ELT(names, 3, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(4);
     return result;
 }
 
@@ -747,16 +743,19 @@ static SEXP call_spin_synthesis_u(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_map = natural(field(args, "map"), "map");
     rm_sht_complex *p_map = (rm_sht_complex *)R_alloc(n_map, sizeof(rm_sht_complex));
+    memset(p_map, 0, n_map * sizeof(rm_sht_complex));
     a.map = (rm_sht_output_complex){p_map, n_map};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance *p_variance = (rm_sht_complexvariance *)R_alloc(n_variance, sizeof(rm_sht_complexvariance));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance));
     a.variance = (rm_sht_output_complexvariance){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_spin_synthesis_u(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_map = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { COMPLEX(out_map)[i].r = p_map[i].re; COMPLEX(out_map)[i].i = p_map[i].im; }
     SET_VECTOR_ELT(result, 0, out_map);
@@ -765,12 +764,8 @@ static SEXP call_spin_synthesis_u(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -792,16 +787,19 @@ static SEXP call_spin_analysis_u(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex *p_coefficients = (rm_sht_complex *)R_alloc(n_coefficients, sizeof(rm_sht_complex));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex));
     a.coefficients = (rm_sht_output_complex){p_coefficients, n_coefficients};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance *p_variance = (rm_sht_complexvariance *)R_alloc(n_variance, sizeof(rm_sht_complexvariance));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance));
     a.variance = (rm_sht_output_complexvariance){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     double *p_scratch = (double *)R_alloc(n_scratch, sizeof(double));
+    memset(p_scratch, 0, n_scratch * sizeof(double));
     a.scratch = (rm_sht_output_real){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis_u(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -810,12 +808,8 @@ static SEXP call_spin_analysis_u(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -830,6 +824,7 @@ static SEXP call_polar(SEXP args) {
     a.variance = (rm_sht_complexvariance){REAL(in_variance)[0], REAL(in_variance)[1], REAL(in_variance)[2]};
     size_t n_out = natural(field(args, "out"), "out");
     rm_sht_polar_result *p_out = (rm_sht_polar_result *)R_alloc(n_out, sizeof(rm_sht_polar_result));
+    memset(p_out, 0, n_out * sizeof(rm_sht_polar_result));
     a.out = (rm_sht_output_polar){p_out, n_out};
     status_error(rm_sht_polar(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -850,6 +845,7 @@ static SEXP call_grid_scratch_len(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_grid_scratch_len(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -868,9 +864,11 @@ static SEXP call_gauss_legendre_rings_f32(SEXP args) {
     rm_sht_detail detail = {0};
     size_t n_cosines = natural(field(args, "cosines"), "cosines");
     float *p_cosines = (float *)R_alloc(n_cosines, sizeof(float));
+    memset(p_cosines, 0, n_cosines * sizeof(float));
     a.cosines = (rm_sht_output_real_f32){p_cosines, n_cosines};
     size_t n_weights = natural(field(args, "weights"), "weights");
     float *p_weights = (float *)R_alloc(n_weights, sizeof(float));
+    memset(p_weights, 0, n_weights * sizeof(float));
     a.weights = (rm_sht_output_real_f32){p_weights, n_weights};
     status_error(rm_sht_gauss_legendre_rings_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -895,6 +893,7 @@ static SEXP call_legendre_column_f32(SEXP args) {
     a.cosine = (float)scalar(field(args, "cosine"), "cosine");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_legendre_column_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -916,6 +915,7 @@ static SEXP call_legendre_value_f32(SEXP args) {
     a.x = (float)scalar(field(args, "x"), "x");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_legendre_value_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -935,9 +935,11 @@ static SEXP call_ring_weights_f32(SEXP args) {
     a.rings = grid_value(field(args, "rings"));
     size_t n_cosines = natural(field(args, "cosines"), "cosines");
     float *p_cosines = (float *)R_alloc(n_cosines, sizeof(float));
+    memset(p_cosines, 0, n_cosines * sizeof(float));
     a.cosines = (rm_sht_output_real_f32){p_cosines, n_cosines};
     size_t n_weights = natural(field(args, "weights"), "weights");
     float *p_weights = (float *)R_alloc(n_weights, sizeof(float));
+    memset(p_weights, 0, n_weights * sizeof(float));
     a.weights = (rm_sht_output_real_f32){p_weights, n_weights};
     status_error(rm_sht_ring_weights_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
@@ -963,6 +965,7 @@ static SEXP call_coefficient_index_f32(SEXP args) {
     a.m = natural(field(args, "m"), "m");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_coefficient_index_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -989,6 +992,7 @@ static SEXP call_synthesis_at_f32(SEXP args) {
     a.cosine = (float)scalar(field(args, "cosine"), "cosine");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_synthesis_at_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1014,23 +1018,21 @@ static SEXP call_synthesis_f32(SEXP args) {
     a.grid = grid_value(field(args, "grid"));
     size_t n_map = natural(field(args, "map"), "map");
     float *p_map = (float *)R_alloc(n_map, sizeof(float));
+    memset(p_map, 0, n_map * sizeof(float));
     a.map = (rm_sht_output_real_f32){p_map, n_map};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_synthesis_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_map = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { REAL(out_map)[i] = (double)p_map[i]; }
     SET_VECTOR_ELT(result, 0, out_map);
     SET_STRING_ELT(names, 0, Rf_mkChar("map"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1046,23 +1048,21 @@ static SEXP call_analysis_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex_f32 *p_coefficients = (rm_sht_complex_f32 *)R_alloc(n_coefficients, sizeof(rm_sht_complex_f32));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex_f32));
     a.coefficients = (rm_sht_output_complex_f32){p_coefficients, n_coefficients};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_analysis_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1083,16 +1083,19 @@ static SEXP call_synthesis_u_f32(SEXP args) {
     a.grid = grid_value(field(args, "grid"));
     size_t n_map = natural(field(args, "map"), "map");
     float *p_map = (float *)R_alloc(n_map, sizeof(float));
+    memset(p_map, 0, n_map * sizeof(float));
     a.map = (rm_sht_output_real_f32){p_map, n_map};
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     float *p_uncertainty = (float *)R_alloc(n_uncertainty, sizeof(float));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(float));
     a.uncertainty = (rm_sht_output_real_f32){p_uncertainty, n_uncertainty};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_synthesis_u_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_map = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { REAL(out_map)[i] = (double)p_map[i]; }
     SET_VECTOR_ELT(result, 0, out_map);
@@ -1101,12 +1104,8 @@ static SEXP call_synthesis_u_f32(SEXP args) {
     for (size_t i = 0; i < n_uncertainty; ++i) { REAL(out_uncertainty)[i] = (double)p_uncertainty[i]; }
     SET_VECTOR_ELT(result, 1, out_uncertainty);
     SET_STRING_ELT(names, 1, Rf_mkChar("uncertainty"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -1127,16 +1126,19 @@ static SEXP call_analysis_u_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex_f32 *p_coefficients = (rm_sht_complex_f32 *)R_alloc(n_coefficients, sizeof(rm_sht_complex_f32));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex_f32));
     a.coefficients = (rm_sht_output_complex_f32){p_coefficients, n_coefficients};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance_f32 *p_variance = (rm_sht_complexvariance_f32 *)R_alloc(n_variance, sizeof(rm_sht_complexvariance_f32));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance_f32));
     a.variance = (rm_sht_output_complexvariance_f32){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_analysis_u_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -1145,12 +1147,8 @@ static SEXP call_analysis_u_f32(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -1161,6 +1159,7 @@ static SEXP call_wigner_d_f32(SEXP args) {
     a.beta = (float)scalar(field(args, "beta"), "beta");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_wigner_d_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1188,20 +1187,17 @@ static SEXP call_rotate_f32(SEXP args) {
     a.gamma = (float)scalar(field(args, "gamma"), "gamma");
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_rotate_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1224,13 +1220,15 @@ static SEXP call_rotate_u_f32(SEXP args) {
     a.gamma = (float)scalar(field(args, "gamma"), "gamma");
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     rm_sht_complexvariance_f32 *p_uncertainty = (rm_sht_complexvariance_f32 *)R_alloc(n_uncertainty, sizeof(rm_sht_complexvariance_f32));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(rm_sht_complexvariance_f32));
     a.uncertainty = (rm_sht_output_complexvariance_f32){p_uncertainty, n_uncertainty};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_rotate_u_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -1239,12 +1237,8 @@ static SEXP call_rotate_u_f32(SEXP args) {
     for (size_t i = 0; i < n_uncertainty; ++i) { REAL(out_uncertainty)[3*i+0] = p_uncertainty[i].re; REAL(out_uncertainty)[3*i+1] = p_uncertainty[i].im; REAL(out_uncertainty)[3*i+2] = p_uncertainty[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_uncertainty);
     SET_STRING_ELT(names, 1, Rf_mkChar("uncertainty"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -1259,6 +1253,7 @@ static SEXP call_power_spectrum_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_power_spectrum_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1288,12 +1283,15 @@ static SEXP call_power_spectrum_u_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     size_t n_uncertainty = natural(field(args, "uncertainty"), "uncertainty");
     float *p_uncertainty = (float *)R_alloc(n_uncertainty, sizeof(float));
+    memset(p_uncertainty, 0, n_uncertainty * sizeof(float));
     a.uncertainty = (rm_sht_output_real_f32){p_uncertainty, n_uncertainty};
     size_t n_noise_bias = natural(field(args, "noise_bias"), "noise_bias");
     float *p_noise_bias = (float *)R_alloc(n_noise_bias, sizeof(float));
+    memset(p_noise_bias, 0, n_noise_bias * sizeof(float));
     a.noise_bias = (rm_sht_output_real_f32){p_noise_bias, n_noise_bias};
     status_error(rm_sht_power_spectrum_u_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
@@ -1323,6 +1321,7 @@ static SEXP call_spin_column_f32(SEXP args) {
     a.theta = (float)scalar(field(args, "theta"), "theta");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_spin_column_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1345,6 +1344,7 @@ static SEXP call_spin_value_f32(SEXP args) {
     a.theta = (float)scalar(field(args, "theta"), "theta");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_spin_value_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1364,6 +1364,7 @@ static SEXP call_equal_area_rings_f32(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_out = natural(field(args, "out"), "out");
     float *p_out = (float *)R_alloc(n_out, sizeof(float));
+    memset(p_out, 0, n_out * sizeof(float));
     a.out = (rm_sht_output_real_f32){p_out, n_out};
     status_error(rm_sht_equal_area_rings_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1383,6 +1384,7 @@ static SEXP call_spin_scratch_len_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_spin_scratch_len_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1402,6 +1404,7 @@ static SEXP call_equal_area_pixels_f32(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_equal_area_pixels_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1423,6 +1426,7 @@ static SEXP call_spin_coefficient_index_f32(SEXP args) {
     a.m = signed_integer(field(args, "m"), "m");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_spin_coefficient_index_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1449,23 +1453,21 @@ static SEXP call_spin_synthesis_f32(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_map = natural(field(args, "map"), "map");
     rm_sht_complex_f32 *p_map = (rm_sht_complex_f32 *)R_alloc(n_map, sizeof(rm_sht_complex_f32));
+    memset(p_map, 0, n_map * sizeof(rm_sht_complex_f32));
     a.map = (rm_sht_output_complex_f32){p_map, n_map};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_spin_synthesis_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_map = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { COMPLEX(out_map)[i].r = p_map[i].re; COMPLEX(out_map)[i].i = p_map[i].im; }
     SET_VECTOR_ELT(result, 0, out_map);
     SET_STRING_ELT(names, 0, Rf_mkChar("map"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1482,23 +1484,21 @@ static SEXP call_spin_analysis_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex_f32 *p_coefficients = (rm_sht_complex_f32 *)R_alloc(n_coefficients, sizeof(rm_sht_complex_f32));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex_f32));
     a.coefficients = (rm_sht_output_complex_f32){p_coefficients, n_coefficients};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 1, out_scratch);
-    SET_STRING_ELT(names, 1, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(5);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1516,37 +1516,29 @@ static SEXP call_spin_analysis_refined_f32(SEXP args) {
     a.iterations = natural(field(args, "iterations"), "iterations");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex_f32 *p_coefficients = (rm_sht_complex_f32 *)R_alloc(n_coefficients, sizeof(rm_sht_complex_f32));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex_f32));
     a.coefficients = (rm_sht_output_complex_f32){p_coefficients, n_coefficients};
     size_t n_residual = natural(field(args, "residual"), "residual");
     rm_sht_complex_f32 *p_residual = (rm_sht_complex_f32 *)R_alloc(n_residual, sizeof(rm_sht_complex_f32));
+    memset(p_residual, 0, n_residual * sizeof(rm_sht_complex_f32));
     a.residual = (rm_sht_output_complex_f32){p_residual, n_residual};
     size_t n_delta = natural(field(args, "delta"), "delta");
     rm_sht_complex_f32 *p_delta = (rm_sht_complex_f32 *)R_alloc(n_delta, sizeof(rm_sht_complex_f32));
+    memset(p_delta, 0, n_delta * sizeof(rm_sht_complex_f32));
     a.delta = (rm_sht_output_complex_f32){p_delta, n_delta};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis_refined_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 4));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 4));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 1));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
     SET_STRING_ELT(names, 0, Rf_mkChar("coefficients"));
-    SEXP out_residual = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_residual * 1));
-    for (size_t i = 0; i < n_residual; ++i) { COMPLEX(out_residual)[i].r = p_residual[i].re; COMPLEX(out_residual)[i].i = p_residual[i].im; }
-    SET_VECTOR_ELT(result, 1, out_residual);
-    SET_STRING_ELT(names, 1, Rf_mkChar("residual"));
-    SEXP out_delta = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_delta * 1));
-    for (size_t i = 0; i < n_delta; ++i) { COMPLEX(out_delta)[i].r = p_delta[i].re; COMPLEX(out_delta)[i].i = p_delta[i].im; }
-    SET_VECTOR_ELT(result, 2, out_delta);
-    SET_STRING_ELT(names, 2, Rf_mkChar("delta"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 3, out_scratch);
-    SET_STRING_ELT(names, 3, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(4);
     return result;
 }
 
@@ -1568,16 +1560,19 @@ static SEXP call_spin_synthesis_u_f32(SEXP args) {
     a.n_side = natural(field(args, "n_side"), "n_side");
     size_t n_map = natural(field(args, "map"), "map");
     rm_sht_complex_f32 *p_map = (rm_sht_complex_f32 *)R_alloc(n_map, sizeof(rm_sht_complex_f32));
+    memset(p_map, 0, n_map * sizeof(rm_sht_complex_f32));
     a.map = (rm_sht_output_complex_f32){p_map, n_map};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance_f32 *p_variance = (rm_sht_complexvariance_f32 *)R_alloc(n_variance, sizeof(rm_sht_complexvariance_f32));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance_f32));
     a.variance = (rm_sht_output_complexvariance_f32){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_spin_synthesis_u_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_map = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_map * 1));
     for (size_t i = 0; i < n_map; ++i) { COMPLEX(out_map)[i].r = p_map[i].re; COMPLEX(out_map)[i].i = p_map[i].im; }
     SET_VECTOR_ELT(result, 0, out_map);
@@ -1586,12 +1581,8 @@ static SEXP call_spin_synthesis_u_f32(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -1613,16 +1604,19 @@ static SEXP call_spin_analysis_u_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_coefficients = natural(field(args, "coefficients"), "coefficients");
     rm_sht_complex_f32 *p_coefficients = (rm_sht_complex_f32 *)R_alloc(n_coefficients, sizeof(rm_sht_complex_f32));
+    memset(p_coefficients, 0, n_coefficients * sizeof(rm_sht_complex_f32));
     a.coefficients = (rm_sht_output_complex_f32){p_coefficients, n_coefficients};
     size_t n_variance = natural(field(args, "variance"), "variance");
     rm_sht_complexvariance_f32 *p_variance = (rm_sht_complexvariance_f32 *)R_alloc(n_variance, sizeof(rm_sht_complexvariance_f32));
+    memset(p_variance, 0, n_variance * sizeof(rm_sht_complexvariance_f32));
     a.variance = (rm_sht_output_complexvariance_f32){p_variance, n_variance};
     size_t n_scratch = natural(field(args, "scratch"), "scratch");
     float *p_scratch = (float *)R_alloc(n_scratch, sizeof(float));
+    memset(p_scratch, 0, n_scratch * sizeof(float));
     a.scratch = (rm_sht_output_real_f32){p_scratch, n_scratch};
     status_error(rm_sht_spin_analysis_u_f32(a, &detail), &detail);
-    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
-    SEXP names = PROTECT(Rf_allocVector(STRSXP, 3));
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 2));
+    SEXP names = PROTECT(Rf_allocVector(STRSXP, 2));
     SEXP out_coefficients = PROTECT(Rf_allocVector(CPLXSXP, (R_xlen_t)n_coefficients * 1));
     for (size_t i = 0; i < n_coefficients; ++i) { COMPLEX(out_coefficients)[i].r = p_coefficients[i].re; COMPLEX(out_coefficients)[i].i = p_coefficients[i].im; }
     SET_VECTOR_ELT(result, 0, out_coefficients);
@@ -1631,12 +1625,8 @@ static SEXP call_spin_analysis_u_f32(SEXP args) {
     for (size_t i = 0; i < n_variance; ++i) { REAL(out_variance)[3*i+0] = p_variance[i].re; REAL(out_variance)[3*i+1] = p_variance[i].im; REAL(out_variance)[3*i+2] = p_variance[i].covariance; }
     SET_VECTOR_ELT(result, 1, out_variance);
     SET_STRING_ELT(names, 1, Rf_mkChar("variance"));
-    SEXP out_scratch = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)n_scratch * 1));
-    for (size_t i = 0; i < n_scratch; ++i) { REAL(out_scratch)[i] = (double)p_scratch[i]; }
-    SET_VECTOR_ELT(result, 2, out_scratch);
-    SET_STRING_ELT(names, 2, Rf_mkChar("scratch"));
     Rf_setAttrib(result, R_NamesSymbol, names);
-    UNPROTECT(7);
+    UNPROTECT(6);
     return result;
 }
 
@@ -1651,6 +1641,7 @@ static SEXP call_polar_f32(SEXP args) {
     a.variance = (rm_sht_complexvariance_f32){REAL(in_variance)[0], REAL(in_variance)[1], REAL(in_variance)[2]};
     size_t n_out = natural(field(args, "out"), "out");
     rm_sht_polar_result_f32 *p_out = (rm_sht_polar_result_f32 *)R_alloc(n_out, sizeof(rm_sht_polar_result_f32));
+    memset(p_out, 0, n_out * sizeof(rm_sht_polar_result_f32));
     a.out = (rm_sht_output_polar_f32){p_out, n_out};
     status_error(rm_sht_polar_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));
@@ -1671,6 +1662,7 @@ static SEXP call_grid_scratch_len_f32(SEXP args) {
     a.top = natural(field(args, "top"), "top");
     size_t n_out = natural(field(args, "out"), "out");
     size_t *p_out = (size_t *)R_alloc(n_out, sizeof(size_t));
+    memset(p_out, 0, n_out * sizeof(size_t));
     a.out = (rm_sht_output_size){p_out, n_out};
     status_error(rm_sht_grid_scratch_len_f32(a, &detail), &detail);
     SEXP result = PROTECT(Rf_allocVector(VECSXP, 1));

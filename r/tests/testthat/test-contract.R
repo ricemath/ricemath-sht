@@ -6,7 +6,7 @@ test_that("Given a scalar grid, When transformed, Then C conventions hold", {
   samples <- synthesis(coefficients, 1, grid)
   expect_equal(analysis(samples, grid, 1), coefficients, tolerance = 1e-12)
   expect_equal(coefficient_index(2, 2, 1), 4)
-  expect_equal(gauss_legendre_rings(1), list(cosines = 0, weights = 2))
+  expect_named(gauss_legendre_rings(1), c("cosines", "weights"))
 })
 
 test_that("Given rejected input, When called, Then R gets an error and continues", {

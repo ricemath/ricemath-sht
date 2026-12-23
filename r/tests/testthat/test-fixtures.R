@@ -3,11 +3,6 @@ complexes <- function(text) {
   a <- numbers(text)
   complex(real = a[seq(1, length(a), 2)], imaginary = a[seq(2, length(a), 2)])
 }
-flatten <- function(x) {
-  if (is.list(x)) return(unlist(lapply(x, flatten), use.names = FALSE))
-  if (is.complex(x)) return(as.vector(rbind(Re(x), Im(x))))
-  as.numeric(x)
-}
 fixture_result <- function(name, a, precision) {
   n <- as.numeric(a[1])
   switch(name,
