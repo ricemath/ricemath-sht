@@ -20,6 +20,10 @@ SHTns (CeCILL), libsharp, HEALPix, healpy, ducc0 and NFFT3 (GPL): do not read, r
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | numpy | BSD-3-Clause | called by the fixture generator |
 
+## Excel C API
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): Used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
 ## Copied files
 
 | File | Source | Commit | Licence | Use |
