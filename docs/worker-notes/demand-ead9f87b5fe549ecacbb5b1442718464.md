@@ -6,3 +6,4 @@ Baseline: all 63 C API tests pass. Refurb confirms four FURB109 findings. Share 
 Shared the boundary bodies and precision test bodies. The generated C header is unchanged. Focused tests and Clippy are running.
 All 63 focused tests, Clippy, and Refurb pass. The gate stops on a Python lint pair mismatch; inspect and fix the generator without changing lint rules.
 Fixed the loop capture lint. Indenting the shared macro exposed a header parser assumption; permit whitespace before structure braces and recheck the unchanged header.
+The gate passed C99 smoke, four threads, sanitizers, and the documented output. Refurb is clean. Rust tests and docs are still running.
