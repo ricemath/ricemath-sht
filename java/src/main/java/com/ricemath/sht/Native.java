@@ -82,7 +82,8 @@ final class Native {
                 }
             }
         }
-        try (InputStream packed = Native.class.getResourceAsStream("/com/ricemath/sht/native/" + file)) {
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        try (InputStream packed = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
             if (packed != null) {
                 Path dir = Files.createTempDirectory("ricemath-sht");
                 Path target = dir.resolve(file);
@@ -97,10 +98,52 @@ final class Native {
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("Cannot load the ricemath-sht C library. Set the system property "
-                + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + file
-                + ", or put " + file + " on the system library path.");
+            throw missing(platform, file);
         }
+    }
+
+    /**
+     * Names a platform as the jar folder native/OS-ARCH.
+     *
+     * @param osName the value of os.name
+     * @param arch the value of os.arch
+     * @return the platform name, for example linux-x86_64
+     */
+    static String platform(String osName, String arch) {
+        String o = osName.toLowerCase(java.util.Locale.ROOT);
+        String os;
+        if (o.contains("win")) {
+            os = "windows";
+        } else if (o.contains("mac") || o.contains("darwin")) {
+            os = "macos";
+        } else if (o.contains("linux")) {
+            os = "linux";
+        } else {
+            os = o.replaceAll("[^a-z0-9]", "");
+        }
+        String a = arch.toLowerCase(java.util.Locale.ROOT);
+        String cpu;
+        if (a.equals("amd64") || a.equals("x86_64")) {
+            cpu = "x86_64";
+        } else if (a.equals("arm64") || a.equals("aarch64")) {
+            cpu = "aarch64";
+        } else {
+            cpu = a.replaceAll("[^a-z0-9_]", "");
+        }
+        return os + "-" + cpu;
+    }
+
+    /**
+     * Builds the error for a platform that the jar does not hold.
+     *
+     * @param platform the platform name
+     * @param file the library file name
+     * @return the error
+     */
+    static UnsatisfiedLinkError missing(String platform, String file) {
+        return new UnsatisfiedLinkError("Cannot load the ricemath-sht C library. The jar holds no library for the platform "
+            + platform + ". Set the system property " + PROPERTY + " or the environment variable " + ENVIRONMENT
+            + " to the file " + file + ", or put " + file + " on the system library path.");
     }
 
     private static MethodHandle handle(String name, MemoryLayout struct) {
