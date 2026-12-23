@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.
 - Add pyrmathsht for Python 3.10 or later, with no Python dependencies.
 - Add offline wheels with the C library, typed functions and structured errors.
 - Add four-thread fixture replay and uncertainty bit checks to the gate.
