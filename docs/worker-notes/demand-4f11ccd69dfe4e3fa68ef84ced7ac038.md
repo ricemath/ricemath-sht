@@ -12,3 +12,5 @@ Added fixed-seed Monte Carlo checks for polar and power first-derivative uncerta
 All eight installed-wheel tests pass in about one second. The Monte Carlo check uses a scoped fixed-seed RNG lint exception, as the fixture generator does. Ruff passes.
 Added a metadata test for the Cargo version, Python floor, dependency list and exact licence copies. The documented offline pip install is under test in a temporary directory.
 The documented pip command built and installed the wheel offline in a temporary directory. Its example printed index 4 and the documented map sample. All nine Python tests pass; the full gate is still running.
+The full gate exited 0 and ended with GATE GREEN. Run it again on the final files because the metadata test was added after the first Python gate step ran.
+Final file review is complete. The package contains no third-party Python dependency, fixtures are unchanged, and no Rust source changed. Waiting for the final gate run.
