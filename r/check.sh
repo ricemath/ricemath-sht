@@ -7,5 +7,6 @@ build=$(mktemp -d)
 cp -R r "$build/package"
 mkdir -p "$build/library"
 R CMD INSTALL --no-multiarch --library="$build/library" "$build/package"
+export SHT_FIXTURES="$PWD/tests/fixtures/values.tsv"
 export R_LIBS="$build/library${R_LIBS:+:$R_LIBS}"
 Rscript -e 'stopifnot(requireNamespace("ricemathsht", quietly=TRUE)); testthat::test_dir("r/tests/testthat", stop_on_failure=TRUE)'
