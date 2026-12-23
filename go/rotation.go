@@ -457,30 +457,35 @@ func PowerSpectrumU[T Float](
 		return err
 	}
 	for l := range uncertainty {
-		variance, noise := 0.0, 0.0
-		for m := 0; m <= l; m++ {
-			i := coefficientIndex(top, l, m)
-			if i >= len(coefficients) {
-				continue
-			}
-			weight := 2.0
-			if m == 0 {
-				weight = 1
-			}
-			weight /= float64(2*l + 1)
-			a := coefficients[i]
-			sigmaIm := 0.0
-			if m != 0 {
-				sigmaIm = deviation(stdDev, 2*i+1)
-			}
-			for _, p := range [2][2]float64{{float64(a.Re), deviation(stdDev, 2*i)}, {float64(a.Im), sigmaIm}} {
-				derivative := float64(2*weight) * float64(p[0]*p[1])
-				variance += float64(derivative * derivative)
-				noise += float64(float64(weight*p[1]) * p[1])
-			}
-		}
+		variance, noise := powerVariance(coefficients, stdDev, top, l)
 		uncertainty[l] = fromF64[T](math.Sqrt(variance))
 		noiseBias[l] = fromF64[T](noise)
 	}
 	return nil
+}
+
+// powerVariance gives the variance and the noise bias of the power of degree l.
+func powerVariance[T Float](coefficients []Complex[T], stdDev []T, top, l int) (variance, noise float64) {
+	for m := 0; m <= l; m++ {
+		i := coefficientIndex(top, l, m)
+		if i >= len(coefficients) {
+			continue
+		}
+		weight := 2.0
+		if m == 0 {
+			weight = 1
+		}
+		weight /= float64(2*l + 1)
+		a := coefficients[i]
+		sigmaIm := 0.0
+		if m != 0 {
+			sigmaIm = deviation(stdDev, 2*i+1)
+		}
+		for _, p := range [2][2]float64{{float64(a.Re), deviation(stdDev, 2*i)}, {float64(a.Im), sigmaIm}} {
+			derivative := float64(2*weight) * float64(p[0]*p[1])
+			variance += float64(derivative * derivative)
+			noise += float64(float64(weight*p[1]) * p[1])
+		}
+	}
+	return variance, noise
 }

@@ -1,6 +1,7 @@
 package sht
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -113,11 +114,13 @@ func TestLegendreValueBelowTheRangeIsZero(t *testing.T) {
 }
 
 func inputName(err error) string {
-	switch e := err.(type) {
-	case *InvalidInputError:
-		return e.Name
-	case *LengthError:
-		return e.Name
+	var in *InvalidInputError
+	var ln *LengthError
+	switch {
+	case errors.As(err, &in):
+		return in.Name
+	case errors.As(err, &ln):
+		return ln.Name
 	}
 	return "none"
 }

@@ -157,14 +157,15 @@ func errorRowOK(err error, r fixtureRow) error {
 func replayRows(t reporter, function string, check func(r fixtureRow) (float64, error)) replayReport {
 	t.Helper()
 	rep := replayReport{}
-	var failed []string
-	for i, r := range rows(t, function) {
+	all := rows(t, function)
+	failed := make([]string, 0, len(all))
+	for i, r := range all {
 		rep.rows++
 		var worst float64
 		var err error
 		if r.errKind != "" {
 			rep.errorRows++
-			_, callErr := callOnce(check, r)
+			_, callErr := check(r)
 			err = errorRowOK(callErr, r)
 		} else {
 			worst, err = check(r)
@@ -180,12 +181,6 @@ func replayRows(t reporter, function string, check func(r fixtureRow) (float64, 
 		t.Errorf("failed rows: %d of %d\n%s", len(failed), rep.rows, strings.Join(failed, "\n"))
 	}
 	return rep
-}
-
-// callOnce runs the check of an error row; the error of the function is the result.
-func callOnce(check func(fixtureRow) (float64, error), r fixtureRow) (float64, error) {
-	w, err := check(r)
-	return w, err
 }
 
 // replayLists replays a function whose value is a list of floats. call gets the argument texts and
@@ -257,7 +252,9 @@ func TestReplayReportsFailedRows(t *testing.T) {
 			if err := GaussLegendreRings(z, w); err != nil {
 				return nil, err
 			}
-			out := append(z, w...)
+			out := make([]float64, 0, 2*n)
+			out = append(out, z...)
+			out = append(out, w...)
 			for i := range out {
 				out[i] *= 1 + 1e-6
 			}

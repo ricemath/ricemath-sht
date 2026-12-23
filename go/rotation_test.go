@@ -30,29 +30,7 @@ func rotationFixtures[T Float](t *testing.T) {
 			return out, WignerD(l, fromF64[T](beta), out)
 		},
 		func(scale, _ float64) float64 { return 128 * eps * scale })
-	rot := replayLists(t, "rotate", true,
-		func(args []string) ([]T, error) {
-			top, err := integer(args[0])
-			if err != nil {
-				return nil, err
-			}
-			angles, err := floatArgs(args[1:4])
-			if err != nil {
-				return nil, err
-			}
-			flat, err := list(args[4])
-			if err != nil {
-				return nil, err
-			}
-			a := pairs[T](flat)
-			scratch := make([]T, (2*top+1)*(2*top+1)+2*(top+1))
-			err = Rotate(a, top, fromF64[T](angles[0]), fromF64[T](angles[1]), fromF64[T](angles[2]), scratch)
-			out := make([]T, 0, 2*len(a))
-			for _, v := range a {
-				out = append(out, v.Re, v.Im)
-			}
-			return out, err
-		},
+	rot := replayLists(t, "rotate", true, rotateRow[T],
 		func(scale, _ float64) float64 { return 256 * eps * scale })
 	power := replayLists(t, "power_spectrum", true,
 		func(args []string) ([]T, error) {
