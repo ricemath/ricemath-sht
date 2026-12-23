@@ -51,3 +51,4 @@ export function spinAnalysis(spin: number, map: Numbers, nSide: Count, top: Coun
 export function spinAnalysis(spin: number, map: Numbers, nSide: Count, top: Count, options: Options): { coefficients: Float64Array; variance: Float64Array };
 export function spinAnalysisRefined(spin: number, map: Numbers, nSide: Count, top: Count, iterations: Count): Float64Array;
 export function polar(value: Numbers, variance: Numbers): { amplitude: number; amplitudeStdDev: number; phase: number; phaseStdDev: number };
+export function memoryBytes(): number;

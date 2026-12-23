@@ -674,3 +674,11 @@ export function polar(value, variance) {
     phaseStdDev: out[3] ?? NaN,
   };
 }
+
+/**
+ * Size in bytes of the WebAssembly memory. It does not grow when calls give back their memory.
+ * @returns {number}
+ */
+export function memoryBytes() {
+  return exportsOrThrow().memory.buffer.byteLength;
+}
