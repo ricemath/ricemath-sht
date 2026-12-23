@@ -320,7 +320,8 @@ static int number_equal(const XLOPER12 *r, double want)
     return r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, want);
 }
 
-typedef XLOPER12 *(*fn_q1)(XLOPER12 *);
+typedef XLOPER12 *(*fn_qd1)(XLOPER12 *, double);
+typedef XLOPER12 *(*fn_qd5q)(XLOPER12 *, double, XLOPER12 *, double, double);
 
 static const double k_coef[12] = {1.0, 0.0, 0.5, 0.0, -0.75, 0.0, 0.3, -0.2, 0.1, 0.4, -0.6, 0.7};
 static const double k_std[12] = {0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2, 0.1, 0.2};
@@ -355,7 +356,7 @@ static void test_sizes(HMODULE xll)
     fn_d1 spin_len = (fn_d1)find(xll, "xll_spin_scratch_len");
     fn_d3 index = (fn_d3)find(xll, "xll_coefficient_index");
     fn_d3 spin_index = (fn_d3)find(xll, "xll_spin_coefficient_index");
-    fn_d2 grid_len = (fn_d2)find(xll, "xll_grid_scratch_len");
+    fn_qd1 grid_len = (fn_qd1)find(xll, "xll_grid_scratch_len");
     memset(&detail, 0, sizeof detail);
     { rm_sht_equal_area_pixels_args a = {2U, {&out, 1U}};
       check(rm_sht_equal_area_pixels(a, &detail) == RM_SHT_OK, "C equal_area_pixels");
@@ -372,8 +373,89 @@ static void test_sizes(HMODULE xll)
             "spin_coefficient_index bits"); }
     { rm_sht_grid_scratch_len_args a = {grid, 2U, {&out, 1U}};
       check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK, "C grid_scratch_len");
-      check(grid_len != NULL && number_equal(((fn_qd1)grid_len)(make_box(&box, k_grid, 3U), 2.0), (double)out),
+      check(grid_len != NULL && number_equal(grid_len(make_box(&box, k_grid, 3U), 2.0), (double)out),
             "grid_scratch_len bits"); }
+}
+
+static void test_simple(HMODULE xll)
+{
+    rm_sht_detail detail;
+    double want[64];
+    double both[8];
+    double one = 0.0;
+    range_box box;
+    range_box box2;
+    rm_sht_complex c[6];
+    rm_sht_grid ring_grid = {1, 4U, 0U};
+    const double kind[3] = {1.0, 4.0, 0.0};
+    fn_d3 wigner = (fn_d3)find(xll, "xll_wigner_d");
+    fn_d4 spin_value = (fn_d4)find(xll, "xll_spin_value");
+    fn_d4 spin_column = (fn_d4)find(xll, "xll_spin_column");
+    fn_d2 equal_area = (fn_d2)find(xll, "xll_equal_area_rings");
+    fn_qd2 power = (fn_qd2)find(xll, "xll_power_spectrum");
+    fn_qd3 at = (fn_qd3)find(xll, "xll_synthesis_at");
+    fn_qd2 weights = (fn_qd2)find(xll, "xll_ring_weights");
+    memset(&detail, 0, sizeof detail);
+    for (size_t i = 0U; i < 6U; i++) {
+        c[i].re = k_coef[2U * i];
+        c[i].im = k_coef[(2U * i) + 1U];
+    }
+    { rm_sht_wigner_d_args a = {2U, 0.7, {want, 25U}};
+      check(rm_sht_wigner_d(a, &detail) == RM_SHT_OK, "C wigner_d");
+      check(wigner != NULL && rows_equal(wigner(2.0, 0.7, 25.0), 25U, 1U, want), "wigner_d bits"); }
+    { rm_sht_spin_value_args a = {2, 1, 3U, 0.8, {&one, 1U}};
+      check(rm_sht_spin_value(a, &detail) == RM_SHT_OK, "C spin_value");
+      check(spin_value != NULL && number_equal(spin_value(2.0, 1.0, 3.0, 0.8), one), "spin_value bits"); }
+    { rm_sht_spin_column_args a = {2, 1, 0.8, {want, 5U}};
+      check(rm_sht_spin_column(a, &detail) == RM_SHT_OK, "C spin_column");
+      check(spin_column != NULL && rows_equal(spin_column(2.0, 1.0, 0.8, 5.0), 5U, 1U, want), "spin_column bits"); }
+    { rm_sht_equal_area_rings_args a = {1U, {want, 9U}};
+      check(rm_sht_equal_area_rings(a, &detail) == RM_SHT_OK, "C equal_area_rings");
+      check(equal_area != NULL && rows_equal(equal_area(1.0, 9.0), 3U, 3U, want), "equal_area_rings bits"); }
+    { rm_sht_power_spectrum_args a = {{c, 6U}, 2U, {want, 3U}};
+      check(rm_sht_power_spectrum(a, &detail) == RM_SHT_OK, "C power_spectrum");
+      check(power != NULL && rows_equal(power(make_box(&box, k_coef, 12U), 2.0, 3.0), 3U, 1U, want), "power_spectrum bits"); }
+    { rm_sht_synthesis_at_args a = {{c, 6U}, 2U, 0.4, 0.3, {&one, 1U}};
+      check(rm_sht_synthesis_at(a, &detail) == RM_SHT_OK, "C synthesis_at");
+      check(at != NULL && number_equal(at(make_box(&box, k_coef, 12U), 2.0, 0.4, 0.3), one), "synthesis_at bits"); }
+    { rm_sht_ring_weights_args a = {ring_grid, {want, 4U}, {&want[4], 4U}};
+      check(rm_sht_ring_weights(a, &detail) == RM_SHT_OK, "C ring_weights");
+      for (size_t i = 0U; i < 4U; i++) {
+          both[2U * i] = want[i];
+          both[(2U * i) + 1U] = want[4U + i];
+      }
+      check(weights != NULL && rows_equal(weights(make_box(&box2, kind, 3U), 4.0, 4.0), 4U, 2U, both), "ring_weights bits"); }
+}
+
+static void test_transforms(HMODULE xll)
+{
+    rm_sht_detail detail;
+    rm_sht_complex c[6];
+    rm_sht_complex rotated[6];
+    double flat[64];
+    double map[15];
+    double scratch[64];
+    size_t scratch_len = 0U;
+    range_box box;
+    range_box box2;
+    rm_sht_grid g = {0, 3U, 5U};
+    fn_qd5 rotate = (fn_qd5)find(xll, "xll_rotate");
+    fn_qd5q synth = (fn_qd5q)find(xll, "xll_synthesis");
+    memset(&detail, 0, sizeof detail);
+    for (size_t i = 0U; i < 6U; i++) {
+        c[i].re = k_coef[2U * i];
+        c[i].im = k_coef[(2U * i) + 1U];
+        rotated[i] = c[i];
+    }
+    { rm_sht_rotate_args a = {{rotated, 6U}, 2U, 0.3, 0.7, -0.4, {scratch, 31U}};
+      check(rm_sht_rotate(a, &detail) == RM_SHT_OK, "C rotate");
+      flat_complex(flat, rotated, 6U);
+      check(rotate != NULL && rows_equal(rotate(make_box(&box, k_coef, 12U), 2.0, 0.3, 0.7, -0.4, 31.0), 6U, 2U, flat), "rotate bits"); }
+    { rm_sht_grid_scratch_len_args a = {g, 2U, {&scratch_len, 1U}};
+      check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK && scratch_len <= 64U, "C grid scratch for synthesis"); }
+    { rm_sht_synthesis_args a = {{c, 6U}, 2U, g, {map, 15U}, {scratch, scratch_len}};
+      check(rm_sht_synthesis(a, &detail) == RM_SHT_OK, "C synthesis");
+      check(synth != NULL && rows_equal(synth(make_box(&box, k_coef, 12U), 2.0, make_box(&box2, k_grid, 3U), 15.0, (double)scratch_len), 15U, 1U, map), "synthesis bits"); }
 }
 
 static void test_results_file(const char *path)
@@ -412,6 +494,11 @@ int main(int argc, char **argv)
         check(auto_open() == 1, "xlAutoOpen returns 1");
         test_registration();
         test_udfs(xll);
+        test_exports();
+        test_sizes(xll);
+        test_simple(xll);
+        test_transforms(xll);
+        test_replay(xll, argv[2]);
     }
     test_results_file(argv[2]);
     (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
