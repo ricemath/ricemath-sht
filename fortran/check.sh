@@ -7,4 +7,4 @@ root="$PWD"
 python3 -I fortran/tools/gen_binding.py --check
 cd fortran
 fpm test --flag "-std=f2018 -Wall -Wextra -Werror=conversion -fcheck=all" \
-  --link-flag "$root/target/release/libricemath_sht_capi.a"
+  --link-flag "-L$root/target/release"
