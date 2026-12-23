@@ -295,7 +295,7 @@
 
     #[test]
     fn all_fixtures_match_rust_bits() {
-        let text = include_str!("../../tests/fixtures/values.tsv");
+        let text = include_str!("../../../tests/fixtures/values.tsv");
         for line in text.lines().skip(2) {
             let row: Vec<_> = line.split('\t').collect();
             let args: Vec<_> = row[1].split(';').collect();

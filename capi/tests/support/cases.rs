@@ -1,9 +1,9 @@
 // Shared export comparisons for both scalar types.
 #[test]
 fn gauss_legendre_rings_matches_rust() {
-    let mut cosines = [0.5 as Real; 2];
+    let mut cosines: [Real; 2] = [0.5; 2];
     let mut rust_cosines = cosines;
-    let mut weights = [0.5 as Real; 2];
+    let mut weights: [Real; 2] = [0.5; 2];
     let mut rust_weights = weights;
     let expected = ricemath_sht::gauss_legendre_rings(&mut rust_cosines, &mut rust_weights);
     let mut detail = Detail::default();
@@ -20,8 +20,8 @@ fn gauss_legendre_rings_matches_rust() {
 #[test]
 fn legendre_column_matches_rust() {
     let m = 0;
-    let cosine = 0.3 as Real;
-    let mut out = [0.5 as Real; 3];
+    let cosine: Real = 0.3;
+    let mut out: [Real; 3] = [0.5; 3];
     let mut rust_out = out;
     let expected = ricemath_sht::legendre_column(m, cosine, &mut rust_out);
     let mut detail = Detail::default();
@@ -39,8 +39,8 @@ fn legendre_column_matches_rust() {
 fn legendre_value_matches_rust() {
     let m = 0;
     let degree = 2;
-    let x = 0.3 as Real;
-    let mut out = [0.5 as Real; 1];
+    let x: Real = 0.3;
+    let mut out: [Real; 1] = [0.5; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::legendre_value(m, degree, x);
     let mut detail = Detail::default();
@@ -65,9 +65,9 @@ fn ring_weights_matches_rust() {
         count: 2,
         longitudes: 3,
     };
-    let mut cosines = [0.5 as Real; 2];
+    let mut cosines: [Real; 2] = [0.5; 2];
     let mut rust_cosines = cosines;
-    let mut weights = [0.5 as Real; 2];
+    let mut weights: [Real; 2] = [0.5; 2];
     let mut rust_weights = weights;
     let expected = ricemath_sht::ring_weights(
         ricemath_sht::Grid {
@@ -118,9 +118,9 @@ fn synthesis_at_matches_rust() {
     let coefficients = [Complex::<Real>::new(0.5, 0.0); 3];
     let rust_coefficients = coefficients;
     let top = 1;
-    let longitude = 0.3 as Real;
-    let cosine = 0.3 as Real;
-    let mut out = [0.5 as Real; 1];
+    let longitude: Real = 0.3;
+    let cosine: Real = 0.3;
+    let mut out: [Real; 1] = [0.5; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::synthesis_at(&rust_coefficients, top, longitude, cosine);
     let mut detail = Detail::default();
@@ -150,9 +150,9 @@ fn synthesis_matches_rust() {
         count: 2,
         longitudes: 3,
     };
-    let mut map = [0.5 as Real; 6];
+    let mut map: [Real; 6] = [0.5; 6];
     let mut rust_map = map;
-    let mut scratch = [0.5 as Real; 64];
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::synthesis(
         &rust_coefficients,
@@ -181,7 +181,7 @@ fn synthesis_matches_rust() {
 }
 #[test]
 fn analysis_matches_rust() {
-    let map = [0.5 as Real; 6];
+    let map: [Real; 6] = [0.5; 6];
     let rust_map = map;
     let grid = Grid {
         kind: 0,
@@ -191,7 +191,7 @@ fn analysis_matches_rust() {
     let top = 1;
     let mut coefficients = [Complex::<Real>::new(0.5, 0.0); 3];
     let mut rust_coefficients = coefficients;
-    let mut scratch = [0.5 as Real; 64];
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::analysis(
         &rust_map,
@@ -231,11 +231,11 @@ fn synthesis_u_matches_rust() {
             count: 2,
             longitudes: 3,
         };
-        let mut map = [0.5 as Real; 6];
+        let mut map: [Real; 6] = [0.5; 6];
         let mut rust_map = map;
-        let mut uncertainty = [0.5 as Real; 6];
+        let mut uncertainty: [Real; 6] = [0.5; 6];
         let mut rust_uncertainty = uncertainty;
-        let mut scratch = [0.5 as Real; 64];
+        let mut scratch: [Real; 64] = [0.5; 64];
         let mut rust_scratch = scratch;
         let expected = ricemath_sht::synthesis_u(
             &rust_coefficients,
@@ -272,7 +272,7 @@ fn synthesis_u_matches_rust() {
 #[test]
 fn analysis_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, Real::NAN, Real::INFINITY] {
-        let map = [0.5 as Real; 6];
+        let map: [Real; 6] = [0.5; 6];
         let rust_map = map;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
@@ -286,7 +286,7 @@ fn analysis_u_matches_rust() {
         let mut rust_coefficients = coefficients;
         let mut variance = [ComplexVariance::<Real>::ZERO; 3];
         let mut rust_variance = variance;
-        let mut scratch = [0.5 as Real; 64];
+        let mut scratch: [Real; 64] = [0.5; 64];
         let mut rust_scratch = scratch;
         let expected = ricemath_sht::analysis_u(
             &rust_map,
@@ -323,8 +323,8 @@ fn analysis_u_matches_rust() {
 #[test]
 fn wigner_d_matches_rust() {
     let l = 1;
-    let beta = 0.3 as Real;
-    let mut out = [0.5 as Real; 9];
+    let beta: Real = 0.3;
+    let mut out: [Real; 9] = [0.5; 9];
     let mut rust_out = out;
     let expected = ricemath_sht::wigner_d(l, beta, &mut rust_out);
     let mut detail = Detail::default();
@@ -343,10 +343,10 @@ fn rotate_matches_rust() {
     let mut coefficients = [Complex::<Real>::new(0.5, 0.0); 3];
     let mut rust_coefficients = coefficients;
     let top = 1;
-    let alpha = 0.3 as Real;
-    let beta = 0.3 as Real;
-    let gamma = 0.3 as Real;
-    let mut scratch = [0.5 as Real; 64];
+    let alpha: Real = 0.3;
+    let beta: Real = 0.3;
+    let gamma: Real = 0.3;
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::rotate(
         &mut rust_coefficients,
@@ -379,12 +379,12 @@ fn rotate_u_matches_rust() {
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let top = 1;
-        let alpha = 0.3 as Real;
-        let beta = 0.3 as Real;
-        let gamma = 0.3 as Real;
+        let alpha: Real = 0.3;
+        let beta: Real = 0.3;
+        let gamma: Real = 0.3;
         let mut uncertainty = [ComplexVariance::<Real>::ZERO; 3];
         let mut rust_uncertainty = uncertainty;
-        let mut scratch = [0.5 as Real; 64];
+        let mut scratch: [Real; 64] = [0.5; 64];
         let mut rust_scratch = scratch;
         let expected = ricemath_sht::rotate_u(
             &mut rust_coefficients,
@@ -421,7 +421,7 @@ fn power_spectrum_matches_rust() {
     let coefficients = [Complex::<Real>::new(0.5, 0.0); 3];
     let rust_coefficients = coefficients;
     let top = 1;
-    let mut out = [0.5 as Real; 2];
+    let mut out: [Real; 2] = [0.5; 2];
     let mut rust_out = out;
     let expected = ricemath_sht::power_spectrum(&rust_coefficients, top, &mut rust_out);
     let mut detail = Detail::default();
@@ -444,11 +444,11 @@ fn power_spectrum_u_matches_rust() {
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let top = 1;
-        let mut out = [0.5 as Real; 2];
+        let mut out: [Real; 2] = [0.5; 2];
         let mut rust_out = out;
-        let mut uncertainty = [0.5 as Real; 2];
+        let mut uncertainty: [Real; 2] = [0.5; 2];
         let mut rust_uncertainty = uncertainty;
-        let mut noise_bias = [0.5 as Real; 2];
+        let mut noise_bias: [Real; 2] = [0.5; 2];
         let mut rust_noise_bias = noise_bias;
         let expected = ricemath_sht::power_spectrum_u(
             &rust_coefficients,
@@ -481,8 +481,8 @@ fn power_spectrum_u_matches_rust() {
 fn spin_column_matches_rust() {
     let spin = 0;
     let m = 0;
-    let theta = 0.3 as Real;
-    let mut out = [0.5 as Real; 3];
+    let theta: Real = 0.3;
+    let mut out: [Real; 3] = [0.5; 3];
     let mut rust_out = out;
     let expected = ricemath_sht::spin_column(spin, m, theta, &mut rust_out);
     let mut detail = Detail::default();
@@ -502,8 +502,8 @@ fn spin_value_matches_rust() {
     let spin = 0;
     let m = 0;
     let degree = 2;
-    let theta = 0.3 as Real;
-    let mut out = [0.5 as Real; 1];
+    let theta: Real = 0.3;
+    let mut out: [Real; 1] = [0.5; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::spin_value(spin, m, degree, theta);
     let mut detail = Detail::default();
@@ -525,7 +525,7 @@ fn spin_value_matches_rust() {
 #[test]
 fn equal_area_rings_matches_rust() {
     let n_side = 1;
-    let mut out = [0.5 as Real; 9];
+    let mut out: [Real; 9] = [0.5; 9];
     let mut rust_out = out;
     let expected = ricemath_sht::equal_area_rings(n_side, &mut rust_out);
     let mut detail = Detail::default();
@@ -608,7 +608,7 @@ fn spin_synthesis_matches_rust() {
     let n_side = 1;
     let mut map = [Complex::<Real>::new(0.5, 0.0); 12];
     let mut rust_map = map;
-    let mut scratch = [0.5 as Real; 64];
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::spin_synthesis(
         spin,
@@ -643,7 +643,7 @@ fn spin_analysis_matches_rust() {
     let top = 1;
     let mut coefficients = [Complex::<Real>::new(0.5, 0.0); 4];
     let mut rust_coefficients = coefficients;
-    let mut scratch = [0.5 as Real; 64];
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::spin_analysis(
         spin,
@@ -683,7 +683,7 @@ fn spin_analysis_refined_matches_rust() {
     let mut rust_residual = residual;
     let mut delta = [Complex::<Real>::new(0.5, 0.0); 4];
     let mut rust_delta = delta;
-    let mut scratch = [0.5 as Real; 64];
+    let mut scratch: [Real; 64] = [0.5; 64];
     let mut rust_scratch = scratch;
     let expected = ricemath_sht::spin_analysis_refined(
         spin,
@@ -733,7 +733,7 @@ fn spin_synthesis_u_matches_rust() {
         let mut rust_map = map;
         let mut variance = [ComplexVariance::<Real>::ZERO; 12];
         let mut rust_variance = variance;
-        let mut scratch = [0.5 as Real; 64];
+        let mut scratch: [Real; 64] = [0.5; 64];
         let mut rust_scratch = scratch;
         let expected = ricemath_sht::spin_synthesis_u(
             spin,
@@ -780,7 +780,7 @@ fn spin_analysis_u_matches_rust() {
         let mut rust_coefficients = coefficients;
         let mut variance = [ComplexVariance::<Real>::ZERO; 4];
         let mut rust_variance = variance;
-        let mut scratch = [0.5 as Real; 64];
+        let mut scratch: [Real; 64] = [0.5; 64];
         let mut rust_scratch = scratch;
         let expected = ricemath_sht::spin_analysis_u(
             spin,
