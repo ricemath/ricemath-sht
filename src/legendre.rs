@@ -204,12 +204,17 @@ fn run(
     }
 }
 
+/// 2^100: the start value is stored times this, so that the parts stay in the range of `f32`.
+const STORE: f64 = f64::from_bits((1023 + 100) << 52);
+/// 2^-100.
+const UNSTORE: f64 = f64::from_bits((1023 - 100) << 52);
+
 /// Number of slots for the start value of one ring: three for the value, one for the exponent.
 pub(crate) const STATE_LEN: usize = 4;
 
 /// Set the start state of a ring to the order 0.
 pub(crate) fn state_init<T: Float>(state: &mut [T]) {
-    for (dst, src) in state.iter_mut().zip(split::<T>(INV_SQRT_4PI)) {
+    for (dst, src) in state.iter_mut().zip(split::<T>(INV_SQRT_4PI * STORE)) {
         *dst = src;
     }
     if let Some(e) = state.get_mut(3) {
@@ -224,13 +229,13 @@ pub(crate) fn state_advance<T: Float>(m: usize, cosine: T, start: &[T], state: &
         Some(parts) => join(parts),
         None => 0.0,
     };
-    let mut v = state.get(..3).map_or(0.0, join);
+    let mut v = state.get(..3).map_or(0.0, join) * UNSTORE;
     let mut e = state.get(3).map_or(0.0, |t| t.to_f64());
     if v == 0.0 {
         return;
     }
     advance(&mut v, &mut e, factor, cosine.to_f64());
-    for (dst, src) in state.iter_mut().zip(split::<T>(v)) {
+    for (dst, src) in state.iter_mut().zip(split::<T>(v * STORE)) {
         *dst = src;
     }
     if let Some(slot) = state.get_mut(3) {
@@ -249,7 +254,7 @@ pub(crate) fn column_from_state<T: Float>(
     let x = cosine.to_f64();
     check(m, out.len(), x)?;
     let count = out.len();
-    let v = state.get(..3).map_or(0.0, join);
+    let v = state.get(..3).map_or(0.0, join) * UNSTORE;
     let e = state.get(3).map_or(0.0, |t| t.to_f64());
     let coef = |i: usize, _mf: f64| table_coef(table, i);
     run(m, count, (v, e), x, coef, |i, value| {
