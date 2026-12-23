@@ -248,7 +248,7 @@ fn validate<T: Float>(
 /// ```
 /// use ricemath_sht::{Complex, Grid, Rings, synthesis};
 /// let grid = Grid { rings: Rings::GaussLegendre(1), longitudes: 1 };
-/// let mut map = [0.0_f64]; let mut work = [0.0; 9];
+/// let mut map = [0.0_f64]; let mut work = [0.0; 26];
 /// synthesis(&[Complex::new(1.0, 0.0)], 0, grid, &mut map, &mut work)?;
 /// assert!(map[0] > 0.28);
 /// # Ok::<(), ricemath_sht::Error>(())
@@ -333,7 +333,7 @@ pub fn synthesis<T: Float>(
 /// ```
 /// use ricemath_sht::{Complex, Grid, Rings, analysis};
 /// let grid = Grid { rings: Rings::GaussLegendre(1), longitudes: 1 };
-/// let mut a = [Complex::ZERO]; let mut work = [0.0_f64; 9];
+/// let mut a = [Complex::ZERO]; let mut work = [0.0_f64; 26];
 /// analysis(&[1.0], grid, 0, &mut a, &mut work)?;
 /// assert!((a[0].re - (4.0 * core::f64::consts::PI).sqrt()).abs() < 1e-14);
 /// # Ok::<(), ricemath_sht::Error>(())
@@ -439,7 +439,7 @@ fn deviation<T: Float>(std_dev: &[T], i: usize) -> T {
 /// ```
 /// use ricemath_sht::{Complex, Grid, Rings, synthesis_u};
 /// let grid = Grid { rings: Rings::GaussLegendre(1), longitudes: 1 };
-/// let (mut map, mut uncertainty, mut work) = ([0.0_f64], [0.0], [0.0; 9]);
+/// let (mut map, mut uncertainty, mut work) = ([0.0_f64], [0.0], [0.0; 26]);
 /// synthesis_u(&[Complex::new(1.0, 0.0)], &[0.0], 0, grid, &mut map, &mut uncertainty, &mut work)?;
 /// assert_eq!(uncertainty, [0.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
@@ -528,7 +528,7 @@ pub fn synthesis_u<T: Float>(
 /// use ricemath_sht::{Complex, ComplexVariance, Grid, Rings, analysis_u};
 /// let grid = Grid { rings: Rings::GaussLegendre(1), longitudes: 1 };
 /// let mut a = [Complex::ZERO]; let mut v = [ComplexVariance::ZERO];
-/// analysis_u(&[1.0_f64], &[0.0], grid, 0, &mut a, &mut v, &mut [0.0; 9])?;
+/// analysis_u(&[1.0_f64], &[0.0], grid, 0, &mut a, &mut v, &mut [0.0; 26])?;
 /// assert_eq!(v[0].re, 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
