@@ -399,3 +399,59 @@ fn fixed_seed_power_monte_carlo() {
         assert!((centered[l] / number(trials) - bias[l]).abs() < 0.04 * bias[l]);
     }
 }
+
+#[test]
+fn endpoint_angles_and_broadcast_deviations() {
+    use ricemath_sht::{ComplexVariance, power_spectrum_u, rotate_u};
+    let top = 2;
+    let input = samples::<f64>(top);
+    let mut work = [0.0; 31];
+    for beta in [
+        0.0,
+        core::f64::consts::PI,
+        -core::f64::consts::PI,
+        1e-100,
+        core::f64::consts::TAU,
+    ] {
+        let mut a = input.clone();
+        rotate(&mut a, top, 0.0, beta, 0.0, &mut work).unwrap();
+        rotate(&mut a, top, 0.0, -beta, 0.0, &mut work).unwrap();
+        for (x, y) in a.iter().zip(&input) {
+            assert!((x.re - y.re).abs() < 1e-13);
+            assert!((x.im - y.im).abs() < 1e-13);
+        }
+    }
+    let mut broadcast = input.clone();
+    let mut repeated = input.clone();
+    let mut u = vec![ComplexVariance::ZERO; input.len()];
+    let mut v = u.clone();
+    rotate_u(
+        &mut broadcast,
+        &[0.2],
+        top,
+        0.3,
+        0.7,
+        0.9,
+        &mut u,
+        &mut work,
+    )
+    .unwrap();
+    rotate_u(
+        &mut repeated,
+        &[0.2; 12],
+        top,
+        0.3,
+        0.7,
+        0.9,
+        &mut v,
+        &mut work,
+    )
+    .unwrap();
+    assert_eq!(broadcast, repeated);
+    assert_eq!(u, v);
+    let (mut p, mut s, mut b) = ([0.0; 3], [0.0; 3], [0.0; 3]);
+    let (mut q, mut t, mut c) = ([0.0; 3], [0.0; 3], [0.0; 3]);
+    power_spectrum_u(&input, &[0.2], top, &mut p, &mut s, &mut b).unwrap();
+    power_spectrum_u(&input, &[0.2; 12], top, &mut q, &mut t, &mut c).unwrap();
+    assert_eq!((p, s, b), (q, t, c));
+}
