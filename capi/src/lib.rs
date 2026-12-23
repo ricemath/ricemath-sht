@@ -60,7 +60,7 @@ pub struct Grid {
     pub kind: i32,
     /// Number of rings.
     pub count: usize,
-    /// Number of longitudes. Ignored by ring_weights.
+    /// Number of longitudes. Ignored by `ring_weights`.
     pub longitudes: usize,
 }
 
@@ -173,7 +173,7 @@ fn region<T>(
             reason: "must not be null",
         });
     }
-    if len != 0 && start % align_of::<T>() != 0 {
+    if len != 0 && start & (align_of::<T>() - 1) != 0 {
         return Err(Fault {
             kind: 1,
             name,

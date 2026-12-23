@@ -5,3 +5,5 @@ I will run the project gate and record its result.
 The base has no C wrapper. The first boundary test failed with no manifest; it now passes with the new workspace member and exports.
 The exports use argument structs so pointer and length pairs remain explicit without long function argument lists.
 Next I will check lint errors, generate the header, and add bitwise replay tests.
+All 28 public operations now have f64 and f32 exports. The first workspace Clippy check passes without lint exceptions.
+The header generator reads the export argument structs. Next I will test every export and replay each fixture family.
