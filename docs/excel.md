@@ -1,0 +1,156 @@
+# SHT Excel add-in
+
+Office.js custom functions for the `ricemath-sht` library.
+The functions run in the Excel formula engine of a worksheet through a WebAssembly module.
+
+## Status
+
+Nothing is published. There is no AppSource entry and no npm package.
+The XLL add-in (`excel-xll/`) follows as a separate chain.
+
+## Functions
+
+All functions have the namespace `SHT`. Type them in a cell as `=SHT.<ID>(...)`.
+The functions use double precision only. A function that gives a list returns a range that spills.
+The Rust function is the function of the library that the add-in calls through the wasm wrapper.
+
+| Excel name | Arguments, with units and ranges | Rust function |
+| --- | --- | --- |
+| `SHT.LEGENDRE_COLUMN` | `m`: Order, a whole number from 0 to 16384; `cosine`: Cosine of the colatitude, a number from -1 to 1; `count`: Number of degrees, a whole number from 1 to 16385 - m | `legendre_column` |
+| `SHT.LEGENDRE_VALUE` | `m`: Order, a whole number from 0 to 16384; `degree`: Degree, a whole number from m to 16384; `x`: Cosine of the colatitude, a number from -1 to 1 | `legendre_value` |
+| `SHT.GAUSS_LEGENDRE_RINGS` | `count`: Number of rings, a whole number from 1 to 65535 | `gauss_legendre_rings` |
+| `SHT.POLAR` | `value`: Range of the real and imaginary parts, in the unit of the value; `variance`: Range of the variance of re, variance of im and covariance, in unit squared | `polar` |
+| `SHT.WIGNER_D` | `l`: Degree, a whole number from 0 to 16384; `beta`: Rotation angle, a number in radian | `wigner_d` |
+| `SHT.ROTATE` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `alpha`: First angle, a number in radian; `beta`: Second angle, a number in radian; `gamma`: Third angle, a number in radian | `rotate` |
+| `SHT.ROTATE_U` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `alpha`: First angle, a number in radian; `beta`: Second angle, a number in radian; `gamma`: Third angle, a number in radian | `rotate_u` |
+| `SHT.POWER_SPECTRUM` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384 | `power_spectrum` |
+| `SHT.POWER_SPECTRUM_U` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384 | `power_spectrum_u` |
+| `SHT.SPIN_COLUMN` | `spin`: Spin weight, a whole number from -16384 to 16384; `m`: Order, a whole number from -16384 to 16384; `theta`: Colatitude, a number from 0 to pi in radian; `count`: Number of degrees, a whole number from 1 to 16385 | `spin_column` |
+| `SHT.SPIN_VALUE` | `spin`: Spin weight, a whole number from -16384 to 16384; `m`: Order, a whole number from -16384 to 16384; `degree`: Degree, a whole number from 0 to 16384; `theta`: Colatitude, a number from 0 to pi in radian | `spin_value` |
+| `SHT.EQUAL_AREA_RINGS` | `n_side`: Pixels on a side, a whole number from 1 to 8192 | `equal_area_rings` |
+| `SHT.SPIN_SCRATCH_LEN` | `top`: Highest degree, a whole number from 0 to 16384 | `spin_scratch_len` |
+| `SHT.EQUAL_AREA_PIXELS` | `n_side`: Pixels on a side, a whole number from 1 to 8192 | `equal_area_pixels` |
+| `SHT.SPIN_COEFFICIENT_INDEX` | `top`: Highest degree, a whole number from 0 to 16384; `l`: Degree, a whole number from 0 to top; `m`: Order, a whole number from -l to l | `spin_coefficient_index` |
+| `SHT.SPIN_SYNTHESIS` | `spin`: Spin weight, a whole number from -16384 to 16384; `coefficients`: Range of re and im columns, row by row, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `n_side`: Pixels on a side, a whole number from 1 to 8192 | `spin_synthesis` |
+| `SHT.SPIN_SYNTHESIS_U` | `spin`: Spin weight, a whole number from -16384 to 16384; `coefficients`: Range of re and im columns, row by row, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `n_side`: Pixels on a side, a whole number from 1 to 8192 | `spin_synthesis_u` |
+| `SHT.SPIN_ANALYSIS` | `spin`: Spin weight, a whole number from -16384 to 16384; `map`: Range of re and im columns, row by row, in the unit of the field; `n_side`: Pixels on a side, a whole number from 1 to 8192; `top`: Highest degree, a whole number from 0 to 16384 | `spin_analysis` |
+| `SHT.SPIN_ANALYSIS_U` | `spin`: Spin weight, a whole number from -16384 to 16384; `map`: Range of re and im columns, row by row, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `n_side`: Pixels on a side, a whole number from 1 to 8192; `top`: Highest degree, a whole number from 0 to 16384 | `spin_analysis_u` |
+| `SHT.SPIN_ANALYSIS_REFINED` | `spin`: Spin weight, a whole number from -16384 to 16384; `map`: Range of re and im columns, row by row, in the unit of the field; `n_side`: Pixels on a side, a whole number from 1 to 8192; `top`: Highest degree, a whole number from 0 to 16384; `iterations`: Number of iterations, a whole number from 0 to 1000 | `spin_analysis_refined` |
+| `SHT.RING_WEIGHTS` | `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535 | `ring_weights` |
+| `SHT.COEFFICIENT_INDEX` | `top`: Highest degree, a whole number from 0 to 16384; `l`: Degree, a whole number from 0 to top; `m`: Order, a whole number from 0 to l | `coefficient_index` |
+| `SHT.SYNTHESIS_AT` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `longitude`: Longitude, a number in radian; `cosine`: Cosine of the colatitude, a number from -1 to 1 | `synthesis_at` |
+| `SHT.SYNTHESIS` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535 | `synthesis` |
+| `SHT.SYNTHESIS_U` | `coefficients`: Range of re and im columns, row by row, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `top`: Highest degree, a whole number from 0 to 16384; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535 | `synthesis_u` |
+| `SHT.ANALYSIS` | `map`: Column of the map, ring by ring, in the unit of the field; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535; `top`: Highest degree, a whole number from 0 to 16384 | `analysis` |
+| `SHT.ANALYSIS_U` | `map`: Column of the map, ring by ring, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535; `top`: Highest degree, a whole number from 0 to 16384 | `analysis_u` |
+
+## Errors
+
+A bad argument gives an Excel error. The hover text of the cell shows the message.
+The message has the form `<argument>: <reason>`.
+
+| Library error kind | Excel error |
+| --- | --- |
+| `invalid`, `null` | `#NUM!` |
+| `length`, `overflow`, `internal` | `#VALUE!` |
+
+Other exceptions are not changed. They show the failure of the add-in itself.
+
+## How it works
+
+- One shared runtime page (`excel/src/functions.html`) loads the wasm module and starts it.
+- The page then connects each function to its `@customfunction` name.
+- `excel/generated/functions.json` is made from the JSDoc of `excel/src/functions.ts`. Do not edit it by hand.
+- The calculation is done in Rust. The TypeScript code only changes the shape of the data.
+
+## Build and sideload
+
+These are owner steps. The gate does not run them.
+The URLs in the manifest are placeholders.
+
+1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve `target/excel/dist` over HTTPS on `localhost:3000`.
+3. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose `excel/manifest.xml`.
+4. The online `office-addin-manifest validate` is a check for the owner.
+
+## Lint and tests
+
+The gate runs these Excel steps: the check of `functions.json`, `tsc --strict`, `eslint` with `typescript-eslint`, `prettier --check`, the manifest check, the Node tests over the wasm module, and the add-in build.
+Install the host tools with:
+
+```text
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+Write a lint exception only in this form:
+
+```text
+// eslint-disable-next-line <rule> -- <reason>
+```
+
+## Example
+
+The example loads the wasm module from its first argument.
+Run it with `node --experimental-strip-types excel/examples/example.ts <wasm file>`.
+It prints each formula with its value (12 significant digits) or its error.
+The test `excel/tests/docs.test.ts` keeps this output equal to the real output.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+=CZT.SCRATCH_LEN(4, 5)                      16
+=CZT.DIRECT(A1:B4, 0.1, 0.05, 3)            2.53022591858
+=CZT.BAND_FREQUENCIES(0, 100, FALSE, 4)     25
+=CZT.CZT_U(A1:B4, 0.1, 0, 0.1, 2)           2.5
+=CZT.FRFT_INVERSE(A1:B4)                    0.625
+=CZT.DIRECT(A1:B4, 0.1, 0.05, 1.5)          #NUM! m must be a whole number from 0 to 2147483648
+=CZT.CZT_BATCH(A1:B4, 3, 0.1, 0.05, 2)      #VALUE! Length: n: must divide a nonempty input into rows
+```
+
+The source:
+
+```ts
+import { readFileSync } from "node:fs";
+import * as wasm from "../../wasm/js/index.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  coefficientIndex,
+  equalAreaPixels,
+  gaussLegendreRings,
+  legendreValue,
+  polar,
+} from "../src/functions.ts";
+
+const path = process.argv[2];
+if (path === undefined || path === "") {
+  throw new Error("usage: example.ts <path of the wasm module>");
+}
+wasm.initSync(readFileSync(path));
+setEngine({ f64: wasm });
+
+/** Twelve significant digits, as an Excel cell shows them. */
+function show(value: number | string): string {
+  return typeof value === "number" ? String(Number(value.toPrecision(12))) : value;
+}
+
+/** One line of the table: the formula and its first value or its error. */
+function line(formula: string, run: () => (number | string)[][]): string {
+  try {
+    const cells = run().flat().map(show).join(" ");
+    return `${formula.padEnd(44)}${cells}`;
+  } catch (error: unknown) {
+    const text = error instanceof Error ? error.message : String(error);
+    return `${formula.padEnd(44)}${text}`;
+  }
+}
+
+const rows = [
+  line("=SHT.LEGENDRE_VALUE(2, 3, 0.5)", () => [[legendreValue(2, 3, 0.5)]]),
+  line("=SHT.GAUSS_LEGENDRE_RINGS(2)", () => gaussLegendreRings(2)),
+  line("=SHT.EQUAL_AREA_PIXELS(4)", () => [[equalAreaPixels(4)]]),
+  line("=SHT.COEFFICIENT_INDEX(4, 2, 1)", () => [[coefficientIndex(4, 2, 1)]]),
+  line("=SHT.POLAR(A1:B1, C1:C3)", () => polar([[3, 4]], [[0.01], [0.01], [0]])),
+  line("=SHT.LEGENDRE_VALUE(3, 2, 0.5)", () => [[legendreValue(3, 2, 0.5)]]),
+  line("=SHT.POLAR(A1:C1, C1:C3)", () => polar([[3, 4, 5]], [[0.01], [0.01], [0]])),
+];
+console.log(rows.join("\n"));
+```
