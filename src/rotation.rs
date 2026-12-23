@@ -7,35 +7,61 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
     Error::InvalidInput { name, reason }
 }
 fn length(name: &'static str, found: usize, expected: usize) -> Result<(), Error> {
-    if found != expected { return Err(Error::Length { name, found, expected }); }
+    if found != expected {
+        return Err(Error::Length {
+            name,
+            found,
+            expected,
+        });
+    }
     Ok(())
 }
 fn degree(l: usize, name: &'static str, limit: usize) -> Result<(), Error> {
-    if l > limit { return Err(invalid(name, "exceeds supported degree")); }
+    if l > limit {
+        return Err(invalid(name, "exceeds supported degree"));
+    }
     Ok(())
 }
-fn num(i: usize) -> f64 { f64::from(u32::try_from(i).unwrap_or(0)) }
-fn at<T: Float>(a: &[T], i: usize) -> f64 { a.get(i).copied().unwrap_or(T::ZERO).to_f64() }
-fn put<T: Float>(a: &mut [T], i: usize, v: f64) {
-    if let Some(x) = a.get_mut(i) { *x = T::from_f64(v); }
+fn num(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap_or(0))
 }
-fn index(top: usize, l: usize, m: usize) -> usize { m * (2 * top + 3 - m) / 2 + l - m }
+fn at<T: Float>(a: &[T], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(T::ZERO).to_f64()
+}
+fn put<T: Float>(a: &mut [T], i: usize, v: f64) {
+    if let Some(x) = a.get_mut(i) {
+        *x = T::from_f64(v);
+    }
+}
+fn index(top: usize, l: usize, m: usize) -> usize {
+    m * (2 * top + 3 - m) / 2 + l - m
+}
 fn coefficients_valid<T: Float>(a: &[Complex<T>], top: usize) -> Result<(), Error> {
     degree(top, "top", MAX_DEGREE)?;
     length("coefficients", a.len(), (top + 1) * (top + 2) / 2)?;
-    if a.iter().enumerate().any(|(i,v)| !v.re.is_finite() || !v.im.is_finite() || (i <= top && v.im != T::ZERO)) {
-        return Err(invalid("coefficients", "must be finite with real order-zero entries"));
+    if a.iter()
+        .enumerate()
+        .any(|(i, v)| !v.re.is_finite() || !v.im.is_finite() || (i <= top && v.im != T::ZERO))
+    {
+        return Err(invalid(
+            "coefficients",
+            "must be finite with real order-zero entries",
+        ));
     }
     Ok(())
 }
 fn deviations<T: Float>(std_dev: &[T], count: usize) -> Result<(), Error> {
-    if std_dev.len() != 1 { length("std_dev", std_dev.len(), 2 * count)?; }
+    if std_dev.len() != 1 {
+        length("std_dev", std_dev.len(), 2 * count)?;
+    }
     if std_dev.iter().any(|v| !v.is_finite() || *v < T::ZERO) {
         return Err(invalid("std_dev", "must be finite and nonnegative"));
     }
     Ok(())
 }
-fn deviation<T: Float>(s: &[T], i: usize) -> f64 { at(s, if s.len() == 1 { 0 } else { i }) }
+fn deviation<T: Float>(s: &[T], i: usize) -> f64 {
+    at(s, if s.len() == 1 { 0 } else { i })
+}
 
 /// Write `d^l_ab(beta)` in row order, with both orders from `-l` to `l`.
 /// Angles are radians. A scaled three-term recurrence runs inward from both
@@ -53,7 +79,9 @@ fn deviation<T: Float>(s: &[T], i: usize) -> f64 { at(s, if s.len() == 1 { 0 } e
 /// ```
 pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error> {
     degree(l, "l", 1024)?;
-    if !beta.is_finite() { return Err(invalid("beta", "must be finite")); }
+    if !beta.is_finite() {
+        return Err(invalid("beta", "must be finite"));
+    }
     let n = 2 * l + 1;
     length("out", out.len(), n * n)?;
     let (s, c) = libm::sincos(beta.to_f64());
@@ -61,7 +89,15 @@ pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error>
         out.fill(T::ZERO);
         for (r, row) in out.chunks_exact_mut(n).enumerate() {
             let col = if c >= 0.0 { r } else { n - 1 - r };
-            put(row, col, if c < 0.0 && (l + r) % 2 == 1 { -1.0 } else { 1.0 });
+            put(
+                row,
+                col,
+                if c < 0.0 && (l + r) % 2 == 1 {
+                    -1.0
+                } else {
+                    1.0
+                },
+            );
         }
         return Ok(());
     }
@@ -76,7 +112,10 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
     let a = num(r) - num(l);
     // Select the join by comparison, without a float-to-integer conversion.
     let target = a * c + num(l);
-    let split = (0..n - 1).take_while(|b| num(*b) + 0.5 < target).count().min(n - 2);
+    let split = (0..n - 1)
+        .take_while(|b| num(*b) + 0.5 < target)
+        .count()
+        .min(n - 2);
     put(row, 0, if s > 0.0 && r % 2 == 1 { -1.0 } else { 1.0 });
     for b in 0..=split {
         let prev = if b == 0 { 0.0 } else { at(row, b - 1) };
@@ -85,7 +124,9 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
             / libm::sqrt(num(b + 1) * num(n - 1 - b));
         put(row, b + 1, next);
         if next.abs() > 1e10 {
-            for x in row.iter_mut().take(b + 2) { *x = T::from_f64(x.to_f64() * 1e-10); }
+            for x in row.iter_mut().take(b + 2) {
+                *x = T::from_f64(x.to_f64() * 1e-10);
+            }
         }
     }
     let left = (at(row, split), at(row, split + 1));
@@ -97,14 +138,20 @@ fn wigner_row<T: Float>(l: usize, r: usize, s: f64, c: f64, row: &mut [T]) {
             / libm::sqrt(num(b) * num(n - b));
         put(row, b - 1, prev);
         if prev.abs() > 1e10 {
-            for x in row.iter_mut().skip(b - 1) { *x = T::from_f64(x.to_f64() * 1e-10); }
+            for x in row.iter_mut().skip(b - 1) {
+                *x = T::from_f64(x.to_f64() * 1e-10);
+            }
         }
     }
     let right = (at(row, split), at(row, split + 1));
     let ratio = (left.0 * right.0 + left.1 * right.1) / (right.0 * right.0 + right.1 * right.1);
-    for x in row.iter_mut().skip(split) { *x = T::from_f64(x.to_f64() * ratio); }
+    for x in row.iter_mut().skip(split) {
+        *x = T::from_f64(x.to_f64() * ratio);
+    }
     let norm = libm::sqrt(row.iter().map(|x| x.to_f64() * x.to_f64()).sum::<f64>());
-    for x in row { *x = T::from_f64(x.to_f64() / norm); }
+    for x in row {
+        *x = T::from_f64(x.to_f64() / norm);
+    }
 }
 
 fn phase(angle: f64) -> Complex<f64> {
@@ -112,12 +159,21 @@ fn phase(angle: f64) -> Complex<f64> {
     Complex::new(c, -s)
 }
 // Kernels for the independent real and imaginary part of a stored coefficient.
-fn kernels<T: Float>(d: &[T], l: usize, m: usize, k: usize, alpha: T, gamma: T) -> (Complex<f64>, Complex<f64>) {
+fn kernels<T: Float>(
+    d: &[T],
+    l: usize,
+    m: usize,
+    k: usize,
+    alpha: T,
+    gamma: T,
+) -> (Complex<f64>, Complex<f64>) {
     let n = 2 * l + 1;
     let p = phase(num(m) * alpha.to_f64() + num(k) * gamma.to_f64());
     let positive = at(d, (l + m) * n + l + k);
     let mut re = Complex::new(p.re * positive, p.im * positive);
-    if k == 0 { return (re, Complex::ZERO); }
+    if k == 0 {
+        return (re, Complex::ZERO);
+    }
     let q = phase(num(m) * alpha.to_f64() - num(k) * gamma.to_f64());
     let negative = at(d, (l + m) * n + l - k) * if k % 2 == 0 { 1.0 } else { -1.0 };
     let neg = Complex::new(q.re * negative, q.im * negative);
@@ -125,14 +181,27 @@ fn kernels<T: Float>(d: &[T], l: usize, m: usize, k: usize, alpha: T, gamma: T) 
     re = re + neg;
     (re, Complex::new(-diff.im, diff.re))
 }
-fn rotation_valid<T: Float>(a: &[Complex<T>], top: usize, angles: [T; 3], scratch: &[T]) -> Result<(), Error> {
+fn rotation_valid<T: Float>(
+    a: &[Complex<T>],
+    top: usize,
+    angles: [T; 3],
+    scratch: &[T],
+) -> Result<(), Error> {
     coefficients_valid(a, top)?;
     degree(top, "top", 1024)?;
     for (angle, name) in angles.iter().zip(["alpha", "beta", "gamma"]) {
-        if !angle.is_finite() { return Err(invalid(name, "must be finite")); }
+        if !angle.is_finite() {
+            return Err(invalid(name, "must be finite"));
+        }
     }
     let expected = (2 * top + 1).pow(2) + 2 * (top + 1);
-    if scratch.len() < expected { return Err(Error::Length { name: "scratch", expected, found: scratch.len() }); }
+    if scratch.len() < expected {
+        return Err(Error::Length {
+            name: "scratch",
+            expected,
+            found: scratch.len(),
+        });
+    }
     Ok(())
 }
 
@@ -149,24 +218,39 @@ fn rotation_valid<T: Float>(a: &[Complex<T>], top: usize, angles: [T; 3], scratc
 /// assert_eq!(a[0].re, 2.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-pub fn rotate<T: Float>(coefficients: &mut [Complex<T>], top: usize, alpha: T, beta: T, gamma: T, scratch: &mut [T]) -> Result<(), Error> {
+pub fn rotate<T: Float>(
+    coefficients: &mut [Complex<T>],
+    top: usize,
+    alpha: T,
+    beta: T,
+    gamma: T,
+    scratch: &mut [T],
+) -> Result<(), Error> {
     rotation_valid(coefficients, top, [alpha, beta, gamma], scratch)?;
     for l in 0..=top {
         let (d, values) = scratch.split_at_mut((2 * l + 1).pow(2));
         wigner_d(l, beta, d)?;
         for k in 0..=l {
             if let Some(v) = coefficients.get(index(top, l, k)) {
-                put(values, 2 * k, v.re.to_f64()); put(values, 2 * k + 1, v.im.to_f64());
+                put(values, 2 * k, v.re.to_f64());
+                put(values, 2 * k + 1, v.im.to_f64());
             }
         }
         for m in 0..=l {
             let mut sum = Complex::ZERO;
             for k in 0..=l {
                 let (re, im) = kernels(d, l, m, k, alpha, gamma);
-                sum = sum + Complex::new(re.re * at(values, 2*k) + im.re * at(values, 2*k+1), re.im * at(values, 2*k) + im.im * at(values, 2*k+1));
+                sum = sum
+                    + Complex::new(
+                        re.re * at(values, 2 * k) + im.re * at(values, 2 * k + 1),
+                        re.im * at(values, 2 * k) + im.im * at(values, 2 * k + 1),
+                    );
             }
             if let Some(v) = coefficients.get_mut(index(top, l, m)) {
-                *v = Complex::new(T::from_f64(sum.re), if m == 0 { T::ZERO } else { T::from_f64(sum.im) });
+                *v = Complex::new(
+                    T::from_f64(sum.re),
+                    if m == 0 { T::ZERO } else { T::from_f64(sum.im) },
+                );
             }
         }
     }
@@ -190,26 +274,43 @@ pub fn rotate<T: Float>(coefficients: &mut [Complex<T>], top: usize, alpha: T, b
 /// assert_eq!(u[0].re, 0.25);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-pub fn rotate_u<T: Float>(coefficients: &mut [Complex<T>], std_dev: &[T], top: usize, alpha: T, beta: T, gamma: T, uncertainty: &mut [ComplexVariance<T>], scratch: &mut [T]) -> Result<(), Error> {
+pub fn rotate_u<T: Float>(
+    coefficients: &mut [Complex<T>],
+    std_dev: &[T],
+    top: usize,
+    alpha: T,
+    beta: T,
+    gamma: T,
+    uncertainty: &mut [ComplexVariance<T>],
+    scratch: &mut [T],
+) -> Result<(), Error> {
     rotation_valid(coefficients, top, [alpha, beta, gamma], scratch)?;
     deviations(std_dev, coefficients.len())?;
     length("uncertainty", uncertainty.len(), coefficients.len())?;
     rotate(coefficients, top, alpha, beta, gamma, scratch)?;
     for l in 0..=top {
-        let d = scratch.get_mut(..(2*l+1).pow(2)).unwrap_or(&mut []);
+        let d = scratch.get_mut(..(2 * l + 1).pow(2)).unwrap_or(&mut []);
         wigner_d(l, beta, d)?;
         for m in 0..=l {
             let (mut vr, mut vi, mut cov) = (0.0, 0.0, 0.0);
             for k in 0..=l {
                 let (re, im) = kernels(d, l, m, k, alpha, gamma);
                 let i = 2 * index(top, l, k);
-                for (kernel, sigma) in [(re, deviation(std_dev, i)), (im, deviation(std_dev, i+1))] {
+                for (kernel, sigma) in
+                    [(re, deviation(std_dev, i)), (im, deviation(std_dev, i + 1))]
+                {
                     let (x, y) = (kernel.re * sigma, kernel.im * sigma);
-                    vr += x*x; vi += y*y; cov += x*y;
+                    vr += x * x;
+                    vi += y * y;
+                    cov += x * y;
                 }
             }
             if let Some(u) = uncertainty.get_mut(index(top, l, m)) {
-                *u = ComplexVariance { re: T::from_f64(vr), im: if m == 0 { T::ZERO } else { T::from_f64(vi) }, covariance: if m == 0 { T::ZERO } else { T::from_f64(cov) } };
+                *u = ComplexVariance {
+                    re: T::from_f64(vr),
+                    im: if m == 0 { T::ZERO } else { T::from_f64(vi) },
+                    covariance: if m == 0 { T::ZERO } else { T::from_f64(cov) },
+                };
             }
         }
     }
@@ -227,18 +328,22 @@ pub fn rotate_u<T: Float>(coefficients: &mut [Complex<T>], std_dev: &[T], top: u
 /// assert_eq!(out, [4.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-pub fn power_spectrum<T: Float>(coefficients: &[Complex<T>], top: usize, out: &mut [T]) -> Result<(), Error> {
+pub fn power_spectrum<T: Float>(
+    coefficients: &[Complex<T>],
+    top: usize,
+    out: &mut [T],
+) -> Result<(), Error> {
     coefficients_valid(coefficients, top)?;
-    length("out", out.len(), top+1)?;
+    length("out", out.len(), top + 1)?;
     for (l, v) in out.iter_mut().enumerate() {
         let mut sum = 0.0;
         for m in 0..=l {
             if let Some(a) = coefficients.get(index(top, l, m)) {
                 let weight = if m == 0 { 1.0 } else { 2.0 };
-                sum += weight * (a.re.to_f64()*a.re.to_f64() + a.im.to_f64()*a.im.to_f64());
+                sum += weight * (a.re.to_f64() * a.re.to_f64() + a.im.to_f64() * a.im.to_f64());
             }
         }
-        *v = T::from_f64(sum / num(2*l+1));
+        *v = T::from_f64(sum / num(2 * l + 1));
     }
     Ok(())
 }
@@ -258,26 +363,44 @@ pub fn power_spectrum<T: Float>(coefficients: &[Complex<T>], top: usize, out: &m
 /// assert_eq!((p[0], u[0], bias[0]), (4.0, 2.0, 0.25));
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-pub fn power_spectrum_u<T: Float>(coefficients: &[Complex<T>], std_dev: &[T], top: usize, out: &mut [T], uncertainty: &mut [T], noise_bias: &mut [T]) -> Result<(), Error> {
+pub fn power_spectrum_u<T: Float>(
+    coefficients: &[Complex<T>],
+    std_dev: &[T],
+    top: usize,
+    out: &mut [T],
+    uncertainty: &mut [T],
+    noise_bias: &mut [T],
+) -> Result<(), Error> {
     coefficients_valid(coefficients, top)?;
     deviations(std_dev, coefficients.len())?;
-    length("uncertainty", uncertainty.len(), top+1)?;
-    length("noise_bias", noise_bias.len(), top+1)?;
+    length("uncertainty", uncertainty.len(), top + 1)?;
+    length("noise_bias", noise_bias.len(), top + 1)?;
     power_spectrum(coefficients, top, out)?;
     for (l, (u, bias)) in uncertainty.iter_mut().zip(noise_bias).enumerate() {
         let (mut variance, mut noise) = (0.0, 0.0);
         for m in 0..=l {
             let i = index(top, l, m);
             if let Some(a) = coefficients.get(i) {
-                let weight = (if m == 0 { 1.0 } else { 2.0 }) / num(2*l+1);
-                for (value, sigma) in [(a.re.to_f64(), deviation(std_dev, 2*i)), (a.im.to_f64(), if m == 0 { 0.0 } else { deviation(std_dev, 2*i+1) })] {
+                let weight = (if m == 0 { 1.0 } else { 2.0 }) / num(2 * l + 1);
+                for (value, sigma) in [
+                    (a.re.to_f64(), deviation(std_dev, 2 * i)),
+                    (
+                        a.im.to_f64(),
+                        if m == 0 {
+                            0.0
+                        } else {
+                            deviation(std_dev, 2 * i + 1)
+                        },
+                    ),
+                ] {
                     let derivative = 2.0 * weight * value * sigma;
-                    variance += derivative*derivative;
-                    noise += weight*sigma*sigma;
+                    variance += derivative * derivative;
+                    noise += weight * sigma * sigma;
                 }
             }
         }
-        *u = T::from_f64(libm::sqrt(variance)); *bias = T::from_f64(noise);
+        *u = T::from_f64(libm::sqrt(variance));
+        *bias = T::from_f64(noise);
     }
     Ok(())
 }

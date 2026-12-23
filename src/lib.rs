@@ -26,4 +26,4 @@ pub use transform::{
     Grid, Rings, analysis, analysis_u, coefficient_index, synthesis, synthesis_at, synthesis_u,
 };
 
-pub use rotation::{wigner_d, rotate, rotate_u, power_spectrum, power_spectrum_u};
+pub use rotation::{power_spectrum, power_spectrum_u, rotate, rotate_u, wigner_d};
