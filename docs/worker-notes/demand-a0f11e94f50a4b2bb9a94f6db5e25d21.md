@@ -1,1 +1,2 @@
 Notes: copied c-release.yml with sht names, added windows arm64, one SHA256SUMS; added tests/c_release_workflow.rs, docs. docs/ci-template.md not fetched (offline).
+- 2026-12-23T10:52:33Z launcher: no commit for 61 s; 124 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, PROVENANCE.md, docs/c-api.md, docs/sources/ci-template/c-release.yml, docs/worker-notes/demand-a0f11e94f50a4b2bb9a94f6db5e25d21.md, tests/c_release_workflow.rs.
