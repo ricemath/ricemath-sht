@@ -80,7 +80,7 @@ func TestErrors(t *testing.T) {
 			t.Errorf("errors.As failed for %T", c.err)
 		}
 		for _, s := range all {
-			if got, want := errors.Is(wrapped, s), s == c.sentinel; got != want {
+			if got, want := errors.Is(wrapped, s), errors.Is(s, c.sentinel); got != want {
 				t.Errorf("%T Is %v = %v, want %v", c.err, s, got, want)
 			}
 		}
