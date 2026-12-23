@@ -1,0 +1,3 @@
+gen_mex.py: fix refurb FURB143; move stray root file msg.txt into docs/worker-notes
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

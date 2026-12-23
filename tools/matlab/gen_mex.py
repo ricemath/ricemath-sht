@@ -377,7 +377,7 @@ def check(files: dict[str, str]) -> str:
 
 def main() -> int:
     """Run the generator."""
-    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="fail when files differ")
     group.add_argument("--list", action="store_true", help="print the bound functions")
