@@ -212,3 +212,250 @@ test uncertainty_direct_sums_bits_and_zeros ... ok
 test fixture_rows_f64_and_f32 ... ok
 test fixed_seed_power_monte_carlo ... ok
 test inverse_power_and_degree_locality ... ok
+test degree_1024_stability ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.14s
+
+     Running tests/spin.rs (target/debug/build/ricemath-sht/3c721d6ce7a8f316/out/spin-3c721d6ce7a8f316)
+
+running 9 tests
+test input_errors_name_the_argument ... ok
+test column_agrees_with_value_and_large_order_is_finite ... ok
+test rings_have_equal_area_pixels ... ok
+test spin_zero_matches_scalar_transform ... ok
+test fixture_rows_f64_and_f32 ... ok
+test analysis_u_matches_direct_sum_and_bits ... ok
+test synthesis_u_matches_direct_sum_and_bits ... ok
+test monte_carlo_agrees_with_variance ... ok
+test analysis_error_is_measured_and_refinement_reduces_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/transform.rs (target/debug/build/ricemath-sht/bdae036abecc1ccf/out/transform-bdae036abecc1ccf)
+
+running 11 tests
+test constant_round_trip ... ok
+test grid_and_buffer_errors_name_arguments ... ok
+test invalid_deviations_name_std_dev_and_preserve_outputs ... ok
+test invalid_inputs_name_arguments_without_panics ... ok
+test finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles ... ok
+test synthesis_at_replays_every_fixture_in_both_types ... ok
+test concentrated_sample_uncertainty_has_nonnegative_f32_variances ... ok
+test f32_uncertainty_values_match_bits_and_zero_errors_stay_zero ... ok
+test synthesis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_of_synthesis_returns_coefficients ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.54s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sht-capi/62e3cd86b024a248/out/ricemath_sht_capi-62e3cd86b024a248)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/boundary.rs (target/debug/build/ricemath-sht-capi/fb427c8d397b766b/out/boundary-fb427c8d397b766b)
+
+running 4 tests
+test detail_overlap_does_not_write_output_storage ... ok
+test invalid_rust_input_keeps_all_buffers ... ok
+test null_output_is_reported_without_writes ... ok
+test scalar_overflow_and_empty_scalar_outputs_are_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-sht-capi/56d8fbd97e6a4205/out/coverage-56d8fbd97e6a4205)
+
+running 1 test
+test every_public_function_has_both_exports_and_a_c_call ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/f32_cases.rs (target/debug/build/ricemath-sht-capi/f8c4f3acf29bb3cd/out/f32_cases-f8c4f3acf29bb3cd)
+
+running 28 tests
+test coefficient_index_matches_rust ... ok
+test equal_area_rings_matches_rust ... ok
+test legendre_column_matches_rust ... ok
+test legendre_value_matches_rust ... ok
+test analysis_u_matches_rust ... ok
+test polar_matches_rust ... ok
+test power_spectrum_matches_rust ... ok
+test power_spectrum_u_matches_rust ... ok
+test ring_weights_matches_rust ... ok
+test analysis_matches_rust ... ok
+test equal_area_pixels_matches_rust ... ok
+test spin_analysis_matches_rust ... ok
+test rotate_matches_rust ... ok
+test grid_scratch_len_matches_rust ... ok
+test rotate_u_matches_rust ... ok
+test spin_coefficient_index_matches_rust ... ok
+test spin_column_matches_rust ... ok
+test spin_analysis_refined_matches_rust ... ok
+test gauss_legendre_rings_matches_rust ... ok
+test spin_scratch_len_matches_rust ... ok
+test spin_analysis_u_matches_rust ... ok
+test spin_value_matches_rust ... ok
+test spin_synthesis_matches_rust ... ok
+test synthesis_at_matches_rust ... ok
+test synthesis_matches_rust ... ok
+test wigner_d_matches_rust ... ok
+test spin_synthesis_u_matches_rust ... ok
+test synthesis_u_matches_rust ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/f64_cases.rs (target/debug/build/ricemath-sht-capi/32ea3bc2962a01ca/out/f64_cases-32ea3bc2962a01ca)
+
+running 28 tests
+test analysis_matches_rust ... ok
+test coefficient_index_matches_rust ... ok
+test equal_area_pixels_matches_rust ... ok
+test gauss_legendre_rings_matches_rust ... ok
+test grid_scratch_len_matches_rust ... ok
+test equal_area_rings_matches_rust ... ok
+test legendre_column_matches_rust ... ok
+test legendre_value_matches_rust ... ok
+test polar_matches_rust ... ok
+test power_spectrum_matches_rust ... ok
+test analysis_u_matches_rust ... ok
+test ring_weights_matches_rust ... ok
+test power_spectrum_u_matches_rust ... ok
+test rotate_matches_rust ... ok
+test rotate_u_matches_rust ... ok
+test spin_analysis_matches_rust ... ok
+test spin_coefficient_index_matches_rust ... ok
+test spin_analysis_refined_matches_rust ... ok
+test spin_column_matches_rust ... ok
+test spin_scratch_len_matches_rust ... ok
+test spin_analysis_u_matches_rust ... ok
+test spin_synthesis_matches_rust ... ok
+test spin_value_matches_rust ... ok
+test synthesis_at_matches_rust ... ok
+test synthesis_matches_rust ... ok
+test wigner_d_matches_rust ... ok
+test spin_synthesis_u_matches_rust ... ok
+test synthesis_u_matches_rust ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-sht-capi/7f5fdf476869eb01/out/replay-7f5fdf476869eb01)
+
+running 2 tests
+test f64_replay::all_fixtures_match_rust_bits ... ok
+test f32_replay::all_fixtures_match_rust_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sht-wasm/fd7bc0876650c093/out/ricemath_sht_wasm-fd7bc0876650c093)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sht
+
+running 27 tests
+test src/legendre.rs - legendre::legendre_column (line 130) ... ok
+test src/legendre.rs - legendre::legendre_value (line 177) ... ok
+test src/quadrature.rs - quadrature::gauss_legendre_rings (line 29) ... ok
+test src/rings.rs - rings::ring_weights (line 31) ... ok
+test src/rotation.rs - rotation::power_spectrum (line 393) ... ok
+test src/spin.rs - spin::equal_area_pixels (line 320) ... ok
+test src/rotation.rs - rotation::power_spectrum_u (line 439) ... ok
+test src/rotation.rs - rotation::wigner_d (line 83) ... ok
+test src/spin.rs - spin::spin_analysis (line 551) ... ok
+test src/rotation.rs - rotation::rotate_u (line 327) ... ok
+test src/spin.rs - spin::equal_area_rings (line 263) ... ok
+test src/rotation.rs - rotation::rotate (line 263) ... ok
+test src/spin.rs - spin::spin_analysis_u (line 798) ... ok
+test src/spin.rs - spin::spin_analysis_refined (line 634) ... ok
+test src/spin.rs - spin::spin_synthesis (line 471) ... ok
+test src/spin.rs - spin::spin_column (line 173) ... ok
+test src/spin.rs - spin::spin_coefficient_index (line 346) ... ok
+test src/spin.rs - spin::spin_synthesis_u (line 707) ... ok
+test src/spin.rs - spin::spin_value (line 210) ... ok
+test src/transform.rs - transform::Grid::scratch_len (line 92) ... ok
+test src/transform.rs - transform::synthesis (line 235) ... ok
+test src/transform.rs - transform::analysis_u (line 473) ... ok
+test src/transform.rs - transform::analysis (line 299) ... ok
+test src/transform.rs - transform::coefficient_index (line 117) ... ok
+test src/transform.rs - transform::synthesis_u (line 385) ... ok
+test src/transform.rs - transform::synthesis_at (line 162) ... ok
+test src/uncertainty.rs - uncertainty::polar (line 58) ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.70s; merged doctests compilation took 0.69s
+   Doc-tests ricemath_sht_capi
+
+running 56 tests
+test capi/src/bindings.rs - f32_api::rm_sht_grid_scratch_len_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_equal_area_rings_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_legendre_column_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_analysis_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_coefficient_index_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_gauss_legendre_rings_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_analysis_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_polar_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_equal_area_pixels_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_power_spectrum_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_ring_weights_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_legendre_value_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_rotate_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_power_spectrum_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_rotate_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_analysis_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_analysis_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_column_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_analysis_refined_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_scratch_len_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_coefficient_index_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_synthesis_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_synthesis_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_spin_value_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_synthesis_at_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_synthesis_f32 (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_synthesis_u_f32 (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_analysis_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_analysis (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_coefficient_index (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_equal_area_pixels (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_equal_area_rings (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_gauss_legendre_rings (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_grid_scratch_len (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_legendre_value (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_power_spectrum (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_ring_weights (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_legendre_column (line 12) ... ok
+test capi/src/bindings.rs - f32_api::rm_sht_wigner_d_f32 (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_power_spectrum_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_polar (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_rotate (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_rotate_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_analysis_refined (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_analysis (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_analysis_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_coefficient_index (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_synthesis (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_scratch_len (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_column (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_synthesis_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_synthesis (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_synthesis_u (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_wigner_d (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_spin_value (line 12) ... ok
+test capi/src/bindings.rs - f64_api::rm_sht_synthesis_at (line 12) ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.55s; merged doctests compilation took 0.53s
+   Doc-tests ricemath_sht_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
