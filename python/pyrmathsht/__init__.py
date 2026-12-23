@@ -315,3 +315,77 @@ def polar(value: complex, variance: Sequence[float]) -> list[float]:
     if len(variance) != 3:
         raise ShtError('length', 'variance', 'must have three values')
     return call('polar', value=value, variance=variance, out=1)['out'][0]
+
+
+def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid) -> Result:
+    """Return [real map, standard uncertainty], in coefficient units.
+
+    This is synthesis with required std_dev. Invalid inputs raise ShtError.
+    >>> synthesis_u([0j], 0.0, 0, Grid('gauss_legendre', 1, 1))
+    [[0.0], [0.0]]
+    """
+    return synthesis(coefficients, top, grid, std_dev)
+
+
+def analysis_u(map: Sequence[float], std_dev: StdDev, grid: Grid, top: int) -> Result:
+    """Return [coefficients, variance triples], in map units and squared map units.
+
+    This is analysis with required std_dev. Invalid inputs raise ShtError.
+    >>> analysis_u([0.0], 0.0, Grid('gauss_legendre', 1, 1), 0)
+    [[0j], [[0.0, 0.0, 0.0]]]
+    """
+    return analysis(map, grid, top, std_dev)
+
+
+def rotate_u(coefficients: Sequence[complex], std_dev: StdDev, top: int,
+             alpha: float, beta: float, gamma: float) -> Result:
+    """Return [coefficients, variance triples]. Angles are radians; units are unchanged.
+
+    This is rotate with required std_dev. Invalid inputs raise ShtError.
+    >>> rotate_u([1+0j], 0.0, 0, 0.0, 0.0, 0.0)[0]
+    [(1+0j)]
+    """
+    return rotate(coefficients, top, alpha, beta, gamma, std_dev)
+
+
+def power_spectrum_u(coefficients: Sequence[complex], std_dev: StdDev, top: int) -> Result:
+    """Return [power, uncertainty, noise bias], all in squared coefficient units.
+
+    This is power_spectrum with required std_dev. Invalid inputs raise ShtError.
+    >>> power_spectrum_u([1+0j], 0.0, 0)
+    [[1.0], [0.0], [0.0]]
+    """
+    return power_spectrum(coefficients, top, std_dev)
+
+
+def spin_synthesis_u(spin: int, coefficients: Sequence[complex], std_dev: StdDev,
+                     top: int, n_side: int) -> Result:
+    """Return [complex pixels, variance triples], in input units and squared units.
+
+    This is spin_synthesis with required std_dev. Invalid inputs raise ShtError.
+    >>> len(spin_synthesis_u(0, [0j], 0.0, 0, 1)[0])
+    12
+    """
+    return spin_synthesis(spin, coefficients, top, n_side, std_dev)
+
+
+def spin_analysis_u(spin: int, map: Sequence[complex], std_dev: StdDev,
+                    n_side: int, top: int) -> Result:
+    """Return [coefficients, variance triples], in map units and squared map units.
+
+    This is spin_analysis with required std_dev. Invalid inputs raise ShtError.
+    >>> spin_analysis_u(0, [0j]*12, 0.0, 1, 0)
+    [[0j], [[0.0, 0.0, 0.0]]]
+    """
+    return spin_analysis(spin, map, n_side, top, std_dev)
+
+
+__all__ = [
+    'MAX_DEGREE', 'Grid', 'ShtError', 'ShtOverflowError', 'gauss_legendre_rings',
+    'legendre_column', 'legendre_value', 'ring_weights', 'coefficient_index',
+    'grid_scratch_len', 'synthesis_at', 'synthesis', 'analysis', 'synthesis_u', 'analysis_u',
+    'wigner_d', 'rotate', 'rotate_u', 'power_spectrum', 'power_spectrum_u', 'spin_column',
+    'spin_value', 'equal_area_rings', 'equal_area_pixels', 'spin_scratch_len',
+    'spin_coefficient_index', 'spin_synthesis', 'spin_analysis', 'spin_analysis_refined',
+    'spin_synthesis_u', 'spin_analysis_u', 'polar',
+]
