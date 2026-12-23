@@ -422,7 +422,7 @@ pub fn power_spectrum_u<T: Float>(
                         },
                     ),
                 ] {
-                    let derivative = 2.0 * weight * value * sigma;
+                    let derivative = 2.0 * weight * (value * sigma);
                     variance += derivative * derivative;
                     noise += weight * sigma * sigma;
                 }

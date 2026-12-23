@@ -455,3 +455,19 @@ fn endpoint_angles_and_broadcast_deviations() {
     power_spectrum_u(&input, &[0.2; 12], top, &mut q, &mut t, &mut c).unwrap();
     assert_eq!((p, s, b), (q, t, c));
 }
+
+#[test]
+fn zero_deviation_at_large_finite_coefficient() {
+    let (mut p, mut u, mut bias) = ([0.0_f64], [0.0], [0.0]);
+    ricemath_sht::power_spectrum_u(
+        &[Complex::new(f64::MAX, 0.0)],
+        &[0.0],
+        0,
+        &mut p,
+        &mut u,
+        &mut bias,
+    )
+    .unwrap();
+    assert_eq!(u, [0.0]);
+    assert_eq!(bias, [0.0]);
+}
