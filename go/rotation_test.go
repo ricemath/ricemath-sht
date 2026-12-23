@@ -5,14 +5,6 @@ import (
 	"testing"
 )
 
-func toT[T Float](xs []float64) []T {
-	out := make([]T, len(xs))
-	for i, x := range xs {
-		out[i] = fromF64[T](x)
-	}
-	return out
-}
-
 func pairs[T Float](flat []float64) []Complex[T] {
 	out := make([]Complex[T], len(flat)/2)
 	for i := range out {

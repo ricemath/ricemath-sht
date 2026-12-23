@@ -93,16 +93,6 @@ func list(text string) ([]float64, error) {
 	return out, nil
 }
 
-// mustList is list for a text that the test knows to be a list.
-func mustList(t testing.TB, text string) []float64 {
-	t.Helper()
-	v, err := list(text)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
-}
-
 // number parses one argument.
 func number(s string) (float64, error) { return strconv.ParseFloat(s, 64) }
 
