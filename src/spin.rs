@@ -527,6 +527,17 @@ pub fn spin_analysis<T: Float>(
     Ok(())
 }
 
+/// The work buffers of [`spin_analysis_refined`].
+#[derive(Debug)]
+pub struct RefineBuffers<'a, T> {
+    /// Length of the map.
+    pub residual: &'a mut [Complex<T>],
+    /// Length of the coefficients.
+    pub delta: &'a mut [Complex<T>],
+    /// Scratch of [`spin_scratch_len`] values.
+    pub scratch: &'a mut [T],
+}
+
 /// Analysis that repeats on the rest: `a` starts as [`spin_analysis`] of the map; then `iterations`
 /// times the map minus the synthesis of `a` is analyzed and added to `a`. It makes the error of
 /// the equal-weight analysis smaller for a band-limited map. `residual` has the length of the
@@ -542,14 +553,11 @@ pub fn spin_analysis<T: Float>(
 /// let map = [Complex::new(1.0_f64, 0.0); 12];
 /// let (mut a, mut d) = ([Complex::new(0.0, 0.0); 4], [Complex::new(0.0, 0.0); 4]);
 /// let (mut r, mut work) = ([Complex::new(0.0, 0.0); 12], [0.0; 8]);
-/// ricemath_sht::spin_analysis_refined(0, &map, 1, 1, 2, &mut a, &mut r, &mut d, &mut work)?;
+/// let buffers = ricemath_sht::RefineBuffers { residual: &mut r, delta: &mut d, scratch: &mut work };
+/// ricemath_sht::spin_analysis_refined(0, &map, 1, 1, 2, &mut a, buffers)?;
 /// assert!((a[1].re - 2.0 * core::f64::consts::PI.sqrt()).abs() < 1e-3);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the buffers of the caller are separate arguments"
-)]
 pub fn spin_analysis_refined<T: Float>(
     spin: i32,
     map: &[Complex<T>],
@@ -557,10 +565,13 @@ pub fn spin_analysis_refined<T: Float>(
     top: usize,
     iterations: usize,
     coefficients: &mut [Complex<T>],
-    residual: &mut [Complex<T>],
-    delta: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: RefineBuffers<'_, T>,
 ) -> Result<(), Error> {
+    let RefineBuffers {
+        residual,
+        delta,
+        scratch,
+    } = buffers;
     exact("residual", residual.len(), map.len())?;
     exact("delta", delta.len(), coefficients.len())?;
     spin_analysis(spin, map, n_side, top, coefficients, scratch)?;

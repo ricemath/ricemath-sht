@@ -358,7 +358,12 @@ fn analysis_error_is_measured_and_refinement_reduces_it() {
         spin_analysis(spin, &map, n, top, &mut b, &mut work).unwrap();
         let plain = error(&b);
         let (mut r, mut d) = (map.clone(), b.clone());
-        spin_analysis_refined(spin, &map, n, top, 3, &mut b, &mut r, &mut d, &mut work).unwrap();
+        let buffers = ricemath_sht::RefineBuffers {
+            residual: &mut r,
+            delta: &mut d,
+            scratch: &mut work,
+        };
+        spin_analysis_refined(spin, &map, n, top, 3, &mut b, buffers).unwrap();
         let refined = error(&b);
         println!("spin {spin}: plain {plain:e}, refined {refined:e}");
         assert!(refined < plain);
