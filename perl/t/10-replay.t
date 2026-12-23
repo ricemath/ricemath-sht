@@ -39,3 +39,5 @@ is( Replay::float_to_bits( Replay::bits_to_float('3fc00000') ),
     '3fc00000', 'float bits round trip' );
 
 done_testing;
+
+1;

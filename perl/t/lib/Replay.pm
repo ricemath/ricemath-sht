@@ -24,16 +24,20 @@ sub decode_list {
     my @item;
     while (@token) {
         my $token = shift @token;
-        if    ( $token =~ /\Ai(-?\d+)\z/x ) { push @item, [ i => $1 + 0 ] }
-        elsif ( $token =~ /\At((?:[0-9a-f]{2})*)\z/x ) {
-            push @item, [ t => pack 'H*', $1 ];
+        my $kind  = substr $token, 0, 1;
+        my $rest  = substr $token, 1;
+        if ( $kind eq q{i} && $rest =~ /\A-?\d+\z/x ) { push @item, [ i => $rest + 0 ]; next }
+        if ( $kind eq q{t} && $rest =~ /\A(?:[0-9a-f]{2})*\z/x ) {
+            push @item, [ t => pack q{H*}, $rest ];
+            next;
         }
-        elsif ( $token =~ /\An(\d+)\z/x ) {
-            my @value = map { bits_to_double( shift @token ) } 1 .. $1;
+        if ( $kind eq q{n} && $rest =~ /\A\d+\z/x ) {
+            my @value = map { bits_to_double( shift @token ) } 1 .. $rest;
             push @item, [ n => \@value ];
+            next;
         }
-        elsif ( $token =~ /\A[0-9a-f]{16}\z/x ) { push @item, [ f => bits_to_double($token) ] }
-        else                                    { croak "bad list item $token" }
+        croak "bad list item $token" if $token !~ /\A[0-9a-f]{16}\z/x;
+        push @item, [ f => bits_to_double($token) ];
     }
     return \@item;
 }
@@ -164,14 +168,16 @@ my %TABLE = (
     },
 );
 
-sub functions { return sort keys %TABLE }
+sub functions { my @name = sort keys %TABLE; return @name }
 
 # Reads the file. Gives { rows => [ {...} ], end => N } and dies on a bad line.
 sub read_results {
     my ($path) = @_;
-    open my $fh, '<', $path or croak "cannot read $path: $!";
+    open my $fh, q{<}, $path or croak "cannot read $path: $!";
+    my @line = <$fh>;
+    close $fh or croak "cannot close $path: $!";
     my ( @row, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@line) {
         chomp $line;
         my @f = split /\t/x, $line, -1;
         if ( $f[0] eq 'R' ) {
@@ -184,7 +190,6 @@ sub read_results {
         elsif ( $f[0] eq 'END' ) { $end = $f[1] }
         else                     { croak "bad line: $line" }
     }
-    close $fh or croak "cannot close $path: $!";
     return { rows => \@row, end => $end };
 }
 
