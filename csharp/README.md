@@ -72,7 +72,7 @@ Imports RiceMath.Sht
 Module Example
     Sub Main()
         Console.WriteLine("index=" & Sht.CoefficientIndex(2, 2, 1))
-        Console.WriteLine("legendre=" & Sht.LegendreValue(0, 2, 0.5))
+        Console.WriteLine("pixels=" & Sht.EqualAreaPixels(2))
     End Sub
 End Module
 ```
@@ -81,7 +81,7 @@ Output:
 
 ```text
 index=4
-legendre=-0.2899...
+pixels=48
 ```
 
 ## Rules for all functions
