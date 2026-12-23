@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Calls into the C library. Each call has its own confined arena. */
+@SuppressWarnings("restricted")
 final class Native {
     private static final String PROPERTY = "ricemath.sht.lib";
     private static final String ENVIRONMENT = "RICEMATH_SHT_LIB";
