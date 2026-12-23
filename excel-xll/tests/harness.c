@@ -434,7 +434,7 @@ static void test_transforms(HMODULE xll)
     rm_sht_complex rotated[6];
     double flat[64];
     double map[15];
-    double scratch[64];
+    double scratch[256];
     size_t scratch_len = 0U;
     range_box box;
     range_box box2;
@@ -452,7 +452,7 @@ static void test_transforms(HMODULE xll)
       flat_complex(flat, rotated, 6U);
       check(rotate != NULL && rows_equal(rotate(make_box(&box, k_coef, 12U), 2.0, 0.3, 0.7, -0.4, 31.0), 6U, 2U, flat), "rotate bits"); }
     { rm_sht_grid_scratch_len_args a = {g, 2U, {&scratch_len, 1U}};
-      check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK && scratch_len <= 64U, "C grid scratch for synthesis"); }
+      check(rm_sht_grid_scratch_len(a, &detail) == RM_SHT_OK && scratch_len <= 256U, "C grid scratch for synthesis"); }
     { rm_sht_synthesis_args a = {{c, 6U}, 2U, g, {map, 15U}, {scratch, scratch_len}};
       check(rm_sht_synthesis(a, &detail) == RM_SHT_OK, "C synthesis");
       check(synth != NULL && rows_equal(synth(make_box(&box, k_coef, 12U), 2.0, make_box(&box2, k_grid, 3U), 15.0, (double)scratch_len), 15U, 1U, map), "synthesis bits"); }
