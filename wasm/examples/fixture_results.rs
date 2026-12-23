@@ -140,7 +140,11 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let n: usize = parse(at(0))?;
             let (mut z, mut w) = (vec![0.0_f64; n], vec![0.0_f64; n]);
             let outcome = gauss_legendre_rings(&mut z, &mut w).map(|()| [z, w].concat());
-            Call { args: vec![int(n)], outcome, limit: Limit::Plain(8.0) }
+            Call {
+                args: vec![int(n)],
+                outcome,
+                limit: Limit::Plain(8.0),
+            }
         }
         "legendre_column" => {
             let (m, top): (usize, usize) = (parse(at(0))?, parse(at(1))?);
@@ -148,14 +152,22 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let mut out = vec![0.0_f64; (top + 1).saturating_sub(m)];
             let outcome = legendre_column(m, x, &mut out).map(|()| out);
             let args = vec![int(m), int(top), Item::Float(x)];
-            Call { args, outcome, limit: scaled(32768.0, false) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(32768.0, false),
+            }
         }
         "legendre_value" => {
             let (m, degree): (usize, usize) = (parse(at(0))?, parse(at(1))?);
             let x: f64 = parse(at(2))?;
             let outcome = legendre_value(m, degree, x).map(|v| vec![v]);
             let args = vec![int(m), int(degree), Item::Float(x)];
-            Call { args, outcome, limit: scaled(32768.0, false) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(32768.0, false),
+            }
         }
         "ring_weights" => {
             let kind = need(0)?;
@@ -169,7 +181,11 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let (mut z, mut w) = (vec![0.0_f64; n], vec![0.0_f64; n]);
             let outcome = ring_weights(rings, &mut z, &mut w).map(|()| w);
             let args = vec![Item::Text(kind.to_owned()), int(n)];
-            Call { args, outcome, limit: scaled(64.0, true) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(64.0, true),
+            }
         }
         "synthesis_at" => {
             let top: usize = parse(at(0))?;
@@ -178,7 +194,11 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let outcome = synthesis_at(&complexes(&flat), top, phi, x).map(|v| vec![v]);
             let mut args = vec![int(top), Item::Float(phi), Item::Float(x)];
             args.extend(slice(&flat));
-            Call { args, outcome, limit: scaled(256.0, true) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(256.0, true),
+            }
         }
         "power_spectrum" => {
             let top: usize = parse(at(0))?;
@@ -187,7 +207,11 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let outcome = power_spectrum(&complexes(&flat), top, &mut out).map(|()| out);
             let mut args = vec![int(top)];
             args.extend(slice(&flat));
-            Call { args, outcome, limit: scaled(256.0, true) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(256.0, true),
+            }
         }
         "rotate" => {
             let top: usize = parse(at(0))?;
@@ -201,14 +225,22 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let mut args = vec![int(top)];
             args.extend(angles.map(Item::Float));
             args.extend(slice(&flat));
-            Call { args, outcome, limit: scaled(256.0, true) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(256.0, true),
+            }
         }
         "wigner_d" => {
             let l: usize = parse(at(0))?;
             let beta: f64 = parse(at(1))?;
             let mut out = vec![0.0_f64; (2 * l + 1).pow(2)];
             let outcome = wigner_d(l, beta, &mut out).map(|()| out);
-            Call { args: vec![int(l), Item::Float(beta)], outcome, limit: scaled(128.0, true) }
+            Call {
+                args: vec![int(l), Item::Float(beta)],
+                outcome,
+                limit: scaled(128.0, true),
+            }
         }
         "spin_value" => {
             let (spin, m): (i32, i32) = (parse(at(0))?, parse(at(1))?);
@@ -216,22 +248,41 @@ fn run(name: &str, a: &[&str]) -> Result<Call, String> {
             let theta: f64 = parse(at(3))?;
             let outcome = spin_value(spin, m, degree, theta).map(|v| vec![v]);
             let args = vec![int(spin), int(m), int(degree), Item::Float(theta)];
-            Call { args, outcome, limit: scaled(128.0, true) }
+            Call {
+                args,
+                outcome,
+                limit: scaled(128.0, true),
+            }
         }
         "equal_area_rings" => {
             let n: usize = parse(at(0))?;
             let mut out = vec![0.0_f64; 3 * (4 * n).saturating_sub(1)];
             let outcome = equal_area_rings(n, &mut out).map(|()| out);
-            Call { args: vec![int(n)], outcome, limit: scaled(128.0, true) }
+            Call {
+                args: vec![int(n)],
+                outcome,
+                limit: scaled(128.0, true),
+            }
         }
         "polar" => {
-            let v = a.iter().map(|t| parse(Some(t))).collect::<Result<Vec<f64>, _>>()?;
+            let v = a
+                .iter()
+                .map(|t| parse(Some(t)))
+                .collect::<Result<Vec<f64>, _>>()?;
             let get = |i: usize| v.get(i).copied().unwrap_or(0.0);
-            let variance = ComplexVariance { re: get(2), im: get(3), covariance: get(4) };
+            let variance = ComplexVariance {
+                re: get(2),
+                im: get(3),
+                covariance: get(4),
+            };
             let outcome = polar(Complex::new(get(0), get(1)), variance)
                 .map(|p| vec![p.amplitude, p.amplitude_std_dev, p.phase, p.phase_std_dev]);
             let args = v.iter().map(|x| Item::Float(*x)).collect();
-            Call { args, outcome, limit: Limit::Relative }
+            Call {
+                args,
+                outcome,
+                limit: Limit::Relative,
+            }
         }
         other => return Err(format!("no public function for {other}")),
     };
@@ -277,7 +328,10 @@ pub(crate) fn render(out: &mut impl Write) -> Result<usize, String> {
         if EXCEPTIONS.iter().any(|(n, _)| *n == name) {
             continue;
         }
-        let number = names.iter().position(|n| *n == name).ok_or("unknown function")?;
+        let number = names
+            .iter()
+            .position(|n| *n == name)
+            .ok_or("unknown function")?;
         let args: Vec<&str> = cols.get(1).ok_or("no args")?.split(';').collect();
         let call = run(name, &args)?;
         let want = floats(cols.get(3).copied().unwrap_or(""))?;
@@ -288,14 +342,21 @@ pub(crate) fn render(out: &mut impl Write) -> Result<usize, String> {
                     return Err(format!("line {}: the row expects an error", index + 1));
                 }
                 if !agrees(values, &want, &call.limit, scale) {
-                    return Err(format!("line {}: {name} disagrees with the fixture", index + 1));
+                    return Err(format!(
+                        "line {}: {name} disagrees with the fixture",
+                        index + 1
+                    ));
                 }
                 let items: Vec<Item> = values.iter().map(|v| Item::Float(*v)).collect();
                 (encode(&items), 0, "-")
             }
             Err(error) => {
                 let (code, detail) = status(*error);
-                ("-".to_owned(), code, if detail.is_empty() { "-" } else { "argument" })
+                (
+                    "-".to_owned(),
+                    code,
+                    if detail.is_empty() { "-" } else { "argument" },
+                )
             }
         };
         text.push_str(&format!(
