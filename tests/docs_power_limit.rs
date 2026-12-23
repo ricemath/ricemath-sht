@@ -18,5 +18,8 @@ fn readme_power_limit_matches_max_degree() {
 fn functions_page_max_degree_matches_constant() {
     let page = read_doc("docs/pages/functions.md");
     let want = format!("`MAX_DEGREE`: {MAX_DEGREE}.");
-    assert!(page.contains(&want), "docs/pages/functions.md must say: {want}");
+    assert!(
+        page.contains(&want),
+        "docs/pages/functions.md must say: {want}"
+    );
 }
