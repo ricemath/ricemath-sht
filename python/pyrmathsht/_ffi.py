@@ -1,4 +1,5 @@
 """Private ctypes bridge to the C ABI. Each call owns all its buffers."""
+
 from __future__ import annotations
 
 import ctypes as ct
@@ -14,7 +15,7 @@ class ShtError(ValueError):
         self.kind = kind
         self.name = name
         self.reason = reason
-        super().__init__(f'{name}: {reason}')
+        super().__init__(f"{name}: {reason}")
 
 
 class ShtOverflowError(ShtError, OverflowError):
@@ -22,47 +23,74 @@ class ShtOverflowError(ShtError, OverflowError):
 
 
 class Detail(ct.Structure):
-    _fields_ = [('kind', ct.c_int32), ('argument', ct.c_char * 32), ('reason', ct.c_char * 128)]
+    _fields_ = [
+        ("kind", ct.c_int32),
+        ("argument", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
 
 
 class CGrid(ct.Structure):
-    _fields_ = [('kind', ct.c_int32), ('count', ct.c_size_t), ('longitudes', ct.c_size_t)]
+    _fields_ = [
+        ("kind", ct.c_int32),
+        ("count", ct.c_size_t),
+        ("longitudes", ct.c_size_t),
+    ]
 
 
 class CComplex(ct.Structure):
-    _fields_ = [('re', ct.c_double), ('im', ct.c_double)]
+    _fields_ = [("re", ct.c_double), ("im", ct.c_double)]
 
 
 class Variance(ct.Structure):
-    _fields_ = [('re', ct.c_double), ('im', ct.c_double), ('covariance', ct.c_double)]
+    _fields_ = [("re", ct.c_double), ("im", ct.c_double), ("covariance", ct.c_double)]
 
 
 class Polar(ct.Structure):
-    _fields_ = [(name, ct.c_double) for name in
-                ('amplitude', 'amplitude_std_dev', 'phase', 'phase_std_dev')]
+    _fields_ = [
+        (name, ct.c_double)
+        for name in ("amplitude", "amplitude_std_dev", "phase", "phase_std_dev")
+    ]
 
 
 ELEMENT: dict[str, Any] = {
-    'r': ct.c_double, 'c': CComplex, 'v': Variance, 's': ct.c_size_t, 'p': Polar,
+    "r": ct.c_double,
+    "c": CComplex,
+    "v": Variance,
+    "s": ct.c_size_t,
+    "p": Polar,
 }
 SCALAR: dict[str, Any] = {
-    'z': ct.c_size_t, 'i': ct.c_int32, 'd': ct.c_double,
-    'g': CGrid, 'c': CComplex, 'v': Variance,
+    "z": ct.c_size_t,
+    "i": ct.c_int32,
+    "d": ct.c_double,
+    "g": CGrid,
+    "c": CComplex,
+    "v": Variance,
 }
 BUFFERS: dict[str, Any] = {
-    key: type('Buffer_' + key, (ct.Structure,), {
-        '_fields_': [('ptr', ct.POINTER(element)), ('len', ct.c_size_t)],
-    }) for key, element in ELEMENT.items()
+    key: type(
+        "Buffer_" + key,
+        (ct.Structure,),
+        {
+            "_fields_": [("ptr", ct.POINTER(element)), ("len", ct.c_size_t)],
+        },
+    )
+    for key, element in ELEMENT.items()
 }
 
 
 def integer(value: int, name: str, *, signed: bool = False) -> int:
     """Check integer range before ctypes can truncate it."""
     if not isinstance(value, int):
-        raise ShtError('invalid', name, 'must be an integer')
-    low, high = (-(2**31), 2**31 - 1) if signed else (0, 2**(8 * ct.sizeof(ct.c_size_t)) - 1)
+        msg = "invalid"
+        raise ShtError(msg, name, "must be an integer")
+    low, high = (
+        (-(2**31), 2**31 - 1) if signed else (0, 2 ** (8 * ct.sizeof(ct.c_size_t)) - 1)
+    )
     if not low <= value <= high:
-        raise ShtOverflowError('overflow', name, 'the value does not fit')
+        msg = "overflow"
+        raise ShtOverflowError(msg, name, "the value does not fit")
     return value
 
 
@@ -70,71 +98,90 @@ def bounded(value: int, name: str, maximum: int = 4096) -> int:
     """Reject unsupported sizes before allocating output storage."""
     integer(value, name)
     if value > maximum:
-        raise ShtError('invalid', name, f'must not exceed {maximum}')
+        msg = "invalid"
+        raise ShtError(msg, name, f"must not exceed {maximum}")
     return value
 
 
 def _library() -> ct.CDLL:
-    suffix = '.dll' if sys.platform == 'win32' else '.dylib' if sys.platform == 'darwin' else '.so'
-    prefix = '' if sys.platform == 'win32' else 'lib'
-    path = Path(__file__).with_name(prefix + 'ricemath_sht_capi' + suffix)
+    suffix = (
+        ".dll"
+        if sys.platform == "win32"
+        else ".dylib"
+        if sys.platform == "darwin"
+        else ".so"
+    )
+    prefix = "" if sys.platform == "win32" else "lib"
+    path = Path(__file__).with_name(prefix + "ricemath_sht_capi" + suffix)
     return ct.CDLL(str(path))
 
 
 def _encode(kind: str, value: Any) -> Any:
-    if kind == 'c':
+    if kind == "c":
         return CComplex(value.real, value.imag)
-    if kind == 'v':
+    if kind == "v":
         return Variance(*value)
     return value
 
 
 def _decode(kind: str, value: Any) -> Any:
-    if kind == 'c':
+    if kind == "c":
         return complex(value.re, value.im)
-    if kind == 'v':
+    if kind == "v":
         return [value.re, value.im, value.covariance]
-    if kind == 'p':
-        return [value.amplitude, value.amplitude_std_dev, value.phase, value.phase_std_dev]
+    if kind == "p":
+        return [
+            value.amplitude,
+            value.amplitude_std_dev,
+            value.phase,
+            value.phase_std_dev,
+        ]
     return value
 
 
 # Field order and types follow capi/include/ricemath_sht.h.
 SPECS = {
-    'gauss_legendre_rings': 'or:cosines or:weights',
-    'legendre_column': 'z:m d:cosine or:out',
-    'legendre_value': 'z:m z:degree d:x or:out',
-    'ring_weights': 'g:rings or:cosines or:weights',
-    'coefficient_index': 'z:top z:l z:m os:out',
-    'synthesis_at': 'ic:coefficients z:top d:longitude d:cosine or:out',
-    'synthesis': 'ic:coefficients z:top g:grid or:map or:scratch',
-    'analysis': 'ir:map g:grid z:top oc:coefficients or:scratch',
-    'synthesis_u': 'ic:coefficients ir:std_dev z:top g:grid or:map or:uncertainty or:scratch',
-    'analysis_u': 'ir:map ir:std_dev g:grid z:top oc:coefficients ov:variance or:scratch',
-    'wigner_d': 'z:l d:beta or:out',
-    'rotate': 'oc:coefficients z:top d:alpha d:beta d:gamma or:scratch',
-    'rotate_u': 'oc:coefficients ir:std_dev z:top d:alpha d:beta d:gamma ov:uncertainty or:scratch',
-    'power_spectrum': 'ic:coefficients z:top or:out',
-    'power_spectrum_u': 'ic:coefficients ir:std_dev z:top or:out or:uncertainty or:noise_bias',
-    'spin_column': 'i:spin i:m d:theta or:out',
-    'spin_value': 'i:spin i:m z:degree d:theta or:out',
-    'equal_area_rings': 'z:n_side or:out',
-    'spin_scratch_len': 'z:top os:out',
-    'equal_area_pixels': 'z:n_side os:out',
-    'spin_coefficient_index': 'z:top z:l i:m os:out',
-    'spin_synthesis': 'i:spin ic:coefficients z:top z:n_side oc:map or:scratch',
-    'spin_analysis': 'i:spin ic:map z:n_side z:top oc:coefficients or:scratch',
-    'spin_analysis_refined': 'i:spin ic:map z:n_side z:top z:iterations oc:coefficients oc:residual oc:delta or:scratch',
-    'spin_synthesis_u': 'i:spin ic:coefficients ir:std_dev z:top z:n_side oc:map ov:variance or:scratch',
-    'spin_analysis_u': 'i:spin ic:map ir:std_dev z:n_side z:top oc:coefficients ov:variance or:scratch',
-    'polar': 'c:value v:variance op:out',
-    'grid_scratch_len': 'g:grid z:top os:out',
+    "gauss_legendre_rings": "or:cosines or:weights",
+    "legendre_column": "z:m d:cosine or:out",
+    "legendre_value": "z:m z:degree d:x or:out",
+    "ring_weights": "g:rings or:cosines or:weights",
+    "coefficient_index": "z:top z:l z:m os:out",
+    "synthesis_at": "ic:coefficients z:top d:longitude d:cosine or:out",
+    "synthesis": "ic:coefficients z:top g:grid or:map or:scratch",
+    "analysis": "ir:map g:grid z:top oc:coefficients or:scratch",
+    "synthesis_u": "ic:coefficients ir:std_dev z:top g:grid or:map or:uncertainty or:scratch",
+    "analysis_u": "ir:map ir:std_dev g:grid z:top oc:coefficients ov:variance or:scratch",
+    "wigner_d": "z:l d:beta or:out",
+    "rotate": "oc:coefficients z:top d:alpha d:beta d:gamma or:scratch",
+    "rotate_u": "oc:coefficients ir:std_dev z:top d:alpha d:beta d:gamma ov:uncertainty or:scratch",
+    "power_spectrum": "ic:coefficients z:top or:out",
+    "power_spectrum_u": "ic:coefficients ir:std_dev z:top or:out or:uncertainty or:noise_bias",
+    "spin_column": "i:spin i:m d:theta or:out",
+    "spin_value": "i:spin i:m z:degree d:theta or:out",
+    "equal_area_rings": "z:n_side or:out",
+    "spin_scratch_len": "z:top os:out",
+    "equal_area_pixels": "z:n_side os:out",
+    "spin_coefficient_index": "z:top z:l i:m os:out",
+    "spin_synthesis": "i:spin ic:coefficients z:top z:n_side oc:map or:scratch",
+    "spin_analysis": "i:spin ic:map z:n_side z:top oc:coefficients or:scratch",
+    "spin_analysis_refined": "i:spin ic:map z:n_side z:top z:iterations oc:coefficients oc:residual oc:delta or:scratch",
+    "spin_synthesis_u": "i:spin ic:coefficients ir:std_dev z:top z:n_side oc:map ov:variance or:scratch",
+    "spin_analysis_u": "i:spin ic:map ir:std_dev z:n_side z:top oc:coefficients ov:variance or:scratch",
+    "polar": "c:value v:variance op:out",
+    "grid_scratch_len": "g:grid z:top os:out",
 }
 ARGUMENTS = {
-    name: type(name + '_args', (ct.Structure,), {
-        '_fields_': [(field, SCALAR[kind] if len(kind) == 1 else BUFFERS[kind[1]])
-                     for kind, field in (part.split(':') for part in spec.split())],
-    }) for name, spec in SPECS.items()
+    name: type(
+        name + "_args",
+        (ct.Structure,),
+        {
+            "_fields_": [
+                (field, SCALAR[kind] if len(kind) == 1 else BUFFERS[kind[1]])
+                for kind, field in (part.split(":") for part in spec.split())
+            ],
+        },
+    )
+    for name, spec in SPECS.items()
 }
 
 
@@ -144,38 +191,45 @@ def call(function: str, **fields: Any) -> dict[str, Any]:
     buffers = {}
     outputs = {}
     for part in SPECS[function].split():
-        kind, name = part.split(':')
+        kind, name = part.split(":")
         value = fields[name]
         if len(kind) == 1:
-            if kind in ('z', 'i'):
-                value = integer(value, name, signed=kind == 'i')
-            elif kind == 'g':
+            if kind in ("z", "i"):
+                value = integer(value, name, signed=kind == "i")
+            elif kind == "g":
                 value = value._c_grid()
             else:
                 value = _encode(kind, value)
             setattr(args, name, value)
             continue
         element = ELEMENT[kind[1]]
-        initial = fields.get(name + '_init')
-        if kind[0] == 'i' or initial is not None:
+        initial = fields.get(name + "_init")
+        if kind[0] == "i" or initial is not None:
             values = value if initial is None else initial
             buffer = (element * len(values))(*(_encode(kind[1], v) for v in values))
         else:
             if value < 0 or value * ct.sizeof(element) > 2**31 - 1:
-                raise ShtOverflowError('overflow', name, 'the result is too large')
+                msg = "overflow"
+                raise ShtOverflowError(msg, name, "the result is too large")
             buffer = (element * value)()
         buffers[name] = buffer
         setattr(args, name, BUFFERS[kind[1]](buffer, len(buffer)))
-        if kind[0] == 'o' and name not in ('scratch', 'residual', 'delta'):
+        if kind[0] == "o" and name not in ("scratch", "residual", "delta"):
             outputs[name] = kind[1]
     detail = Detail()
     library = _library()
-    export = getattr(library, 'rm_sht_' + function)
+    export = getattr(library, "rm_sht_" + function)
     export.argtypes = [ARGUMENTS[function], ct.POINTER(Detail)]
     export.restype = ct.c_int32
     status = export(args, ct.byref(detail))
     if status:
         cls = ShtOverflowError if status == 3 else ShtError
-        raise cls(['ok', 'invalid', 'length', 'overflow', 'null', 'internal'][status],
-                  detail.argument.decode(), detail.reason.decode())
-    return {name: [_decode(kind, v) for v in buffers[name]] for name, kind in outputs.items()}
+        raise cls(
+            ["ok", "invalid", "length", "overflow", "null", "internal"][status],
+            detail.argument.decode(),
+            detail.reason.decode(),
+        )
+    return {
+        name: [_decode(kind, v) for v in buffers[name]]
+        for name, kind in outputs.items()
+    }

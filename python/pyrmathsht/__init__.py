@@ -3,14 +3,16 @@
 Angles are in radians. Complex coefficients use order first, then degree.
 All calculations use the Rust f64 implementation through the C library.
 """
+
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 from ._ffi import CGrid, ShtError, ShtOverflowError, bounded, call, integer
 
-__version__ = '0.0.0'
+__version__ = "0.0.0"
 MAX_DEGREE = 4096
 StdDev = float | Sequence[float]
 Result = list[Any]
@@ -28,11 +30,15 @@ class Grid:
     longitudes: int = 0
 
     def _c_grid(self) -> CGrid:
-        families = ['gauss_legendre', 'clenshaw_curtis', 'fejer', 'driscoll_healy']
+        families = ["gauss_legendre", "clenshaw_curtis", "fejer", "driscoll_healy"]
         if self.rings not in families:
-            raise ShtError('invalid', 'rings', 'unknown ring family')
-        return CGrid(families.index(self.rings), integer(self.count, 'count'),
-                     integer(self.longitudes, 'longitudes'))
+            msg = "invalid"
+            raise ShtError(msg, "rings", "unknown ring family")
+        return CGrid(
+            families.index(self.rings),
+            integer(self.count, "count"),
+            integer(self.longitudes, "longitudes"),
+        )
 
 
 def _std(std_dev: StdDev) -> list[float]:
@@ -45,9 +51,9 @@ def gauss_legendre_rings(count: int) -> list[list[float]]:
     >>> gauss_legendre_rings(1)
     [[0.0], [2.0]]
     """
-    bounded(count, 'count', 65535)
-    r = call('gauss_legendre_rings', cosines=count, weights=count)
-    return [r['cosines'], r['weights']]
+    bounded(count, "count", 65535)
+    r = call("gauss_legendre_rings", cosines=count, weights=count)
+    return [r["cosines"], r["weights"]]
 
 
 def legendre_column(m: int, cosine: float, count: int) -> list[float]:
@@ -56,9 +62,9 @@ def legendre_column(m: int, cosine: float, count: int) -> list[float]:
     >>> len(legendre_column(0, 0.5, 3))
     3
     """
-    bounded(m, 'm')
-    bounded(count, 'count', MAX_DEGREE + 1)
-    return call('legendre_column', m=m, cosine=cosine, out=count)['out']
+    bounded(m, "m")
+    bounded(count, "count", MAX_DEGREE + 1)
+    return call("legendre_column", m=m, cosine=cosine, out=count)["out"]
 
 
 def legendre_value(m: int, degree: int, x: float) -> float:
@@ -67,7 +73,7 @@ def legendre_value(m: int, degree: int, x: float) -> float:
     >>> round(legendre_value(0, 0, 0.0), 6)
     0.282095
     """
-    return call('legendre_value', m=m, degree=degree, x=x, out=1)['out'][0]
+    return call("legendre_value", m=m, degree=degree, x=x, out=1)["out"][0]
 
 
 def ring_weights(rings: Grid) -> list[list[float]]:
@@ -76,9 +82,9 @@ def ring_weights(rings: Grid) -> list[list[float]]:
     >>> ring_weights(Grid('gauss_legendre', 1))
     [[0.0], [2.0]]
     """
-    bounded(rings.count, 'count', 65535)
-    r = call('ring_weights', rings=rings, cosines=rings.count, weights=rings.count)
-    return [r['cosines'], r['weights']]
+    bounded(rings.count, "count", 65535)
+    r = call("ring_weights", rings=rings, cosines=rings.count, weights=rings.count)
+    return [r["cosines"], r["weights"]]
 
 
 def coefficient_index(top: int, l: int, m: int) -> int:
@@ -87,7 +93,7 @@ def coefficient_index(top: int, l: int, m: int) -> int:
     >>> coefficient_index(2, 2, 1)
     4
     """
-    return call('coefficient_index', top=top, l=l, m=m, out=1)['out'][0]
+    return call("coefficient_index", top=top, l=l, m=m, out=1)["out"][0]
 
 
 def grid_scratch_len(grid: Grid, top: int) -> int:
@@ -96,22 +102,31 @@ def grid_scratch_len(grid: Grid, top: int) -> int:
     >>> grid_scratch_len(Grid('gauss_legendre', 1, 1), 0)
     9
     """
-    return call('grid_scratch_len', grid=grid, top=top, out=1)['out'][0]
+    return call("grid_scratch_len", grid=grid, top=top, out=1)["out"][0]
 
 
-def synthesis_at(coefficients: Sequence[complex], top: int, longitude: float, cosine: float) -> float:
+def synthesis_at(
+    coefficients: Sequence[complex], top: int, longitude: float, cosine: float
+) -> float:
     """Return one real sample, in coefficient units. Longitude is in radians.
 
     Invalid inputs raise ShtError.
     >>> synthesis_at([0j], 0, 0.0, 0.5)
     0.0
     """
-    return call('synthesis_at', coefficients=coefficients, top=top,
-                longitude=longitude, cosine=cosine, out=1)['out'][0]
+    return call(
+        "synthesis_at",
+        coefficients=coefficients,
+        top=top,
+        longitude=longitude,
+        cosine=cosine,
+        out=1,
+    )["out"][0]
 
 
-def synthesis(coefficients: Sequence[complex], top: int, grid: Grid,
-              std_dev: StdDev | None = None) -> Result:
+def synthesis(
+    coefficients: Sequence[complex], top: int, grid: Grid, std_dev: StdDev | None = None
+) -> Result:
     """Return a real map in coefficient units, or [map, standard uncertainties].
 
     Independent input errors give exact linear variances. Invalid inputs raise ShtError.
@@ -119,16 +134,22 @@ def synthesis(coefficients: Sequence[complex], top: int, grid: Grid,
     [0.0]
     """
     n = grid.count * grid.longitudes
-    fields = dict(coefficients=coefficients, top=top, grid=grid, map=n,
-                  scratch=grid_scratch_len(grid, top))
+    fields = {
+        "coefficients": coefficients,
+        "top": top,
+        "grid": grid,
+        "map": n,
+        "scratch": grid_scratch_len(grid, top),
+    }
     if std_dev is None:
-        return call('synthesis', **fields)['map']
-    r = call('synthesis_u', **fields, std_dev=_std(std_dev), uncertainty=n)
-    return [r['map'], r['uncertainty']]
+        return call("synthesis", **fields)["map"]
+    r = call("synthesis_u", **fields, std_dev=_std(std_dev), uncertainty=n)
+    return [r["map"], r["uncertainty"]]
 
 
-def analysis(map: Sequence[float], grid: Grid, top: int,
-             std_dev: StdDev | None = None) -> Result:
+def analysis(
+    map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None
+) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
     Triples are var(Re), var(Im), covariance. Independent errors give exact variances.
@@ -138,11 +159,17 @@ def analysis(map: Sequence[float], grid: Grid, top: int,
     """
     scratch = grid_scratch_len(grid, top)
     n = (top + 1) * (top + 2) // 2
-    fields = dict(map=map, grid=grid, top=top, coefficients=n, scratch=scratch)
+    fields = {
+        "map": map,
+        "grid": grid,
+        "top": top,
+        "coefficients": n,
+        "scratch": scratch,
+    }
     if std_dev is None:
-        return call('analysis', **fields)['coefficients']
-    r = call('analysis_u', **fields, std_dev=_std(std_dev), variance=n)
-    return [r['coefficients'], r['variance']]
+        return call("analysis", **fields)["coefficients"]
+    r = call("analysis_u", **fields, std_dev=_std(std_dev), variance=n)
+    return [r["coefficients"], r["variance"]]
 
 
 def wigner_d(l: int, beta: float) -> list[float]:
@@ -152,12 +179,18 @@ def wigner_d(l: int, beta: float) -> list[float]:
     >>> wigner_d(0, 0.0)
     [1.0]
     """
-    bounded(l, 'l', 1024)
-    return call('wigner_d', l=l, beta=beta, out=(2 * l + 1)**2)['out']
+    bounded(l, "l", 1024)
+    return call("wigner_d", l=l, beta=beta, out=(2 * l + 1) ** 2)["out"]
 
 
-def rotate(coefficients: Sequence[complex], top: int, alpha: float, beta: float,
-           gamma: float, std_dev: StdDev | None = None) -> Result:
+def rotate(
+    coefficients: Sequence[complex],
+    top: int,
+    alpha: float,
+    beta: float,
+    gamma: float,
+    std_dev: StdDev | None = None,
+) -> Result:
     """Return rotated coefficients, or [coefficients, variance triples]. Angles are radians.
 
     Units are unchanged. Errors of samples are independent; variances are exact.
@@ -165,18 +198,25 @@ def rotate(coefficients: Sequence[complex], top: int, alpha: float, beta: float,
     >>> rotate([1+0j], 0, 0.0, 0.0, 0.0)
     [(1+0j)]
     """
-    bounded(top, 'top', 1024)
-    fields = dict(coefficients=len(coefficients), coefficients_init=coefficients,
-                  top=top, alpha=alpha, beta=beta, gamma=gamma,
-                  scratch=(2 * top + 1)**2 + 2 * (top + 1))
+    bounded(top, "top", 1024)
+    fields = {
+        "coefficients": len(coefficients),
+        "coefficients_init": coefficients,
+        "top": top,
+        "alpha": alpha,
+        "beta": beta,
+        "gamma": gamma,
+        "scratch": (2 * top + 1) ** 2 + 2 * (top + 1),
+    }
     if std_dev is None:
-        return call('rotate', **fields)['coefficients']
-    r = call('rotate_u', **fields, std_dev=_std(std_dev), uncertainty=len(coefficients))
-    return [r['coefficients'], r['uncertainty']]
+        return call("rotate", **fields)["coefficients"]
+    r = call("rotate_u", **fields, std_dev=_std(std_dev), uncertainty=len(coefficients))
+    return [r["coefficients"], r["uncertainty"]]
 
 
-def power_spectrum(coefficients: Sequence[complex], top: int,
-                   std_dev: StdDev | None = None) -> Result:
+def power_spectrum(
+    coefficients: Sequence[complex], top: int, std_dev: StdDev | None = None
+) -> Result:
     """Return power in squared coefficient units, or [power, uncertainty, noise bias].
 
     The Rust Gaussian second-moment rule includes the quadratic noise term.
@@ -184,13 +224,18 @@ def power_spectrum(coefficients: Sequence[complex], top: int,
     >>> power_spectrum([1+0j], 0)
     [1.0]
     """
-    bounded(top, 'top')
-    fields = dict(coefficients=coefficients, top=top, out=top + 1)
+    bounded(top, "top")
+    fields = {"coefficients": coefficients, "top": top, "out": top + 1}
     if std_dev is None:
-        return call('power_spectrum', **fields)['out']
-    r = call('power_spectrum_u', **fields, std_dev=_std(std_dev),
-             uncertainty=top + 1, noise_bias=top + 1)
-    return [r['out'], r['uncertainty'], r['noise_bias']]
+        return call("power_spectrum", **fields)["out"]
+    r = call(
+        "power_spectrum_u",
+        **fields,
+        std_dev=_std(std_dev),
+        uncertainty=top + 1,
+        noise_bias=top + 1,
+    )
+    return [r["out"], r["uncertainty"], r["noise_bias"]]
 
 
 def spin_column(spin: int, m: int, theta: float, count: int) -> list[float]:
@@ -200,8 +245,8 @@ def spin_column(spin: int, m: int, theta: float, count: int) -> list[float]:
     >>> len(spin_column(0, 0, 0.5, 3))
     3
     """
-    bounded(count, 'count', MAX_DEGREE + 1)
-    return call('spin_column', spin=spin, m=m, theta=theta, out=count)['out']
+    bounded(count, "count", MAX_DEGREE + 1)
+    return call("spin_column", spin=spin, m=m, theta=theta, out=count)["out"]
 
 
 def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
@@ -211,7 +256,9 @@ def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
     >>> round(spin_value(0, 0, 0, 0.5), 6)
     0.282095
     """
-    return call('spin_value', spin=spin, m=m, degree=degree, theta=theta, out=1)['out'][0]
+    return call("spin_value", spin=spin, m=m, degree=degree, theta=theta, out=1)["out"][
+        0
+    ]
 
 
 def equal_area_rings(n_side: int) -> list[float]:
@@ -222,7 +269,7 @@ def equal_area_rings(n_side: int) -> list[float]:
     9
     """
     equal_area_pixels(n_side)
-    return call('equal_area_rings', n_side=n_side, out=3 * (4 * n_side - 1))['out']
+    return call("equal_area_rings", n_side=n_side, out=3 * (4 * n_side - 1))["out"]
 
 
 def equal_area_pixels(n_side: int) -> int:
@@ -231,7 +278,7 @@ def equal_area_pixels(n_side: int) -> int:
     >>> equal_area_pixels(1)
     12
     """
-    return call('equal_area_pixels', n_side=n_side, out=1)['out'][0]
+    return call("equal_area_pixels", n_side=n_side, out=1)["out"][0]
 
 
 def spin_scratch_len(top: int) -> int:
@@ -240,7 +287,7 @@ def spin_scratch_len(top: int) -> int:
     >>> spin_scratch_len(1)
     8
     """
-    return call('spin_scratch_len', top=top, out=1)['out'][0]
+    return call("spin_scratch_len", top=top, out=1)["out"][0]
 
 
 def spin_coefficient_index(top: int, l: int, m: int) -> int:
@@ -249,59 +296,91 @@ def spin_coefficient_index(top: int, l: int, m: int) -> int:
     >>> spin_coefficient_index(1, 0, 0)
     0
     """
-    return call('spin_coefficient_index', top=top, l=l, m=m, out=1)['out'][0]
+    return call("spin_coefficient_index", top=top, l=l, m=m, out=1)["out"][0]
 
 
-def spin_synthesis(spin: int, coefficients: Sequence[complex], top: int, n_side: int,
-                   std_dev: StdDev | None = None) -> Result:
+def spin_synthesis(
+    spin: int,
+    coefficients: Sequence[complex],
+    top: int,
+    n_side: int,
+    std_dev: StdDev | None = None,
+) -> Result:
     """Return complex pixels in coefficient units, or [pixels, variance triples].
 
     Independent errors give exact linear variances. Invalid inputs raise ShtError.
     >>> len(spin_synthesis(0, [0j], 0, 1))
     12
     """
-    bounded(top, 'top')
+    bounded(top, "top")
     n = equal_area_pixels(n_side)
-    fields = dict(spin=spin, coefficients=coefficients, top=top, n_side=n_side,
-                  map=n, scratch=spin_scratch_len(top))
+    fields = {
+        "spin": spin,
+        "coefficients": coefficients,
+        "top": top,
+        "n_side": n_side,
+        "map": n,
+        "scratch": spin_scratch_len(top),
+    }
     if std_dev is None:
-        return call('spin_synthesis', **fields)['map']
-    r = call('spin_synthesis_u', **fields, std_dev=_std(std_dev), variance=n)
-    return [r['map'], r['variance']]
+        return call("spin_synthesis", **fields)["map"]
+    r = call("spin_synthesis_u", **fields, std_dev=_std(std_dev), variance=n)
+    return [r["map"], r["variance"]]
 
 
-def spin_analysis(spin: int, map: Sequence[complex], n_side: int, top: int,
-                  std_dev: StdDev | None = None) -> Result:
+def spin_analysis(
+    spin: int,
+    map: Sequence[complex],
+    n_side: int,
+    top: int,
+    std_dev: StdDev | None = None,
+) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
     Independent errors give exact linear variances. Invalid inputs raise ShtError.
     >>> spin_analysis(0, [0j]*12, 1, 0)
     [0j]
     """
-    bounded(top, 'top')
+    bounded(top, "top")
     equal_area_pixels(n_side)
-    n = (top + 1)**2
-    fields = dict(spin=spin, map=map, n_side=n_side, top=top, coefficients=n,
-                  scratch=spin_scratch_len(top))
+    n = (top + 1) ** 2
+    fields = {
+        "spin": spin,
+        "map": map,
+        "n_side": n_side,
+        "top": top,
+        "coefficients": n,
+        "scratch": spin_scratch_len(top),
+    }
     if std_dev is None:
-        return call('spin_analysis', **fields)['coefficients']
-    r = call('spin_analysis_u', **fields, std_dev=_std(std_dev), variance=n)
-    return [r['coefficients'], r['variance']]
+        return call("spin_analysis", **fields)["coefficients"]
+    r = call("spin_analysis_u", **fields, std_dev=_std(std_dev), variance=n)
+    return [r["coefficients"], r["variance"]]
 
 
-def spin_analysis_refined(spin: int, map: Sequence[complex], n_side: int, top: int,
-                          iterations: int) -> list[complex]:
+def spin_analysis_refined(
+    spin: int, map: Sequence[complex], n_side: int, top: int, iterations: int
+) -> list[complex]:
     """Return coefficients after residual correction, in map units.
 
     Invalid inputs raise ShtError. No uncertainty path is defined in Rust.
     >>> spin_analysis_refined(0, [0j]*12, 1, 0, 1)
     [0j]
     """
-    bounded(top, 'top')
+    bounded(top, "top")
     n = equal_area_pixels(n_side)
-    return call('spin_analysis_refined', spin=spin, map=map, n_side=n_side, top=top,
-                iterations=iterations, coefficients=(top + 1)**2, residual=n,
-                delta=(top + 1)**2, scratch=spin_scratch_len(top))['coefficients']
+    return call(
+        "spin_analysis_refined",
+        spin=spin,
+        map=map,
+        n_side=n_side,
+        top=top,
+        iterations=iterations,
+        coefficients=(top + 1) ** 2,
+        residual=n,
+        delta=(top + 1) ** 2,
+        scratch=spin_scratch_len(top),
+    )["coefficients"]
 
 
 def polar(value: complex, variance: Sequence[float]) -> list[float]:
@@ -313,11 +392,14 @@ def polar(value: complex, variance: Sequence[float]) -> list[float]:
     [5.0, 0.1]
     """
     if len(variance) != 3:
-        raise ShtError('length', 'variance', 'must have three values')
-    return call('polar', value=value, variance=variance, out=1)['out'][0]
+        msg = "length"
+        raise ShtError(msg, "variance", "must have three values")
+    return call("polar", value=value, variance=variance, out=1)["out"][0]
 
 
-def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid) -> Result:
+def synthesis_u(
+    coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid
+) -> Result:
     """Return [real map, standard uncertainty], in coefficient units.
 
     This is synthesis with required std_dev. Invalid inputs raise ShtError.
@@ -337,8 +419,14 @@ def analysis_u(map: Sequence[float], std_dev: StdDev, grid: Grid, top: int) -> R
     return analysis(map, grid, top, std_dev)
 
 
-def rotate_u(coefficients: Sequence[complex], std_dev: StdDev, top: int,
-             alpha: float, beta: float, gamma: float) -> Result:
+def rotate_u(
+    coefficients: Sequence[complex],
+    std_dev: StdDev,
+    top: int,
+    alpha: float,
+    beta: float,
+    gamma: float,
+) -> Result:
     """Return [coefficients, variance triples]. Angles are radians; units are unchanged.
 
     This is rotate with required std_dev. Invalid inputs raise ShtError.
@@ -348,7 +436,9 @@ def rotate_u(coefficients: Sequence[complex], std_dev: StdDev, top: int,
     return rotate(coefficients, top, alpha, beta, gamma, std_dev)
 
 
-def power_spectrum_u(coefficients: Sequence[complex], std_dev: StdDev, top: int) -> Result:
+def power_spectrum_u(
+    coefficients: Sequence[complex], std_dev: StdDev, top: int
+) -> Result:
     """Return [power, uncertainty, noise bias], all in squared coefficient units.
 
     This is power_spectrum with required std_dev. Invalid inputs raise ShtError.
@@ -358,8 +448,9 @@ def power_spectrum_u(coefficients: Sequence[complex], std_dev: StdDev, top: int)
     return power_spectrum(coefficients, top, std_dev)
 
 
-def spin_synthesis_u(spin: int, coefficients: Sequence[complex], std_dev: StdDev,
-                     top: int, n_side: int) -> Result:
+def spin_synthesis_u(
+    spin: int, coefficients: Sequence[complex], std_dev: StdDev, top: int, n_side: int
+) -> Result:
     """Return [complex pixels, variance triples], in input units and squared units.
 
     This is spin_synthesis with required std_dev. Invalid inputs raise ShtError.
@@ -369,8 +460,9 @@ def spin_synthesis_u(spin: int, coefficients: Sequence[complex], std_dev: StdDev
     return spin_synthesis(spin, coefficients, top, n_side, std_dev)
 
 
-def spin_analysis_u(spin: int, map: Sequence[complex], std_dev: StdDev,
-                    n_side: int, top: int) -> Result:
+def spin_analysis_u(
+    spin: int, map: Sequence[complex], std_dev: StdDev, n_side: int, top: int
+) -> Result:
     """Return [coefficients, variance triples], in map units and squared map units.
 
     This is spin_analysis with required std_dev. Invalid inputs raise ShtError.
@@ -381,11 +473,36 @@ def spin_analysis_u(spin: int, map: Sequence[complex], std_dev: StdDev,
 
 
 __all__ = [
-    'MAX_DEGREE', 'Grid', 'ShtError', 'ShtOverflowError', 'gauss_legendre_rings',
-    'legendre_column', 'legendre_value', 'ring_weights', 'coefficient_index',
-    'grid_scratch_len', 'synthesis_at', 'synthesis', 'analysis', 'synthesis_u', 'analysis_u',
-    'wigner_d', 'rotate', 'rotate_u', 'power_spectrum', 'power_spectrum_u', 'spin_column',
-    'spin_value', 'equal_area_rings', 'equal_area_pixels', 'spin_scratch_len',
-    'spin_coefficient_index', 'spin_synthesis', 'spin_analysis', 'spin_analysis_refined',
-    'spin_synthesis_u', 'spin_analysis_u', 'polar',
+    "MAX_DEGREE",
+    "Grid",
+    "ShtError",
+    "ShtOverflowError",
+    "analysis",
+    "analysis_u",
+    "coefficient_index",
+    "equal_area_pixels",
+    "equal_area_rings",
+    "gauss_legendre_rings",
+    "grid_scratch_len",
+    "legendre_column",
+    "legendre_value",
+    "polar",
+    "power_spectrum",
+    "power_spectrum_u",
+    "ring_weights",
+    "rotate",
+    "rotate_u",
+    "spin_analysis",
+    "spin_analysis_refined",
+    "spin_analysis_u",
+    "spin_coefficient_index",
+    "spin_column",
+    "spin_scratch_len",
+    "spin_synthesis",
+    "spin_synthesis_u",
+    "spin_value",
+    "synthesis",
+    "synthesis_at",
+    "synthesis_u",
+    "wigner_d",
 ]
