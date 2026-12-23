@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root=${RICEMATH_SHT_ROOT:-$(cd .. && pwd)}
+archive="$root/target/release/libricemath_sht_capi.a"
+if [ ! -f "$archive" ]; then
+    echo "Build the C library first: cargo build --offline --locked --release -p ricemath-sht-capi" >&2
+    exit 1
+fi
+cat > src/Makevars <<END
+PKG_CPPFLAGS = -I"$root/capi/include"
+PKG_LIBS = "$archive" -ldl -lpthread -lm
+END
