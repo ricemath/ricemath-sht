@@ -135,8 +135,8 @@ static void run_entry(const rm_entry *entry, const mxArray *const *args, mxArray
     const mxArray *shape = check_arguments(entry, args, &single);
     const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const size_t count = mxGetNumberOfElements(shape);
-    mxArray *arrays[RM_MAX_OUT];
-    void *data[RM_MAX_OUT];
+    mxArray *arrays[RM_MAX_OUT] = { NULL };
+    void *data[RM_MAX_OUT] = { NULL };
     for (size_t o = 0; o < entry->n_out; o++) {
         arrays[o] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                          cls, mxREAL);

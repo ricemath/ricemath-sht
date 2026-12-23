@@ -29,7 +29,7 @@ static int32_t rm_call_legendre_value(const double *in, double *res,
     double out_value = 0.0;
     const rm_sht_legendre_value_args args = { (size_t)in[0], (size_t)in[1], in[2], { &out_value, 1 } };
     const int32_t status = rm_sht_legendre_value(args, detail);
-    res[0] = (double)out_value;
+    res[0] = out_value;
     return status;
 }
 
@@ -73,7 +73,7 @@ static int32_t rm_call_spin_value(const double *in, double *res,
     double out_value = 0.0;
     const rm_sht_spin_value_args args = { (int32_t)in[0], (int32_t)in[1], (size_t)in[2], in[3], { &out_value, 1 } };
     const int32_t status = rm_sht_spin_value(args, detail);
-    res[0] = (double)out_value;
+    res[0] = out_value;
     return status;
 }
 
@@ -161,10 +161,10 @@ static int32_t rm_call_polar(const double *in, double *res,
     rm_sht_polar_result out_value = { 0.0, 0.0, 0.0, 0.0 };
     const rm_sht_polar_args args = { { in[0], in[1] }, { in[2], in[3], in[4] }, { &out_value, 1 } };
     const int32_t status = rm_sht_polar(args, detail);
-    res[0] = (double)out_value.amplitude;
-    res[1] = (double)out_value.amplitude_std_dev;
-    res[2] = (double)out_value.phase;
-    res[3] = (double)out_value.phase_std_dev;
+    res[0] = out_value.amplitude;
+    res[1] = out_value.amplitude_std_dev;
+    res[2] = out_value.phase;
+    res[3] = out_value.phase_std_dev;
     return status;
 }
 

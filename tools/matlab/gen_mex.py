@@ -134,14 +134,15 @@ def call_function(info: dict, small: dict, *, f32: bool) -> str:
         else:
             inits.append("{ &out_value, 1 }")
     result = info["result"]
+    widen = "(double)" if f32 else ""
     if result == "rm_sht_output_real":
-        decl, res = f"{flt} out_value = {zero};", ["(double)out_value"]
+        decl, res = f"{flt} out_value = {zero};", [f"{widen}out_value"]
     elif result == "rm_sht_output_size":
         decl, res = "size_t out_value = 0;", ["(double)out_value"]
     else:
         names = [n for _, n in small["rm_sht_polar_result"]]
         decl = f"rm_sht_polar_result{suffix} out_value = {{ {', '.join([zero] * len(names))} }};"
-        res = [f"(double)out_value.{n}" for n in names]
+        res = [f"{widen}out_value.{n}" for n in names]
     lines = [
         f"static int32_t rm_call_{short}{suffix}(const double *in, double *res,",
         "                                      rm_sht_detail *detail)",
