@@ -180,4 +180,82 @@ fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && have tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+need_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing"; exit 1; }; }
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+
+step "Perl: perl -c and podchecker (perl/)"
+need_tool perl
+need_tool podchecker
+while IFS= read -r f; do
+  perl -Iperl/lib -c "$f"
+done < <(perl_files)
+while IFS= read -r f; do
+  pc_rc=0
+  pc_out=$(podchecker -warnings -warnings "$f" 2>&1) || pc_rc=$?
+  if [ "$pc_rc" -ne 0 ] || printf '%s\n' "$pc_out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+    printf '%s\n' "$pc_out"; echo "FAILED: podchecker on $f"; exit 1
+  fi
+done < <(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+need_tool perlcritic
+while IFS= read -r f; do
+  if grep -nE '## *no critic' "$f" | grep -vE '## *no critic \([A-Za-z:]+(, *[A-Za-z:]+)*\) -- .+'; then
+    echo "FAILED: a no critic line in $f needs a named policy and a reason"; exit 1
+  fi
+  perlcritic --profile perl/.perlcriticrc "$f"
+done < <(perl_files)
+
+step "Perl: perltidy -st shows no change"
+need_tool perltidy
+while IFS= read -r f; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done < <(perl_files)
+
+step "Perl: tests under prove"
+for m in FFI::Platypus=2.00 Test2::V0; do
+  perl -M"$m" -e1 2>/dev/null || { echo "FAILED: required Perl module ${m%%=*} is missing"; exit 1; }
+done
+cargo build --offline --locked $J --release -p ricemath-sht-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-sht-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_SHT_LIB="$PWD/target/release/libricemath_sht_capi.so" RICEMATH_SHT_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing (XLL steps)"; exit 1; }; }
+xll_need_target() {
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "FAILED: required Rust target $XLL_TARGET is missing (XLL steps)"; exit 1; }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_sht_capi.a"
+
+step "XLL: capi static library (windows-gnu)"
+xll_need cargo
+xll_need_target
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sht-capi
+
+step "XLL: cross build with -Werror"
+xll_need "$XLL_CC"
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sht-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+if [ -z "$NATIVE" ]; then NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"; fi
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_sht.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+
+step "XLL: clang-tidy and cppcheck"
+xll_need clang-tidy
+xll_need cppcheck
+MINGW_INC=$(echo | "$XLL_CC" -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ \(\/.*mingw.*\)$/-isystem \1/p' | { grep -v '/lib/gcc/' || true; } | tr '\n' ' ')
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src $MINGW_INC
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+
+step "XLL: UDF harness under wine"
+xll_need wine
+cargo run --offline --locked $J --quiet -p ricemath-sht-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/wine target/xll/run
+XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sht.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
