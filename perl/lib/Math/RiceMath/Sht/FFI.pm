@@ -26,13 +26,12 @@ sub library_path {
     else {
         push @tried, 'RICEMATH_SHT_LIB (not set)';
     }
-    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 6 ) );
+    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $file = File::Spec->catfile( $root, 'target', 'release', "libricemath_sht_capi.$ext" );
     return $file if -f $file;
     push @tried, $file;
-    return $ERR->throw(
-        class_name => 'LibraryNotFound',
+    return "${ERR}::LibraryNotFound"->throw(
         message    => 'C library not found; tried ' . join( ' and ', @tried ),
     );
 }
@@ -105,6 +104,12 @@ sub _buffer {
     return ( $ptr, @{$value} / $width, \$bytes );
 }
 
+sub _text {
+    my ($text) = @_;
+    $text =~ s{[\s\0]+\z}{}x;
+    return $text;
+}
+
 # call(C name, 'double' | 'float', [ [name, kind], ... ], \@values) -> hash of buffers.
 sub call {
     my ( $cname, $type, $spec, $values ) = @_;
@@ -134,8 +139,8 @@ sub call {
         $ERR->class_for_status($status)->throw(
             status => $status,
             kind   => $detail->kind,
-            field  => $detail->argument,
-            reason => $detail->reason,
+            field  => _text( $detail->argument ),
+            reason => _text( $detail->reason ),
         );
     }
     for my $pair (@out) {
