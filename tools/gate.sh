@@ -78,6 +78,42 @@ done
 # shellcheck disable=SC2086
 javadoc -Xdoclint:all -Werror -quiet -d "$JOUT/doc" $JMAIN
 
+# Jar with the C library for this platform: the replay runs from the jar with no library property.
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) JPLAT=linux-x86_64 ;;
+  Linux-aarch64|Linux-arm64) JPLAT=linux-aarch64 ;;
+  Darwin-x86_64) JPLAT=macos-x86_64 ;;
+  Darwin-arm64|Darwin-aarch64) JPLAT=macos-aarch64 ;;
+  MINGW*-x86_64|MSYS*-x86_64|CYGWIN*-x86_64) JPLAT=windows-x86_64 ;;
+  *) JPLAT=windows-aarch64 ;;
+esac
+mkdir -p "$JOUT/jar/native/$JPLAT"
+cp "$JLIB" "$JOUT/jar/native/$JPLAT/"
+jar --create --file "$JOUT/ricemath-sht.jar" -C "$JOUT/main" . -C "$JOUT/jar" .
+for f in $JTEST; do
+  c=$(basename "$f" .java)
+  case "$c" in *Test) env -u RICEMATH_SHT_LIB java --enable-native-access=ALL-UNNAMED -cp "$JOUT/ricemath-sht.jar:$JOUT/test" "com.ricemath.sht.$c" ;; esac
+done
+# pom.xml: fields that Maven Central requires, and the version of Cargo.toml.
+CARGO_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+python3 -I - "$CARGO_VERSION" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(tag):
+    node = root.find("m:" + tag, ns)
+    return node.text.strip() if node is not None and node.text else ""
+for tag in ("groupId", "artifactId", "version", "name", "description", "url"):
+    assert text(tag), "pom.xml lacks " + tag
+assert text("groupId") == "com.ricemath" and text("artifactId") == "ricemath-sht"
+assert text("version") == sys.argv[1], "pom.xml version differs from Cargo.toml"
+assert len(root.findall("m:licenses/m:license", ns)) == 2, "pom.xml needs two licences"
+assert root.find("m:developers/m:developer", ns) is not None, "pom.xml lacks a developer"
+assert root.find("m:scm/m:url", ns) is not None, "pom.xml lacks scm"
+assert root.find("m:dependencies", ns) is None, "pom.xml has a dependency"
+PY
+
 
 step "R package install and header tests"
 if have R && have Rscript; then
@@ -87,6 +123,11 @@ if have R && have Rscript; then
   else
     echo "SKIPPED: R package testthat is not installed"
   fi
+fi
+step "Fortran package build and tests"
+if have gfortran && have fpm; then
+  cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+  bash fortran/check.sh
 fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
