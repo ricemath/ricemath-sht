@@ -145,9 +145,14 @@ my @SD2   = map { 0.05 + 0.01 * $_ } 0 .. 11;
 
 # Each case: [ arguments, indexes of the output arguments ]. A sub makes fresh arrays.
 my %CASE = (
-    legendre_column =>
-        [ sub { [ 0, 0.25, [ (0) x 4 ] ], [2] }, sub { [ 2, -0.5, [ (0) x 3 ] ], [2] }, ],
-    legendre_value       => [ sub { [ 0, 5, 0.25, [0] ], [3] }, sub { [ 2, 7, -0.5, [0] ], [3] }, ],
+    legendre_column => [
+        sub { return ( [ 0, 0.25, [ (0) x 4 ] ], [2] ) },
+        sub { return ( [ 2, -0.5, [ (0) x 3 ] ], [2] ) },
+    ],
+    legendre_value => [
+        sub { return ( [ 0, 5, 0.25, [0] ], [3] ) },
+        sub { return ( [ 2, 7, -0.5, [0] ], [3] ) },
+    ],
     gauss_legendre_rings => [
         sub { return ( [ [ (0) x 3 ], [ (0) x 3 ] ], [ 0, 1 ] ) },
         sub { return ( [ [ (0) x 4 ], [ (0) x 4 ] ], [ 0, 1 ] ) },
@@ -156,8 +161,11 @@ my %CASE = (
         sub { return ( [ [ 1.0,  2.0 ], [ 0.01, 0.02, 0.003 ] ], [] ) },
         sub { return ( [ [ -3.0, 0.5 ], [ 0.1,  0.2,  -0.01 ] ], [] ) },
     ],
-    wigner_d => [ sub { [ 1, 0.7, [ (0) x 9 ] ], [2] }, sub { [ 2, 1.1, [ (0) x 25 ] ], [2] }, ],
-    rotate   => [
+    wigner_d => [
+        sub { return ( [ 1, 0.7, [ (0) x 9 ] ],  [2] ) },
+        sub { return ( [ 2, 1.1, [ (0) x 25 ] ], [2] ) },
+    ],
+    rotate => [
         sub { return ( [ [@COEF1], 1,  0.3, 0.7, -0.2, [ (0) x 13 ] ], [0] ) },
         sub { return ( [ [@COEF2], 2, -0.4, 1.2,  0.9, [ (0) x 31 ] ], [0] ) },
     ],
@@ -166,11 +174,14 @@ my %CASE = (
             return ( [ [@COEF1], [0.1], 1, 0.3, 0.7, -0.2, [ (0) x 9 ], [ (0) x 13 ] ], [ 0, 6 ] );
         },
         sub {
-            return ( [ [@COEF2], [@SD2], 2, -0.4, 1.2, 0.9, [ (0) x 18 ], [ (0) x 31 ] ], [ 0, 6 ] );
+            return ( [ [@COEF2], [@SD2], 2, -0.4, 1.2, 0.9, [ (0) x 18 ], [ (0) x 31 ] ],
+                [ 0, 6 ] );
         },
     ],
-    power_spectrum =>
-        [ sub { [ [@COEF1], 1, [ (0) x 2 ] ], [2] }, sub { [ [@COEF2], 2, [ (0) x 3 ] ], [2] }, ],
+    power_spectrum => [
+        sub { return ( [ [@COEF1], 1, [ (0) x 2 ] ], [2] ) },
+        sub { return ( [ [@COEF2], 2, [ (0) x 3 ] ], [2] ) },
+    ],
     power_spectrum_u => [
         sub {
             return ( [ [@COEF1], [0.1], 1, [ (0) x 2 ], [ (0) x 2 ], [ (0) x 2 ] ], [ 3, 4, 5 ] );
