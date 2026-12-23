@@ -238,8 +238,12 @@ def buffered_inputs(info: dict, *, f32: bool) -> list[str]:
             elt = flt if kind == "vec" else f"rm_sht_complex{sfx}"
             const = "" if fname in inplace else "const "
             call = f"{helper}({at}, {str(f32).lower()}, &{fname}_len)"
-            lines.append(f"    size_t {fname}_len = 0U;")
-            lines.append(f"    {const}{elt} *const {fname} = {call};")
+            lines.extend(
+                (
+                    f"    size_t {fname}_len = 0U;",
+                    f"    {const}{elt} *const {fname} = {call};",
+                )
+            )
     return lines
 
 
@@ -258,11 +262,19 @@ def buffered_outputs(info: dict, *, f32: bool) -> list[str]:
         if fname in spec.get("inplace", []):
             continue
         elt = elts[kind]
-        lines.append(f"    const size_t {fname}_len = {spec['len'][fname]};")
-        lines.append(f"    {elt} *const {fname} = rm_alloc({fname}_len, sizeof({elt}));")
+        lines.extend(
+            (
+                f"    const size_t {fname}_len = {spec['len'][fname]};",
+                f"    {elt} *const {fname} = rm_alloc({fname}_len, sizeof({elt}));",
+            )
+        )
     if "scratch" in spec:
-        lines.append(f"    const size_t scratch_len = {spec['scratch']};")
-        lines.append(f"    {flt} *const scratch = rm_alloc(scratch_len, sizeof({flt}));")
+        lines.extend(
+            (
+                f"    const size_t scratch_len = {spec['scratch']};",
+                f"    {flt} *const scratch = rm_alloc(scratch_len, sizeof({flt}));",
+            )
+        )
     return lines
 
 
