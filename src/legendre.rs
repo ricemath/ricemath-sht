@@ -60,8 +60,67 @@ fn check(m: usize, count: usize, x: f64) -> Result<(), Error> {
     Ok(())
 }
 
+/// The two recurrence coefficients that give the step with index `i` for the order `mf`.
+fn coefficients(mf: f64, i: usize) -> (f64, f64) {
+    // i is at most 16384 here, so the conversion is exact.
+    let n = mf + f64::from(u32::try_from(i).unwrap_or(u32::MAX)) + 1.0;
+    let l = n - 1.0;
+    let a = libm::sqrt((4.0 * n * n - 1.0) / (n * n - mf * mf));
+    let b = libm::sqrt((l * l - mf * mf) / (4.0 * l * l - 1.0).max(1.0));
+    (a, b)
+}
+
+/// Number of slots of the table of one order: three slots for each of the two coefficients of
+/// each of the degrees `0..=top`.
+#[must_use]
+pub(crate) const fn table_len(top: usize) -> usize {
+    6 * (top + 1)
+}
+
+/// Split an `f64` into three parts of type `T` whose exact sum is the value.
+fn split<T: Float>(v: f64) -> [T; 3] {
+    let hi = T::from_f64(v);
+    let r1 = v - hi.to_f64();
+    let mid = T::from_f64(r1);
+    let lo = T::from_f64(r1 - mid.to_f64());
+    [hi, mid, lo]
+}
+
+/// The value that `split` stored.
+fn join<T: Float>(parts: &[T]) -> f64 {
+    let mut sum = 0.0;
+    for p in parts.iter().take(3) {
+        sum += p.to_f64();
+    }
+    sum
+}
+
+/// Compute the recurrence coefficients of the order `m` once, for `count` degrees.
+pub(crate) fn fill_table<T: Float>(m: usize, count: usize, table: &mut [T]) {
+    // m is at most 16384 here, so the conversion is exact.
+    let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
+    for (i, slot) in table
+        .chunks_exact_mut(6)
+        .take(count.saturating_sub(1))
+        .enumerate()
+    {
+        let (a, b) = coefficients(mf, i);
+        let (pa, pb) = (split::<T>(a), split::<T>(b));
+        for (dst, src) in slot.iter_mut().zip(pa.iter().chain(pb.iter())) {
+            *dst = *src;
+        }
+    }
+}
+
 /// Run the recurrence for the degrees `m` to `m + count - 1` and give each value to `sink`.
-fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
+/// `coef` gives the two coefficients of step `i`.
+fn walk_with(
+    m: usize,
+    count: usize,
+    x: f64,
+    coef: impl Fn(usize, f64) -> (f64, f64),
+    mut sink: impl FnMut(usize, f64),
+) {
     let s = libm::sqrt((1.0 - x * x).max(0.0));
     let mut v = INV_SQRT_4PI;
     let mut e: i32 = 0;
@@ -79,16 +138,11 @@ fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
     }
     // m is at most 16384 here, so the conversion is exact.
     let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
-    let mut l = mf;
     let (mut prev, mut cur) = (0.0_f64, v);
     for i in 0..count {
         sink(i, unscale(cur, e));
         if i + 1 < count {
-            let n = l + 1.0;
-            l = n;
-            let l = n - 1.0;
-            let a = libm::sqrt((4.0 * n * n - 1.0) / (n * n - mf * mf));
-            let b = libm::sqrt((l * l - mf * mf) / (4.0 * l * l - 1.0).max(1.0));
+            let (a, b) = coef(i, mf);
             let next = a * (x * cur - b * prev);
             prev = cur;
             cur = next;
@@ -99,6 +153,36 @@ fn walk(m: usize, count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
             }
         }
     }
+}
+
+/// Run the recurrence and compute the coefficients on the way.
+fn walk(m: usize, count: usize, x: f64, sink: impl FnMut(usize, f64)) {
+    walk_with(m, count, x, |i, mf| coefficients(mf, i), sink);
+}
+
+/// Like [`legendre_column`], with the coefficients of the order `m` from `fill_table`.
+pub(crate) fn column_from_table<T: Float>(
+    m: usize,
+    cosine: T,
+    table: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    let x = cosine.to_f64();
+    check(m, out.len(), x)?;
+    let count = out.len();
+    let coef = |i: usize, _mf: f64| {
+        let start = 6 * i;
+        match (table.get(start..start + 3), table.get(start + 3..start + 6)) {
+            (Some(a), Some(b)) => (join(a), join(b)),
+            _ => (0.0, 0.0),
+        }
+    };
+    walk_with(m, count, x, coef, |i, v| {
+        if let Some(slot) = out.get_mut(i) {
+            *slot = T::from_f64(v);
+        }
+    });
+    Ok(())
 }
 
 /// Gives the latitude part of the wave patterns on a sphere for one order and many degrees at
