@@ -7,3 +7,5 @@ The exports use argument structs so pointer and length pairs remain explicit wit
 Next I will check lint errors, generate the header, and add bitwise replay tests.
 All 28 public operations now have f64 and f32 exports. The first workspace Clippy check passes without lint exceptions.
 The header generator reads the export argument structs. Next I will test every export and replay each fixture family.
+The 56 direct export comparisons pass, including all uncertainty paths with zero, positive, negative, NaN, and infinite deviations.
+Fixture replay tests are in place. I am fixing test formatting and lint errors before the full gate.

@@ -12,7 +12,7 @@ fn gauss_legendre_rings_matches_rust() {
     let mut weights = [0.5_f64; 2];
     let mut rust_weights = weights;
     let expected = ricemath_sht::gauss_legendre_rings(&mut rust_cosines, &mut rust_weights);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = GaussLegendreRingsArgs {
         cosines: output(&mut cosines),
         weights: output(&mut weights),
@@ -30,7 +30,7 @@ fn legendre_column_matches_rust() {
     let mut out = [0.5_f64; 3];
     let mut rust_out = out;
     let expected = ricemath_sht::legendre_column(m, cosine, &mut rust_out);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = LegendreColumnArgs {
         m,
         cosine,
@@ -49,7 +49,7 @@ fn legendre_value_matches_rust() {
     let mut out = [0.5_f64; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::legendre_value(m, degree, x);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = LegendreValueArgs {
         m,
         degree,
@@ -84,7 +84,7 @@ fn ring_weights_matches_rust() {
         &mut rust_cosines,
         &mut rust_weights,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = RingWeightsArgs {
         rings,
         cosines: output(&mut cosines),
@@ -104,7 +104,7 @@ fn coefficient_index_matches_rust() {
     let mut out = [0_usize; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::coefficient_index(top, l, m);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = CoefficientIndexArgs {
         top,
         l,
@@ -121,15 +121,15 @@ fn coefficient_index_matches_rust() {
 }
 #[test]
 fn synthesis_at_matches_rust() {
-    let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
-    let mut rust_coefficients = coefficients;
+    let coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
+    let rust_coefficients = coefficients;
     let top = 1;
     let longitude = 0.3_f64;
     let cosine = 0.3_f64;
     let mut out = [0.5_f64; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::synthesis_at(&rust_coefficients, top, longitude, cosine);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SynthesisAtArgs {
         coefficients: input(&coefficients),
         top,
@@ -148,8 +148,8 @@ fn synthesis_at_matches_rust() {
 }
 #[test]
 fn synthesis_matches_rust() {
-    let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
-    let mut rust_coefficients = coefficients;
+    let coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
+    let rust_coefficients = coefficients;
     let top = 1;
     let grid = Grid {
         kind: 0,
@@ -170,7 +170,7 @@ fn synthesis_matches_rust() {
         &mut rust_map,
         &mut rust_scratch,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SynthesisArgs {
         coefficients: input(&coefficients),
         top,
@@ -187,8 +187,8 @@ fn synthesis_matches_rust() {
 }
 #[test]
 fn analysis_matches_rust() {
-    let mut map = [0.5_f64; 6];
-    let mut rust_map = map;
+    let map = [0.5_f64; 6];
+    let rust_map = map;
     let grid = Grid {
         kind: 0,
         count: 2,
@@ -209,7 +209,7 @@ fn analysis_matches_rust() {
         &mut rust_coefficients,
         &mut rust_scratch,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = AnalysisArgs {
         map: input(&map),
         grid,
@@ -227,8 +227,8 @@ fn analysis_matches_rust() {
 #[test]
 fn synthesis_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, f64::NAN, f64::INFINITY] {
-        let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
-        let mut rust_coefficients = coefficients;
+        let coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
+        let rust_coefficients = coefficients;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let top = 1;
@@ -255,7 +255,7 @@ fn synthesis_u_matches_rust() {
             &mut rust_uncertainty,
             &mut rust_scratch,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = SynthesisUArgs {
             coefficients: input(&coefficients),
             std_dev: input(&std_dev),
@@ -278,8 +278,8 @@ fn synthesis_u_matches_rust() {
 #[test]
 fn analysis_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, f64::NAN, f64::INFINITY] {
-        let mut map = [0.5_f64; 6];
-        let mut rust_map = map;
+        let map = [0.5_f64; 6];
+        let rust_map = map;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let grid = Grid {
@@ -306,7 +306,7 @@ fn analysis_u_matches_rust() {
             &mut rust_variance,
             &mut rust_scratch,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = AnalysisUArgs {
             map: input(&map),
             std_dev: input(&std_dev),
@@ -333,7 +333,7 @@ fn wigner_d_matches_rust() {
     let mut out = [0.5_f64; 9];
     let mut rust_out = out;
     let expected = ricemath_sht::wigner_d(l, beta, &mut rust_out);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = WignerDArgs {
         l,
         beta,
@@ -362,7 +362,7 @@ fn rotate_matches_rust() {
         gamma,
         &mut rust_scratch,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = RotateArgs {
         coefficients: output(&mut coefficients),
         top,
@@ -402,7 +402,7 @@ fn rotate_u_matches_rust() {
             &mut rust_uncertainty,
             &mut rust_scratch,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = RotateUArgs {
             coefficients: output(&mut coefficients),
             std_dev: input(&std_dev),
@@ -424,13 +424,13 @@ fn rotate_u_matches_rust() {
 }
 #[test]
 fn power_spectrum_matches_rust() {
-    let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
-    let mut rust_coefficients = coefficients;
+    let coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
+    let rust_coefficients = coefficients;
     let top = 1;
     let mut out = [0.5_f64; 2];
     let mut rust_out = out;
     let expected = ricemath_sht::power_spectrum(&rust_coefficients, top, &mut rust_out);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = PowerSpectrumArgs {
         coefficients: input(&coefficients),
         top,
@@ -445,8 +445,8 @@ fn power_spectrum_matches_rust() {
 #[test]
 fn power_spectrum_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, f64::NAN, f64::INFINITY] {
-        let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
-        let mut rust_coefficients = coefficients;
+        let coefficients = [Complex::<f64>::new(0.5, 0.0); 3];
+        let rust_coefficients = coefficients;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let top = 1;
@@ -464,7 +464,7 @@ fn power_spectrum_u_matches_rust() {
             &mut rust_uncertainty,
             &mut rust_noise_bias,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = PowerSpectrumUArgs {
             coefficients: input(&coefficients),
             std_dev: input(&std_dev),
@@ -491,7 +491,7 @@ fn spin_column_matches_rust() {
     let mut out = [0.5_f64; 3];
     let mut rust_out = out;
     let expected = ricemath_sht::spin_column(spin, m, theta, &mut rust_out);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinColumnArgs {
         spin,
         m,
@@ -512,7 +512,7 @@ fn spin_value_matches_rust() {
     let mut out = [0.5_f64; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::spin_value(spin, m, degree, theta);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinValueArgs {
         spin,
         m,
@@ -534,7 +534,7 @@ fn equal_area_rings_matches_rust() {
     let mut out = [0.5_f64; 9];
     let mut rust_out = out;
     let expected = ricemath_sht::equal_area_rings(n_side, &mut rust_out);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = EqualAreaRingsArgs {
         n_side,
         out: output(&mut out),
@@ -550,7 +550,7 @@ fn spin_scratch_len_matches_rust() {
     let mut out = [0_usize; 1];
     let mut rust_out = out;
     let expected = Ok::<_, ricemath_sht::Error>(ricemath_sht::spin_scratch_len(top));
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinScratchLenArgs {
         top,
         out: output(&mut out),
@@ -569,7 +569,7 @@ fn equal_area_pixels_matches_rust() {
     let mut out = [0_usize; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::equal_area_pixels(n_side);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = EqualAreaPixelsArgs {
         n_side,
         out: output(&mut out),
@@ -590,7 +590,7 @@ fn spin_coefficient_index_matches_rust() {
     let mut out = [0_usize; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::spin_coefficient_index(top, l, m);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinCoefficientIndexArgs {
         top,
         l,
@@ -608,8 +608,8 @@ fn spin_coefficient_index_matches_rust() {
 #[test]
 fn spin_synthesis_matches_rust() {
     let spin = 0;
-    let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 4];
-    let mut rust_coefficients = coefficients;
+    let coefficients = [Complex::<f64>::new(0.5, 0.0); 4];
+    let rust_coefficients = coefficients;
     let top = 1;
     let n_side = 1;
     let mut map = [Complex::<f64>::new(0.5, 0.0); 12];
@@ -624,7 +624,7 @@ fn spin_synthesis_matches_rust() {
         &mut rust_map,
         &mut rust_scratch,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinSynthesisArgs {
         spin,
         coefficients: input(&coefficients),
@@ -643,8 +643,8 @@ fn spin_synthesis_matches_rust() {
 #[test]
 fn spin_analysis_matches_rust() {
     let spin = 0;
-    let mut map = [Complex::<f64>::new(0.5, 0.0); 12];
-    let mut rust_map = map;
+    let map = [Complex::<f64>::new(0.5, 0.0); 12];
+    let rust_map = map;
     let n_side = 1;
     let top = 1;
     let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 4];
@@ -659,7 +659,7 @@ fn spin_analysis_matches_rust() {
         &mut rust_coefficients,
         &mut rust_scratch,
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinAnalysisArgs {
         spin,
         map: input(&map),
@@ -678,8 +678,8 @@ fn spin_analysis_matches_rust() {
 #[test]
 fn spin_analysis_refined_matches_rust() {
     let spin = 0;
-    let mut map = [Complex::<f64>::new(0.5, 0.0); 12];
-    let mut rust_map = map;
+    let map = [Complex::<f64>::new(0.5, 0.0); 12];
+    let rust_map = map;
     let n_side = 1;
     let top = 1;
     let iterations = 2;
@@ -704,7 +704,7 @@ fn spin_analysis_refined_matches_rust() {
             scratch: &mut rust_scratch,
         },
     );
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = SpinAnalysisRefinedArgs {
         spin,
         map: input(&map),
@@ -729,8 +729,8 @@ fn spin_analysis_refined_matches_rust() {
 fn spin_synthesis_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, f64::NAN, f64::INFINITY] {
         let spin = 0;
-        let mut coefficients = [Complex::<f64>::new(0.5, 0.0); 4];
-        let mut rust_coefficients = coefficients;
+        let coefficients = [Complex::<f64>::new(0.5, 0.0); 4];
+        let rust_coefficients = coefficients;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let top = 1;
@@ -751,7 +751,7 @@ fn spin_synthesis_u_matches_rust() {
             &mut rust_variance,
             &mut rust_scratch,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = SpinSynthesisUArgs {
             spin,
             coefficients: input(&coefficients),
@@ -776,8 +776,8 @@ fn spin_synthesis_u_matches_rust() {
 fn spin_analysis_u_matches_rust() {
     for sigma in [0.0, 0.25, -1.0, f64::NAN, f64::INFINITY] {
         let spin = 0;
-        let mut map = [Complex::<f64>::new(0.5, 0.0); 12];
-        let mut rust_map = map;
+        let map = [Complex::<f64>::new(0.5, 0.0); 12];
+        let rust_map = map;
         let std_dev = [sigma; 1];
         let rust_std_dev = std_dev;
         let n_side = 1;
@@ -798,7 +798,7 @@ fn spin_analysis_u_matches_rust() {
             &mut rust_variance,
             &mut rust_scratch,
         );
-        let detail = Detail::default();
+        let mut detail = Detail::default();
         let args = SpinAnalysisUArgs {
             spin,
             map: input(&map),
@@ -835,7 +835,7 @@ fn polar_matches_rust() {
     }; 1];
     let mut rust_out = out;
     let expected = ricemath_sht::polar(value, variance);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = PolarArgs {
         value,
         variance,
@@ -864,7 +864,7 @@ fn grid_scratch_len_matches_rust() {
         longitudes: 3,
     }
     .scratch_len(top);
-    let detail = Detail::default();
+    let mut detail = Detail::default();
     let args = GridScratchLenArgs {
         grid,
         top,
