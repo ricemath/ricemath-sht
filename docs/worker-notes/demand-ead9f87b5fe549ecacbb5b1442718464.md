@@ -9,3 +9,4 @@ All 28 public operations now have f64 and f32 exports. The first workspace Clipp
 The header generator reads the export argument structs. Next I will test every export and replay each fixture family.
 The 56 direct export comparisons pass, including all uncertainty paths with zero, positive, negative, NaN, and infinite deviations.
 Fixture replay tests are in place. I am fixing test formatting and lint errors before the full gate.
+- 2026-12-23T03:14:57Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/include/ricemath_sht.h, capi/src/f32_api.rs, capi/src/f64_api.rs, capi/src/lib.rs, capi/tests/boundary.rs, capi/tests/example.c, capi/tests/f32_cases.rs, capi/tests/f64_cases.rs.
