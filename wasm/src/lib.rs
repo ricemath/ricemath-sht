@@ -50,14 +50,14 @@ pub extern "C" fn rm_sht_count() -> u32 {
 }
 
 macro_rules! call {
-    ($function:ident, $args:ident) => {{
+    ($function:ident, $args:ident, $a:ident, $d:ident) => {{
         // SAFETY: The caller made `args` with the layout of this struct, and `detail` has room
         // for a detail record. Both live in this module's memory.
         unsafe {
             $function(
-                core::ptr::with_exposed_provenance::<ricemath_sht_capi::f64_api::$args>(args)
+                core::ptr::with_exposed_provenance::<ricemath_sht_capi::f64_api::$args>($a)
                     .read(),
-                core::ptr::with_exposed_provenance_mut::<Detail>(detail),
+                core::ptr::with_exposed_provenance_mut::<Detail>($d),
             )
         }
     }};
@@ -72,34 +72,34 @@ macro_rules! call {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_call(id: u32, args: usize, detail: usize) -> i32 {
     match id {
-        0 => call!(rm_sht_gauss_legendre_rings, GaussLegendreRingsArgs),
-        1 => call!(rm_sht_legendre_column, LegendreColumnArgs),
-        2 => call!(rm_sht_legendre_value, LegendreValueArgs),
-        3 => call!(rm_sht_ring_weights, RingWeightsArgs),
-        4 => call!(rm_sht_coefficient_index, CoefficientIndexArgs),
-        5 => call!(rm_sht_synthesis_at, SynthesisAtArgs),
-        6 => call!(rm_sht_synthesis, SynthesisArgs),
-        7 => call!(rm_sht_analysis, AnalysisArgs),
-        8 => call!(rm_sht_synthesis_u, SynthesisUArgs),
-        9 => call!(rm_sht_analysis_u, AnalysisUArgs),
-        10 => call!(rm_sht_wigner_d, WignerDArgs),
-        11 => call!(rm_sht_rotate, RotateArgs),
-        12 => call!(rm_sht_rotate_u, RotateUArgs),
-        13 => call!(rm_sht_power_spectrum, PowerSpectrumArgs),
-        14 => call!(rm_sht_power_spectrum_u, PowerSpectrumUArgs),
-        15 => call!(rm_sht_spin_column, SpinColumnArgs),
-        16 => call!(rm_sht_spin_value, SpinValueArgs),
-        17 => call!(rm_sht_equal_area_rings, EqualAreaRingsArgs),
-        18 => call!(rm_sht_spin_scratch_len, SpinScratchLenArgs),
-        19 => call!(rm_sht_equal_area_pixels, EqualAreaPixelsArgs),
-        20 => call!(rm_sht_spin_coefficient_index, SpinCoefficientIndexArgs),
-        21 => call!(rm_sht_spin_synthesis, SpinSynthesisArgs),
-        22 => call!(rm_sht_spin_analysis, SpinAnalysisArgs),
-        23 => call!(rm_sht_spin_analysis_refined, SpinAnalysisRefinedArgs),
-        24 => call!(rm_sht_spin_synthesis_u, SpinSynthesisUArgs),
-        25 => call!(rm_sht_spin_analysis_u, SpinAnalysisUArgs),
-        26 => call!(rm_sht_polar, PolarArgs),
-        27 => call!(rm_sht_grid_scratch_len, GridScratchLenArgs),
+        0 => call!(rm_sht_gauss_legendre_rings, GaussLegendreRingsArgs, args, detail),
+        1 => call!(rm_sht_legendre_column, LegendreColumnArgs, args, detail),
+        2 => call!(rm_sht_legendre_value, LegendreValueArgs, args, detail),
+        3 => call!(rm_sht_ring_weights, RingWeightsArgs, args, detail),
+        4 => call!(rm_sht_coefficient_index, CoefficientIndexArgs, args, detail),
+        5 => call!(rm_sht_synthesis_at, SynthesisAtArgs, args, detail),
+        6 => call!(rm_sht_synthesis, SynthesisArgs, args, detail),
+        7 => call!(rm_sht_analysis, AnalysisArgs, args, detail),
+        8 => call!(rm_sht_synthesis_u, SynthesisUArgs, args, detail),
+        9 => call!(rm_sht_analysis_u, AnalysisUArgs, args, detail),
+        10 => call!(rm_sht_wigner_d, WignerDArgs, args, detail),
+        11 => call!(rm_sht_rotate, RotateArgs, args, detail),
+        12 => call!(rm_sht_rotate_u, RotateUArgs, args, detail),
+        13 => call!(rm_sht_power_spectrum, PowerSpectrumArgs, args, detail),
+        14 => call!(rm_sht_power_spectrum_u, PowerSpectrumUArgs, args, detail),
+        15 => call!(rm_sht_spin_column, SpinColumnArgs, args, detail),
+        16 => call!(rm_sht_spin_value, SpinValueArgs, args, detail),
+        17 => call!(rm_sht_equal_area_rings, EqualAreaRingsArgs, args, detail),
+        18 => call!(rm_sht_spin_scratch_len, SpinScratchLenArgs, args, detail),
+        19 => call!(rm_sht_equal_area_pixels, EqualAreaPixelsArgs, args, detail),
+        20 => call!(rm_sht_spin_coefficient_index, SpinCoefficientIndexArgs, args, detail),
+        21 => call!(rm_sht_spin_synthesis, SpinSynthesisArgs, args, detail),
+        22 => call!(rm_sht_spin_analysis, SpinAnalysisArgs, args, detail),
+        23 => call!(rm_sht_spin_analysis_refined, SpinAnalysisRefinedArgs, args, detail),
+        24 => call!(rm_sht_spin_synthesis_u, SpinSynthesisUArgs, args, detail),
+        25 => call!(rm_sht_spin_analysis_u, SpinAnalysisUArgs, args, detail),
+        26 => call!(rm_sht_polar, PolarArgs, args, detail),
+        27 => call!(rm_sht_grid_scratch_len, GridScratchLenArgs, args, detail),
         _ => 1,
     }
 }
