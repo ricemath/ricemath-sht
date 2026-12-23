@@ -12,6 +12,18 @@ pub struct GaussLegendreRingsArgs {
 }
 /// C boundary for `ricemath_sht::gauss_legendre_rings`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{GaussLegendreRingsArgs, rm_sht_gauss_legendre_rings_f32};
+/// let args = GaussLegendreRingsArgs {
+///     cosines: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     weights: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_gauss_legendre_rings_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -54,6 +66,19 @@ pub struct LegendreColumnArgs {
 }
 /// C boundary for `ricemath_sht::legendre_column`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{LegendreColumnArgs, rm_sht_legendre_column_f32};
+/// let args = LegendreColumnArgs {
+///     m: 0,
+///     cosine: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_legendre_column_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -89,6 +114,20 @@ pub struct LegendreValueArgs {
 }
 /// C boundary for `ricemath_sht::legendre_value`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{LegendreValueArgs, rm_sht_legendre_value_f32};
+/// let args = LegendreValueArgs {
+///     m: 0,
+///     degree: 0,
+///     x: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_legendre_value_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -130,6 +169,19 @@ pub struct RingWeightsArgs {
 }
 /// C boundary for `ricemath_sht::ring_weights`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{RingWeightsArgs, rm_sht_ring_weights_f32};
+/// let args = RingWeightsArgs {
+///     rings: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     cosines: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     weights: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_ring_weights_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -175,6 +227,20 @@ pub struct CoefficientIndexArgs {
 }
 /// C boundary for `ricemath_sht::coefficient_index`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{CoefficientIndexArgs, rm_sht_coefficient_index_f32};
+/// let args = CoefficientIndexArgs {
+///     top: 0,
+///     l: 0,
+///     m: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_coefficient_index_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -220,6 +286,21 @@ pub struct SynthesisAtArgs {
 }
 /// C boundary for `ricemath_sht::synthesis_at`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SynthesisAtArgs, rm_sht_synthesis_at_f32};
+/// let args = SynthesisAtArgs {
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     longitude: 0.0,
+///     cosine: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_synthesis_at_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -284,6 +365,21 @@ pub struct SynthesisArgs {
 }
 /// C boundary for `ricemath_sht::synthesis`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SynthesisArgs, rm_sht_synthesis_f32};
+/// let args = SynthesisArgs {
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     grid: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     map: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_synthesis_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -342,6 +438,21 @@ pub struct AnalysisArgs {
 }
 /// C boundary for `ricemath_sht::analysis`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{AnalysisArgs, rm_sht_analysis_f32};
+/// let args = AnalysisArgs {
+///     map: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     grid: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     top: 0,
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_analysis_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -404,6 +515,23 @@ pub struct SynthesisUArgs {
 }
 /// C boundary for `ricemath_sht::synthesis_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SynthesisUArgs, rm_sht_synthesis_u_f32};
+/// let args = SynthesisUArgs {
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     grid: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     map: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     uncertainty: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_synthesis_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -500,6 +628,23 @@ pub struct AnalysisUArgs {
 }
 /// C boundary for `ricemath_sht::analysis_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{AnalysisUArgs, rm_sht_analysis_u_f32};
+/// let args = AnalysisUArgs {
+///     map: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     grid: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     top: 0,
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     variance: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_analysis_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -578,6 +723,19 @@ pub struct WignerDArgs {
 }
 /// C boundary for `ricemath_sht::wigner_d`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{WignerDArgs, rm_sht_wigner_d_f32};
+/// let args = WignerDArgs {
+///     l: 0,
+///     beta: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_wigner_d_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -614,6 +772,22 @@ pub struct RotateArgs {
 }
 /// C boundary for `ricemath_sht::rotate`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{RotateArgs, rm_sht_rotate_f32};
+/// let args = RotateArgs {
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     top: 0,
+///     alpha: 0.0,
+///     beta: 0.0,
+///     gamma: 0.0,
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_rotate_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -681,6 +855,24 @@ pub struct RotateUArgs {
 }
 /// C boundary for `ricemath_sht::rotate_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{RotateUArgs, rm_sht_rotate_u_f32};
+/// let args = RotateUArgs {
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     alpha: 0.0,
+///     beta: 0.0,
+///     gamma: 0.0,
+///     uncertainty: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_rotate_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -764,6 +956,19 @@ pub struct PowerSpectrumArgs {
 }
 /// C boundary for `ricemath_sht::power_spectrum`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{PowerSpectrumArgs, rm_sht_power_spectrum_f32};
+/// let args = PowerSpectrumArgs {
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_power_spectrum_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -822,6 +1027,22 @@ pub struct PowerSpectrumUArgs {
 }
 /// C boundary for `ricemath_sht::power_spectrum_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{PowerSpectrumUArgs, rm_sht_power_spectrum_u_f32};
+/// let args = PowerSpectrumUArgs {
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     uncertainty: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     noise_bias: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_power_spectrum_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -913,6 +1134,20 @@ pub struct SpinColumnArgs {
 }
 /// C boundary for `ricemath_sht::spin_column`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinColumnArgs, rm_sht_spin_column_f32};
+/// let args = SpinColumnArgs {
+///     spin: 0,
+///     m: 0,
+///     theta: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_column_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -947,6 +1182,21 @@ pub struct SpinValueArgs {
 }
 /// C boundary for `ricemath_sht::spin_value`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinValueArgs, rm_sht_spin_value_f32};
+/// let args = SpinValueArgs {
+///     spin: 0,
+///     m: 0,
+///     degree: 0,
+///     theta: 0.0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_value_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -983,6 +1233,18 @@ pub struct EqualAreaRingsArgs {
 }
 /// C boundary for `ricemath_sht::equal_area_rings`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{EqualAreaRingsArgs, rm_sht_equal_area_rings_f32};
+/// let args = EqualAreaRingsArgs {
+///     n_side: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_equal_area_rings_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1014,6 +1276,18 @@ pub struct SpinScratchLenArgs {
 }
 /// C boundary for `ricemath_sht::spin_scratch_len`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinScratchLenArgs, rm_sht_spin_scratch_len_f32};
+/// let args = SpinScratchLenArgs {
+///     top: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_scratch_len_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1056,6 +1330,18 @@ pub struct EqualAreaPixelsArgs {
 }
 /// C boundary for `ricemath_sht::equal_area_pixels`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{EqualAreaPixelsArgs, rm_sht_equal_area_pixels_f32};
+/// let args = EqualAreaPixelsArgs {
+///     n_side: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_equal_area_pixels_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1098,6 +1384,20 @@ pub struct SpinCoefficientIndexArgs {
 }
 /// C boundary for `ricemath_sht::spin_coefficient_index`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinCoefficientIndexArgs, rm_sht_spin_coefficient_index_f32};
+/// let args = SpinCoefficientIndexArgs {
+///     top: 0,
+///     l: 0,
+///     m: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_coefficient_index_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1145,6 +1445,22 @@ pub struct SpinSynthesisArgs {
 }
 /// C boundary for `ricemath_sht::spin_synthesis`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinSynthesisArgs, rm_sht_spin_synthesis_f32};
+/// let args = SpinSynthesisArgs {
+///     spin: 0,
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     n_side: 0,
+///     map: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_synthesis_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1208,6 +1524,22 @@ pub struct SpinAnalysisArgs {
 }
 /// C boundary for `ricemath_sht::spin_analysis`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinAnalysisArgs, rm_sht_spin_analysis_f32};
+/// let args = SpinAnalysisArgs {
+///     spin: 0,
+///     map: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     n_side: 0,
+///     top: 0,
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_analysis_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1277,6 +1609,25 @@ pub struct SpinAnalysisRefinedArgs {
 }
 /// C boundary for `ricemath_sht::spin_analysis_refined`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinAnalysisRefinedArgs, rm_sht_spin_analysis_refined_f32};
+/// let args = SpinAnalysisRefinedArgs {
+///     spin: 0,
+///     map: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     n_side: 0,
+///     top: 0,
+///     iterations: 0,
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     residual: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     delta: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_analysis_refined_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1371,6 +1722,24 @@ pub struct SpinSynthesisUArgs {
 }
 /// C boundary for `ricemath_sht::spin_synthesis_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinSynthesisUArgs, rm_sht_spin_synthesis_u_f32};
+/// let args = SpinSynthesisUArgs {
+///     spin: 0,
+///     coefficients: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     top: 0,
+///     n_side: 0,
+///     map: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     variance: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_synthesis_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1462,6 +1831,24 @@ pub struct SpinAnalysisUArgs {
 }
 /// C boundary for `ricemath_sht::spin_analysis_u`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{SpinAnalysisUArgs, rm_sht_spin_analysis_u_f32};
+/// let args = SpinAnalysisUArgs {
+///     spin: 0,
+///     map: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     std_dev: ricemath_sht_capi::Input { ptr: core::ptr::null(), len: 1 },
+///     n_side: 0,
+///     top: 0,
+///     coefficients: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     variance: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+///     scratch: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_spin_analysis_u_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1543,6 +1930,19 @@ pub struct PolarArgs {
 }
 /// C boundary for `ricemath_sht::polar`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{PolarArgs, rm_sht_polar_f32};
+/// let args = PolarArgs {
+///     value: ricemath_sht::Complex::new(0.0, 0.0),
+///     variance: ricemath_sht::ComplexVariance::ZERO,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_polar_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
@@ -1580,6 +1980,19 @@ pub struct GridScratchLenArgs {
 }
 /// C boundary for `ricemath_sht::grid_scratch_len`.
 /// Returns zero on success. Errors leave result buffers unchanged.
+/// # Errors
+/// Status 1 for invalid input, 2 for length, 3 for overflow, 4 for null, or 5 for internal failure.
+/// # Examples
+/// ```
+/// use ricemath_sht_capi::f32_api::{GridScratchLenArgs, rm_sht_grid_scratch_len_f32};
+/// let args = GridScratchLenArgs {
+///     grid: ricemath_sht_capi::Grid { kind: 0, count: 1, longitudes: 1 },
+///     top: 0,
+///     out: ricemath_sht_capi::Output { ptr: core::ptr::null_mut(), len: 1 },
+/// };
+/// // SAFETY: Null buffers are rejected before references are formed.
+/// assert_eq!(unsafe { rm_sht_grid_scratch_len_f32(args, core::ptr::null_mut()) }, 4);
+/// ```
 /// # Safety
 /// Buffers must be live, initialized, and sized as declared. Mutable buffers must be exclusive.
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.

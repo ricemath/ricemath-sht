@@ -38,8 +38,10 @@ def header() -> str:
         "#endif",
         "enum rm_sht_status { RM_SHT_OK=0, RM_SHT_INVALID=1, RM_SHT_LENGTH=2,",
         "    RM_SHT_OVERFLOW=3, RM_SHT_NULL=4, RM_SHT_INTERNAL=5 };",
-        "typedef struct { int32_t kind; uint8_t argument[32]; "
-        "uint8_t reason[128]; } rm_sht_detail;",
+        (
+            "typedef struct { int32_t kind; uint8_t argument[32]; "
+            "uint8_t reason[128]; } rm_sht_detail;"
+        ),
         "typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;",
         "typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;",
     ]
@@ -81,6 +83,11 @@ def main() -> None:
     args = parser.parse_args()
     path = ROOT / "capi/include/ricemath_sht.h"
     text = header()
+    example = (ROOT / "capi/tests/example.c").read_text(encoding="utf-8")
+    document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
+    if f"~~~c\n{example}\n~~~" not in document:
+        message = "C example differs from docs/c-api.md"
+        raise SystemExit(message)
     if args.check:
         if path.read_text(encoding="utf-8") != text:
             message = "C header differs; run python3 tools/gen_capi.py"
