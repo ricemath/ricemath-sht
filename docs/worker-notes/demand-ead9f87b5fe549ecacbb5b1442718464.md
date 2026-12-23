@@ -16,3 +16,4 @@ The first gate stopped at the Python lint baseline check. I will fix the generat
 C lint, the C99 smoke test, four threads, and the example output now pass. The header needed a distinct polar-result type name because C types and functions share a namespace.
 All 63 C API integration tests pass. The full gate is running the existing Rust tests and doctests next.
 - 2026-12-23T03:18:58Z launcher: no commit for 60 s; 724 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.lock, Cargo.toml, README.md, capi/Cargo.toml, capi/include/ricemath_sht.h, capi/src/f32_api.rs, capi/src/f64_api.rs, capi/src/lib.rs, capi/tests/boundary.rs, capi/tests/coverage.rs.
+Final: tools/gate.sh exited 0 and ended with GATE GREEN. All 63 C API integration tests and 56 C API doctests passed. The header, C99 smoke, four threads, example, no_std tests, and microcontroller build passed. No work remains in this task.
