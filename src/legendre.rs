@@ -23,16 +23,18 @@ const LIMIT: f64 = f64::from_bits((1023 + 128) << 52);
 const INV_SQRT_4PI: f64 = 0.282_094_791_773_878_14;
 
 /// The value `v * 2^(256 e)` for `e <= 0`, or 0 when it is below the range.
-fn unscale(v: f64, e: i32) -> f64 {
-    if e == 0 {
+fn unscale(v: f64, e: f64) -> f64 {
+    if e == 0.0 {
         return v;
     }
-    if e < -8 {
+    if e < -8.0 {
         return 0.0;
     }
     let mut r = v;
-    for _ in 0..e.unsigned_abs() {
+    let mut k = e;
+    while k < 0.0 {
         r *= SMALL;
+        k += 1.0;
     }
     r
 }
@@ -149,7 +151,7 @@ fn walk_with(
     sink: impl FnMut(usize, f64),
 ) {
     let mut v = INV_SQRT_4PI;
-    let mut e: i32 = 0;
+    let mut e = 0.0_f64;
     for k in 0..m {
         if !advance(&mut v, &mut e, start(k), x) {
             break;
@@ -160,7 +162,7 @@ fn walk_with(
 
 /// One step of the start value: from order `k` to order `k + 1`. It gives `false` when the value
 /// is 0, and then later steps change nothing.
-fn advance(v: &mut f64, e: &mut i32, factor: f64, x: f64) -> bool {
+fn advance(v: &mut f64, e: &mut f64, factor: f64, x: f64) -> bool {
     let s = libm::sqrt((1.0 - x * x).max(0.0));
     *v *= -factor * s;
     if *v == 0.0 {
@@ -168,7 +170,7 @@ fn advance(v: &mut f64, e: &mut i32, factor: f64, x: f64) -> bool {
     }
     if v.abs() < TINY {
         *v *= BIG;
-        *e -= 1;
+        *e -= 1.0;
     }
     true
 }
@@ -177,7 +179,7 @@ fn advance(v: &mut f64, e: &mut i32, factor: f64, x: f64) -> bool {
 fn run(
     m: usize,
     count: usize,
-    start: (f64, i32),
+    start: (f64, f64),
     x: f64,
     coef: impl Fn(usize, f64) -> (f64, f64),
     mut sink: impl FnMut(usize, f64),
@@ -193,10 +195,10 @@ fn run(
             let next = a * (x * cur - b * prev);
             prev = cur;
             cur = next;
-            if e < 0 && cur.abs() > LIMIT {
+            if e < 0.0 && cur.abs() > LIMIT {
                 cur *= SMALL;
                 prev *= SMALL;
-                e += 1;
+                e += 1.0;
             }
         }
     }
@@ -227,9 +229,7 @@ pub(crate) fn state_advance<T: Float>(m: usize, cosine: T, start: &[T], state: &
     if v == 0.0 {
         return;
     }
-    let mut exponent = e as i32;
-    advance(&mut v, &mut exponent, factor, cosine.to_f64());
-    e = f64::from(exponent);
+    advance(&mut v, &mut e, factor, cosine.to_f64());
     for (dst, src) in state.iter_mut().zip(split::<T>(v)) {
         *dst = src;
     }
@@ -252,7 +252,7 @@ pub(crate) fn column_from_state<T: Float>(
     let v = state.get(..3).map_or(0.0, join);
     let e = state.get(3).map_or(0.0, |t| t.to_f64());
     let coef = |i: usize, _mf: f64| table_coef(table, i);
-    run(m, count, (v, e as i32), x, coef, |i, value| {
+    run(m, count, (v, e), x, coef, |i, value| {
         if let Some(slot) = out.get_mut(i) {
             *slot = T::from_f64(value);
         }
@@ -272,36 +272,6 @@ fn table_coef<T: Float>(table: &[T], i: usize) -> (f64, f64) {
 /// Run the recurrence and compute the coefficients on the way.
 fn walk(m: usize, count: usize, x: f64, sink: impl FnMut(usize, f64)) {
     walk_with(m, count, x, |i, mf| coefficients(mf, i), start_factor, sink);
-}
-
-/// Like [`legendre_column`], with the coefficients of the order `m` from `fill_table`.
-pub(crate) fn column_from_table<T: Float>(
-    m: usize,
-    cosine: T,
-    start: &[T],
-    table: &[T],
-    out: &mut [T],
-) -> Result<(), Error> {
-    let x = cosine.to_f64();
-    check(m, out.len(), x)?;
-    let count = out.len();
-    let coef = |i: usize, _mf: f64| {
-        let start = 6 * i;
-        match (table.get(start..start + 3), table.get(start + 3..start + 6)) {
-            (Some(a), Some(b)) => (join(a), join(b)),
-            _ => (0.0, 0.0),
-        }
-    };
-    let first = |k: usize| match start.get(3 * k..3 * k + 3) {
-        Some(parts) => join(parts),
-        None => 0.0,
-    };
-    walk_with(m, count, x, coef, first, |i, v| {
-        if let Some(slot) = out.get_mut(i) {
-            *slot = T::from_f64(v);
-        }
-    });
-    Ok(())
 }
 
 /// Gives the latitude part of the wave patterns on a sphere for one order and many degrees at
