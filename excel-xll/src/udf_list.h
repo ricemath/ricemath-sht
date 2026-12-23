@@ -4,7 +4,7 @@
 #ifndef XLL_UDF_LIST_H
 #define XLL_UDF_LIST_H
 
-#define XLL_UDF_LIST(X) \
+#define XLL_UDF_LIST_1(X) \
     X(legendre_column, "LEGENDRE_COLUMN", COLUMN, "QBBB$", "m,cosine,count", "Normalised associated Legendre functions of order m, degrees m to m+count-1, as a column; unitless") \
     X(legendre_value, "LEGENDRE_VALUE", SCALAR, "QBBB$", "m,degree,x", "One normalised associated Legendre function; x is the cosine of the colatitude; unitless") \
     X(gauss_legendre_rings, "GAUSS_LEGENDRE_RINGS", RINGS, "QB$", "count", "Ring cosines and weights of the Gauss-Legendre grid, two columns; unitless, weights sum to 2") \
@@ -35,5 +35,7 @@
     X(analysis, "ANALYSIS", ANALYSIS, "QQQBBB$", "map,grid,top,coefficients,scratch", "Coefficients of a map on a grid; coefficients is the output count; result re,im") \
     X(synthesis_u, "SYNTHESIS_U", SYNTH_U, "QQQBQBBB$", "coefficients,std_dev,top,grid,map,uncertainty,scratch", "Map and its std dev on a grid; map and uncertainty lengths must be equal; two columns") \
     X(analysis_u, "ANALYSIS_U", ANALYSIS_U, "QQQQBBBB$", "map,std_dev,grid,top,coefficients,variance,scratch", "Coefficients and variance of a map; lengths must be equal; result re,im,var re,var im,covariance")
+
+#define XLL_UDF_LIST(X) XLL_UDF_LIST_1(X) XLL_UDF_LIST_2(X)
 
 #endif
