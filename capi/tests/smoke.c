@@ -200,7 +200,7 @@ static void check_rm_sht_spin_analysis_u(void)
 }
 static void check_rm_sht_polar(void)
 {
-    rm_sht_polar out[1] = {{0}};
+    rm_sht_polar_result out[1] = {{0}};
     const rm_sht_polar_args args = { .value = { 3, 4 }, .variance = { 0, 0, 0 }, .out = { out, 1 } };
     assert(rm_sht_polar(args, NULL) == RM_SHT_OK);
 }
@@ -408,7 +408,7 @@ static void check_rm_sht_spin_analysis_u_f32(void)
 }
 static void check_rm_sht_polar_f32(void)
 {
-    rm_sht_polar_f32 out[1] = {{0}};
+    rm_sht_polar_result_f32 out[1] = {{0}};
     const rm_sht_polar_f32_args args = { .value = { 3, 4 }, .variance = { 0, 0, 0 }, .out = { out, 1 } };
     assert(rm_sht_polar_f32(args, NULL) == RM_SHT_OK);
 }

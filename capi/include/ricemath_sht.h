@@ -13,15 +13,15 @@ typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;
 typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;
 typedef struct { double re, im; } rm_sht_complex;
 typedef struct { double re, im, covariance; } rm_sht_complexvariance;
-typedef struct { double amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar;
+typedef struct { double amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar_result;
 typedef struct { const double *ptr; size_t len; } rm_sht_input_real;
 typedef struct { double *ptr; size_t len; } rm_sht_output_real;
 typedef struct { const rm_sht_complex *ptr; size_t len; } rm_sht_input_complex;
 typedef struct { rm_sht_complex *ptr; size_t len; } rm_sht_output_complex;
 typedef struct { const rm_sht_complexvariance *ptr; size_t len; } rm_sht_input_complexvariance;
 typedef struct { rm_sht_complexvariance *ptr; size_t len; } rm_sht_output_complexvariance;
-typedef struct { const rm_sht_polar *ptr; size_t len; } rm_sht_input_polar;
-typedef struct { rm_sht_polar *ptr; size_t len; } rm_sht_output_polar;
+typedef struct { const rm_sht_polar_result *ptr; size_t len; } rm_sht_input_polar;
+typedef struct { rm_sht_polar_result *ptr; size_t len; } rm_sht_output_polar;
 typedef struct {
     rm_sht_output_real cosines;
     rm_sht_output_real weights;
@@ -241,15 +241,15 @@ typedef struct {
 int32_t rm_sht_grid_scratch_len(rm_sht_grid_scratch_len_args args, rm_sht_detail *detail);
 typedef struct { float re, im; } rm_sht_complex_f32;
 typedef struct { float re, im, covariance; } rm_sht_complexvariance_f32;
-typedef struct { float amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar_f32;
+typedef struct { float amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar_result_f32;
 typedef struct { const float *ptr; size_t len; } rm_sht_input_real_f32;
 typedef struct { float *ptr; size_t len; } rm_sht_output_real_f32;
 typedef struct { const rm_sht_complex_f32 *ptr; size_t len; } rm_sht_input_complex_f32;
 typedef struct { rm_sht_complex_f32 *ptr; size_t len; } rm_sht_output_complex_f32;
 typedef struct { const rm_sht_complexvariance_f32 *ptr; size_t len; } rm_sht_input_complexvariance_f32;
 typedef struct { rm_sht_complexvariance_f32 *ptr; size_t len; } rm_sht_output_complexvariance_f32;
-typedef struct { const rm_sht_polar_f32 *ptr; size_t len; } rm_sht_input_polar_f32;
-typedef struct { rm_sht_polar_f32 *ptr; size_t len; } rm_sht_output_polar_f32;
+typedef struct { const rm_sht_polar_result_f32 *ptr; size_t len; } rm_sht_input_polar_f32;
+typedef struct { rm_sht_polar_result_f32 *ptr; size_t len; } rm_sht_output_polar_f32;
 typedef struct {
     rm_sht_output_real_f32 cosines;
     rm_sht_output_real_f32 weights;

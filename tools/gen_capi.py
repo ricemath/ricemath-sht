@@ -49,14 +49,14 @@ def header() -> str:
         for tag, fields in [
             ("complex", "re, im"),
             ("complexvariance", "re, im, covariance"),
-            ("polar", "amplitude, amplitude_std_dev, phase, phase_std_dev"),
+            ("polar_result", "amplitude, amplitude_std_dev, phase, phase_std_dev"),
         ]:
             lines.append(f"typedef struct {{ {scalar} {fields}; }} rm_sht_{tag}{suffix};")
         for tag, element in [
             ("real", scalar),
             ("complex", f"rm_sht_complex{suffix}"),
             ("complexvariance", f"rm_sht_complexvariance{suffix}"),
-            ("polar", f"rm_sht_polar{suffix}"),
+            ("polar", f"rm_sht_polar_result{suffix}"),
         ]:
             for direction, const in [("input", "const "), ("output", "")]:
                 lines.append(
