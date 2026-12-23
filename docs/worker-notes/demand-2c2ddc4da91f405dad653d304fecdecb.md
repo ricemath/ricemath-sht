@@ -25,3 +25,7 @@ The gate reached the R tests and stopped at the shared-helper error. The fix is 
 Focused R checks pass: fixture replay, all 56 C exports, uncertainty values, errors, and help examples. The full gate is running with the fixed bridge and tests.
 
 R checks finish in 8.5 seconds with 2031 passes and no warnings or skips. The Rd help passes its syntax check. No fixture changed. Waiting for the remaining gate checks.
+
+The full gate has passed the new R checks: 2031 passes in 10.2 seconds, no warnings or skips. Existing Rust workspace tests are running next. No code change is pending.
+
+Existing Rust tests continue to pass through rings and rotation. The R package and documentation are complete. Next confirm the final GATE GREEN line.
