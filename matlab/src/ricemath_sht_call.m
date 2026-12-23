@@ -42,9 +42,10 @@ end
 
 function result = is_count_error(caught)
     % True when the gateway says that the function has fewer results than asked.
-    result = strcmp(caught.identifier, 'ricemath:sht:invalid') ...
-        && ~isempty(regexp(caught.message, ' gives (one result|\d+ results)$', 'once'));
     % The text is "<name> gives one result" or "<name> gives <n> results".
+    pattern = ' gives (one result|\d+ results)$';
+    found = regexp(caught.message, pattern, 'once');
+    result = strcmp(caught.identifier, 'ricemath:sht:invalid') && ~isempty(found);
 end
 
 function out = call_with_status(name, args, count)

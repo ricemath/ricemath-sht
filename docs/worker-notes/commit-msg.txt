@@ -1,0 +1,8 @@
+SHT-MATLAB-3: two-output error form and Octave fixture replay
+
+ricemath_sht_call.m: [r, err] = f(...) never throws for a C status; err holds
+status, kind_name, message, argument and reason. test_errors.m covers both
+forms for the kinds that can be reached (invalid, length). test_replay.m
+replays 311 R lines through the wrappers: 0 differences, 2.4 s in Octave.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
