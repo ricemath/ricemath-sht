@@ -459,3 +459,92 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-sht v0.0.0 (/home/kevin/.cache/skybuild-keeper-runs/run-149280-9b33b134701743c1bba308335705ce8c/demand-678d512ed873409aa64c9877141a41ef-20261223-050031/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.50s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sht/9d05d209b5d624e9/out/ricemath_sht-9d05d209b5d624e9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-sht/c2dfb6e9e1b1467b/out/c_release_workflow-c2dfb6e9e1b1467b)
+
+running 6 tests
+test c_api_doc_has_download_steps_and_platforms ... ok
+test no_retired_runner ... ok
+test names_match_cargo_toml ... ok
+test six_targets_in_matrix_and_publish_list ... ok
+test one_sha256sums_file_and_tag_only_publish ... ok
+test each_action_has_a_full_commit_id ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_power_limit.rs (target/debug/build/ricemath-sht/6bdfc7b61f54a4da/out/docs_power_limit-6bdfc7b61f54a4da)
+
+running 4 tests
+test functions_page_max_degree_matches_constant ... ok
+test python_readme_max_degree_matches_exported_constant ... ok
+test readme_no_stale_four_thousand_limit ... ok
+test readme_power_limit_matches_max_degree ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/legendre.rs (target/debug/build/ricemath-sht/1e65550d7c40f50f/out/legendre-1e65550d7c40f50f)
+
+running 5 tests
+test input_rules ... ok
+test a_value_below_the_range_is_zero ... ok
+test the_last_item_of_a_column_is_the_value ... ok
+test legendre_replays_the_fixtures ... ok
+test the_squares_sum_to_the_addition_theorem ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+
+     Running tests/maven_workflow.rs (target/debug/build/ricemath-sht/ebad68b292b40a90/out/maven_workflow-ebad68b292b40a90)
+
+running 3 tests
+test only_a_version_tag_publishes ... ok
+test each_action_has_a_full_commit_id ... ok
+test pom_has_the_cargo_version ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/polar.rs (target/debug/build/ricemath-sht/0e76f9d17e2dd577/out/polar-0e76f9d17e2dd577)
+
+running 2 tests
+test a_value_that_is_zero_within_its_uncertainty_is_an_error ... ok
+test polar_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quadrature.rs (target/debug/build/ricemath-sht/3f1ca205995a41c1/out/quadrature-3f1ca205995a41c1)
+
+running 3 tests
+test input_rules ... ok
+test gauss_legendre_rings_replays_the_fixtures ... ok
+test the_weights_of_a_large_grid_have_the_sum_2 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/rings.rs (target/debug/build/ricemath-sht/3a104cd460834ab0/out/rings-3a104cd460834ab0)
+
+running 7 tests
+test invalid_deviations_name_std_dev_on_each_grid ... ok
+test ring_errors_name_arguments_and_preserve_buffers ... ok
+test minimum_rules_and_gauss_delegation ... ok
+test every_fixture_agrees_in_both_types ... ok
+test unlisted_sizes_integrate_polynomials_and_order_nodes ... ok
+test analysis_of_synthesis_recovers_each_grid ... ok
+test uncertainties_match_direct_squares_and_value_bits_on_each_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/rotation.rs (target/debug/build/ricemath-sht/3f43a9fc8a3999cf/out/rotation-3f43a9fc8a3999cf)
+
+running 8 tests
+test endpoint_angles_and_broadcast_deviations ... ok
+test invalid_inputs_name_arguments_and_preserve_outputs ... ok
+test zero_deviation_at_large_finite_coefficient ... ok
+test fixture_rows_f64_and_f32 ... ok
+test uncertainty_direct_sums_bits_and_zeros ... ok
+test inverse_power_and_degree_locality ... ok
+test fixed_seed_power_monte_carlo ... ok
