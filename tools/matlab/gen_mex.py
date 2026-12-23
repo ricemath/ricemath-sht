@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the MATLAB/Octave gateway table and wrappers from the C header.
 
 Writes into matlab/generated/:
@@ -43,16 +42,16 @@ UNITS = {
 STATUS_NAMES = ("invalid", "length", "overflow", "null", "internal")
 
 
-def strip32(name):
+def strip32(name: str) -> str:
     """Return a type name without its _f32 suffix."""
-    return name[:-4] if name.endswith("_f32") else name
+    return name.removesuffix("_f32")
 
 
-def parse_fields(body):
+def parse_fields(body: str) -> list[tuple[str, str]]:
     """Return the (type, name) pairs of a struct body."""
     fields = []
-    for decl in body.split(";"):
-        decl = decl.strip()
+    for raw in body.split(";"):
+        decl = raw.strip()
         if not decl:
             continue
         ctype, names = decl.split(None, 1)
@@ -62,10 +61,10 @@ def parse_fields(body):
     return fields
 
 
-def parse_header(text):
+def parse_header(text: str) -> tuple[dict, dict]:
     """Return (small structs, argument structs) found in the header text."""
     small, args = {}, {}
-    for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.S):
+    for body, name in re.findall(r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.DOTALL):
         fields = parse_fields(re.sub(r"\s+", " ", body))
         if name.endswith("_args"):
             args[name[: -len("_args")]] = fields
@@ -74,15 +73,17 @@ def parse_header(text):
     return small, args
 
 
-def parse_docs(text):
+def parse_docs(text: str) -> dict[str, str]:
     """Return {function: description} from docs/c-api.md."""
     out = {}
-    for name, desc in re.findall(r"^### (rm_sht_\w+)\n\n(.*?)\n\nFields:", text, re.S | re.M):
+    for name, desc in re.findall(
+        r"^### (rm_sht_\w+)\n\n(.*?)\n\nFields:", text, re.DOTALL | re.MULTILINE
+    ):
         out[name] = " ".join(desc.split())
     return out
 
 
-def classify(name, fields, small, docs):
+def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, object]:
     """Return ('bound', info) or ('skipped', reason) for one f64 function."""
     result = None
     for ctype, fname in fields:
@@ -102,16 +103,16 @@ def classify(name, fields, small, docs):
     return "bound", {"name": name, "fields": fields, "result": result, "doc": docs[name]}
 
 
-def cast(ctype, suffix, expr):
+def cast(ctype: str, expr: str, *, f32: bool) -> str:
     """Return a C cast of a double expression to a scalar type."""
-    if ctype == "double":
+    if ctype == "double" and not f32:
         return expr
-    if ctype == "float":
+    if ctype in ("double", "float"):
         return f"(float){expr}"
     return f"({ctype}){expr}"
 
 
-def call_function(info, small, f32):
+def call_function(info: dict, small: dict, *, f32: bool) -> str:
     """Return the C text of the call function of one export."""
     suffix = "_f32" if f32 else ""
     short = info["name"][len("rm_sht_") :]
@@ -119,15 +120,15 @@ def call_function(info, small, f32):
     zero = "0.0F" if f32 else "0.0"
     index = 0
     inits = []
-    for ctype, fname in info["fields"]:
+    for ctype, _ in info["fields"]:
         base = strip32(ctype)
         if ctype in SCALARS:
-            inits.append(cast(ctype, suffix, f"in[{index}]"))
+            inits.append(cast(ctype, f"in[{index}]", f32=f32))
             index += 1
         elif base in small and not base.startswith(("rm_sht_input", "rm_sht_output")):
             parts = []
             for st, _ in small[base]:
-                parts.append(cast(st, suffix, f"in[{index}]"))
+                parts.append(cast(st, f"in[{index}]", f32=f32))
                 index += 1
             inits.append("{ " + ", ".join(parts) + " }")
         else:
@@ -154,7 +155,7 @@ def call_function(info, small, f32):
     return "\n".join(lines)
 
 
-def collect():
+def collect() -> tuple[list, list, dict]:
     """Return (bound, skipped, small) from the header and the docs."""
     small, args = parse_header(HEADER.read_text())
     docs = parse_docs(DOC.read_text())
@@ -173,7 +174,7 @@ def collect():
     return bound, skipped, small
 
 
-def flat_inputs(fields, small):
+def flat_inputs(fields: list, small: dict) -> list[tuple[str, str]]:
     """Return the flat list of (matlab name, kind) of the scalar inputs."""
     out = []
     for ctype, fname in fields:
@@ -185,15 +186,15 @@ def flat_inputs(fields, small):
     return out
 
 
-def cargo_version():
+def cargo_version() -> str:
     """Return the package version of Cargo.toml."""
-    match = re.search(r'^version\s*=\s*"([^"]+)"', CARGO.read_text(), re.M)
+    match = re.search(r'^version\s*=\s*"([^"]+)"', CARGO.read_text(), re.MULTILINE)
     if not match:
         sys.exit("gen_mex: no version in Cargo.toml")
     return match.group(1)
 
 
-def table_text(bound, small):
+def table_text(bound: list, small: dict) -> str:
     """Return the text of the gateway table header."""
     polar = [n for _, n in small["rm_sht_polar_result"]]
     lines = [
@@ -226,8 +227,7 @@ def table_text(bound, small):
     lines.append(f"static const char *const rm_out_polar[] = {{ {polar_names} }};")
     for info in bound:
         short = info["name"][len("rm_sht_") :]
-        for f32 in (False, True):
-            lines.append(call_function(info, small, f32))
+        lines.extend(call_function(info, small, f32=f32) for f32 in (False, True))
         names = ", ".join(f'"{n}"' for n, _ in info["inputs"])
         kinds = ", ".join(ARG_MACRO[k] for _, k in info["inputs"])
         lines.append(f"static const char *const rm_in_{short}[] = {{ {names} }};")
@@ -247,7 +247,7 @@ def table_text(bound, small):
     return "\n".join(lines)
 
 
-def copyright_line():
+def copyright_line() -> str:
     """Return the copyright line of LICENSE-MIT."""
     for line in LICENSE.read_text().splitlines():
         if line.startswith("Copyright"):
@@ -255,7 +255,7 @@ def copyright_line():
     sys.exit("gen_mex: no copyright line in LICENSE-MIT")
 
 
-def wrapper_text(info):
+def wrapper_text(info: dict) -> str:
     """Return the text of one wrapper function file."""
     short = info["name"][len("rm_sht_") :]
     upper = short.upper()
@@ -267,8 +267,9 @@ def wrapper_text(info):
     lines += [f"%   {line}" for line in head[1:]]
     lines += ["%", f"%   out = ricemath.sht.{short}({', '.join(args)})", "%", "%   Inputs:"]
     for name, kind in info["inputs"]:
-        what = {"real": "real array", "usize": "nonnegative integer array",
-                "i32": "integer array"}[kind]
+        what = {"real": "real array", "usize": "nonnegative integer array", "i32": "integer array"}[
+            kind
+        ]
         unit = UNITS.get(name, "count" if kind != "real" else "sample units")
         lines.append(f"%     {name}: {what}, unit {unit}")
     lines += [
@@ -296,7 +297,7 @@ def wrapper_text(info):
     return "\n".join(lines)
 
 
-def version_text():
+def version_text() -> str:
     """Return the text of the version wrapper."""
     return "\n".join(
         [
@@ -318,25 +319,25 @@ def version_text():
     )
 
 
-def expected_files():
+def expected_files() -> dict[str, str]:
     """Return {relative path: text} of every generated file."""
     bound, _, small = collect()
     files = {"ricemath_sht_mex_table.h": table_text(bound, small)}
     files["miss_hit.cfg"] = "enable: false\n"
     files[f"{PKG}/version.m"] = version_text()
     for info in bound:
-        files[f"{PKG}/{info['name'][len('rm_sht_'):]}.m"] = wrapper_text(info)
+        files[f"{PKG}/{info['name'][len('rm_sht_') :]}.m"] = wrapper_text(info)
     return files
 
 
-def check(files):
+def check(files: dict[str, str]) -> str:
     """Return the text of the diff between disk and memory, empty when equal."""
     diff = []
     disk = {str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()}
     for rel in sorted(disk | set(files)):
         path = OUT / rel
-        old = path.read_text().splitlines(True) if path.is_file() else []
-        new = files.get(rel, "").splitlines(True)
+        old = path.read_text().splitlines(keepends=True) if path.is_file() else []
+        new = files.get(rel, "").splitlines(keepends=True)
         if rel not in files or not path.is_file() or old != new:
             diff += difflib.unified_diff(old, new, f"disk/{rel}", f"generated/{rel}")
             if rel not in files or not path.is_file():
@@ -344,7 +345,7 @@ def check(files):
     return "".join(diff)
 
 
-def main():
+def main() -> int:
     """Run the generator."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group()
