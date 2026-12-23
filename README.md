@@ -18,7 +18,8 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 ## Functions
 
 - `Grid`, `Rings`, `coefficient_index`, `synthesis_at`
-- `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre grids
+- `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre and equiangular grids
+- `ring_weights`: Clenshaw-Curtis, Fejer and Driscoll-Healy quadrature
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 
@@ -52,7 +53,10 @@ with `rustc --edition=2024 --cfg test -C opt-level=3 tests/transform.rs
 with `--extern ricemath_sht=target/release/libricemath_sht.rlib`. Add each release
 dependency output directory with `-L dependency=<directory>`. Run the driver.
 
-The value transforms use O(rings * top^2 + rings * n log n) work.
+The value transforms use O(rings^2 + rings * top^2 + rings * n log n) work.
+Equiangular grids need at least `2 * (top + 1)` rings. Gauss-Legendre needs
+at least `top + 1` rings. Each grid needs at least `2 * top + 1` longitudes.
+Odd Driscoll-Healy counts use interpolatory weights on the same nodes.
 The uncertainty transforms square the Legendre kernels ring by ring.
 This part costs O(top^3) on a grid with O(top) rings. Squared Fourier kernels
 use doubled frequencies through the same private FFT.
