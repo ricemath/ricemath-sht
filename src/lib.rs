@@ -11,6 +11,7 @@ mod legendre;
 mod quadrature;
 mod rings;
 mod rotation;
+mod spin;
 mod transform;
 mod uncertainty;
 
@@ -27,3 +28,9 @@ pub use transform::{
 };
 
 pub use rotation::{power_spectrum, power_spectrum_u, rotate, rotate_u, wigner_d};
+
+pub use spin::{
+    equal_area_pixels, equal_area_rings, spin_analysis, spin_analysis_refined, spin_analysis_u,
+    spin_coefficient_index, spin_column, spin_scratch_len, spin_synthesis, spin_synthesis_u,
+    spin_value,
+};
