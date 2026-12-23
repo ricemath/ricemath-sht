@@ -28,7 +28,7 @@ mod f64_replay {
     #[cfg(test)]
     fn complex(s: &str) -> Vec<Complex<Real>> {
         list(s)
-            .chunks_exact(2)
+            .chunks(2)
             .map(|a| Complex::new(a[0], a[1]))
             .collect()
     }
@@ -310,7 +310,7 @@ mod f64_replay {
             let args: Vec<_> = row[1].split(';').collect();
             match row[0] {
                 "gauss_legendre_rings" | "ring_weights" => {
-                    replay_gauss_legendre_rings(&args, row[0])
+                    replay_gauss_legendre_rings(&args, row[0]);
                 }
                 "legendre_column" => replay_legendre_column(&args),
                 "legendre_value" => replay_legendre_value(&args),
@@ -352,7 +352,7 @@ mod f32_replay {
     #[cfg(test)]
     fn complex(s: &str) -> Vec<Complex<Real>> {
         list(s)
-            .chunks_exact(2)
+            .chunks(2)
             .map(|a| Complex::new(a[0], a[1]))
             .collect()
     }
@@ -634,7 +634,7 @@ mod f32_replay {
             let args: Vec<_> = row[1].split(';').collect();
             match row[0] {
                 "gauss_legendre_rings" | "ring_weights" => {
-                    replay_gauss_legendre_rings(&args, row[0])
+                    replay_gauss_legendre_rings(&args, row[0]);
                 }
                 "legendre_column" => replay_legendre_column(&args),
                 "legendre_value" => replay_legendre_value(&args),

@@ -18,3 +18,27 @@ fn null_output_is_reported_without_writes() {
     assert_eq!(status, 4);
     assert_eq!(detail.kind, 4);
 }
+
+#[test]
+fn detail_overlap_does_not_write_output_storage() {
+    #[repr(align(16))]
+    #[derive(Debug)]
+    struct Aligned(Detail);
+    let mut storage = Aligned(Detail::default());
+    let ptr = &raw mut storage.0;
+    let args = CoefficientIndexArgs {
+        top: 1,
+        l: 1,
+        m: 0,
+        out: Output {
+            ptr: ptr.cast::<usize>(),
+            len: 1,
+        },
+    };
+    // SAFETY: Both pointers address live storage. The deliberate overlap must be rejected.
+    let status = unsafe { rm_sht_coefficient_index(args, ptr) };
+    assert_eq!(status, 1);
+    assert_eq!(storage.0.kind, 0);
+    assert_eq!(storage.0.argument, [0; 32]);
+    assert_eq!(storage.0.reason, [0; 128]);
+}

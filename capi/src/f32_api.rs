@@ -1,5 +1,5 @@
 //! C exports. Generated from the Rust signatures.
-use crate::{Detail, Fault, Grid, Input, Output, disjoint, finish, region};
+use crate::{Detail, Fault, Grid, Input, Output, disjoint, finish, region, report_pointer};
 use ricemath_sht::{Complex, ComplexVariance, Polar};
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -20,6 +20,13 @@ pub unsafe extern "C" fn rm_sht_gauss_legendre_rings_f32(
     args: GaussLegendreRingsArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.cosines.ptr, args.cosines.len, "cosines", true),
+            region(args.weights.ptr, args.weights.len, "weights", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_cosines = region(args.cosines.ptr, args.cosines.len, "cosines", true)?;
@@ -32,7 +39,7 @@ pub unsafe extern "C" fn rm_sht_gauss_legendre_rings_f32(
         ricemath_sht::gauss_legendre_rings(cosines, weights).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -55,6 +62,7 @@ pub unsafe extern "C" fn rm_sht_legendre_column_f32(
     args: LegendreColumnArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -64,7 +72,7 @@ pub unsafe extern "C" fn rm_sht_legendre_column_f32(
         ricemath_sht::legendre_column(args.m, args.cosine, out).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -89,6 +97,7 @@ pub unsafe extern "C" fn rm_sht_legendre_value_f32(
     args: LegendreValueArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -106,7 +115,7 @@ pub unsafe extern "C" fn rm_sht_legendre_value_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -129,6 +138,13 @@ pub unsafe extern "C" fn rm_sht_ring_weights_f32(
     args: RingWeightsArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.cosines.ptr, args.cosines.len, "cosines", true),
+            region(args.weights.ptr, args.weights.len, "weights", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_cosines = region(args.cosines.ptr, args.cosines.len, "cosines", true)?;
@@ -142,7 +158,7 @@ pub unsafe extern "C" fn rm_sht_ring_weights_f32(
         ricemath_sht::ring_weights(rings, cosines, weights).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -167,6 +183,7 @@ pub unsafe extern "C" fn rm_sht_coefficient_index_f32(
     args: CoefficientIndexArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -184,7 +201,7 @@ pub unsafe extern "C" fn rm_sht_coefficient_index_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -211,6 +228,18 @@ pub unsafe extern "C" fn rm_sht_synthesis_at_f32(
     args: SynthesisAtArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.out.ptr, args.out.len, "out", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -236,7 +265,7 @@ pub unsafe extern "C" fn rm_sht_synthesis_at_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -260,6 +289,19 @@ pub struct SynthesisArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_synthesis_f32(args: SynthesisArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.map.ptr, args.map.len, "map", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -281,7 +323,7 @@ pub unsafe extern "C" fn rm_sht_synthesis_f32(args: SynthesisArgs, detail: *mut 
         ricemath_sht::synthesis(coefficients, args.top, grid, map, scratch).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -305,6 +347,19 @@ pub struct AnalysisArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_analysis_f32(args: AnalysisArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.map.ptr, args.map.len, "map", false),
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_map = region(args.map.ptr, args.map.len, "map", false)?;
@@ -326,7 +381,7 @@ pub unsafe extern "C" fn rm_sht_analysis_f32(args: AnalysisArgs, detail: *mut De
         ricemath_sht::analysis(map, grid, args.top, coefficients, scratch).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -354,6 +409,26 @@ pub struct SynthesisUArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_synthesis_u_f32(args: SynthesisUArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(args.map.ptr, args.map.len, "map", true),
+            region(
+                args.uncertainty.ptr,
+                args.uncertainty.len,
+                "uncertainty",
+                true,
+            ),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -402,7 +477,7 @@ pub unsafe extern "C" fn rm_sht_synthesis_u_f32(args: SynthesisUArgs, detail: *m
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -430,6 +505,21 @@ pub struct AnalysisUArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_analysis_u_f32(args: AnalysisUArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.map.ptr, args.map.len, "map", false),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.variance.ptr, args.variance.len, "variance", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_map = region(args.map.ptr, args.map.len, "map", false)?;
@@ -473,7 +563,7 @@ pub unsafe extern "C" fn rm_sht_analysis_u_f32(args: AnalysisUArgs, detail: *mut
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -493,6 +583,7 @@ pub struct WignerDArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_wigner_d_f32(args: WignerDArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -502,7 +593,7 @@ pub unsafe extern "C" fn rm_sht_wigner_d_f32(args: WignerDArgs, detail: *mut Det
         ricemath_sht::wigner_d(args.l, args.beta, out).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -528,6 +619,18 @@ pub struct RotateArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_rotate_f32(args: RotateArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -553,7 +656,7 @@ pub unsafe extern "C" fn rm_sht_rotate_f32(args: RotateArgs, detail: *mut Detail
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -583,6 +686,25 @@ pub struct RotateUArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_rotate_u_f32(args: RotateUArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(
+                args.uncertainty.ptr,
+                args.uncertainty.len,
+                "uncertainty",
+                true,
+            ),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -627,7 +749,7 @@ pub unsafe extern "C" fn rm_sht_rotate_u_f32(args: RotateUArgs, detail: *mut Det
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -650,6 +772,18 @@ pub unsafe extern "C" fn rm_sht_power_spectrum_f32(
     args: PowerSpectrumArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.out.ptr, args.out.len, "out", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -667,7 +801,7 @@ pub unsafe extern "C" fn rm_sht_power_spectrum_f32(
         ricemath_sht::power_spectrum(coefficients, args.top, out).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -696,6 +830,26 @@ pub unsafe extern "C" fn rm_sht_power_spectrum_u_f32(
     args: PowerSpectrumUArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(args.out.ptr, args.out.len, "out", true),
+            region(
+                args.uncertainty.ptr,
+                args.uncertainty.len,
+                "uncertainty",
+                true,
+            ),
+            region(args.noise_bias.ptr, args.noise_bias.len, "noise_bias", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -742,7 +896,7 @@ pub unsafe extern "C" fn rm_sht_power_spectrum_u_f32(
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -764,6 +918,7 @@ pub struct SpinColumnArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_spin_column_f32(args: SpinColumnArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -773,7 +928,7 @@ pub unsafe extern "C" fn rm_sht_spin_column_f32(args: SpinColumnArgs, detail: *m
         ricemath_sht::spin_column(args.spin, args.m, args.theta, out).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -797,6 +952,7 @@ pub struct SpinValueArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_spin_value_f32(args: SpinValueArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -814,7 +970,7 @@ pub unsafe extern "C" fn rm_sht_spin_value_f32(args: SpinValueArgs, detail: *mut
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -835,6 +991,7 @@ pub unsafe extern "C" fn rm_sht_equal_area_rings_f32(
     args: EqualAreaRingsArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -844,7 +1001,7 @@ pub unsafe extern "C" fn rm_sht_equal_area_rings_f32(
         ricemath_sht::equal_area_rings(args.n_side, out).map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -865,6 +1022,7 @@ pub unsafe extern "C" fn rm_sht_spin_scratch_len_f32(
     args: SpinScratchLenArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -885,7 +1043,7 @@ pub unsafe extern "C" fn rm_sht_spin_scratch_len_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -906,6 +1064,7 @@ pub unsafe extern "C" fn rm_sht_equal_area_pixels_f32(
     args: EqualAreaPixelsArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -922,7 +1081,7 @@ pub unsafe extern "C" fn rm_sht_equal_area_pixels_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -947,6 +1106,7 @@ pub unsafe extern "C" fn rm_sht_spin_coefficient_index_f32(
     args: SpinCoefficientIndexArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -964,7 +1124,7 @@ pub unsafe extern "C" fn rm_sht_spin_coefficient_index_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -993,6 +1153,19 @@ pub unsafe extern "C" fn rm_sht_spin_synthesis_f32(
     args: SpinSynthesisArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.map.ptr, args.map.len, "map", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -1014,7 +1187,7 @@ pub unsafe extern "C" fn rm_sht_spin_synthesis_f32(
             .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1043,6 +1216,19 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_f32(
     args: SpinAnalysisArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.map.ptr, args.map.len, "map", false),
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_map = region(args.map.ptr, args.map.len, "map", false)?;
@@ -1064,7 +1250,7 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_f32(
             .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1099,6 +1285,21 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_refined_f32(
     args: SpinAnalysisRefinedArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.map.ptr, args.map.len, "map", false),
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.residual.ptr, args.residual.len, "residual", true),
+            region(args.delta.ptr, args.delta.len, "delta", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_map = region(args.map.ptr, args.map.len, "map", false)?;
@@ -1145,7 +1346,7 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_refined_f32(
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1178,6 +1379,21 @@ pub unsafe extern "C" fn rm_sht_spin_synthesis_u_f32(
     args: SpinSynthesisUArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                false,
+            ),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(args.map.ptr, args.map.len, "map", true),
+            region(args.variance.ptr, args.variance.len, "variance", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_coefficients = region(
@@ -1221,7 +1437,7 @@ pub unsafe extern "C" fn rm_sht_spin_synthesis_u_f32(
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1254,6 +1470,21 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_u_f32(
     args: SpinAnalysisUArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(
+        detail,
+        &[
+            region(args.map.ptr, args.map.len, "map", false),
+            region(args.std_dev.ptr, args.std_dev.len, "std_dev", false),
+            region(
+                args.coefficients.ptr,
+                args.coefficients.len,
+                "coefficients",
+                true,
+            ),
+            region(args.variance.ptr, args.variance.len, "variance", true),
+            region(args.scratch.ptr, args.scratch.len, "scratch", true),
+        ],
+    );
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_map = region(args.map.ptr, args.map.len, "map", false)?;
@@ -1297,7 +1528,7 @@ pub unsafe extern "C" fn rm_sht_spin_analysis_u_f32(
         .map_err(Fault::from)
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1317,6 +1548,7 @@ pub struct PolarArgs {
 /// The optional detail pointer must be writable. See docs/c-api.md for a complete C example.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sht_polar_f32(args: PolarArgs, detail: *mut Detail) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -1333,7 +1565,7 @@ pub unsafe extern "C" fn rm_sht_polar_f32(args: PolarArgs, detail: *mut Detail) 
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }
 /// Arguments for the corresponding C export.
 #[repr(C)]
@@ -1356,6 +1588,7 @@ pub unsafe extern "C" fn rm_sht_grid_scratch_len_f32(
     args: GridScratchLenArgs,
     detail: *mut Detail,
 ) -> i32 {
+    let report = report_pointer(detail, &[region(args.out.ptr, args.out.len, "out", true)]);
     let run = || -> Result<(), Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
         let r_out = region(args.out.ptr, args.out.len, "out", true)?;
@@ -1373,5 +1606,5 @@ pub unsafe extern "C" fn rm_sht_grid_scratch_len_f32(
         Ok(())
     };
     // SAFETY: The caller supplies the optional detail storage.
-    unsafe { finish(run, detail) }
+    unsafe { finish(run, report) }
 }

@@ -241,3 +241,15 @@ unsafe fn finish(run: impl FnOnce() -> Result<(), Fault>, detail: *mut Detail) -
     }
     fault.kind
 }
+
+fn report_pointer(detail: *mut Detail, buffers: &[Result<Region, Fault>]) -> *mut Detail {
+    let Ok(report) = region(detail, usize::from(!detail.is_null()), "detail", true) else {
+        return core::ptr::null_mut();
+    };
+    for buffer in buffers.iter().filter_map(|r| r.as_ref().ok()) {
+        if report.start < buffer.end && buffer.start < report.end && buffer.start < buffer.end {
+            return core::ptr::null_mut();
+        }
+    }
+    detail
+}
