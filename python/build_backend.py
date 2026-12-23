@@ -26,9 +26,7 @@ def build_wheel(
 ) -> str:
     """Build the Rust C library offline and place it in a platform wheel."""
     del config_settings, metadata_directory
-    version = re.search(
-        r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE
-    )
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
     if version is None:
         msg = "Cargo.toml has no version"
         raise ValueError(msg)
@@ -56,13 +54,7 @@ def build_wheel(
         check=True,
         cwd=ROOT,
     )
-    suffix = (
-        ".dll"
-        if sys.platform == "win32"
-        else ".dylib"
-        if sys.platform == "darwin"
-        else ".so"
-    )
+    suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
     prefix = "" if sys.platform == "win32" else "lib"
     library = prefix + "ricemath_sht_capi" + suffix
     target = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target")))
@@ -89,23 +81,16 @@ def build_wheel(
     )
     files[dist + "/METADATA"] = (metadata + (HERE / "README.md").read_text()).encode()
     files[dist + "/WHEEL"] = (
-        f"Wheel-Version: 1.0\nGenerator: pyrmathsht\n"
-        f"Root-Is-Purelib: false\nTag: {tag}\n"
+        f"Wheel-Version: 1.0\nGenerator: pyrmathsht\nRoot-Is-Purelib: false\nTag: {tag}\n"
     ).encode()
     records = io.StringIO(newline="")
     writer = csv.writer(records, lineterminator="\n")
     for name, data in files.items():
-        digest = (
-            base64.urlsafe_b64encode(hashlib.sha256(data).digest())
-            .rstrip(b"=")
-            .decode()
-        )
+        digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
         writer.writerow([name, "sha256=" + digest, len(data)])
     writer.writerow([dist + "/RECORD", "", ""])
     files[dist + "/RECORD"] = records.getvalue().encode()
-    with zipfile.ZipFile(
-        Path(wheel_directory) / filename, "w", zipfile.ZIP_DEFLATED
-    ) as wheel:
+    with zipfile.ZipFile(Path(wheel_directory) / filename, "w", zipfile.ZIP_DEFLATED) as wheel:
         for name, data in files.items():
             wheel.writestr(name, data)
     return filename

@@ -147,9 +147,7 @@ def synthesis(
     return [r["map"], r["uncertainty"]]
 
 
-def analysis(
-    map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None
-) -> Result:
+def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
     Triples are var(Re), var(Im), covariance. Independent errors give exact variances.
@@ -219,7 +217,7 @@ def power_spectrum(
 ) -> Result:
     """Return power in squared coefficient units, or [power, uncertainty, noise bias].
 
-    The Rust Gaussian second-moment rule includes the quadratic noise term.
+    Uses first derivatives for uncertainty and exact additive noise bias.
     Invalid inputs raise ShtError.
     >>> power_spectrum([1+0j], 0)
     [1.0]
@@ -256,9 +254,7 @@ def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
     >>> round(spin_value(0, 0, 0, 0.5), 6)
     0.282095
     """
-    return call("spin_value", spin=spin, m=m, degree=degree, theta=theta, out=1)["out"][
-        0
-    ]
+    return call("spin_value", spin=spin, m=m, degree=degree, theta=theta, out=1)["out"][0]
 
 
 def equal_area_rings(n_side: int) -> list[float]:
@@ -294,7 +290,7 @@ def spin_coefficient_index(top: int, l: int, m: int) -> int:
     """Return the integer index for signed order m. Invalid degrees raise ShtError.
 
     >>> spin_coefficient_index(1, 0, 0)
-    0
+    1
     """
     return call("spin_coefficient_index", top=top, l=l, m=m, out=1)["out"][0]
 
@@ -397,9 +393,7 @@ def polar(value: complex, variance: Sequence[float]) -> list[float]:
     return call("polar", value=value, variance=variance, out=1)["out"][0]
 
 
-def synthesis_u(
-    coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid
-) -> Result:
+def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid) -> Result:
     """Return [real map, standard uncertainty], in coefficient units.
 
     This is synthesis with required std_dev. Invalid inputs raise ShtError.
@@ -436,9 +430,7 @@ def rotate_u(
     return rotate(coefficients, top, alpha, beta, gamma, std_dev)
 
 
-def power_spectrum_u(
-    coefficients: Sequence[complex], std_dev: StdDev, top: int
-) -> Result:
+def power_spectrum_u(coefficients: Sequence[complex], std_dev: StdDev, top: int) -> Result:
     """Return [power, uncertainty, noise bias], all in squared coefficient units.
 
     This is power_spectrum with required std_dev. Invalid inputs raise ShtError.

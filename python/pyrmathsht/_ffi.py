@@ -5,7 +5,7 @@ from __future__ import annotations
 import ctypes as ct
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 
 class ShtError(ValueError):
@@ -48,8 +48,7 @@ class Variance(ct.Structure):
 
 class Polar(ct.Structure):
     _fields_ = [
-        (name, ct.c_double)
-        for name in ("amplitude", "amplitude_std_dev", "phase", "phase_std_dev")
+        (name, ct.c_double) for name in ("amplitude", "amplitude_std_dev", "phase", "phase_std_dev")
     ]
 
 
@@ -85,9 +84,7 @@ def integer(value: int, name: str, *, signed: bool = False) -> int:
     if not isinstance(value, int):
         msg = "invalid"
         raise ShtError(msg, name, "must be an integer")
-    low, high = (
-        (-(2**31), 2**31 - 1) if signed else (0, 2 ** (8 * ct.sizeof(ct.c_size_t)) - 1)
-    )
+    low, high = (-(2**31), 2**31 - 1) if signed else (0, 2 ** (8 * ct.sizeof(ct.c_size_t)) - 1)
     if not low <= value <= high:
         msg = "overflow"
         raise ShtOverflowError(msg, name, "the value does not fit")
@@ -104,19 +101,14 @@ def bounded(value: int, name: str, maximum: int = 4096) -> int:
 
 
 def _library() -> ct.CDLL:
-    suffix = (
-        ".dll"
-        if sys.platform == "win32"
-        else ".dylib"
-        if sys.platform == "darwin"
-        else ".so"
-    )
+    suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
     prefix = "" if sys.platform == "win32" else "lib"
     path = Path(__file__).with_name(prefix + "ricemath_sht_capi" + suffix)
     return ct.CDLL(str(path))
 
 
-def _encode(kind: str, value: Any) -> Any:
+def _encode(kind: str, value: object) -> object:
+    value = cast("Any", value)
     if kind == "c":
         return CComplex(value.real, value.imag)
     if kind == "v":
@@ -124,7 +116,8 @@ def _encode(kind: str, value: Any) -> Any:
     return value
 
 
-def _decode(kind: str, value: Any) -> Any:
+def _decode(kind: str, value: object) -> object:
+    value = cast("Any", value)
     if kind == "c":
         return complex(value.re, value.im)
     if kind == "v":
@@ -164,9 +157,15 @@ SPECS = {
     "spin_coefficient_index": "z:top z:l i:m os:out",
     "spin_synthesis": "i:spin ic:coefficients z:top z:n_side oc:map or:scratch",
     "spin_analysis": "i:spin ic:map z:n_side z:top oc:coefficients or:scratch",
-    "spin_analysis_refined": "i:spin ic:map z:n_side z:top z:iterations oc:coefficients oc:residual oc:delta or:scratch",
-    "spin_synthesis_u": "i:spin ic:coefficients ir:std_dev z:top z:n_side oc:map ov:variance or:scratch",
-    "spin_analysis_u": "i:spin ic:map ir:std_dev z:n_side z:top oc:coefficients ov:variance or:scratch",
+    "spin_analysis_refined": (
+        "i:spin ic:map z:n_side z:top z:iterations oc:coefficients oc:residual oc:delta or:scratch"
+    ),
+    "spin_synthesis_u": (
+        "i:spin ic:coefficients ir:std_dev z:top z:n_side oc:map ov:variance or:scratch"
+    ),
+    "spin_analysis_u": (
+        "i:spin ic:map ir:std_dev z:n_side z:top oc:coefficients ov:variance or:scratch"
+    ),
     "polar": "c:value v:variance op:out",
     "grid_scratch_len": "g:grid z:top os:out",
 }
@@ -185,14 +184,14 @@ ARGUMENTS = {
 }
 
 
-def call(function: str, **fields: Any) -> dict[str, Any]:
+def call(function: str, **fields: object) -> dict[str, Any]:
     """Call one export with private storage and copy its results to Python."""
     args = ARGUMENTS[function]()
     buffers = {}
     outputs = {}
     for part in SPECS[function].split():
         kind, name = part.split(":")
-        value = fields[name]
+        value = cast("Any", fields[name])
         if len(kind) == 1:
             if kind in ("z", "i"):
                 value = integer(value, name, signed=kind == "i")
@@ -229,7 +228,4 @@ def call(function: str, **fields: Any) -> dict[str, Any]:
             detail.argument.decode(),
             detail.reason.decode(),
         )
-    return {
-        name: [_decode(kind, v) for v in buffers[name]]
-        for name, kind in outputs.items()
-    }
+    return {name: [_decode(kind, v) for v in buffers[name]] for name, kind in outputs.items()}

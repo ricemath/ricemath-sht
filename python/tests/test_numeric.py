@@ -10,6 +10,9 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
+from typing import Any
+
+from test_package import rejected
 
 import pyrmathsht as sht
 from pyrmathsht._ffi import call
@@ -28,7 +31,8 @@ def complexes(text: str) -> list[complex]:
     return [complex(values[i], values[i + 1]) for i in range(0, len(values), 2)]
 
 
-def flatten(values):
+def flatten(values: object) -> list[float]:
+    values: Any = values
     """Flatten public results for fixture and binary comparison."""
     if isinstance(values, complex):
         return [values.real, values.imag]
@@ -37,13 +41,13 @@ def flatten(values):
     return [v for item in values for v in flatten(item)]
 
 
-def bits(values) -> bytes:
+def bits(values: object) -> bytes:
     """Preserve signed zeros in value comparisons."""
     values = flatten(values)
     return struct.pack(f"{len(values)}d", *values)
 
 
-def replay(row):
+def replay(row: list[str]) -> str:
     """Evaluate one fixture through the public package."""
     name, args, error, value, scale = row
     assert not error
@@ -76,8 +80,7 @@ def replay(row):
     want = numbers(value)
     assert len(got) == len(want), name
     assert all(
-        abs(x - y) <= 1e-12 * max(1, float(scale))
-        for x, y in zip(got, want, strict=False)
+        abs(x - y) <= 1e-12 * max(1, float(scale)) for x, y in zip(got, want, strict=False)
     ), name
     return name
 
@@ -96,7 +99,7 @@ class NumericTests(unittest.TestCase):
             )[1:]
         barrier = Barrier(4)
 
-        def worker():
+        def worker() -> set[str]:
             barrier.wait(timeout=10)
             return {replay(row) for row in rows}
 
@@ -222,14 +225,10 @@ class NumericTests(unittest.TestCase):
                     if std == 0.0:
                         assert all(v == 0 for v in flatten(got[1:]))
                 for bad in [-1.0, math.nan, math.inf, [], [0.1, 0.2]]:
-                    try:
-                        function(bad)
-                    except sht.ShtError as error:
-                        assert error.name == "std_dev"
-                        assert error.kind in ("invalid", "length")
-                        assert error.reason
-                    else:
-                        self.fail(f"{name} accepted invalid std_dev")
+                    error = rejected(lambda: function(bad))
+                    assert error.name == "std_dev"
+                    assert error.kind in ("invalid", "length")
+                    assert error.reason
 
     def test_exact_linear_variance(self) -> None:
         """Given independent input deviations, synthesis matches the direct kernel sum."""
@@ -244,22 +243,16 @@ class NumericTests(unittest.TestCase):
             basis = [0j] * 3
             basis[i // 2] = 1j if i % 2 else 1 + 0j
             kernel = sht.synthesis(basis, 1, grid)
-            variance = [
-                v + (k * sigma) ** 2 for v, k in zip(variance, kernel, strict=False)
-            ]
+            variance = [v + (k * sigma) ** 2 for v, k in zip(variance, kernel, strict=False)]
         for uncertainty, expected in zip(got, variance, strict=False):
             assert math.isclose(uncertainty**2, expected, rel_tol=1e-12, abs_tol=1e-15)
 
     def test_limits_and_copy(self) -> None:
         """Given rejected sizes or rotation, no wrap or input mutation occurs."""
         for value in [-1, 2**100]:
-            try:
-                sht.equal_area_pixels(value)
-            except sht.ShtOverflowError as error:
-                assert isinstance(error, OverflowError)
-                assert error.name == "n_side"
-            else:
-                self.fail("integer wrapped")
+            error = rejected(lambda: sht.equal_area_pixels(value))
+            assert isinstance(error, OverflowError)
+            assert error.name == "n_side"
         original = [1 + 0j, 2 + 0j, 3 + 4j]
         before = list(original)
         sht.rotate(original, 1, 0.1, 0.2, 0.3)

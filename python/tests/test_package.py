@@ -3,12 +3,22 @@
 import inspect
 import re
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 
 import pyrmathsht as sht
-import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def rejected(function: Callable[[], object]) -> sht.ShtError:
+    """Return a structured error without an external test dependency."""
+    try:
+        function()
+    except sht.ShtError as error:
+        return error
+    msg = "expected a structured error"
+    raise AssertionError(msg)
 
 
 class PackageTests(unittest.TestCase):
@@ -18,11 +28,7 @@ class PackageTests(unittest.TestCase):
         """Given Rust functions, each has a documented, typed Python entry."""
         names = set()
         for source in (ROOT / "src").glob("*.rs"):
-            names.update(
-                re.findall(
-                    r"^pub (?:const )?fn (\w+)", source.read_text(), re.MULTILINE
-                )
-            )
+            names.update(re.findall(r"^pub (?:const )?fn (\w+)", source.read_text(), re.MULTILINE))
         names.discard("new")
         names.discard("scratch_len")
         for name in names:
@@ -41,9 +47,7 @@ class PackageTests(unittest.TestCase):
             (lambda: sht.spin_column(7, 0, 0.5, 4), "spin"),
             (lambda: sht.polar(0j, [0.1, 0.1, 0]), "value"),
         ]:
-            with pytest.raises(sht.ShtError) as caught:
-                call()
-            error = caught.value
+            error = rejected(call)
             assert isinstance(error, ValueError)
             assert error.name == name
             assert error.kind
