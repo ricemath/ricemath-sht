@@ -53,12 +53,13 @@ my @TABLE = (
             [ noise_bias   => 'or' ],
         ],
     ],
-    [   spin_column =>
-            [ [ spin => 'int' ], [ m => 'int' ], [ theta => 'real' ], [ out => 'or' ] ]
-    ],
+    [ spin_column => [ [ spin => 'int' ], [ m => 'int' ], [ theta => 'real' ], [ out => 'or' ] ] ],
     [   spin_value => [
-            [ spin => 'int' ], [ m => 'int' ], [ degree => 'size' ],
-            [ theta => 'real' ], [ out => 'hr' ],
+            [ spin   => 'int' ],
+            [ m      => 'int' ],
+            [ degree => 'size' ],
+            [ theta  => 'real' ],
+            [ out    => 'hr' ],
         ],
     ],
     [ equal_area_rings  => [ [ n_side => 'size' ], [ out => 'or' ] ] ],
@@ -68,13 +69,21 @@ my @TABLE = (
             [ [ top => 'size' ], [ l => 'size' ], [ m => 'int' ], [ out => 'hs' ] ]
     ],
     [   spin_synthesis => [
-            [ spin => 'int' ], [ coefficients => 'ic' ], [ top => 'size' ],
-            [ n_side => 'size' ], [ map => 'oc' ], [ scratch => 'or' ],
+            [ spin         => 'int' ],
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ n_side       => 'size' ],
+            [ map          => 'oc' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   spin_analysis => [
-            [ spin => 'int' ], [ map => 'ic' ], [ n_side => 'size' ],
-            [ top => 'size' ], [ coefficients => 'oc' ], [ scratch => 'or' ],
+            [ spin         => 'int' ],
+            [ map          => 'ic' ],
+            [ n_side       => 'size' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   spin_analysis_refined => [
@@ -88,15 +97,25 @@ my @TABLE = (
         ],
     ],
     [   spin_synthesis_u => [
-            [ spin     => 'int' ], [ coefficients => 'ic' ], [ std_dev => 'ir' ],
-            [ top      => 'size' ], [ n_side => 'size' ], [ map => 'oc' ],
-            [ variance => 'ocv' ], [ scratch => 'or' ],
+            [ spin         => 'int' ],
+            [ coefficients => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ n_side       => 'size' ],
+            [ map          => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   spin_analysis_u => [
-            [ spin         => 'int' ], [ map => 'ic' ], [ std_dev => 'ir' ],
-            [ n_side       => 'size' ], [ top => 'size' ], [ coefficients => 'oc' ],
-            [ variance     => 'ocv' ], [ scratch => 'or' ],
+            [ spin         => 'int' ],
+            [ map          => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ n_side       => 'size' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [ ring_weights => [ [ rings => 'grid' ], [ cosines => 'or' ], [ weights => 'or' ] ] ],
@@ -104,28 +123,47 @@ my @TABLE = (
             [ [ top => 'size' ], [ l => 'size' ], [ m => 'size' ], [ out => 'hs' ] ]
     ],
     [   synthesis_at => [
-            [ coefficients => 'ic' ], [ top => 'size' ], [ longitude => 'real' ],
-            [ cosine => 'real' ], [ out => 'hr' ],
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ longitude    => 'real' ],
+            [ cosine       => 'real' ],
+            [ out          => 'hr' ],
         ],
     ],
     [   synthesis => [
-            [ coefficients => 'ic' ], [ top => 'size' ], [ grid => 'grid' ],
-            [ map => 'or' ], [ scratch => 'or' ],
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ grid         => 'grid' ],
+            [ map          => 'or' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   analysis => [
-            [ map => 'ir' ], [ grid => 'grid' ], [ top => 'size' ],
-            [ coefficients => 'oc' ], [ scratch => 'or' ],
+            [ map          => 'ir' ],
+            [ grid         => 'grid' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   synthesis_u => [
-            [ coefficients => 'ic' ], [ std_dev => 'ir' ], [ top => 'size' ],
-            [ grid => 'grid' ], [ map => 'or' ], [ uncertainty => 'or' ], [ scratch => 'or' ],
+            [ coefficients => 'ic' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ grid         => 'grid' ],
+            [ map          => 'or' ],
+            [ uncertainty  => 'or' ],
+            [ scratch      => 'or' ],
         ],
     ],
     [   analysis_u => [
-            [ map => 'ir' ], [ std_dev => 'ir' ], [ grid => 'grid' ], [ top => 'size' ],
-            [ coefficients => 'oc' ], [ variance => 'ocv' ], [ scratch => 'or' ],
+            [ map          => 'ir' ],
+            [ std_dev      => 'ir' ],
+            [ grid         => 'grid' ],
+            [ top          => 'size' ],
+            [ coefficients => 'oc' ],
+            [ variance     => 'ocv' ],
+            [ scratch      => 'or' ],
         ],
     ],
 );
@@ -133,8 +171,8 @@ my @TABLE = (
 our @EXPORT_OK;
 
 # Hidden kinds: the caller does not pass them. op gives a hash, hr a real, hs a size.
-my %HIDDEN = ( op => 1, hr => 1, hs => 1 );
-my %FFI_KIND = ( hr => 'or', hs => 'os' );
+my %HIDDEN     = ( op => 1,    hr => 1, hs => 1 );
+my %FFI_KIND   = ( hr => 'or', hs => 'os' );
 my @BUFFER_KEY = ( [ residual => 'oc' ], [ delta => 'oc' ], [ scratch => 'or' ] );
 
 # The spec for the FFI layer: a bufs item gives three arrays, hidden kinds become arrays.
@@ -154,7 +192,7 @@ sub _ffi_values {
     my @all;
     for my $item ( @{$spec} ) {
         my $kind = $item->[1];
-        if ( $kind eq 'op' ) { push @all, [ 0, 0, 0, 0 ] }
+        if    ( $kind eq 'op' )                  { push @all, [ 0, 0, 0, 0 ] }
         elsif ( $kind eq 'hr' || $kind eq 'hs' ) { push @all, [0] }
         elsif ( $kind eq 'bufs' ) {
             my $given = shift @{$values};
@@ -171,14 +209,14 @@ sub _ffi_values {
 
 sub _make {
     my ( $name, $cname, $type, $spec ) = @_;
-    my $want = grep { !$HIDDEN{ $_->[1] } } @{$spec};
+    my $want     = grep { !$HIDDEN{ $_->[1] } } @{$spec};
     my ($hidden) = grep { $HIDDEN{ $_->[1] } } @{$spec};
     my $ffi_spec = _ffi_spec($spec);
     return sub {
         croak "$name: $want arguments expected" if @_ != $want;
         my $all = _ffi_values( $name, $spec, [@_] );
         Math::RiceMath::Sht::FFI::call( $cname, $type, $ffi_spec, $all );
-        return 1 if !$hidden;
+        return 1             if !$hidden;
         return $all->[-1][0] if $hidden->[1] ne 'op';
         my %result;
         @result{qw(amplitude amplitude_std_dev phase phase_std_dev)} = @{ $all->[-1] };
