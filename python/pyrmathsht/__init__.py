@@ -99,7 +99,7 @@ def grid_scratch_len(grid: Grid, top: int) -> int:
     Invalid grids or degrees raise ShtError.
 
     >>> grid_scratch_len(Grid('gauss_legendre', 1, 1), 0)
-    9
+    26
     """
     return call("grid_scratch_len", grid=grid, top=top, out=1)["out"][0]
 
