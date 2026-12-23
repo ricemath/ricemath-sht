@@ -5,7 +5,7 @@ import * as wasm from "../../wasm/js/index.js";
 import { engine, setEngine } from "../src/engine.ts";
 import { gaussLegendreRings, legendreColumn, legendreValue, polar } from "../src/functions.ts";
 
-const path = process.env["RICEMATH_SHT_WASM"];
+const path = process.env.RICEMATH_SHT_WASM;
 if (path === undefined || path === "") {
   throw new Error("RICEMATH_SHT_WASM is not set");
 }
