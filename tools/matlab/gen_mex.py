@@ -5,9 +5,11 @@ Writes into matlab/generated/:
   +ricemath/+sht/<name>.m         one wrapper per bound function, and version.m
   miss_hit.cfg                    turns the style tools off for generated files
 
-A function is bound when its documentation starts with "Returns" and every field of its
-argument struct is a scalar, a small struct of scalars, or the one `out` result buffer.
-All other functions (slices, caller buffers) are skipped; --list-skipped names them.
+A scalar function is bound when its documentation starts with "Returns" and every field of
+its argument struct is a scalar, a small struct of scalars, or the one `out` result buffer.
+A slice or buffer function is bound when BUFFERED names it: a slice argument is a real
+vector, a caller buffer is sized by the length rule of docs/c-api.md and returned as a
+column vector. --list-skipped names the functions that are still not bound.
 
 Usage: gen_mex.py [--check | --list | --list-skipped]
 """
@@ -41,6 +43,75 @@ UNITS = {
     "cosine": "dimensionless",
 }
 STATUS_NAMES = ("invalid", "length", "overflow", "null", "internal")
+GRID_SCRATCH = "rm_len_grid_scratch(grid_kind, grid_count, grid_longitudes, top)"
+SPIN_SCRATCH = "rm_len_spin_scratch(top)"
+ROT_SCRATCH = "rm_len_rot_scratch(top)"
+GRID_MAP = "rm_len_mul(grid_count, grid_longitudes)"
+# Length rule of docs/c-api.md for each caller buffer, as a C expression over the inputs.
+# "extra" lists the length inputs that the C header does not have; "inplace" names the
+# buffers that are both input and result; "scratch" is the work buffer length.
+BUFFERED: dict[str, dict[str, Any]] = {
+    "gauss_legendre_rings": {
+        "extra": [("count", "usize")],
+        "len": {"cosines": "rm_len_of(count)", "weights": "rm_len_of(count)"},
+    },
+    "legendre_column": {"extra": [("len", "usize")], "len": {"out": "rm_len_of(len)"}},
+    "ring_weights": {
+        "len": {"cosines": "rm_len_of(rings_count)", "weights": "rm_len_of(rings_count)"},
+    },
+    "synthesis_at": {"len": {"out": "1U"}},
+    "synthesis": {"len": {"map": GRID_MAP}, "scratch": GRID_SCRATCH},
+    "analysis": {"len": {"coefficients": "rm_len_tri(top)"}, "scratch": GRID_SCRATCH},
+    "synthesis_u": {
+        "len": {"map": GRID_MAP, "uncertainty": GRID_MAP},
+        "scratch": GRID_SCRATCH,
+    },
+    "analysis_u": {
+        "len": {"coefficients": "rm_len_tri(top)", "variance": "rm_len_tri(top)"},
+        "scratch": GRID_SCRATCH,
+    },
+    "wigner_d": {"len": {"out": "rm_len_wigner(l)"}},
+    "rotate": {"inplace": ["coefficients"], "len": {}, "scratch": ROT_SCRATCH},
+    "rotate_u": {
+        "inplace": ["coefficients"],
+        "len": {"uncertainty": "coefficients_len"},
+        "scratch": ROT_SCRATCH,
+    },
+    "power_spectrum": {"len": {"out": "rm_len_add(top, 1U)"}},
+    "power_spectrum_u": {
+        "len": {
+            "out": "rm_len_add(top, 1U)",
+            "uncertainty": "rm_len_add(top, 1U)",
+            "noise_bias": "rm_len_add(top, 1U)",
+        },
+    },
+    "spin_column": {"extra": [("len", "usize")], "len": {"out": "rm_len_of(len)"}},
+    "equal_area_rings": {"len": {"out": "rm_len_rings3(n_side)"}},
+    "spin_synthesis": {"len": {"map": "rm_len_pixels(n_side)"}, "scratch": SPIN_SCRATCH},
+    "spin_analysis": {"len": {"coefficients": "rm_len_sq1(top)"}, "scratch": SPIN_SCRATCH},
+    "spin_analysis_refined": {
+        "len": {
+            "coefficients": "rm_len_sq1(top)",
+            "residual": "rm_len_pixels(n_side)",
+            "delta": "rm_len_sq1(top)",
+        },
+        "scratch": SPIN_SCRATCH,
+    },
+    "spin_synthesis_u": {
+        "len": {"map": "rm_len_pixels(n_side)", "variance": "rm_len_pixels(n_side)"},
+        "scratch": SPIN_SCRATCH,
+    },
+    "spin_analysis_u": {
+        "len": {"coefficients": "rm_len_sq1(top)", "variance": "rm_len_sq1(top)"},
+        "scratch": SPIN_SCRATCH,
+    },
+}
+SLICE_IN = {"rm_sht_input_real": "vec", "rm_sht_input_complex": "cvec"}
+BUFFER_OUT = {
+    "rm_sht_output_real": "real",
+    "rm_sht_output_complex": "complex",
+    "rm_sht_output_complexvariance": "triple",
+}
 
 
 def strip32(name: str) -> str:
@@ -88,6 +159,9 @@ def parse_docs(text: str) -> dict[str, str]:
 
 def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, Any]:
     """Return ('bound', info) or ('skipped', reason) for one f64 function."""
+    short = name[len("rm_sht_") :]
+    if short in BUFFERED:
+        return "bound", buffered_info(name, fields, small, docs)
     result = None
     for ctype, fname in fields:
         base = strip32(ctype)
@@ -109,6 +183,138 @@ def classify(name: str, fields: list, small: dict, docs: dict) -> tuple[str, Any
         "result": result,
         "doc": docs[name],
     }
+
+
+def buffered_info(name: str, fields: list, small: dict, docs: dict) -> dict:
+    """Return the description of one slice or buffer function."""
+    spec = BUFFERED[name[len("rm_sht_") :]]
+    inputs: list[tuple[str, str]] = []
+    outputs: list[tuple[str, str]] = []
+    for ctype, fname in fields:
+        base = strip32(ctype)
+        if ctype in SCALARS:
+            inputs.append((fname, SCALARS[ctype]))
+        elif base in SLICE_IN:
+            inputs.append((fname, SLICE_IN[base]))
+        elif base in BUFFER_OUT and fname == "scratch":
+            continue
+        elif base in BUFFER_OUT:
+            if fname in spec.get("inplace", []):
+                inputs.append((fname, "cvec"))
+            outputs.append((fname, BUFFER_OUT[base]))
+        elif base in small:
+            inputs.extend((f"{fname}_{sub}", SCALARS[st]) for st, sub in small[base])
+        else:
+            sys.exit(f"gen_mex: {name} field {fname} has an unknown type {ctype}")
+    inputs.extend(spec.get("extra", []))
+    return {
+        "name": name,
+        "fields": fields,
+        "buffered": True,
+        "spec": spec,
+        "inputs": inputs,
+        "outputs": outputs,
+        "doc": docs[name],
+    }
+
+
+def buffered_inputs(info: dict, *, f32: bool) -> list[str]:
+    """Return the C lines that read the inputs of a slice or buffer function."""
+    flt = "float" if f32 else "double"
+    sfx = "_f32" if f32 else ""
+    inplace = info["spec"].get("inplace", [])
+    lines = []
+    for k, (fname, kind) in enumerate(info["inputs"]):
+        at = f'a[{k}], "{fname}"'
+        if kind == "usize":
+            lines.append(f"    const size_t {fname} = rm_usize_arg({at});")
+        elif kind == "i32":
+            lines.append(f"    const int32_t {fname} = rm_i32_arg({at});")
+        elif kind == "real":
+            value = cast("double", f"rm_real_arg({at})", f32=f32)
+            lines.append(f"    const {flt} {fname} = {value};")
+        else:
+            helper = "rm_in_real" if kind == "vec" else "rm_in_complex"
+            elt = flt if kind == "vec" else f"rm_sht_complex{sfx}"
+            const = "" if fname in inplace else "const "
+            call = f"{helper}({at}, {str(f32).lower()}, &{fname}_len)"
+            lines.extend(
+                (
+                    f"    size_t {fname}_len = 0U;",
+                    f"    {const}{elt} *const {fname} = {call};",
+                )
+            )
+    return lines
+
+
+def buffered_outputs(info: dict, *, f32: bool) -> list[str]:
+    """Return the C lines that size and allocate the result and work buffers."""
+    flt = "float" if f32 else "double"
+    sfx = "_f32" if f32 else ""
+    spec = info["spec"]
+    elts = {
+        "real": flt,
+        "complex": f"rm_sht_complex{sfx}",
+        "triple": f"rm_sht_complexvariance{sfx}",
+    }
+    lines = []
+    for fname, kind in info["outputs"]:
+        if fname in spec.get("inplace", []):
+            continue
+        elt = elts[kind]
+        lines.extend(
+            (
+                f"    const size_t {fname}_len = {spec['len'][fname]};",
+                f"    {elt} *const {fname} = rm_alloc({fname}_len, sizeof({elt}));",
+            )
+        )
+    if "scratch" in spec:
+        lines.extend(
+            (
+                f"    const size_t scratch_len = {spec['scratch']};",
+                f"    {flt} *const scratch = rm_alloc(scratch_len, sizeof({flt}));",
+            )
+        )
+    return lines
+
+
+def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
+    """Return the C text of the call function of one slice or buffer export."""
+    short = info["name"][len("rm_sht_") :]
+    sfx = "_f32" if f32 else ""
+    lines = [
+        f"static void rm_bcall_{short}{sfx}(const mxArray *const *a, mxArray **r, size_t want)",
+        "{",
+        *buffered_inputs(info, f32=f32),
+        *buffered_outputs(info, f32=f32),
+    ]
+    inits = []
+    for ctype, fname in info["fields"]:
+        base = strip32(ctype)
+        if ctype in SCALARS:
+            inits.append(fname)
+        elif base in small and base not in SLICE_IN and base not in BUFFER_OUT:
+            inits.append("{ " + ", ".join(f"{fname}_{sub}" for _, sub in small[base]) + " }")
+        else:
+            inits.append(f"{{ {fname}, {fname}_len }}")
+    lines += [
+        f"    const rm_sht_{short}{sfx}_args args = {{ {', '.join(inits)} }};",
+        "    rm_sht_detail detail;",
+        "    (void)memset(&detail, 0, sizeof detail);",
+        f"    const int32_t status = rm_sht_{short}{sfx}(args, &detail);",
+        "    if (status != RM_SHT_OK) {",
+        "        raise_status(status, &detail);",
+        "    }",
+    ]
+    maker = {"real": "rm_out_real", "complex": "rm_out_complex", "triple": "rm_out_triples"}
+    for k, (fname, kind) in enumerate(info["outputs"]):
+        lines += [
+            f"    if (want > {k}U) {{",
+            f"        r[{k}] = {maker[kind]}({fname}, {fname}_len, {str(f32).lower()});",
+            "    }",
+        ]
+    lines += ["}", ""]
+    return "\n".join(lines)
 
 
 def cast(ctype: str, expr: str, *, f32: bool) -> str:
@@ -176,7 +382,8 @@ def collect() -> tuple[list, list, dict]:
         if kind == "bound":
             if f"{name}_f32" not in args:
                 sys.exit(f"gen_mex: {name} has no _f32 export")
-            info["inputs"] = flat_inputs(fields, small)
+            if not info.get("buffered"):
+                info["inputs"] = flat_inputs(fields, small)
             bound.append(info)
         else:
             skipped.append((name[len("rm_sht_") :], info))
@@ -203,8 +410,10 @@ def cargo_version() -> str:
     return match.group(1)
 
 
-def table_text(bound: list, small: dict) -> str:
+def table_text(bound_all: list, small: dict) -> str:
     """Return the text of the gateway table header."""
+    bound = [b for b in bound_all if not b.get("buffered")]
+    buffered = [b for b in bound_all if b.get("buffered")]
     polar = [n for _, n in small["rm_sht_polar_result"]]
     lines = [
         "/* Generated by tools/matlab/gen_mex.py. Do not edit. */",
@@ -214,9 +423,6 @@ def table_text(bound: list, small: dict) -> str:
         "#include <stddef.h>",
         "#include <stdint.h>",
         f'#define RM_MEX_VERSION "{cargo_version()}"',
-        "#define RM_ARG_REAL 0",
-        "#define RM_ARG_USIZE 1",
-        "#define RM_ARG_I32 2",
         f"#define RM_MAX_IN {max(len(b['inputs']) for b in bound)}",
         f"#define RM_MAX_OUT {max(4, len(polar))}",
         "typedef int32_t (*rm_call_fn)(const double *in, double *res, rm_sht_detail *detail);",
@@ -230,6 +436,14 @@ def table_text(bound: list, small: dict) -> str:
         "    rm_call_fn call64;",
         "    rm_call_fn call32;",
         "} rm_entry;",
+        "typedef void (*rm_bcall_fn)(const mxArray *const *a, mxArray **r, size_t want);",
+        "typedef struct {",
+        "    const char *name;",
+        "    size_t n_in;",
+        "    size_t n_out;",
+        "    rm_bcall_fn call64;",
+        "    rm_bcall_fn call32;",
+        "} rm_bentry;",
         "",
     ]
     polar_names = ", ".join(f'"{n}"' for n in polar)
@@ -260,7 +474,23 @@ def table_text(bound: list, small: dict) -> str:
                 f"      rm_call_{short}, rm_call_{short}_f32 }},",
             )
         )
-    lines += ["};", f"#define RM_TABLE_COUNT {len(bound)}U", "#endif", ""]
+    lines += ["};", f"#define RM_TABLE_COUNT {len(bound)}U", ""]
+    for info in buffered:
+        lines.extend(buffered_call(info, small, f32=f32) for f32 in (False, True))
+    lines.append("static const rm_bentry rm_btable[] = {")
+    for info in buffered:
+        short = info["name"][len("rm_sht_") :]
+        lines.append(
+            f'    {{ "{short}", {len(info["inputs"])}U, {len(info["outputs"])}U, '
+            f"rm_bcall_{short}, rm_bcall_{short}_f32 }},"
+        )
+    lines += [
+        "};",
+        f"#define RM_BTABLE_COUNT {len(buffered)}U",
+        f"#define RM_BMAX_OUT {max(len(b['outputs']) for b in buffered)}U",
+        "#endif",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -272,8 +502,56 @@ def copyright_line() -> str:
     sys.exit("gen_mex: no copyright line in LICENSE-MIT")
 
 
+def buffered_wrapper_text(info: dict) -> str:
+    """Return the text of one wrapper of a slice or buffer function."""
+    short = info["name"][len("rm_sht_") :]
+    args = [n for n, _ in info["inputs"]]
+    outs = [n for n, _ in info["outputs"]]
+    left = outs[0] if len(outs) == 1 else "[" + ", ".join(outs) + "]"
+    head = textwrap.wrap(info["doc"], 88)
+    lines = [f"function {left} = {short}({', '.join(args)})"]
+    lines.append(f"%{short.upper()} {head[0]}")
+    lines += [f"%   {line}" for line in head[1:]]
+    lines += ["%", f"%   {left} = ricemath.sht.{short}({', '.join(args)})", "%", "%   Inputs:"]
+    what = {
+        "real": "real scalar",
+        "usize": "nonnegative integer scalar",
+        "i32": "integer scalar",
+        "vec": "real vector (may be empty)",
+        "cvec": "complex vector (may be empty)",
+    }
+    for name, kind in info["inputs"]:
+        unit = UNITS.get(name, "count" if kind in ("usize", "i32") else "sample units")
+        lines.append(f"%     {name}: {what[kind]}, unit {unit}")
+    lines += [
+        "%   A single input calls the single-precision export and gives single.",
+        "%",
+        "%   Outputs:",
+    ]
+    kinds = {
+        "real": "column vector",
+        "complex": "complex column vector",
+        "triple": "n-by-3 array of variance of re, variance of im and covariance",
+    }
+    lines += [f"%     {name}: {kinds[kind]}" for name, kind in info["outputs"]]
+    lines += [
+        "%",
+        "%   Errors:",
+        "%     ricemath:sht:<kind> with the C detail text; kind is one of",
+        "%     " + ", ".join(STATUS_NAMES) + ".",
+        "%",
+        f"%   {copyright_line()}",
+        f"{left} = ricemath_sht_call('{short}'{''.join(', ' + a for a in args)});",
+        "end",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def wrapper_text(info: dict) -> str:
     """Return the text of one wrapper function file."""
+    if info.get("buffered"):
+        return buffered_wrapper_text(info)
     short = info["name"][len("rm_sht_") :]
     upper = short.upper()
     args = [n for n, _ in info["inputs"]]

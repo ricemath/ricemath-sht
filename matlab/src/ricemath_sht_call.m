@@ -17,5 +17,7 @@ function varargout = ricemath_sht_call(name, varargin)
     %   namespace folder. Every numeric result comes from the C library.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    varargout{1} = ricemath_sht_mex(name, varargin{:});
+    count = max(nargout, 1);
+    varargout = cell(1, count);
+    [varargout{1:count}] = ricemath_sht_mex(name, varargin{:});
 end
