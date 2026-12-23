@@ -1,7 +1,7 @@
 /* Excel XLL over the static library of capi/. 64-bit Windows only. */
 #include <stdint.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): the API comes in through windows.h
 
 #include "ricemath_sht.h"
 #include "udf_list.h"
@@ -102,70 +102,70 @@ static int is_type(const XLOPER12 *oper, uint32_t type)
     return oper != NULL && (oper->xltype & 0x0FFFU) == type;
 }
 
-/* Reads numbers row by row from a range argument. Returns 0 for success. */
-static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_t *count)
+/* Copies the numeric cells. Returns 0 for success. */
+static int copy_cells(const XLOPER12 *cells, size_t total, double *out, size_t capacity, size_t *count)
+{
+    if (cells == NULL || total > capacity) {
+        return 1;
+    }
+    for (size_t i = 0U; i < total; i++) {
+        if (!is_type(&cells[i], xltypeNum)) {
+            return 1;
+        }
+        out[i] = cells[i].val.num;
+    }
+    *count = total;
+    return 0;
+}
+
+static size_t cell_total(const XLOPER12 *multi)
+{
+    return (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
+}
+
+/* Asks Excel for the range as an array, copies the numbers, frees the array. */
+static int read_coerced(const XLOPER12 *arg, double *out, size_t capacity, size_t *count)
 {
     XLOPER12 coerced;
     XLOPER12 target;
-    const XLOPER12 *cells = NULL;
-    size_t total = 0U;
+    XLOPER12 *args[2];
     int status = 1;
-    int owned = 0;
 
+    memset(&coerced, 0, sizeof coerced);
+    memset(&target, 0, sizeof target);
+    target.xltype = xltypeInt;
+    target.val.w = xltypeMulti;
+    args[0] = (XLOPER12 *)(uintptr_t)arg;
+    args[1] = &target;
+    if (excel_call(xlCoerce, 2, args, &coerced) == xlretSuccess && is_type(&coerced, xltypeMulti)) {
+        status = copy_cells(coerced.val.array.lparray, cell_total(&coerced), out, capacity, count);
+    }
+    free_oper(&coerced);
+    return status;
+}
+
+/* Reads numbers row by row from a range argument. Returns 0 for success. */
+static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_t *count)
+{
     *count = 0U;
     if (arg == NULL) {
         return 1;
     }
     if (is_type(arg, xltypeNum)) {
-        if (capacity < 1U) {
-            return 1;
-        }
-        out[0] = arg->val.num;
-        *count = 1U;
-        return 0;
+        return copy_cells(arg, 1U, out, capacity, count);
     }
-    memset(&coerced, 0, sizeof coerced);
     if (is_type(arg, xltypeMulti)) {
-        cells = arg->val.array.lparray;
-        total = (size_t)arg->val.array.rows * (size_t)arg->val.array.columns;
-    } else {
-        XLOPER12 *args[2];
-        memset(&target, 0, sizeof target);
-        target.xltype = xltypeInt;
-        target.val.w = xltypeMulti;
-        args[0] = (XLOPER12 *)(uintptr_t)arg;
-        args[1] = &target;
-        if (excel_call(xlCoerce, 2, args, &coerced) != xlretSuccess || !is_type(&coerced, xltypeMulti)) {
-            free_oper(&coerced);
-            return 1;
-        }
-        owned = 1;
-        cells = coerced.val.array.lparray;
-        total = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
+        return copy_cells(arg->val.array.lparray, cell_total(arg), out, capacity, count);
     }
-    if (cells != NULL && total <= capacity) {
-        status = 0;
-        for (size_t i = 0U; i < total && status == 0; i++) {
-            if (is_type(&cells[i], xltypeNum)) {
-                out[i] = cells[i].val.num;
-            } else {
-                status = 1;
-            }
-        }
-        if (status == 0) {
-            *count = total;
-        }
-    }
-    if (owned != 0) {
-        free_oper(&coerced);
-    }
-    return status;
+    return read_coerced(arg, out, capacity, count);
 }
 
 /* ---- UDF bodies, one for each shape ---- */
 
+#define XLL_ARGS_COLUMN double m, double cosine, double count
 #define XLL_BODY_COLUMN(name)                                                              \
-    XLL_API XLOPER12 *xll_##name(double m, double cosine, double count)                    \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_COLUMN);                                      \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_COLUMN)                    \
     {                                                                                      \
         size_t order = 0U;                                                                 \
         size_t length = 0U;                                                                \
@@ -181,8 +181,10 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
                                    : result_status(status);                                \
     }
 
+#define XLL_ARGS_SCALAR double m, double degree, double x
 #define XLL_BODY_SCALAR(name)                                                              \
-    XLL_API XLOPER12 *xll_##name(double m, double degree, double x)                        \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_SCALAR);                                      \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_SCALAR)                        \
     {                                                                                      \
         size_t order = 0U;                                                                 \
         size_t deg = 0U;                                                                   \
@@ -197,8 +199,10 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
         return status == RM_SHT_OK ? result_number(value) : result_status(status);         \
     }
 
+#define XLL_ARGS_RINGS double count
 #define XLL_BODY_RINGS(name)                                                               \
-    XLL_API XLOPER12 *xll_##name(double count)                                             \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_RINGS);                                       \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_RINGS)                                             \
     {                                                                                      \
         size_t length = 0U;                                                                \
         rm_sht_detail detail;                                                              \
@@ -214,8 +218,10 @@ static int read_numbers(const XLOPER12 *arg, double *out, size_t capacity, size_
         return result_multi(g_values, (uint32_t)length, 2U);                                  \
     }
 
+#define XLL_ARGS_POLAR const XLOPER12 *value, const XLOPER12 *variance
 #define XLL_BODY_POLAR(name)                                                               \
-    XLL_API XLOPER12 *xll_##name(const XLOPER12 *value, const XLOPER12 *variance)          \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_POLAR);                                       \
+    XLL_API XLOPER12 *xll_##name(XLL_ARGS_POLAR)          \
     {                                                                                      \
         double v[2];                                                                       \
         double s[3];                                                                       \
@@ -310,6 +316,7 @@ static void register_row(const XLOPER12 *dll, const xll_row *row)
     free_oper(&result);
 }
 
+XLL_API int xlAutoOpen(void);
 XLL_API int xlAutoOpen(void)
 {
     XLOPER12 dll;
@@ -329,17 +336,20 @@ XLL_API int xlAutoOpen(void)
     return 1;
 }
 
+XLL_API int xlAutoClose(void);
 XLL_API int xlAutoClose(void)
 {
     return 1;
 }
 
+XLL_API int xlAutoFree12(XLOPER12 *oper);
 XLL_API int xlAutoFree12(XLOPER12 *oper)
 {
     (void)oper;
     return 1;
 }
 
+XLL_API XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 XLL_API XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action)
 {
     static _Thread_local XCHAR name[XLL_MAX_TEXT + 2U];

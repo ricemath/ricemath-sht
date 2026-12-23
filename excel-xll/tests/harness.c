@@ -52,6 +52,7 @@ static void copy_text(char *dest, const XLOPER12 *oper)
 }
 
 /* The call-back of the host. Excel12v of the XLL ends here. */
+__declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result);
 __declspec(dllexport) int MdCallBack12(int function, int count, XLOPER12 **opers, XLOPER12 *result)
 {
     static XCHAR module[] = {4, 'h', 'a', 'r', 'n'};
