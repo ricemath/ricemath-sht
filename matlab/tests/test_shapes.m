@@ -192,9 +192,12 @@ end
 %! end
 
 %!test
-%! % An empty result is allowed where Rust allows an empty slice.
-%! out = ricemath.sht.legendre_column(0, 0.5, 0);
-%! assert(size(out), [0 1]);
+%! % An empty vector is passed to C as a null pointer with length zero. The Rust core
+%! % allows no empty slice in these functions, so C answers with its length status.
+%! id = 'ricemath:sht:length';
+%! check_error(id, @ricemath.sht.power_spectrum, zeros(0, 1), 0);
+%! check_error(id, @ricemath.sht.power_spectrum_u, 1, zeros(0, 1), 0);
+%! check_error(id, @ricemath.sht.legendre_column, 0, 0.5, 0);
 
 %!test
 %! % A single input calls the single export and gives single.
