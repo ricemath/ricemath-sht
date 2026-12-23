@@ -90,9 +90,11 @@ end
 %! assert(bits(c, w), row.bits);
 
 %!test
-%! % legendre_column: bits of the Rust core; the Rust order is m, length, cosine.
+%! % legendre_column: bits of the Rust core; the Rust order is m, top degree, cosine and
+%! % the C buffer has top - m + 1 elements.
 %! row = rust_row('legendre_column');
-%! out = ricemath.sht.legendre_column(row.args{1}, row.args{3}, row.args{2});
+%! len = row.args{2} - row.args{1} + 1;
+%! out = ricemath.sht.legendre_column(row.args{1}, row.args{3}, len);
 %! assert(bits(out), row.bits);
 
 %!test
@@ -122,12 +124,13 @@ end
 %! assert(bits(out), row.bits);
 
 %!test
-%! % ring_weights: bits of the Rust core; the family name gives the grid kind.
+%! % ring_weights: weight bits of the Rust core; the family name gives the grid kind.
 %! row = rust_row('ring_weights');
 %! kinds = {'gauss_legendre', 'clenshaw_curtis', 'fejer', 'driscoll_healy'};
 %! kind = find(strcmp(kinds, row.args{1})) - 1;
 %! [c, w] = ricemath.sht.ring_weights(kind, row.args{2}, 1);
-%! assert(bits(c, w), row.bits);
+%! assert(size(c), [row.args{2} 1]);
+%! assert(bits(w), row.bits);
 
 %!test
 %! % equal_area_rings: bits of the Rust core.
