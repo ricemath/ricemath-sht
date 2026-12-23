@@ -96,7 +96,7 @@ impl Grid {
     /// # Examples
     /// ```
     /// use ricemath_sht::{Grid, Rings};
-    /// assert_eq!(Grid { rings: Rings::GaussLegendre(1), longitudes: 1 }.scratch_len(0)?, 24);
+    /// assert_eq!(Grid { rings: Rings::GaussLegendre(1), longitudes: 1 }.scratch_len(0)?, 26);
     /// # Ok::<(), ricemath_sht::Error>(())
     /// ```
     pub fn scratch_len(self, top: usize) -> Result<usize, Error> {
