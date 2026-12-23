@@ -93,7 +93,7 @@ contains
       call compare(name, r, w, scale)
     case ("legendre_column")
       a = numbers(args)
-      allocate (r(nint(a(2))))
+      allocate (r(nint(a(2)) - nint(a(1)) + 1))
       call sht_legendre_column(nint(a(1)), a(3), r, st)
       call check_status(name, st)
       call compare(name, r, w, scale)
@@ -121,7 +121,7 @@ contains
       n = (nint(a(1)) + 1)*(nint(a(1)) + 2)/2
       allocate (c(n))
       do i = 1, n
-        c(i) = cmplx(a(4 + 2*i - 1), a(4 + 2*i), dp)
+        c(i) = cmplx(a(3 + 2*i - 1), a(3 + 2*i), dp)
       end do
       call sht_synthesis_at(c, nint(a(1)), a(2), a(3), v, st)
       call check_status(name, st)
