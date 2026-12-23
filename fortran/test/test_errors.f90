@@ -127,14 +127,16 @@ contains
     integer, parameter :: top = 2, n_side = 4
     complex(dp), allocatable :: coef(:), back(:), map(:)
     real(dp), allocatable :: var(:, :), sd(:)
-    integer :: st, np, nc
+    integer :: st, np, nc, idx
     nc = (top + 1)**2
     call sht_equal_area_pixels(n_side, np, st)
     call expect(st == SHT_OK .and. np == 12*n_side**2, "equal_area_pixels is 12 n_side^2")
     allocate (coef(nc), back(nc), map(np), var(3, np), sd(2*nc))
     coef = (0.0_dp, 0.0_dp)
-    coef(2) = (0.5_dp, 0.1_dp)
-    coef(4) = (0.25_dp, -0.2_dp)
+    call sht_spin_coefficient_index(top, 2, 0, idx, st)
+    coef(idx + 1) = (0.5_dp, 0.1_dp)
+    call sht_spin_coefficient_index(top, 2, 1, idx, st)
+    coef(idx + 1) = (0.25_dp, -0.2_dp)
     call sht_spin_synthesis(2, coef, top, n_side, map, st)
     call expect(st == SHT_OK, "spin_synthesis status")
     call sht_spin_analysis(2, map, n_side, top, back, st)
