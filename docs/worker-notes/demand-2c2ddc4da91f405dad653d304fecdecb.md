@@ -30,3 +30,9 @@ The full gate has passed the new R checks: 2031 passes in 10.2 seconds, no warni
 
 Existing Rust tests continue to pass through rings and rotation. The R package and documentation are complete. Next confirm the final GATE GREEN line.
 - 2026-12-23T10:00:50Z launcher: no commit for 60 s; 622 s elapsed. Files changed so far: docs/worker-notes/demand-2c2ddc4da91f405dad653d304fecdecb.md, r/.Rbuildignore, r/DESCRIPTION, r/LICENSE, r/NAMESPACE, r/R/sht.R, r/README.md, r/check.sh, r/configure, r/man/ricemathsht.Rd, r/src/bridge.c, r/tests/oracle.c.
+
+Waiting on the existing rotation test. All new R tests have passed, and no further code changes are needed.
+
+The gate passed rotation and spin tests and moved to scalar transforms. The R package checks remain green.
+
+Complete: tools/gate.sh ended with GATE GREEN. R tests passed 2031 assertions with no warnings or skips. All 56 C exports and 311 fixture rows were checked in both precisions. No fixture, core function or plan changed.
