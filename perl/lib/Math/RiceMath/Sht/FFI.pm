@@ -77,6 +77,8 @@ sub _layout {
     return ( size_t => $name ) if $kind eq 'size';
     return ( $type  => $name ) if $kind eq 'real';
     return ( sint32 => $name ) if $kind eq 'int';
+    return ( sint32 => "${name}_kind", size_t => "${name}_count", size_t => "${name}_longitudes" )
+        if $kind eq 'grid';
     return ( $type => "${name}_re", $type => "${name}_im" ) if $kind eq 'cx';
     return ( $type => "${name}_re", $type => "${name}_im", $type => "${name}_cov" )
         if $kind eq 'cv';
@@ -96,17 +98,25 @@ sub _function {
 }
 
 # Elements per C item and the number of Perl numbers per item.
-my %WIDTH = ( ir => 1, or => 1, ic => 2, oc => 2, icv => 3, ocv => 3, op => 4 );
+my %WIDTH = ( ir => 1, or => 1, os => 1, ic => 2, oc => 2, icv => 3, ocv => 3, op => 4 );
+
+# The scalar struct kinds: the names of the C fields.
+my %PART = (
+    cx   => [qw(re im)],
+    cv   => [qw(re im cov)],
+    grid => [qw(kind count longitudes)],
+);
 
 sub _buffer {
     my ( $name, $kind, $fmt, $value, $keep ) = @_;
     my $width = $WIDTH{$kind};
     croak "argument $name: array reference expected"           if ref $value ne 'ARRAY';
     croak "argument $name: count must be a multiple of $width" if @{$value} % $width;
+    $fmt = 'J' if $kind eq 'os';
     my $bytes = pack "${fmt}*", @{$value};
     push @{$keep}, \$bytes;
     my ( $ptr, $size ) = scalar_to_buffer($bytes);
-    return ( $ptr, @{$value} / $width, \$bytes );
+    return ( $ptr, @{$value} / $width, \$bytes, $fmt );
 }
 
 sub _text {
@@ -125,14 +135,14 @@ sub call {
         my ( $name, $kind ) = @{ $spec->[$i] };
         my $value = $values->[$i];
         if ( exists $WIDTH{$kind} ) {
-            my ( $ptr, $len, $ref ) = _buffer( $name, $kind, $fmt, $value, \@keep );
+            my ( $ptr, $len, $ref, $pack ) = _buffer( $name, $kind, $fmt, $value, \@keep );
             @field{ "${name}_ptr", "${name}_len" } = ( $ptr, $len );
-            push @out, [ $value, $ref ] if $kind =~ /^o/x;
+            push @out, [ $value, $ref, $pack ] if $kind =~ /^o/x;
         }
-        elsif ( $kind eq 'cx' || $kind eq 'cv' ) {
-            my @part = $kind eq 'cx' ? qw(re im) : qw(re im cov);
+        elsif ( exists $PART{$kind} ) {
+            my @part = @{ $PART{$kind} };
             croak "argument $name: array reference expected" if ref $value ne 'ARRAY';
-            @field{ map {"${name}_$_"} @part } = @{$value}[ 0 .. $#part ];
+            @field{ map {"${name}_$_"} @part } = map { $_ // 0 } @{$value}[ 0 .. $#part ];
         }
         else {
             $field{$name} = $value;
@@ -149,7 +159,7 @@ sub call {
         );
     }
     for my $pair (@out) {
-        @{ $pair->[0] } = unpack "${fmt}*", ${ $pair->[1] };
+        @{ $pair->[0] } = unpack "$pair->[2]*", ${ $pair->[1] };
     }
     return 1;
 }
