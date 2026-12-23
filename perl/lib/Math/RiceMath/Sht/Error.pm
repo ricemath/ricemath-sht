@@ -41,13 +41,13 @@ sub throw {
     die $class->new(%field);    ## no critic (RequireCarping) -- the exception is an object
 }
 
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub field     { return $_[0]{field} }
-sub reason    { return $_[0]{reason} }
-sub position  { return $_[0]{position} }
-sub numbers   { return $_[0]{numbers} // {} }
-sub kind_name { return ( split /::/x, ref $_[0] )[-1] }
+for my $name (qw(status kind field reason position)) {
+    no strict "refs";           ## no critic (ProhibitNoStrict) -- one loop makes the accessors
+    *{$name} = sub { my ($self) = @_; return $self->{$name} };
+}
+
+sub numbers   { my ($self) = @_; return $self->{numbers} // {} }
+sub kind_name { my ($self) = @_; return ( split /::/x, ref $self )[-1] }
 
 sub message {
     my ($self) = @_;

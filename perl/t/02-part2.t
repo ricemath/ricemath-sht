@@ -149,27 +149,35 @@ my %CASE = (
         [ sub { [ 0, 0.25, [ (0) x 4 ] ], [2] }, sub { [ 2, -0.5, [ (0) x 3 ] ], [2] }, ],
     legendre_value       => [ sub { [ 0, 5, 0.25, [0] ], [3] }, sub { [ 2, 7, -0.5, [0] ], [3] }, ],
     gauss_legendre_rings => [
-        sub { [ [ (0) x 3 ], [ (0) x 3 ] ], [ 0, 1 ] },
-        sub { [ [ (0) x 4 ], [ (0) x 4 ] ], [ 0, 1 ] },
+        sub { return ( [ [ (0) x 3 ], [ (0) x 3 ] ], [ 0, 1 ] ) },
+        sub { return ( [ [ (0) x 4 ], [ (0) x 4 ] ], [ 0, 1 ] ) },
     ],
     polar => [
-        sub { [ [ 1.0,  2.0 ], [ 0.01, 0.02, 0.003 ] ], [] },
-        sub { [ [ -3.0, 0.5 ], [ 0.1,  0.2,  -0.01 ] ], [] },
+        sub { return ( [ [ 1.0,  2.0 ], [ 0.01, 0.02, 0.003 ] ], [] ) },
+        sub { return ( [ [ -3.0, 0.5 ], [ 0.1,  0.2,  -0.01 ] ], [] ) },
     ],
     wigner_d => [ sub { [ 1, 0.7, [ (0) x 9 ] ], [2] }, sub { [ 2, 1.1, [ (0) x 25 ] ], [2] }, ],
     rotate   => [
-        sub { [ [@COEF1], 1,  0.3, 0.7, -0.2, [ (0) x 13 ] ], [0] },
-        sub { [ [@COEF2], 2, -0.4, 1.2,  0.9, [ (0) x 31 ] ], [0] },
+        sub { return ( [ [@COEF1], 1,  0.3, 0.7, -0.2, [ (0) x 13 ] ], [0] ) },
+        sub { return ( [ [@COEF2], 2, -0.4, 1.2,  0.9, [ (0) x 31 ] ], [0] ) },
     ],
     rotate_u => [
-        sub { [ [@COEF1], [0.1],  1,  0.3, 0.7, -0.2, [ (0) x 9 ],  [ (0) x 13 ] ], [ 0, 6 ] },
-        sub { [ [@COEF2], [@SD2], 2, -0.4, 1.2,  0.9, [ (0) x 18 ], [ (0) x 31 ] ], [ 0, 6 ] },
+        sub {
+            return ( [ [@COEF1], [0.1], 1, 0.3, 0.7, -0.2, [ (0) x 9 ], [ (0) x 13 ] ], [ 0, 6 ] );
+        },
+        sub {
+            return ( [ [@COEF2], [@SD2], 2, -0.4, 1.2, 0.9, [ (0) x 18 ], [ (0) x 31 ] ], [ 0, 6 ] );
+        },
     ],
     power_spectrum =>
         [ sub { [ [@COEF1], 1, [ (0) x 2 ] ], [2] }, sub { [ [@COEF2], 2, [ (0) x 3 ] ], [2] }, ],
     power_spectrum_u => [
-        sub { [ [@COEF1], [0.1],  1, [ (0) x 2 ], [ (0) x 2 ], [ (0) x 2 ] ], [ 3, 4, 5 ] },
-        sub { [ [@COEF2], [@SD2], 2, [ (0) x 3 ], [ (0) x 3 ], [ (0) x 3 ] ], [ 3, 4, 5 ] },
+        sub {
+            return ( [ [@COEF1], [0.1], 1, [ (0) x 2 ], [ (0) x 2 ], [ (0) x 2 ] ], [ 3, 4, 5 ] );
+        },
+        sub {
+            return ( [ [@COEF2], [@SD2], 2, [ (0) x 3 ], [ (0) x 3 ], [ (0) x 3 ] ], [ 3, 4, 5 ] );
+        },
     ],
 );
 
@@ -221,7 +229,11 @@ for my $case (@ERROR) {
     is( $err->kind_name, $kind,   "$module kind name" );
     is( $err->field,     $field,  "$module field" );
     is( $err->reason,    $reason, "$module reason" );
-    like( "$err", qr/\A\Q$kind\E: field \Q$field\E/x, "$module error stringifies to its message" );
+    like(
+        "$err",
+        qr/\A\Q$kind\E:[ ]field[ ]\Q$field\E/x,
+        "$module error stringifies to its message"
+    );
 }
 
 # Every exported name has POD.
