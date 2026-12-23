@@ -1,0 +1,561 @@
+  subroutine sht_gauss_legendre_rings@S@(cosines, weights, status)
+    real(@K@), intent(out), target, contiguous :: cosines(:), weights(:)
+    integer, intent(out) :: status
+    type(rm_sht_gauss_legendre_rings@S@_args) :: a
+    @P(a, cosines)
+    @P(a, weights)
+    status = rm_sht_gauss_legendre_rings@S@(a, c_null_ptr)
+  end subroutine sht_gauss_legendre_rings@S@
+
+  subroutine sht_legendre_column@S@(m, cosine, out, status)
+    integer, intent(in) :: m
+    real(@K@), intent(in) :: cosine
+    real(@K@), intent(out), target, contiguous :: out(:)
+    integer, intent(out) :: status
+    type(rm_sht_legendre_column@S@_args) :: a
+    if (m < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%m = int(m, c_size_t)
+    a%cosine = cosine
+    @P(a, out)
+    status = rm_sht_legendre_column@S@(a, c_null_ptr)
+  end subroutine sht_legendre_column@S@
+
+  subroutine sht_legendre_value@S@(m, degree, x, value, status)
+    integer, intent(in) :: m, degree
+    real(@K@), intent(in) :: x
+    real(@K@), intent(out), target :: value
+    integer, intent(out) :: status
+    type(rm_sht_legendre_value@S@_args) :: a
+    real(@K@), target :: out(1)
+    value = 0
+    if (m < 0 .or. degree < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%m = int(m, c_size_t)
+    a%degree = int(degree, c_size_t)
+    a%x = x
+    @P(a, out)
+    status = rm_sht_legendre_value@S@(a, c_null_ptr)
+    value = out(1)
+  end subroutine sht_legendre_value@S@
+
+  subroutine sht_ring_weights@S@(rings, cosines, weights, status)
+    type(sht_grid), intent(in) :: rings
+    real(@K@), intent(out), target, contiguous :: cosines(:), weights(:)
+    integer, intent(out) :: status
+    type(rm_sht_ring_weights@S@_args) :: a
+    if (.not. grid_ok(rings)) then
+      status = SHT_INVALID
+      return
+    end if
+    a%rings = c_grid(rings)
+    @P(a, cosines)
+    @P(a, weights)
+    status = rm_sht_ring_weights@S@(a, c_null_ptr)
+  end subroutine sht_ring_weights@S@
+
+  subroutine sht_coefficient_index@S@(top, l, m, index, status)
+    integer, intent(in) :: top, l, m
+    integer, intent(out) :: index
+    integer, intent(out) :: status
+    type(rm_sht_coefficient_index@S@_args) :: a
+    integer(c_size_t), target :: out(1)
+    index = -1
+    if (top < 0 .or. l < 0 .or. m < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%top = int(top, c_size_t)
+    a%l = int(l, c_size_t)
+    a%m = int(m, c_size_t)
+    @P(a, out)
+    status = rm_sht_coefficient_index@S@(a, c_null_ptr)
+    if (status == SHT_OK) index = int(out(1))
+  end subroutine sht_coefficient_index@S@
+
+  subroutine sht_synthesis_at@S@(coefficients, top, longitude, cosine, value, status)
+    complex(@K@), intent(in), target, contiguous :: coefficients(:)
+    integer, intent(in) :: top
+    real(@K@), intent(in) :: longitude, cosine
+    real(@K@), intent(out) :: value
+    integer, intent(out) :: status
+    type(rm_sht_synthesis_at@S@_args) :: a
+    real(@K@), target :: out(1)
+    value = 0
+    if (top < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    @P(a, coefficients)
+    a%top = int(top, c_size_t)
+    a%longitude = longitude
+    a%cosine = cosine
+    @P(a, out)
+    status = rm_sht_synthesis_at@S@(a, c_null_ptr)
+    value = out(1)
+  end subroutine sht_synthesis_at@S@
+
+  subroutine sht_grid_scratch_len@S@(grid, top, n, status)
+    type(sht_grid), intent(in) :: grid
+    integer, intent(in) :: top
+    integer, intent(out) :: n
+    integer, intent(out) :: status
+    type(rm_sht_grid_scratch_len@S@_args) :: a
+    integer(c_size_t), target :: out(1)
+    n = 0
+    if (top < 0 .or. .not. grid_ok(grid)) then
+      status = SHT_INVALID
+      return
+    end if
+    a%grid = c_grid(grid)
+    a%top = int(top, c_size_t)
+    @P(a, out)
+    status = rm_sht_grid_scratch_len@S@(a, c_null_ptr)
+    if (status == SHT_OK) n = int(out(1))
+  end subroutine sht_grid_scratch_len@S@
+
+  subroutine sht_synthesis@S@(coefficients, top, grid, map, status, std_dev, uncertainty)
+    complex(@K@), intent(in), target, contiguous :: coefficients(:)
+    integer, intent(in) :: top
+    type(sht_grid), intent(in) :: grid
+    real(@K@), intent(out), target, contiguous :: map(:)
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: uncertainty(:)
+    real(@K@), allocatable, target :: scratch(:)
+    type(rm_sht_synthesis@S@_args) :: a
+    type(rm_sht_synthesis_u@S@_args) :: u
+    integer :: n, st
+    call sht_grid_scratch_len@S@(grid, top, n, status)
+    if (status /= SHT_OK) return
+    allocate (scratch(max(n, 1)), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    if (present(std_dev)) then
+      if (.not. present(uncertainty)) then
+        status = SHT_INVALID
+        return
+      end if
+      @P(u, coefficients)
+      @P(u, std_dev)
+      u%top = int(top, c_size_t)
+      u%grid = c_grid(grid)
+      @P(u, map)
+      @P(u, uncertainty)
+      @P(u, scratch)
+      u%scratch%len = int(n, c_size_t)
+      status = rm_sht_synthesis_u@S@(u, c_null_ptr)
+    else
+      @P(a, coefficients)
+      a%top = int(top, c_size_t)
+      a%grid = c_grid(grid)
+      @P(a, map)
+      @P(a, scratch)
+      a%scratch%len = int(n, c_size_t)
+      status = rm_sht_synthesis@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_synthesis@S@
+
+  subroutine sht_analysis@S@(map, grid, top, coefficients, status, std_dev, variance)
+    real(@K@), intent(in), target, contiguous :: map(:)
+    type(sht_grid), intent(in) :: grid
+    integer, intent(in) :: top
+    complex(@K@), intent(out), target, contiguous :: coefficients(:)
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: variance(:, :)
+    real(@K@), allocatable, target :: scratch(:)
+    type(rm_sht_analysis@S@_args) :: a
+    type(rm_sht_analysis_u@S@_args) :: u
+    integer :: n, st
+    call sht_grid_scratch_len@S@(grid, top, n, status)
+    if (status /= SHT_OK) return
+    allocate (scratch(max(n, 1)), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    if (present(std_dev)) then
+      if (.not. present(variance)) then
+        status = SHT_INVALID
+        return
+      end if
+      @P(u, map)
+      @P(u, std_dev)
+      u%grid = c_grid(grid)
+      u%top = int(top, c_size_t)
+      @P(u, coefficients)
+      @PV(u, variance)
+      @P(u, scratch)
+      u%scratch%len = int(n, c_size_t)
+      status = rm_sht_analysis_u@S@(u, c_null_ptr)
+    else
+      @P(a, map)
+      a%grid = c_grid(grid)
+      a%top = int(top, c_size_t)
+      @P(a, coefficients)
+      @P(a, scratch)
+      a%scratch%len = int(n, c_size_t)
+      status = rm_sht_analysis@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_analysis@S@
+
+  subroutine sht_wigner_d@S@(l, beta, out, status)
+    integer, intent(in) :: l
+    real(@K@), intent(in) :: beta
+    real(@K@), intent(out), target, contiguous :: out(:)
+    integer, intent(out) :: status
+    type(rm_sht_wigner_d@S@_args) :: a
+    if (l < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%l = int(l, c_size_t)
+    a%beta = beta
+    @P(a, out)
+    status = rm_sht_wigner_d@S@(a, c_null_ptr)
+  end subroutine sht_wigner_d@S@
+
+  subroutine sht_rotate@S@(coefficients, top, alpha, beta, gamma, status, std_dev, uncertainty)
+    complex(@K@), intent(inout), target, contiguous :: coefficients(:)
+    integer, intent(in) :: top
+    real(@K@), intent(in) :: alpha, beta, gamma
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: uncertainty(:, :)
+    real(@K@), allocatable, target :: scratch(:)
+    type(rm_sht_rotate@S@_args) :: a
+    type(rm_sht_rotate_u@S@_args) :: u
+    integer :: n, st
+    if (top < 0 .or. top > 1024) then
+      status = SHT_INVALID
+      return
+    end if
+    n = (2*top + 1)**2 + 2*(top + 1)
+    allocate (scratch(n), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    if (present(std_dev)) then
+      if (.not. present(uncertainty)) then
+        status = SHT_INVALID
+        return
+      end if
+      @P(u, coefficients)
+      @P(u, std_dev)
+      u%top = int(top, c_size_t)
+      u%alpha = alpha
+      u%beta = beta
+      u%gamma = gamma
+      @PV(u, uncertainty)
+      @P(u, scratch)
+      status = rm_sht_rotate_u@S@(u, c_null_ptr)
+    else
+      @P(a, coefficients)
+      a%top = int(top, c_size_t)
+      a%alpha = alpha
+      a%beta = beta
+      a%gamma = gamma
+      @P(a, scratch)
+      status = rm_sht_rotate@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_rotate@S@
+
+  subroutine sht_power_spectrum@S@(coefficients, top, out, status, std_dev, uncertainty, noise_bias)
+    complex(@K@), intent(in), target, contiguous :: coefficients(:)
+    integer, intent(in) :: top
+    real(@K@), intent(out), target, contiguous :: out(:)
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: uncertainty(:), noise_bias(:)
+    type(rm_sht_power_spectrum@S@_args) :: a
+    type(rm_sht_power_spectrum_u@S@_args) :: u
+    if (top < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    if (present(std_dev)) then
+      if (.not. (present(uncertainty) .and. present(noise_bias))) then
+        status = SHT_INVALID
+        return
+      end if
+      @P(u, coefficients)
+      @P(u, std_dev)
+      u%top = int(top, c_size_t)
+      @P(u, out)
+      @P(u, uncertainty)
+      @P(u, noise_bias)
+      status = rm_sht_power_spectrum_u@S@(u, c_null_ptr)
+    else
+      @P(a, coefficients)
+      a%top = int(top, c_size_t)
+      @P(a, out)
+      status = rm_sht_power_spectrum@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_power_spectrum@S@
+
+  subroutine sht_spin_column@S@(spin, m, theta, out, status)
+    integer, intent(in) :: spin, m
+    real(@K@), intent(in) :: theta
+    real(@K@), intent(out), target, contiguous :: out(:)
+    integer, intent(out) :: status
+    type(rm_sht_spin_column@S@_args) :: a
+    a%spin = int(spin, c_int32_t)
+    a%m = int(m, c_int32_t)
+    a%theta = theta
+    @P(a, out)
+    status = rm_sht_spin_column@S@(a, c_null_ptr)
+  end subroutine sht_spin_column@S@
+
+  subroutine sht_spin_value@S@(spin, m, degree, theta, value, status)
+    integer, intent(in) :: spin, m, degree
+    real(@K@), intent(in) :: theta
+    real(@K@), intent(out) :: value
+    integer, intent(out) :: status
+    type(rm_sht_spin_value@S@_args) :: a
+    real(@K@), target :: out(1)
+    value = 0
+    if (degree < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%spin = int(spin, c_int32_t)
+    a%m = int(m, c_int32_t)
+    a%degree = int(degree, c_size_t)
+    a%theta = theta
+    @P(a, out)
+    status = rm_sht_spin_value@S@(a, c_null_ptr)
+    value = out(1)
+  end subroutine sht_spin_value@S@
+
+  subroutine sht_equal_area_rings@S@(n_side, out, status)
+    integer, intent(in) :: n_side
+    real(@K@), intent(out), target, contiguous :: out(:)
+    integer, intent(out) :: status
+    type(rm_sht_equal_area_rings@S@_args) :: a
+    if (n_side < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%n_side = int(n_side, c_size_t)
+    @P(a, out)
+    status = rm_sht_equal_area_rings@S@(a, c_null_ptr)
+  end subroutine sht_equal_area_rings@S@
+
+  subroutine sht_spin_scratch_len@S@(top, n, status)
+    integer, intent(in) :: top
+    integer, intent(out) :: n
+    integer, intent(out) :: status
+    type(rm_sht_spin_scratch_len@S@_args) :: a
+    integer(c_size_t), target :: out(1)
+    n = 0
+    if (top < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%top = int(top, c_size_t)
+    @P(a, out)
+    status = rm_sht_spin_scratch_len@S@(a, c_null_ptr)
+    if (status == SHT_OK) n = int(out(1))
+  end subroutine sht_spin_scratch_len@S@
+
+  subroutine sht_equal_area_pixels@S@(n_side, n, status)
+    integer, intent(in) :: n_side
+    integer, intent(out) :: n
+    integer, intent(out) :: status
+    type(rm_sht_equal_area_pixels@S@_args) :: a
+    integer(c_size_t), target :: out(1)
+    n = 0
+    if (n_side < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%n_side = int(n_side, c_size_t)
+    @P(a, out)
+    status = rm_sht_equal_area_pixels@S@(a, c_null_ptr)
+    if (status == SHT_OK) n = int(out(1))
+  end subroutine sht_equal_area_pixels@S@
+
+  subroutine sht_spin_coefficient_index@S@(top, l, m, index, status)
+    integer, intent(in) :: top, l, m
+    integer, intent(out) :: index
+    integer, intent(out) :: status
+    type(rm_sht_spin_coefficient_index@S@_args) :: a
+    integer(c_size_t), target :: out(1)
+    index = -1
+    if (top < 0 .or. l < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    a%top = int(top, c_size_t)
+    a%l = int(l, c_size_t)
+    a%m = int(m, c_int32_t)
+    @P(a, out)
+    status = rm_sht_spin_coefficient_index@S@(a, c_null_ptr)
+    if (status == SHT_OK) index = int(out(1))
+  end subroutine sht_spin_coefficient_index@S@
+
+  subroutine sht_spin_synthesis@S@(spin, coefficients, top, n_side, map, status, std_dev, variance)
+    integer, intent(in) :: spin, top, n_side
+    complex(@K@), intent(in), target, contiguous :: coefficients(:)
+    complex(@K@), intent(out), target, contiguous :: map(:)
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: variance(:, :)
+    real(@K@), allocatable, target :: scratch(:)
+    type(rm_sht_spin_synthesis@S@_args) :: a
+    type(rm_sht_spin_synthesis_u@S@_args) :: u
+    integer :: n, st
+    if (n_side < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    call sht_spin_scratch_len@S@(top, n, status)
+    if (status /= SHT_OK) return
+    allocate (scratch(max(n, 1)), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    if (present(std_dev)) then
+      if (.not. present(variance)) then
+        status = SHT_INVALID
+        return
+      end if
+      u%spin = int(spin, c_int32_t)
+      @P(u, coefficients)
+      @P(u, std_dev)
+      u%top = int(top, c_size_t)
+      u%n_side = int(n_side, c_size_t)
+      @P(u, map)
+      @PV(u, variance)
+      @P(u, scratch)
+      u%scratch%len = int(n, c_size_t)
+      status = rm_sht_spin_synthesis_u@S@(u, c_null_ptr)
+    else
+      a%spin = int(spin, c_int32_t)
+      @P(a, coefficients)
+      a%top = int(top, c_size_t)
+      a%n_side = int(n_side, c_size_t)
+      @P(a, map)
+      @P(a, scratch)
+      a%scratch%len = int(n, c_size_t)
+      status = rm_sht_spin_synthesis@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_spin_synthesis@S@
+
+  subroutine sht_spin_analysis@S@(spin, map, n_side, top, coefficients, status, std_dev, variance)
+    integer, intent(in) :: spin, n_side, top
+    complex(@K@), intent(in), target, contiguous :: map(:)
+    complex(@K@), intent(out), target, contiguous :: coefficients(:)
+    integer, intent(out) :: status
+    real(@K@), intent(in), optional, target, contiguous :: std_dev(:)
+    real(@K@), intent(out), optional, target, contiguous :: variance(:, :)
+    real(@K@), allocatable, target :: scratch(:)
+    type(rm_sht_spin_analysis@S@_args) :: a
+    type(rm_sht_spin_analysis_u@S@_args) :: u
+    integer :: n, st
+    if (n_side < 0) then
+      status = SHT_INVALID
+      return
+    end if
+    call sht_spin_scratch_len@S@(top, n, status)
+    if (status /= SHT_OK) return
+    allocate (scratch(max(n, 1)), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    if (present(std_dev)) then
+      if (.not. present(variance)) then
+        status = SHT_INVALID
+        return
+      end if
+      u%spin = int(spin, c_int32_t)
+      @P(u, map)
+      @P(u, std_dev)
+      u%n_side = int(n_side, c_size_t)
+      u%top = int(top, c_size_t)
+      @P(u, coefficients)
+      @PV(u, variance)
+      @P(u, scratch)
+      u%scratch%len = int(n, c_size_t)
+      status = rm_sht_spin_analysis_u@S@(u, c_null_ptr)
+    else
+      a%spin = int(spin, c_int32_t)
+      @P(a, map)
+      a%n_side = int(n_side, c_size_t)
+      a%top = int(top, c_size_t)
+      @P(a, coefficients)
+      @P(a, scratch)
+      a%scratch%len = int(n, c_size_t)
+      status = rm_sht_spin_analysis@S@(a, c_null_ptr)
+    end if
+  end subroutine sht_spin_analysis@S@
+
+  subroutine sht_spin_analysis_refined@S@(spin, map, n_side, top, iterations, coefficients, status)
+    integer, intent(in) :: spin, n_side, top, iterations
+    complex(@K@), intent(in), target, contiguous :: map(:)
+    complex(@K@), intent(out), target, contiguous :: coefficients(:)
+    integer, intent(out) :: status
+    real(@K@), allocatable, target :: scratch(:)
+    complex(@K@), allocatable, target :: residual(:), delta(:)
+    type(rm_sht_spin_analysis_refined@S@_args) :: a
+    integer :: n, np, st
+    if (n_side < 0 .or. iterations < 0 .or. top > 4096) then
+      status = SHT_INVALID
+      return
+    end if
+    call sht_spin_scratch_len@S@(top, n, status)
+    if (status /= SHT_OK) return
+    call sht_equal_area_pixels@S@(n_side, np, status)
+    if (status /= SHT_OK) return
+    allocate (scratch(max(n, 1)), residual(max(np, 1)), delta((top + 1)**2), stat=st)
+    if (st /= 0) then
+      status = SHT_INTERNAL
+      return
+    end if
+    scratch = 0
+    residual = 0
+    delta = 0
+    a%spin = int(spin, c_int32_t)
+    @P(a, map)
+    a%n_side = int(n_side, c_size_t)
+    a%top = int(top, c_size_t)
+    a%iterations = int(iterations, c_size_t)
+    @P(a, coefficients)
+    @P(a, residual)
+    a%residual%len = int(np, c_size_t)
+    @P(a, delta)
+    @P(a, scratch)
+    a%scratch%len = int(n, c_size_t)
+    status = rm_sht_spin_analysis_refined@S@(a, c_null_ptr)
+  end subroutine sht_spin_analysis_refined@S@
+
+  subroutine sht_polar@S@(value, variance, out, status)
+    complex(@K@), intent(in) :: value
+    real(@K@), intent(in) :: variance(3)
+    real(@K@), intent(out), target :: out(4)
+    integer, intent(out) :: status
+    type(rm_sht_polar@S@_args) :: a
+    a%value%re = real(value)
+    a%value%im = aimag(value)
+    a%variance%re = variance(1)
+    a%variance%im = variance(2)
+    a%variance%covariance = variance(3)
+    a%out%ptr = c_loc(out)
+    a%out%len = 1_c_size_t
+    status = rm_sht_polar@S@(a, c_null_ptr)
+  end subroutine sht_polar@S@

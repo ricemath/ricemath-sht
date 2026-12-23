@@ -1,0 +1,26 @@
+name = "ricemath-sht"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+description = "Fortran binding of the ricemath-sht spherical harmonic library (iso_c_binding)."
+
+[build]
+auto-executables = false
+auto-examples = false
+auto-tests = false
+link = [":libricemath_sht_capi.a", "dl", "pthread", "m"]
+
+[install]
+library = true
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "test_fixtures"
+source-dir = "test"
+main = "test_fixtures.f90"
+
+[[test]]
+name = "test_errors"
+source-dir = "test"
+main = "test_errors.f90"
