@@ -196,7 +196,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
             if kind in ("z", "i"):
                 value = integer(value, name, signed=kind == "i")
             elif kind == "g":
-                value = value._c_grid()
+                value = value.c_grid()
             else:
                 value = _encode(kind, value)
             setattr(args, name, value)

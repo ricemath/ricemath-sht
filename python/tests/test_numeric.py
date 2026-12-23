@@ -10,7 +10,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
-from typing import Any
+from typing import Any, cast
+from functools import partial
 
 from test_package import rejected
 
@@ -32,8 +33,8 @@ def complexes(text: str) -> list[complex]:
 
 
 def flatten(values: object) -> list[float]:
-    values: Any = values
     """Flatten public results for fixture and binary comparison."""
+    values = cast("Any", values)
     if isinstance(values, complex):
         return [values.real, values.imag]
     if isinstance(values, (int, float)):
@@ -62,7 +63,22 @@ def replay(row: list[str]) -> str:
         got = sht.ring_weights(sht.Grid(a[0], int(a[1])))
     elif name == "synthesis_at":
         got = sht.synthesis_at(complexes(a[3]), int(a[0]), float(a[1]), float(a[2]))
-    elif name == "wigner_d":
+    else:
+        got = replay_rotation_and_spin(name, a)
+    got = flatten(got)
+    want = numbers(value)
+    assert len(got) == len(want), name
+    # Use the Rust tolerance from tests/legendre.rs for Legendre rows.
+    tolerance = 32768 * math.ulp(1.0) if name.startswith("legendre_") else 1e-12
+    assert all(
+        abs(x - y) <= tolerance * max(1, float(scale)) for x, y in zip(got, want, strict=False)
+    ), name
+    return name
+
+
+def replay_rotation_and_spin(name: str, a: list[str]) -> object:
+    """Evaluate the remaining fixture families."""
+    if name == "wigner_d":
         got = sht.wigner_d(int(a[0]), float(a[1]))
     elif name == "rotate":
         got = sht.rotate(complexes(a[4]), int(a[0]), *[float(x) for x in a[1:4]])
@@ -76,13 +92,7 @@ def replay(row: list[str]) -> str:
         got = sht.polar(complex(float(a[0]), float(a[1])), [float(x) for x in a[2:]])
     else:
         raise AssertionError(name)
-    got = flatten(got)
-    want = numbers(value)
-    assert len(got) == len(want), name
-    assert all(
-        abs(x - y) <= 1e-12 * max(1, float(scale)) for x, y in zip(got, want, strict=False)
-    ), name
-    return name
+    return got
 
 
 class NumericTests(unittest.TestCase):
@@ -225,7 +235,7 @@ class NumericTests(unittest.TestCase):
                     if std == 0.0:
                         assert all(v == 0 for v in flatten(got[1:]))
                 for bad in [-1.0, math.nan, math.inf, [], [0.1, 0.2]]:
-                    error = rejected(lambda: function(bad))
+                    error = rejected(partial(function, bad))
                     assert error.name == "std_dev"
                     assert error.kind in ("invalid", "length")
                     assert error.reason
@@ -250,7 +260,7 @@ class NumericTests(unittest.TestCase):
     def test_limits_and_copy(self) -> None:
         """Given rejected sizes or rotation, no wrap or input mutation occurs."""
         for value in [-1, 2**100]:
-            error = rejected(lambda: sht.equal_area_pixels(value))
+            error = rejected(partial(sht.equal_area_pixels, value))
             assert isinstance(error, OverflowError)
             assert error.name == "n_side"
         original = [1 + 0j, 2 + 0j, 3 + 4j]

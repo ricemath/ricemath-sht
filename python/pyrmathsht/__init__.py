@@ -8,14 +8,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 
 from ._ffi import CGrid, ShtError, ShtOverflowError, bounded, call, integer
 
 __version__ = "0.0.0"
 MAX_DEGREE = 4096
 StdDev = float | Sequence[float]
-Result = list[Any]
+Result = list[float] | list[complex] | list[list[float]] | list[list[complex] | list[list[float]]]
 
 
 @dataclass(frozen=True)
@@ -29,7 +28,8 @@ class Grid:
     count: int
     longitudes: int = 0
 
-    def _c_grid(self) -> CGrid:
+    def c_grid(self) -> CGrid:
+        """Return the private C grid representation for the bridge."""
         families = ["gauss_legendre", "clenshaw_curtis", "fejer", "driscoll_healy"]
         if self.rings not in families:
             msg = "invalid"
