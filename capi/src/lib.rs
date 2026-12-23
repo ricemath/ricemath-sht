@@ -3,6 +3,9 @@ use core::mem::{align_of, size_of};
 use core::ptr::NonNull;
 use ricemath_sht::Error;
 
+#[macro_use]
+mod bindings;
+
 /// Single precision exports.
 pub mod f32_api;
 /// Double precision exports.

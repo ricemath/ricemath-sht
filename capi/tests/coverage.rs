@@ -25,7 +25,12 @@ fn every_public_function_has_both_exports_and_a_c_call() {
                     (include_str!("../src/f32_api.rs"), "_f32"),
                 ] {
                     let symbol = format!("rm_sht_{name}{suffix}(");
-                    assert!(exports.contains(&symbol), "missing export: {symbol}");
+                    assert!(
+                        exports.contains(symbol.trim_end_matches('(')),
+                        "missing export: {symbol}"
+                    );
+                    let template = include_str!("../src/bindings.rs");
+                    assert!(template.contains(&format!("fn $rm_sht_{name}(")));
                     assert!(header.contains(&symbol), "missing header: {symbol}");
                     assert!(smoke.contains(&symbol), "missing C call: {symbol}");
                 }

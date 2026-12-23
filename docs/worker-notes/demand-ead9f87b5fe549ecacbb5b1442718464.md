@@ -3,3 +3,4 @@ Fix the C header generator lint findings and reduce repeated C API code.
 Keep all public exports and fixture checks. Run focused tests and the project gate.
 Record the final checks and any work that remains.
 Baseline: all 63 C API tests pass. Refurb confirms four FURB109 findings. Share precision code next.
+Shared the boundary bodies and precision test bodies. The generated C header is unchanged. Focused tests and Clippy are running.

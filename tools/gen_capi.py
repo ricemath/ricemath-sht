@@ -45,25 +45,27 @@ def header() -> str:
         "typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;",
         "typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;",
     ]
-    for precision, scalar, suffix in [("f64", "double", ""), ("f32", "float", "_f32")]:
-        for tag, fields in [
+    for precision, scalar, suffix in (("f64", "double", ""), ("f32", "float", "_f32")):
+        for tag, fields in (
             ("complex", "re, im"),
             ("complexvariance", "re, im, covariance"),
             ("polar_result", "amplitude, amplitude_std_dev, phase, phase_std_dev"),
-        ]:
+        ):
             lines.append(f"typedef struct {{ {scalar} {fields}; }} rm_sht_{tag}{suffix};")
-        for tag, element in [
+        for tag, element in (
             ("real", scalar),
             ("complex", f"rm_sht_complex{suffix}"),
             ("complexvariance", f"rm_sht_complexvariance{suffix}"),
             ("polar", f"rm_sht_polar_result{suffix}"),
-        ]:
-            for direction, const in [("input", "const "), ("output", "")]:
+        ):
+            for direction, const in (("input", "const "), ("output", "")):
                 lines.append(
                     f"typedef struct {{ {const}{element} *ptr; size_t len; }} "
                     f"rm_sht_{direction}_{tag}{suffix};",
                 )
-        source = (ROOT / f"capi/src/{precision}_api.rs").read_text(encoding="utf-8")
+        source = (ROOT / "capi/src/bindings.rs").read_text(encoding="utf-8")
+        source = source.replace("$real", precision)
+        source = re.sub(r"\$(rm_sht_\w+)", lambda m: m[1] + suffix, source)
         structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL))
         exports = re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*args: (\w+),', source)
         for name, args in exports:
