@@ -1,0 +1,18 @@
+{
+  "name": "@ricemath/sht",
+  "version": "0.0.0",
+  "description": "Spherical harmonic transforms with uncertainties, in WebAssembly for JavaScript and TypeScript.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./ricemath_sht.wasm": "./ricemath_sht.wasm"
+  },
+  "files": ["index.js", "index.d.ts", "ricemath_sht.wasm", "README.md"],
+  "scripts": {
+    "build": "cargo build --release --target wasm32-unknown-unknown -p ricemath-sht-wasm && cp ../../target/wasm32-unknown-unknown/release/ricemath_sht_wasm.wasm ricemath_sht.wasm"
+  },
+  "sideEffects": false
+}
