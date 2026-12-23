@@ -74,7 +74,7 @@ Wigner matrix work is O(l^2). Rotation work is O(top^3).
 
 Input errors of stored real and imaginary parts are independent.
 Negative orders follow conjugate symmetry and are not independent errors.
-The imaginary part at order zero, and its uncertainty, have no effect.
+Order-zero coefficients must be real. Their imaginary uncertainties have no effect.
 `rotate_u` gives exact real and imaginary variances and covariance.
 `power_spectrum_u` gives first-derivative standard uncertainty and noise bias.
 The noise bias is exact for zero-mean noise with the given variances.
