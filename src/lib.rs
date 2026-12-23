@@ -10,6 +10,7 @@ mod float;
 mod legendre;
 mod quadrature;
 mod rings;
+mod rotation;
 mod transform;
 mod uncertainty;
 
@@ -24,3 +25,5 @@ pub use uncertainty::{ComplexVariance, Polar, polar};
 pub use transform::{
     Grid, Rings, analysis, analysis_u, coefficient_index, synthesis, synthesis_at, synthesis_u,
 };
+
+pub use rotation::{power_spectrum, power_spectrum_u, rotate, rotate_u, wigner_d};

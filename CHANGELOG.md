@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Wigner matrices through degree 1024 and degree-local coefficient rotations.
+- Add exact rotation covariance and angular power with derivative uncertainty and noise bias.
+
 - Add equiangular ring weights and transforms with exact uncertainty propagation.
 
 - Add Gauss-Legendre synthesis and analysis with a private FFT.

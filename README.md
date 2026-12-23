@@ -20,6 +20,7 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 - `Grid`, `Rings`, `coefficient_index`, `synthesis_at`
 - `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre and equiangular grids
 - `ring_weights`: Clenshaw-Curtis, Fejer and Driscoll-Healy quadrature
+- `wigner_d`, `rotate`, `rotate_u`, `power_spectrum`, `power_spectrum_u`
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 
@@ -60,3 +61,34 @@ Odd Driscoll-Healy counts use interpolatory weights on the same nodes.
 The uncertainty transforms square the Legendre kernels ring by ring.
 This part costs O(top^3) on a grid with O(top) rings. Squared Fourier kernels
 use doubled frequencies through the same private FFT.
+
+## Rotation and power
+
+Wigner matrices use row order with orders from `-l` to `l`.
+Rotation uses `D_ab = exp(-i a alpha) d_ab(beta) exp(-i b gamma)`.
+The degree limit for Wigner matrices and rotations is 1024 in both floats.
+Power uses the transform degree limit of 4096.
+Rotation changes coefficients in place. Its real scratch buffer needs at least
+`(2*top+1)^2 + 2*(top+1)` entries. Each degree uses only that degree.
+Wigner matrix work is O(l^2). Rotation work is O(top^3).
+
+Input errors of stored real and imaginary parts are independent.
+Negative orders follow conjugate symmetry and are not independent errors.
+Order-zero coefficients must be real. Their imaginary uncertainties have no effect.
+`rotate_u` gives exact real and imaginary variances and covariance.
+`power_spectrum_u` gives first-derivative standard uncertainty and noise bias.
+The noise bias is exact for zero-mean noise with the given variances.
+Cosmic variance is separate. These outputs do not include it.
+Zero deviations give zero uncertainty. Value outputs match the plain functions
+bit for bit. Tests compare rotation variances with independent basis sums.
+A fixed-seed Monte Carlo test checks power uncertainty and noise bias.
+
+At degree 1024, sampled row inner products and closed binomial endpoint values
+had maximum absolute error below 5.2e-13 in f64 and 3.0e-5 in f32.
+The test angles are 1e-6, 0.5, pi/2, 2.25, pi, and -0.75 radians.
+The f32 measurement includes angle rounding.
+These checks sample row pairs. They do not bound every matrix entry.
+Release matrix times were 0.08 to 0.26 seconds for each tested angle and type.
+These times are observations, not pass conditions.
+Run `cargo test --offline --release --test rotation -- --nocapture`
+to repeat the measurements. Existing transform timings are above.
