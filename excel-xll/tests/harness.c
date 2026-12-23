@@ -192,7 +192,7 @@ static void test_udfs(HMODULE xll)
     {
         double one = 0.0;
         rm_sht_legendre_value_args args = {2U, 4U, 0.5, {&one, 1U}};
-        XLOPER12 *r = NULL;
+        const XLOPER12 *r = NULL;
         check(rm_sht_legendre_value(args, &detail) == RM_SHT_OK, "C legendre_value");
         r = scalar(2.0, 4.0, 0.5);
         check(r != NULL && r->xltype == xltypeNum && same_bits(r->val.num, one), "legendre_value bits");
