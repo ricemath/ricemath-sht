@@ -97,13 +97,13 @@ The test `excel/tests/docs.test.ts` keeps this output equal to the real output.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-=CZT.SCRATCH_LEN(4, 5)                      16
-=CZT.DIRECT(A1:B4, 0.1, 0.05, 3)            2.53022591858
-=CZT.BAND_FREQUENCIES(0, 100, FALSE, 4)     25
-=CZT.CZT_U(A1:B4, 0.1, 0, 0.1, 2)           2.5
-=CZT.FRFT_INVERSE(A1:B4)                    0.625
-=CZT.DIRECT(A1:B4, 0.1, 0.05, 1.5)          #NUM! m must be a whole number from 0 to 2147483648
-=CZT.CZT_BATCH(A1:B4, 3, 0.1, 0.05, 2)      #VALUE! Length: n: must divide a nonempty input into rows
+=SHT.LEGENDRE_VALUE(2, 3, 0.5)              0.383244553662
+=SHT.GAUSS_LEGENDRE_RINGS(2)                0.57735026919 1 -0.57735026919 1
+=SHT.EQUAL_AREA_PIXELS(4)                   192
+=SHT.COEFFICIENT_INDEX(4, 2, 1)             6
+=SHT.POLAR(A1:B1, C1:C3)                    5 0.1 0.927295218002 0.02
+=SHT.LEGENDRE_VALUE(3, 2, 0.5)              #NUM! degree: must not be below m
+=SHT.POLAR(A1:C1, C1:C3)                    #VALUE! value: must have 2 numbers
 ```
 
 The source:
