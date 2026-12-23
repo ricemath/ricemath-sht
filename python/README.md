@@ -113,7 +113,7 @@ There are no `next_` functions in this Rust crate.
 | `wigner_d(l, beta)` | Flat dimensionless Wigner matrix |
 | `rotate(coefficients, top, alpha, beta, gamma, std_dev=None)` | Coefficients, or `[coefficients, variance]` |
 | `power_spectrum(coefficients, top, std_dev=None)` | Power, or `[power, uncertainty, noise_bias]` |
-| `spin_column(spin, m, theta, count)` | Spin values from degree abs(m) |
+| `spin_column(spin, m, theta, count)` | Spin values from degree max(abs(m), abs(spin)) |
 | `spin_value(spin, m, degree, theta)` | One spin value without longitude |
 | `equal_area_rings(n_side)` | Flat triples: cosine, pixel count, first longitude |
 | `equal_area_pixels(n_side)` | Integer pixel count |
@@ -130,7 +130,11 @@ There are no `next_` functions in this Rust crate.
 | `spin_synthesis_u(spin, coefficients, std_dev, top, n_side)` | Required-deviation alias |
 | `spin_analysis_u(spin, map, std_dev, n_side, top)` | Required-deviation alias |
 
-`MAX_DEGREE` is 4096. Rotation and Wigner degree limits are 1024.
+`MAX_DEGREE` is 16384. It limits Legendre functions, scalar transforms,
+scalar coefficient indices, grid work sizes and power spectra.
+Spin functions have a degree limit of 4096. Rotation and Wigner degree limits
+are 1024. These limits also apply to the uncertainty forms.
+`spin_scratch_len` computes a work size without a degree limit.
 Map and coefficient units agree. Power has squared coefficient units.
 `power_spectrum` uncertainty and noise bias also have squared coefficient units.
 The spin range is -2 through 2. `n_side` is from 1 through 4096.

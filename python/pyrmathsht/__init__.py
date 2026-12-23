@@ -2,6 +2,8 @@
 
 Angles are in radians. Complex coefficients use order first, then degree.
 All calculations use the Rust f64 implementation through the C library.
+Scalar degrees are at most 16384. Spin degrees and n_side are at most 4096.
+Wigner matrices and rotations have degrees at most 1024.
 """
 
 from __future__ import annotations
@@ -12,7 +14,8 @@ from dataclasses import dataclass
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 
 __version__ = "0.0.0"
-MAX_DEGREE = 4096
+MAX_DEGREE = 16384
+_MAX_SPIN_DEGREE = 4096
 StdDev = float | Sequence[float]
 Result = list[float] | list[complex] | list[list[float]] | list[list[complex] | list[list[float]]]
 
@@ -45,18 +48,22 @@ def gauss_legendre_rings(count: int) -> list[list[float]]:
 
 
 def legendre_column(m: int, cosine: float, count: int) -> list[float]:
-    """Return dimensionless degrees m through m+count-1. Invalid inputs raise ShtError.
+    """Return dimensionless degrees m through m+count-1, at most 16384.
+
+    Invalid inputs raise ShtError.
 
     >>> len(legendre_column(0, 0.5, 3))
     3
     """
-    bounded(m, "m")
+    bounded(m, "m", MAX_DEGREE)
     bounded(count, "count", MAX_DEGREE + 1)
     return call("legendre_column", m=m, cosine=cosine, out=count)["out"]
 
 
 def legendre_value(m: int, degree: int, x: float) -> float:
-    """Return one dimensionless Legendre value. Invalid degrees or x raise ShtError.
+    """Return one dimensionless Legendre value at degree at most 16384.
+
+    Invalid degrees or x raise ShtError.
 
     >>> round(legendre_value(0, 0, 0.0), 6)
     0.282095
@@ -76,7 +83,9 @@ def ring_weights(rings: Grid) -> list[list[float]]:
 
 
 def coefficient_index(top: int, l: int, m: int) -> int:
-    """Return the integer index in order-first storage. Invalid degrees raise ShtError.
+    """Return the integer index in order-first storage, with top at most 16384.
+
+    Invalid degrees raise ShtError.
 
     >>> coefficient_index(2, 2, 1)
     4
@@ -85,7 +94,9 @@ def coefficient_index(top: int, l: int, m: int) -> int:
 
 
 def grid_scratch_len(grid: Grid, top: int) -> int:
-    """Return the number of f64 work slots. Invalid grids raise ShtError.
+    """Return the number of f64 work slots, with top at most 16384.
+
+    Invalid grids or degrees raise ShtError.
 
     >>> grid_scratch_len(Grid('gauss_legendre', 1, 1), 0)
     9
@@ -98,7 +109,7 @@ def synthesis_at(
 ) -> float:
     """Return one real sample, in coefficient units. Longitude is in radians.
 
-    Invalid inputs raise ShtError.
+    The top degree is at most 16384. Invalid inputs raise ShtError.
     >>> synthesis_at([0j], 0, 0.0, 0.5)
     0.0
     """
@@ -117,6 +128,7 @@ def synthesis(
 ) -> Result:
     """Return a real map in coefficient units, or [map, standard uncertainties].
 
+    The top degree is at most 16384.
     Independent input errors give exact linear variances. Invalid inputs raise ShtError.
     >>> synthesis([0j], 0, Grid('gauss_legendre', 1, 1))
     [0.0]
@@ -138,6 +150,7 @@ def synthesis(
 def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
+    The top degree is at most 16384.
     Triples are var(Re), var(Im), covariance. Independent errors give exact variances.
     Invalid inputs raise ShtError.
     >>> analysis([0.0], Grid('gauss_legendre', 1, 1), 0)
@@ -161,7 +174,7 @@ def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None 
 def wigner_d(l: int, beta: float) -> list[float]:
     """Return a dimensionless row-major Wigner matrix. Beta is in radians.
 
-    Invalid degree or angle raises ShtError.
+    The degree is at most 1024. Invalid degree or angle raises ShtError.
     >>> wigner_d(0, 0.0)
     [1.0]
     """
@@ -179,6 +192,7 @@ def rotate(
 ) -> Result:
     """Return rotated coefficients, or [coefficients, variance triples]. Angles are radians.
 
+    The top degree is at most 1024.
     Units are unchanged. Errors of samples are independent; variances are exact.
     Invalid inputs raise ShtError. The input list is unchanged.
     >>> rotate([1+0j], 0, 0.0, 0.0, 0.0)
@@ -205,12 +219,13 @@ def power_spectrum(
 ) -> Result:
     """Return power in squared coefficient units, or [power, uncertainty, noise bias].
 
+    The top degree is at most 16384.
     Uses first derivatives for uncertainty and exact additive noise bias.
     Invalid inputs raise ShtError.
     >>> power_spectrum([1+0j], 0)
     [1.0]
     """
-    bounded(top, "top")
+    bounded(top, "top", MAX_DEGREE)
     fields = {"coefficients": coefficients, "top": top, "out": top + 1}
     if std_dev is None:
         return call("power_spectrum", **fields)["out"]
@@ -225,18 +240,22 @@ def power_spectrum(
 
 
 def spin_column(spin: int, m: int, theta: float, count: int) -> list[float]:
-    """Return dimensionless spin values from degree abs(m). Theta is in radians.
+    """Return dimensionless spin values from degree max(abs(m), abs(spin)).
+
+    The last degree is at most 4096. Theta is in radians.
 
     Invalid inputs raise ShtError.
     >>> len(spin_column(0, 0, 0.5, 3))
     3
     """
-    bounded(count, "count", MAX_DEGREE + 1)
+    bounded(count, "count", _MAX_SPIN_DEGREE + 1)
     return call("spin_column", spin=spin, m=m, theta=theta, out=count)["out"]
 
 
 def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
     """Return a dimensionless spin value without longitude. Theta is in radians.
+
+    The degree is from max(abs(m), abs(spin)) through 4096.
 
     Invalid inputs raise ShtError.
     >>> round(spin_value(0, 0, 0, 0.5), 6)
@@ -248,7 +267,7 @@ def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
 def equal_area_rings(n_side: int) -> list[float]:
     """Return flat triples of cosine, pixel count and first longitude (radians).
 
-    Invalid n_side raises ShtError.
+    n_side is from 1 through 4096. Invalid n_side raises ShtError.
     >>> len(equal_area_rings(1))
     9
     """
@@ -257,7 +276,9 @@ def equal_area_rings(n_side: int) -> list[float]:
 
 
 def equal_area_pixels(n_side: int) -> int:
-    """Return the integer pixel count 12*n_side**2. Invalid n_side raises ShtError.
+    """Return the integer pixel count 12*n_side**2, with n_side from 1 through 4096.
+
+    Invalid n_side raises ShtError.
 
     >>> equal_area_pixels(1)
     12
@@ -275,7 +296,9 @@ def spin_scratch_len(top: int) -> int:
 
 
 def spin_coefficient_index(top: int, l: int, m: int) -> int:
-    """Return the integer index for signed order m. Invalid degrees raise ShtError.
+    """Return the integer index for signed order m, with top at most 4096.
+
+    Invalid degrees raise ShtError.
 
     >>> spin_coefficient_index(1, 0, 0)
     1
@@ -292,11 +315,12 @@ def spin_synthesis(
 ) -> Result:
     """Return complex pixels in coefficient units, or [pixels, variance triples].
 
+    The top degree is at most 4096. n_side is from 1 through 4096.
     Independent errors give exact linear variances. Invalid inputs raise ShtError.
     >>> len(spin_synthesis(0, [0j], 0, 1))
     12
     """
-    bounded(top, "top")
+    bounded(top, "top", _MAX_SPIN_DEGREE)
     n = equal_area_pixels(n_side)
     fields = {
         "spin": spin,
@@ -321,11 +345,12 @@ def spin_analysis(
 ) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
+    The top degree is at most 4096. n_side is from 1 through 4096.
     Independent errors give exact linear variances. Invalid inputs raise ShtError.
     >>> spin_analysis(0, [0j]*12, 1, 0)
     [0j]
     """
-    bounded(top, "top")
+    bounded(top, "top", _MAX_SPIN_DEGREE)
     equal_area_pixels(n_side)
     n = (top + 1) ** 2
     fields = {
@@ -347,11 +372,12 @@ def spin_analysis_refined(
 ) -> list[complex]:
     """Return coefficients after residual correction, in map units.
 
+    The top degree is at most 4096. n_side is from 1 through 4096.
     Invalid inputs raise ShtError. No uncertainty path is defined in Rust.
     >>> spin_analysis_refined(0, [0j]*12, 1, 0, 1)
     [0j]
     """
-    bounded(top, "top")
+    bounded(top, "top", _MAX_SPIN_DEGREE)
     n = equal_area_pixels(n_side)
     return call(
         "spin_analysis_refined",
@@ -384,7 +410,8 @@ def polar(value: complex, variance: Sequence[float]) -> list[float]:
 def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid: Grid) -> Result:
     """Return [real map, standard uncertainty], in coefficient units.
 
-    This is synthesis with required std_dev. Invalid inputs raise ShtError.
+    This is synthesis with required std_dev. The top degree is at most 16384.
+    Invalid inputs raise ShtError.
     >>> synthesis_u([0j], 0.0, 0, Grid('gauss_legendre', 1, 1))
     [[0.0], [0.0]]
     """
@@ -394,7 +421,8 @@ def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid
 def analysis_u(map: Sequence[float], std_dev: StdDev, grid: Grid, top: int) -> Result:
     """Return [coefficients, variance triples], in map units and squared map units.
 
-    This is analysis with required std_dev. Invalid inputs raise ShtError.
+    This is analysis with required std_dev. The top degree is at most 16384.
+    Invalid inputs raise ShtError.
     >>> analysis_u([0.0], 0.0, Grid('gauss_legendre', 1, 1), 0)
     [[0j], [[0.0, 0.0, 0.0]]]
     """
@@ -411,7 +439,8 @@ def rotate_u(
 ) -> Result:
     """Return [coefficients, variance triples]. Angles are radians; units are unchanged.
 
-    This is rotate with required std_dev. Invalid inputs raise ShtError.
+    This is rotate with required std_dev. The top degree is at most 1024.
+    Invalid inputs raise ShtError.
     >>> rotate_u([1+0j], 0.0, 0, 0.0, 0.0, 0.0)[0]
     [(1+0j)]
     """
@@ -421,7 +450,8 @@ def rotate_u(
 def power_spectrum_u(coefficients: Sequence[complex], std_dev: StdDev, top: int) -> Result:
     """Return [power, uncertainty, noise bias], all in squared coefficient units.
 
-    This is power_spectrum with required std_dev. Invalid inputs raise ShtError.
+    This is power_spectrum with required std_dev. The top degree is at most 16384.
+    Invalid inputs raise ShtError.
     >>> power_spectrum_u([1+0j], 0.0, 0)
     [[1.0], [0.0], [0.0]]
     """
@@ -433,7 +463,8 @@ def spin_synthesis_u(
 ) -> Result:
     """Return [complex pixels, variance triples], in input units and squared units.
 
-    This is spin_synthesis with required std_dev. Invalid inputs raise ShtError.
+    This is spin_synthesis with required std_dev. The top degree is at most 4096.
+    Invalid inputs raise ShtError.
     >>> len(spin_synthesis_u(0, [0j], 0.0, 0, 1)[0])
     12
     """
@@ -445,7 +476,8 @@ def spin_analysis_u(
 ) -> Result:
     """Return [coefficients, variance triples], in map units and squared map units.
 
-    This is spin_analysis with required std_dev. Invalid inputs raise ShtError.
+    This is spin_analysis with required std_dev. The top degree is at most 4096.
+    Invalid inputs raise ShtError.
     >>> spin_analysis_u(0, [0j]*12, 0.0, 1, 0)
     [[0j], [[0.0, 0.0, 0.0]]]
     """
