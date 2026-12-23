@@ -2,6 +2,9 @@
 
 use crate::{Error, Float, Rings, gauss_legendre_rings};
 
+/// Gives the colatitude cosines and the weights of the rings of a sphere grid, for any of the
+/// four ring families. Use it when you need to see or reuse the rings that a transform uses.
+///
 /// Write colatitude cosines and integration weights, from north to south.
 ///
 /// The weights integrate polynomials in the cosine through degree `n - 1`.
@@ -10,6 +13,14 @@ use crate::{Error, Float, Rings, gauss_legendre_rings};
 /// Odd Driscoll-Healy counts use the interpolatory rule on these same nodes.
 /// Gauss-Legendre uses [`gauss_legendre_rings`] and integrates through degree `2*n-1`.
 /// Cosine sums take O(n^2) work with no allocation. Computation uses f64 for both types.
+///
+/// # How it fits
+///
+/// This is the ring step of [`synthesis`](crate::synthesis) and [`analysis`](crate::analysis).
+/// It calls [`gauss_legendre_rings`](crate::gauss_legendre_rings) for the Gauss-Legendre
+/// family. See also [Clenshaw-Curtis
+/// quadrature](https://en.wikipedia.org/wiki/Clenshaw%E2%80%93Curtis_quadrature) and [Fejer
+/// quadrature](https://en.wikipedia.org/wiki/Fej%C3%A9r_quadrature).
 ///
 /// # Errors
 /// Names `rings` if its count is outside 1 to 65535, or below 2 for Clenshaw-Curtis.

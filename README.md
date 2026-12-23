@@ -1,6 +1,20 @@
 # ricemath-sht
 
-Spherical harmonic transforms for f32 and f64 on Gauss-Legendre and equiangular grids, rotation of the coefficients, angular power spectra, spin-weighted transforms and equal-area grids, with uncertainties. no_std, no allocation, bit-identical on every platform through libm.
+This library turns a map on a sphere, such as a map of the sky or of the Earth, into a short list of smooth wave patterns ([spherical harmonics](https://en.wikipedia.org/wiki/Spherical_harmonics)), and turns the patterns back into a map. It can also rotate the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
+
+It works with `f32` and `f64`, in `no_std` mode with no allocation, and gives the same bits on every platform through libm.
+
+**What you can do with it:**
+
+- Build a map on a sphere from its coefficients, on a ring grid or at one point: `synthesis`, `synthesis_at`.
+- Find the coefficients of a map that you measured: `analysis`.
+- Get the rings and the weights of a grid: `gauss_legendre_rings`, `ring_weights`.
+- Turn a whole sky to another orientation: `rotate`, `wigner_d`.
+- Find how much power each size of pattern carries: `power_spectrum`.
+- Carry measurement errors through each step with exact formulas: `synthesis_u`, `analysis_u`, `rotate_u`, `power_spectrum_u`.
+- Work with fields that have a direction, such as the shear of galaxy shapes, on a grid of equal-area pixels: `spin_synthesis`, `spin_analysis`, `equal_area_rings`.
+
+See [docs/pages/functions.md](docs/pages/functions.md) for plain-word guides, drawings and details of each function.
 
 ## Status
 

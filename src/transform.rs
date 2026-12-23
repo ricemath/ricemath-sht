@@ -72,9 +72,20 @@ impl Grid {
         Ok((r, self.longitudes))
     }
 
+    /// Tells how many work slots a transform needs for a grid and a top degree. Call it before
+    /// you make the scratch buffer.
+    ///
     /// Number of real scratch slots needed by either transform, including uncertainty.
     ///
     /// The rule is `2*rings + top+1 + 2*n + 4*next_power_of_two(2*n-1)`.
+    ///
+    /// # How it fits
+    ///
+    /// Give a buffer of at least this length to [`synthesis`](crate::synthesis),
+    /// [`analysis`](crate::analysis), [`synthesis_u`](crate::synthesis_u) or
+    /// [`analysis_u`](crate::analysis_u). The spin functions use
+    /// [`spin_scratch_len`](crate::spin_scratch_len).
+    ///
     /// # Errors
     /// Names `top` or `grid` for an unsupported degree or grid.
     /// # Examples
@@ -89,7 +100,17 @@ impl Grid {
     }
 }
 
+/// Tells where the coefficient of one degree and one order sits in the coefficient array of a
+/// real map. Use it to read or write one coefficient.
+///
 /// Index of degree `l`, order `m` in order-first triangular storage.
+///
+/// # How it fits
+///
+/// [`synthesis`](crate::synthesis), [`analysis`](crate::analysis), [`rotate`](crate::rotate)
+/// and [`power_spectrum`](crate::power_spectrum) all use this layout. For complex spin fields
+/// see [`spin_coefficient_index`](crate::spin_coefficient_index).
+///
 /// # Errors
 /// Names `top`, `l`, or `m` if the degree limit or `m <= l <= top` fails.
 /// # Examples
@@ -125,7 +146,16 @@ fn coefficients_valid<T: Float>(a: &[Complex<T>], top: usize) -> Result<(), Erro
     Ok(())
 }
 
+/// Gives the value of a map at one point on the sphere, from its coefficients. Use it for a
+/// single place. For a whole grid use [`synthesis`](crate::synthesis).
+///
 /// Evaluate the real sum `a_l0 Y_l0 + 2 Re(a_lm Y_lm)` for positive orders.
+///
+/// # How it fits
+///
+/// It gives the value that [`synthesis`](crate::synthesis) would write at that point.
+/// [`legendre_value`](crate::legendre_value) is its building block.
+///
 /// # Errors
 /// Names `top`, `coefficients`, `longitude`, or `cosine` for invalid input.
 /// # Examples
@@ -183,10 +213,22 @@ fn validate<T: Float>(
     Ok((r, n))
 }
 
+/// Builds a real map on a ring grid from its coefficients. Use it to see the field that the
+/// coefficients describe.
+///
 /// Write a real map, ring by ring from the north, with a private FFT per ring.
 /// Work is O(rings^2 + rings*top^2 + rings*n log n). Scratch uses [`Grid::scratch_len`].
 /// Equiangular grids need `2*(top+1)` rings; Gauss-Legendre needs `top+1`.
 /// Each grid needs `2*top+1` longitudes or more.
+///
+/// # How it fits
+///
+/// This is the inverse of [`analysis`](crate::analysis). It needs the rings of
+/// [`ring_weights`](crate::ring_weights) and the columns of
+/// [`legendre_column`](crate::legendre_column). [`synthesis_u`](crate::synthesis_u) adds
+/// uncertainties. The longitude direction uses a [fast Fourier
+/// transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform).
+///
 /// # Errors
 /// Names `coefficients`, `top`, `grid`, `map`, or `scratch`. Validation leaves the map unchanged.
 /// # Examples
@@ -234,11 +276,23 @@ pub fn synthesis<T: Float>(
     Ok(())
 }
 
+/// Finds the coefficients of a real map that you measured on a ring grid. Use it to learn which
+/// wave patterns the map holds.
+///
 /// Integrate a real map against conjugate harmonics with its ring weights.
 /// The FFT and Legendre work and scratch sizes are the same as [`synthesis`].
 /// Gauss-Legendre needs at least `top+1` rings. Each equiangular grid needs
 /// at least `2*(top+1)` rings. All grids need at least `2*top+1` longitudes.
 /// Ring weights add O(rings^2) work to both transforms.
+///
+/// # How it fits
+///
+/// This is the inverse of [`synthesis`](crate::synthesis). Pass the result to
+/// [`power_spectrum`](crate::power_spectrum) or [`rotate`](crate::rotate).
+/// [`analysis_u`](crate::analysis_u) carries measurement errors into the coefficients. The
+/// longitude direction uses a [fast Fourier
+/// transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform).
+///
 /// # Errors
 /// Names `map`, `top`, `grid`, `coefficients`, or `scratch`. Validation leaves coefficients unchanged.
 /// # Examples
@@ -308,12 +362,22 @@ fn deviation<T: Float>(std_dev: &[T], i: usize) -> T {
         .unwrap_or(T::ZERO)
 }
 
+/// Builds a real map like [`synthesis`](crate::synthesis) and also gives the standard
+/// uncertainty of each map value. Use it when your coefficients have known errors.
+///
 /// Synthesize values and exact standard uncertainties for independent coefficient errors.
 /// `std_dev` has one entry for all parts, or interleaved real and imaginary entries
 /// for each coefficient. The imaginary order-zero entries have no effect.
 /// Values have the same bits as [`synthesis`]. Legendre squares cost O(rings*top^2).
 /// Fourier squares use doubled frequencies. Negative variance from roundoff is clipped to zero.
 /// Scratch uses [`Grid::scratch_len`].
+///
+/// # How it fits
+///
+/// It gives the values of [`synthesis`](crate::synthesis) plus the errors. For the other
+/// direction see [`analysis_u`](crate::analysis_u). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # Errors
 /// The errors of [`synthesis`], plus `std_dev` for invalid deviations or length,
 /// and `uncertainty` for a wrong output length. Validation leaves outputs unchanged.
@@ -386,12 +450,22 @@ pub fn synthesis_u<T: Float>(
     Ok(())
 }
 
+/// Finds the coefficients of a real map like [`analysis`](crate::analysis) and also gives their
+/// variances and covariances. Use it when your map values have known errors.
+///
 /// Analyze values and exact real/imaginary variances and covariance.
 /// `std_dev` has one entry for all map samples, or one entry per sample.
 /// Errors of different samples are independent. Values have the bits of [`analysis`].
 /// Legendre squares cost O(rings*top^2); Fourier squares use doubled frequencies.
 /// Negative variance from roundoff is clipped to zero. Covariance is bounded by
 /// the product of the two standard uncertainties. Scratch uses [`Grid::scratch_len`].
+///
+/// # How it fits
+///
+/// It is the uncertainty form of [`analysis`](crate::analysis). Pass a coefficient and its
+/// variance to [`polar`](crate::polar) to get an amplitude and a phase with uncertainties. See
+/// [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # Errors
 /// The errors of [`analysis`], plus `std_dev` for invalid deviations or length,
 /// and `variance` for a wrong output length. Validation leaves outputs unchanged.

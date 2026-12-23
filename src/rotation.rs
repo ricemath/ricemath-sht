@@ -63,10 +63,19 @@ fn deviation<T: Float>(s: &[T], i: usize) -> f64 {
     at(s, if s.len() == 1 { 0 } else { i })
 }
 
+/// Gives the table of numbers that says how the wave patterns of one degree mix when you tilt
+/// the sphere. Use it to build a rotation of your own.
+///
 /// Write `d^l_ab(beta)` in row order, with both orders from `-l` to `l`.
 /// Angles are radians. A scaled three-term recurrence runs inward from both
 /// endpoints and joins near `b = a cos(beta)`. Each row has unit norm.
 /// Work and output size are O(l^2). The degree limit is 1024 for both floats.
+///
+/// # How it fits
+///
+/// [`rotate`](crate::rotate) calls it once for each degree. This is the middle factor of the
+/// [Wigner D-matrix](https://en.wikipedia.org/wiki/Wigner_D-matrix).
+///
 /// # Errors
 /// Names `l`, `beta`, or `out`. Validation leaves `out` unchanged.
 /// `out` must have exactly `(2*l+1)^2` entries; beta must be finite.
@@ -234,9 +243,20 @@ fn rotation_valid<T: Float>(
     Ok(())
 }
 
+/// Turns a whole map to a new orientation by changing its coefficients in place. Use it to move
+/// from one coordinate frame to another.
+///
 /// Rotate real-map coefficients in place with `D_ab = exp(-i a alpha) d_ab exp(-i b gamma)`.
 /// Each degree uses only its own input coefficients. Scratch needs at least
 /// `(2*top+1)^2 + 2*(top+1)` real entries. Work is O(top^3); top is at most 1024.
+///
+/// # How it fits
+///
+/// Get the coefficients from [`analysis`](crate::analysis), rotate them, and call
+/// [`synthesis`](crate::synthesis) to see the turned map. [`wigner_d`](crate::wigner_d) gives
+/// the matrix for each degree. [`rotate_u`](crate::rotate_u) adds uncertainty. The angles are
+/// [Euler angles](https://en.wikipedia.org/wiki/Euler_angles).
+///
 /// # Errors
 /// Names `coefficients`, `top`, an angle, or `scratch`. Validation leaves coefficients unchanged.
 /// # Examples
@@ -286,11 +306,20 @@ pub fn rotate<T: Float>(
     Ok(())
 }
 
+/// Rotates coefficients like [`rotate`](crate::rotate) and also gives the variance and
+/// covariance of each rotated coefficient. Use it when your coefficients have errors.
+///
 /// Rotate values and write exact variances for independent stored input parts.
 /// `std_dev` has one value or interleaved real/imaginary values for all coefficients.
 /// Imaginary order-zero deviations have no effect. Variance uses the full real-map
 /// kernel, including dependent negative orders. Values have the same bits as [`rotate`].
 /// Scratch and work bounds are those of [`rotate`].
+///
+/// # How it fits
+///
+/// It is the uncertainty form of [`rotate`](crate::rotate). See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # Errors
 /// The errors of [`rotate`], plus `std_dev` or `uncertainty` for invalid inputs.
 /// Validation leaves coefficients and uncertainty unchanged.
@@ -346,7 +375,18 @@ pub fn rotate_u<T: Float>(
     Ok(())
 }
 
+/// Finds how strong a map is at each size of pattern: the mean squared coefficient of each
+/// degree. Use it to summarize a map in one curve.
+///
 /// Write `C_l = (|a_l0|^2 + 2 sum_(m>0) |a_lm|^2)/(2*l+1)`.
+///
+/// # How it fits
+///
+/// Get the coefficients from [`analysis`](crate::analysis). A turn by [`rotate`](crate::rotate)
+/// does not change the result. [`power_spectrum_u`](crate::power_spectrum_u) adds the
+/// uncertainty and the noise bias. See [spectral
+/// density](https://en.wikipedia.org/wiki/Spectral_density).
+///
 /// # Errors
 /// Names `top`, `coefficients`, or `out`. Validation leaves `out` unchanged.
 /// # Examples
@@ -377,10 +417,21 @@ pub fn power_spectrum<T: Float>(
     Ok(())
 }
 
+/// Finds the power spectrum like [`power_spectrum`](crate::power_spectrum) and also gives its
+/// uncertainty and the bias that noise adds. Use it when you measure a map with noise.
+///
 /// Write power, its first-derivative standard uncertainty, and additive noise bias.
 /// Independent input parts use one deviation or interleaved real/imaginary deviations.
 /// Imaginary order-zero deviations have no effect. The bias is exact for zero-mean
 /// noise. Cosmic variance is separate and is not included. Values match [`power_spectrum`].
+///
+/// # How it fits
+///
+/// It gives the values of [`power_spectrum`](crate::power_spectrum) plus the errors. Use
+/// [`analysis_u`](crate::analysis_u) or [`rotate_u`](crate::rotate_u) for the coefficients and
+/// their errors. See [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # Errors
 /// The errors of [`power_spectrum`], plus `std_dev`, `uncertainty`, or `noise_bias`.
 /// Validation leaves all outputs unchanged.

@@ -2,6 +2,10 @@
 
 use crate::{Error, Float};
 
+/// Gives the rings of a grid on a sphere that is best for adding up a function: the cosine of
+/// the colatitude and the weight of each ring. Use it when you need the rings of a Gauss-
+/// Legendre transform.
+///
 /// Writes the cosines of the colatitudes and the weights of the Gauss-Legendre grid with
 /// `cosines.len()` rings, from the north pole to the south pole.
 ///
@@ -9,6 +13,13 @@ use crate::{Error, Float};
 /// `p` of degree below `2 n`; the weights have the sum 2. The computation is in `f64` for both
 /// types: Newton's method on the Legendre polynomial. The two halves have the same bits. The work
 /// is of order `n * n`.
+///
+/// # How it fits
+///
+/// [`ring_weights`](crate::ring_weights) calls this function for the Gauss-Legendre family.
+/// [`synthesis`](crate::synthesis) and [`analysis`](crate::analysis) use the rings that it
+/// gives. The method is [Gauss-Legendre
+/// quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature).
 ///
 /// # Errors
 /// [`Error::Length`] when `cosines` is empty or has more than 65535 items, or when `weights` has

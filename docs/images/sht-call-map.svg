@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" width="700" height="360" font-family="sans-serif" font-size="14" role="img">
+<title>How the functions of ricemath-sht connect</title>
+<desc>A map of calls. Coefficients and a map on the sphere are the two main objects. synthesis turns coefficients into a map. analysis turns a map back into coefficients. ring_weights and gauss_legendre_rings give the rings and the weights that both transforms use. legendre_column and legendre_value give the shape functions. rotate changes the coefficients to a turned sky. power_spectrum reads the coefficients and gives power by degree. The functions with the ending _u add uncertainties. The spin functions do the same job for spin-weighted fields on the equal-area grid.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="#4a90d9" stroke-width="2">
+<rect x="30" y="130" width="150" height="60"/><rect x="480" y="130" width="170" height="60"/>
+</g>
+<g fill="none" stroke="#d9822b" stroke-width="2">
+<rect x="270" y="20" width="160" height="50"/><rect x="270" y="270" width="160" height="50"/>
+<rect x="30" y="270" width="150" height="50"/><rect x="480" y="270" width="170" height="50"/><rect x="30" y="20" width="150" height="50"/>
+</g>
+<g text-anchor="middle">
+<text x="105" y="157">coefficients</text><text x="105" y="177">(l, m)</text>
+<text x="565" y="157">map on the sphere</text><text x="565" y="177">(rings, longitudes)</text>
+<text x="350" y="42">ring_weights</text><text x="350" y="60">gauss_legendre_rings</text>
+<text x="350" y="292">legendre_column</text><text x="350" y="310">legendre_value</text>
+<text x="105" y="292">rotate, wigner_d</text><text x="105" y="310">power_spectrum</text>
+<text x="565" y="292">spin_* functions</text><text x="565" y="310">equal-area grid</text>
+<text x="105" y="42">polar</text><text x="105" y="60">(amplitude, phase)</text>
+<text x="250" y="137">synthesis</text><text x="250" y="168">analysis</text>
+</g>
+<line x1="185" y1="145" x2="475" y2="145" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<line x1="475" y1="175" x2="185" y2="175" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<line x1="350" y1="72" x2="350" y2="122" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="350" y1="268" x2="350" y2="182" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="105" y1="192" x2="105" y2="266" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="565" y1="268" x2="565" y2="194" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="105" y1="128" x2="105" y2="74" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="30" y="346">Blue: the two main objects. Orange: helpers and add-ons. Dashed: feeds data to the step.</text>
+</svg>
