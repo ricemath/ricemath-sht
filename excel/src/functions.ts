@@ -123,7 +123,7 @@ export function rotate(
  * @param alpha First angle, a number in radian.
  * @param beta Second angle, a number in radian.
  * @param gamma Third angle, a number in radian.
- * @returns Four columns: re, im, then uncertainty of re and of im, in the unit of the field.
+ * @returns Five columns: re and im, then variance of re, variance of im and covariance, in the unit of the field squared.
  */
 export function rotateU(
   coefficients: number[][],
@@ -138,7 +138,7 @@ export function rotateU(
       stdDev: deviation(std_dev),
     }),
   );
-  return beside(table(r.coefficients, 2), table(r.uncertainty, 2));
+  return beside(table(r.coefficients, 2), table(r.uncertainty, 3));
 }
 
 /**
