@@ -41,7 +41,7 @@ assert!((w[0] - 1.0).abs() < 1e-15);
 
 ## Limits
 
-No map files, no plots, no threads, no maps with a cut sky. Each library has its own private FFT: no library of this family depends on another. The largest degree is 4096 in f64; when the accuracy does not hold there, the limit goes to 1024 and the documents say so.
+No map files, no plots, no threads, no maps with a cut sky. Each library has its own private FFT: no library of this family depends on another. The degree limit for Legendre functions and scalar transforms is 16384. The limit for Wigner matrices and rotations is 1024. The limit for spin functions and `n_side` is 4096.
 
 ## Licence
 
@@ -82,7 +82,7 @@ use doubled frequencies through the same private FFT.
 Wigner matrices use row order with orders from `-l` to `l`.
 Rotation uses `D_ab = exp(-i a alpha) d_ab(beta) exp(-i b gamma)`.
 The degree limit for Wigner matrices and rotations is 1024 in both floats.
-Power uses the transform degree limit of 4096.
+Power uses the transform degree limit of 16384.
 Rotation changes coefficients in place. Its real scratch buffer needs at least
 `(2*top+1)^2 + 2*(top+1)` entries. Each degree uses only that degree.
 Wigner matrix work is O(l^2). Rotation work is O(top^3).
