@@ -65,8 +65,8 @@ def header() -> str:
                 )
         source = (ROOT / "capi/src/bindings.rs").read_text(encoding="utf-8")
         source = source.replace("$real", precision)
-        source = re.sub(r"\$(rm_sht_\w+)", lambda m: m[1] + suffix, source)
-        structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL))
+        source = re.sub(r"\$(rm_sht_\w+)", lambda m, ending=suffix: m[1] + ending, source)
+        structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\s*\}", source, re.DOTALL))
         exports = re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*args: (\w+),', source)
         for name, args in exports:
             cname = name + "_args"
