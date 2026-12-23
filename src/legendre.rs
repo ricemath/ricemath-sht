@@ -173,7 +173,7 @@ pub(crate) fn column_from_table<T: Float>(
     let coef = |i: usize, _mf: f64| {
         let start = 6 * i;
         match (table.get(start..start + 3), table.get(start + 3..start + 6)) {
-            (Some(a), Some(b)) => (join(a), join(b)),
+            (Some(a), Some(b)) => (a[0].to_f64(), b[0].to_f64()),
             _ => (0.0, 0.0),
         }
     };
