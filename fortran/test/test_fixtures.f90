@@ -131,7 +131,7 @@ contains
       n = (nint(a(1)) + 1)*(nint(a(1)) + 2)/2
       allocate (c(n), r(nint(a(1)) + 1))
       do i = 1, n
-        c(i) = cmplx(a(1 + 2*i), a(2 + 2*i), dp)
+        c(i) = cmplx(a(2*i), a(2*i + 1), dp)
       end do
       call sht_power_spectrum(c, nint(a(1)), r, st)
       call check_status(name, st)
