@@ -1,1 +1,0 @@
-- Gate fails: scratch_len is 82 for the smoke case, smoke.c gives 64. Fix needs smoke.c and python/__init__.py, outside scope. Filed NEEDS_OWNER.
