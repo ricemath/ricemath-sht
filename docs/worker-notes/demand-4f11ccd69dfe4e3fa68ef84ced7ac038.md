@@ -11,3 +11,4 @@ All seven Python tests pass from the extracted wheel in under one second. Ruff p
 Added fixed-seed Monte Carlo checks for polar and power first-derivative uncertainty. Corrected the wheel licence metadata paths. All Python checks run on wheel contents.
 All eight installed-wheel tests pass in about one second. The Monte Carlo check uses a scoped fixed-seed RNG lint exception, as the fixture generator does. Ruff passes.
 Added a metadata test for the Cargo version, Python floor, dependency list and exact licence copies. The documented offline pip install is under test in a temporary directory.
+The documented pip command built and installed the wheel offline in a temporary directory. Its example printed index 4 and the documented map sample. All nine Python tests pass; the full gate is still running.
