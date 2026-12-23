@@ -12,7 +12,6 @@
 
 #include "mex.h"
 #include "ricemath_sht.h"
-#include "ricemath_sht_mex_table.h"
 
 #define RM_ID_INVALID "ricemath:sht:invalid"
 #define RM_EXACT_LIMIT (9007199254740992.0)
@@ -338,15 +337,6 @@ static const mxArray *check_arguments(const rm_entry *entry, const mxArray *cons
     return (shape != NULL) ? shape : args[0];
 }
 
-static void store_result(void *data, bool single, size_t index, double value)
-{
-    if (single) {
-        ((float *)data)[index] = (float)value;
-    } else {
-        ((double *)data)[index] = value;
-    }
-}
-
 static void run_entry(const rm_entry *entry, const mxArray *const *args, mxArray **result)
 {
     bool single = false;
@@ -398,17 +388,46 @@ static void run_entry(const rm_entry *entry, const mxArray *const *args, mxArray
 
 static mxArray *function_names(void)
 {
-    mxArray *cells = mxCreateCellMatrix(1, RM_TABLE_COUNT);
+    mxArray *cells = mxCreateCellMatrix(1, RM_TABLE_COUNT + RM_BTABLE_COUNT);
     for (size_t i = 0; i < RM_TABLE_COUNT; i++) {
         mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
     }
+    for (size_t i = 0; i < RM_BTABLE_COUNT; i++) {
+        mxSetCell(cells, (mwIndex)(RM_TABLE_COUNT + i), mxCreateString(rm_btable[i].name));
+    }
     return cells;
+}
+
+static const rm_bentry *find_bentry(const char *name)
+{
+    for (size_t i = 0; i < RM_BTABLE_COUNT; i++) {
+        if (strcmp(rm_btable[i].name, name) == 0) {
+            return &rm_btable[i];
+        }
+    }
+    return NULL;
+}
+
+/* Run a slice or buffer function: any single input selects the single export. */
+static void run_bentry(const rm_bentry *entry, int nlhs, const mxArray *const *args,
+                       mxArray **result)
+{
+    const size_t want = (nlhs < 1) ? 1U : (size_t)nlhs;
+    if (want > entry->n_out) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s gives %d results", entry->name, (int)entry->n_out);
+        return;
+    }
+    bool single = false;
+    for (size_t k = 0; k < entry->n_in; k++) {
+        single = single || mxIsSingle(args[k]);
+    }
+    (single ? entry->call32 : entry->call64)(args, result, want);
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[RM_NAME_CAP];
-    if ((nrhs < 1) || (nlhs > 1) || !mxIsChar(prhs[0]) ||
+    if ((nrhs < 1) || (nlhs > (int)RM_BMAX_OUT) || !mxIsChar(prhs[0]) ||
         (mxGetString(prhs[0], name, (mwSize)sizeof name) != 0)) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "first argument must be a function name");
         return;
@@ -421,9 +440,22 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = function_names();
         return;
     }
+    const rm_bentry *bentry = find_bentry(name);
+    if (bentry != NULL) {
+        if ((size_t)(nrhs - 1) != bentry->n_in) {
+            mexErrMsgIdAndTxt(RM_ID_INVALID, "%s needs %d arguments", name, (int)bentry->n_in);
+            return;
+        }
+        run_bentry(bentry, nlhs, &prhs[1], &plhs[0]);
+        return;
+    }
     const rm_entry *entry = find_entry(name);
     if (entry == NULL) {
         mexErrMsgIdAndTxt(RM_ID_INVALID, "unknown function %s", name);
+        return;
+    }
+    if (nlhs > 1) {
+        mexErrMsgIdAndTxt(RM_ID_INVALID, "%s gives one result", name);
         return;
     }
     if ((size_t)(nrhs - 1) != entry->n_in) {
