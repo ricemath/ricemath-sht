@@ -113,6 +113,19 @@ STATUS_TEXT = """\
     case default; text = "unknown status"
     end select
   end function sht_status_text
+
+  logical function grid_ok(g)
+    type(sht_grid), intent(in) :: g
+    grid_ok = g%kind >= 0 .and. g%count >= 0 .and. g%longitudes >= 0
+  end function grid_ok
+
+  function c_grid(g) result(r)
+    type(sht_grid), intent(in) :: g
+    type(rm_sht_grid) :: r
+    r%kind = int(g%kind, c_int32_t)
+    r%count = int(max(g%count, 0), c_size_t)
+    r%longitudes = int(max(g%longitudes, 0), c_size_t)
+  end function c_grid
 """
 
 PUBLIC_RE = re.compile(r"^ *(?:subroutine|function) (sht_\w+?)@S@\(", re.M)
