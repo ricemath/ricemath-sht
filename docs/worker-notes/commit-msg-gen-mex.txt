@@ -1,6 +1,0 @@
-gen_mex.py: fix pyright and refurb findings
-
-Type the classify result as Any, guard the optional docstring, and use
-lines.extend for paired appends. Generated files are unchanged.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
