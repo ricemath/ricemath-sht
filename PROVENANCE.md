@@ -19,3 +19,9 @@ SHTns (CeCILL), libsharp, HEALPix, healpy, ducc0 and NFFT3 (GPL): do not read, r
 | Python standard library | PSF-2.0 | the fixture generator and the gate checks |
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | numpy | BSD-3-Clause | called by the fixture generator |
+
+## Copied files
+
+| File | Source | Commit | Licence | Use |
+|---|---|---|---|---|
+| .github/workflows/c-release.yml | ricemath/ricemath-roots c-release.yml | 15fc77b485c44db343662499f8178473234f911f | MIT OR Apache-2.0 | C archive workflow; library names changed, two Windows and checksum changes |

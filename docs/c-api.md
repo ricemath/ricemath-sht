@@ -17,6 +17,31 @@ The static library needs the platform system libraries.
 Use the shared library with `-L target/release -lricemath_sht_capi`.
 Set the platform library search path when using the shared library.
 
+## Prebuilt archives
+
+You do not need a Rust toolchain to use the C library.
+Each release has one archive for each platform below, and one file `SHA256SUMS` for all of them.
+Each archive holds the shared and static libraries in `lib/`, the header in `include/`, and the licences.
+
+Platforms:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+Linux and macOS archives are `.tar.gz` files. Windows archives are `.zip` files.
+
+To use an archive:
+
+1. Download the archive for your platform and `SHA256SUMS` from the release page.
+2. Check it with `sha256sum -c SHA256SUMS --ignore-missing`.
+3. Unpack it.
+4. Compile with `-I <folder>/include` and link with `<folder>/lib/libricemath_sht_capi.a`, or with `-L <folder>/lib -lricemath_sht_capi` for the shared library.
+5. On Windows, link `ricemath_sht_capi.dll.lib` and keep the DLL on the `PATH`.
+
 ## Calls and storage
 
 Each function takes its argument struct by value, then an optional detail pointer.
