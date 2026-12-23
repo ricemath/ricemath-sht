@@ -13,5 +13,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 ricemath-sht-capi = { path = "../capi" }
 
+[dev-dependencies]
+ricemath-sht = { path = ".." }
+
 [lints]
 workspace = true
