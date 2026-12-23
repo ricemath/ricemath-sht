@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import * as wasm from "../../wasm/js/index.js";
 import { setEngine } from "../src/engine.ts";
 import {
+  coefficientIndex,
   equalAreaPixels,
   gaussLegendreRings,
   legendreValue,
   polar,
-  powerSpectrum,
 } from "../src/functions.ts";
 
 const path = process.argv[2];
@@ -36,7 +36,7 @@ const rows = [
   line("=SHT.LEGENDRE_VALUE(2, 3, 0.5)", () => [[legendreValue(2, 3, 0.5)]]),
   line("=SHT.GAUSS_LEGENDRE_RINGS(2)", () => gaussLegendreRings(2)),
   line("=SHT.EQUAL_AREA_PIXELS(4)", () => [[equalAreaPixels(4)]]),
-  line("=SHT.POWER_SPECTRUM(A1:B3, 1)", () => powerSpectrum([[1, 0], [0.5, 0.25], [0.1, 0.2]], 1)),
+  line("=SHT.COEFFICIENT_INDEX(4, 2, 1)", () => [[coefficientIndex(4, 2, 1)]]),
   line("=SHT.POLAR(A1:B1, C1:C3)", () => polar([[3, 4]], [[0.01], [0.01], [0]])),
   line("=SHT.LEGENDRE_VALUE(3, 2, 0.5)", () => [[legendreValue(3, 2, 0.5)]]),
   line("=SHT.POLAR(A1:C1, C1:C3)", () => polar([[3, 4, 5]], [[0.01], [0.01], [0]])),
