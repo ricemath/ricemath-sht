@@ -26,15 +26,34 @@ def build_wheel(
 ) -> str:
     """Build the Rust C library offline and place it in a platform wheel."""
     del config_settings, metadata_directory
-    version = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
-    if version is None:
-        msg = "Cargo.toml has no version"
-        raise ValueError(msg)
-    release = version[1]
     project = (HERE / "pyproject.toml").read_text()
-    if f'version = "{release}"' not in project:
-        msg = "Python and Rust versions differ"
-        raise ValueError(msg)
+    suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
+    prefix = "" if sys.platform == "win32" else "lib"
+    library = prefix + "ricemath_sht_capi" + suffix
+    prebuilt = HERE / "pyrmathsht" / "_lib" / library
+    if (ROOT / "Cargo.toml").is_file():
+        version = re.search(
+            r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE
+        )
+        if version is None:
+            msg = "Cargo.toml has no version"
+            raise ValueError(msg)
+        release = version[1]
+        if f'version = "{release}"' not in project:
+            msg = "Python and Rust versions differ"
+            raise ValueError(msg)
+    else:
+        version = re.search(r'^version = "([^"]+)"', project, re.MULTILINE)
+        if version is None:
+            msg = "pyproject.toml has no version"
+            raise ValueError(msg)
+        release = version[1]
+    content = prebuilt.read_bytes() if prebuilt.is_file() else _compile(library)
+    return _write_wheel(wheel_directory, release, library, content)
+
+
+def _compile(library: str) -> bytes:
+    """Compile the C library with Cargo and return its bytes."""
     cargo = shutil.which("cargo")
     if cargo is None:
         msg = "cargo is required to build from source"
@@ -54,12 +73,14 @@ def build_wheel(
         check=True,
         cwd=ROOT,
     )
-    suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
-    prefix = "" if sys.platform == "win32" else "lib"
-    library = prefix + "ricemath_sht_capi" + suffix
     target = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target")))
     if not target.is_absolute():
         target = ROOT / target
+    return (target / "release" / library).read_bytes()
+
+
+def _write_wheel(wheel_directory: str, release: str, library: str, content: bytes) -> str:
+    """Write the wheel with exactly one C library in pyrmathsht/_lib/."""
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     tag = "py3-none-" + platform
     filename = f"pyrmathsht-{release}-{tag}.whl"
@@ -69,7 +90,7 @@ def build_wheel(
         for path in (HERE / "pyrmathsht").iterdir()
         if path.suffix == ".py" or path.name == "py.typed"
     }
-    files["pyrmathsht/" + library] = (target / "release" / library).read_bytes()
+    files["pyrmathsht/_lib/" + library] = content
     for license_file in ("LICENSE-MIT", "LICENSE-APACHE"):
         files[dist + "/licenses/" + license_file] = (HERE / license_file).read_bytes()
     metadata = (

@@ -103,8 +103,13 @@ def bounded(value: int, name: str, maximum: int) -> int:
 def _library() -> ct.CDLL:
     suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
     prefix = "" if sys.platform == "win32" else "lib"
-    path = Path(__file__).with_name(prefix + "ricemath_sht_capi" + suffix)
-    return ct.CDLL(str(path))
+    name = prefix + "ricemath_sht_capi" + suffix
+    here = Path(__file__).resolve().parent
+    # The shared wheel workflow puts the library in _lib/; older layouts keep it beside the module.
+    for path in (here / "_lib" / name, here / name):
+        if path.is_file():
+            return ct.CDLL(str(path))
+    return ct.CDLL(str(here / "_lib" / name))
 
 
 def _grid(value: object) -> CGrid:
