@@ -66,7 +66,7 @@ function table(flat: ArrayLike<number>, width: number): number[][] {
 function beside(...parts: number[][][]): Cell[][] {
   const count = Math.max(...parts.map((p) => p.length));
   return Array.from({ length: count }, (_, r) =>
-    parts.flatMap((p) => p[r] ?? Array.from({ length: p[0]?.length ?? 1 }, () => "")),
+    parts.flatMap((p): Cell[] => p[r] ?? Array.from({ length: p[0]?.length ?? 1 }, () => "")),
   );
 }
 
