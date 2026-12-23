@@ -28,18 +28,18 @@ fixture_result <- function(name, a, precision) {
 test_that("Given generated fixtures, When R calls the header, Then values agree", {
   source <- Sys.getenv("SHT_FIXTURES")
   rows <- read.delim(source, comment.char = "#", colClasses = "character", check.names = FALSE)
-  expect_equal(length(unique(rows$function)), 11)
+  expect_equal(length(unique(rows[["function"]])), 11)
   for (precision in c("f64", "f32")) {
     for (i in seq_len(nrow(rows))) {
       row <- rows[i, ]
       expect_equal(row$error, "")
       a <- strsplit(row$args, ";", fixed = TRUE)[[1]]
-      got <- suppressWarnings(flatten(fixture_result(row$function, a, precision)))
+      got <- suppressWarnings(flatten(fixture_result(row[["function"]], a, precision)))
       want <- numbers(row$value)
-      tolerance <- if (precision == "f32") 2e-4 else if (startsWith(row$function, "legendre_")) 32768 * .Machine$double.eps else 1e-12
+      tolerance <- if (precision == "f32") 2e-4 else if (startsWith(row[["function"]], "legendre_")) 32768 * .Machine$double.eps else 1e-12
       expect_length(got, length(want))
       expect_true(all(abs(got - want) <= tolerance * max(1, as.numeric(row$scale))),
-                  info = paste(row$function, row$args, precision))
+                  info = paste(row[["function"]], row$args, precision))
     }
   }
 })

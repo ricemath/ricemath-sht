@@ -9,3 +9,7 @@ Added the registered f64 and f32 bridge and array API. The first package install
 
 The native package compiles and links to the static C library. No page checker exists. Next add fixture replay, C parity cases and package help.
 - 2026-12-23T09:56:04Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-2c2ddc4da91f405dad653d304fecdecb.md, r/.Rbuildignore, r/DESCRIPTION, r/LICENSE, r/NAMESPACE, r/R/sht.R, r/check.sh, r/configure, r/src/bridge.c, r/tests/oracle.c, r/tests/testthat/test-contract.R, r/tests/testthat/test-fixtures.R.
+
+Added generated fixture replay and an independent C reference program for all 56 exports. The expanded R checks are running; next resolve failures and write the user help.
+
+Wrote the R user page and help, with examples and units. Fixed a reserved-word parse error in the fixture test. Next inspect full parity results and run the gate.
