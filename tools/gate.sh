@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -54,6 +54,15 @@ step "Python package lint and offline wheel tests"
 if have ruff; then ruff check python; fi
 if have mypy; then mypy python/pyrmathsht; fi
 python3 -I python/check.py
+step "R package install and header tests"
+if have R && have Rscript; then
+  if Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0 else 1)'; then
+    cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+    bash r/check.sh
+  else
+    echo "SKIPPED: R package testthat is not installed"
+  fi
+fi
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
