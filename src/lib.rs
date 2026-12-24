@@ -18,6 +18,8 @@
 //! - Fields with spin on an equal-area grid: [`spin_synthesis`], [`spin_analysis`],
 //!   [`equal_area_rings`] and the other `spin_*` functions.
 //! - Amplitude and phase with uncertainties: [`polar`].
+//! - Power spectrum of a masked field: [`mask_coupling`], [`bin_matrix`], [`bin_spectrum`],
+//!   [`decouple`], [`decouple_u`], [`apodised_cap`], [`apodised_cap_spectrum`].
 //! - Coupling of angular momenta: [`wigner_3j`], [`wigner_3j_all`], [`clebsch_gordan`], [`gaunt`].
 #![no_std]
 #![forbid(unsafe_code)]
@@ -26,6 +28,7 @@ mod complex;
 mod error;
 mod float;
 mod legendre;
+mod masked;
 mod quadrature;
 mod rings;
 mod rotation;
@@ -62,3 +65,8 @@ pub use self::vector::{
 };
 
 pub use self::wigner3j::{clebsch_gordan, gaunt, wigner_3j, wigner_3j_all, wigner_3j_range};
+
+pub use self::masked::{
+    apodised_cap, apodised_cap_spectrum, apodised_cap_work_len, bin_matrix, bin_spectrum, decouple,
+    decouple_u, decouple_work_len, mask_coupling,
+};
