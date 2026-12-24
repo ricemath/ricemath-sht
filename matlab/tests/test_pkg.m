@@ -37,6 +37,7 @@ end
 %! old_prefix = pkg('prefix');
 %! cleaner = onCleanup(@() cleanup(work, pwd(), old_path, old_prefix));
 %! before = dir(fullfile(root, 'matlab'));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
 %! tarball = build_pkg(work, mex_file);
 %! assert(exist(tarball, 'file') == 2);
 %! prefix = fullfile(work, 'prefix');
