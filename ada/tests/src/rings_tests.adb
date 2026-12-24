@@ -13,6 +13,8 @@ package body Rings_Tests is
    package Rs is new Ricemath_Sht.Rings_Api (Float);
    package Ops is new Ricemath_Sht.Float_Ops (Long_Float);
 
+   use type Rd.Real_Array;
+
    function Arg (Row : Replay.Fixture_Row; I : Positive) return String
    is (Row.Args.Element (I));
 
@@ -51,11 +53,11 @@ package body Rings_Tests is
          declare
             N    : constant Natural := Natural'Value (Arg (Row, 2));
             Z, W : S.Real_Array (0 .. N - 1) := [others => 0.0];
-            Ok   : Boolean;
+            Good : Boolean;
             Want : constant Fixture_Reader.Field_Vectors.Vector :=
-              Replay.Items (Row.Value.Element (1), Ok);
+              Replay.Items (Row.Value.Element (1), Good);
          begin
-            Assert (Ok and then Natural (Want.Length) = N, "row length");
+            Assert (Good and then Natural (Want.Length) = N, "row length");
             S.Ring_Weights
               ((Family_Of (Arg (Row, 1)), N), Z, W, St);
             Assert (St.Kind = Ok, "ring_weights row " & Arg (Row, 1));
@@ -75,11 +77,11 @@ package body Rings_Tests is
          declare
             N    : constant Natural := Natural'Value (Arg (Row, 1));
             Z, W : S.Real_Array (0 .. N - 1) := [others => 0.0];
-            Ok   : Boolean;
+            Good : Boolean;
             Want : constant Fixture_Reader.Field_Vectors.Vector :=
-              Replay.Items (Row.Value.Element (1), Ok);
+              Replay.Items (Row.Value.Element (1), Good);
          begin
-            Assert (Ok and then Natural (Want.Length) = 2 * N, "row length");
+            Assert (Good and then Natural (Want.Length) = 2 * N, "row length");
             S.Q.Gauss_Legendre_Rings (Z, W, St);
             Assert (St.Kind = Ok, "gauss row");
             for I in 0 .. N - 1 loop
@@ -116,6 +118,7 @@ package body Rings_Tests is
    procedure Properties_For;
 
    procedure Properties_For is
+      use type S.Real;
       Eps   : constant Long_Float := Long_Float (S.Real'Epsilon);
       Sizes : constant array (1 .. 8) of Natural :=
         [2, 4, 5, 7, 10, 17, 32, 65];
