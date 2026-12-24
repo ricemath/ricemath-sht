@@ -12,6 +12,6 @@ out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 gcc -std=c11 -Wall -Wextra -Werror -O2 -I capi/include -c cobol/src/ricemath_sht_cobol.c -o "$out/shim.o"
 cd cobol/tests
-cobc -x -free -I ../copy -o "$out/test_fixtures" test_fixtures.cob "$out/shim.o" \
+cobc -x -fixed -I ../copy -o "$out/test_fixtures" test_fixtures.cob "$out/shim.o" \
   -L"$root/target/release" -l:libricemath_sht_capi.a -lm -ldl -lpthread
 "$out/test_fixtures"

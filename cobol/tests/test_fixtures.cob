@@ -5,7 +5,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT FIX ASSIGN TO "../tests/fixtures/values.tsv"
+           SELECT FIX ASSIGN TO "../../tests/fixtures/values.tsv"
                ORGANIZATION LINE SEQUENTIAL FILE STATUS FS.
        DATA DIVISION.
        FILE SECTION.
@@ -32,7 +32,7 @@
        01 GOT.
           05 R COMP-2 OCCURS 8000.
        01 COEF.
-          05 CF COMP-2 OCCURS 4000.
+          05 CX COMP-2 OCCURS 4000.
        01 SCRATCH.
           05 SC COMP-2 OCCURS 4000.
        01 SCALE COMP-2.
@@ -137,7 +137,7 @@
               COMPUTE DIFF = FUNCTION ABS(R(J) - W(J))
               IF DIFF > TOLER
                  ADD 1 TO FAILED
-                 DISPLAY "FAIL " FUNCTION TRIM(FN) " index " J
+                 DISPLAY "FAIL " FUNCTION TRIM(FN) " " FUNCTION TRIM(ARGS-TXT(1:60)) " index " J
                     " difference " DIFF
                  EXIT PERFORM
               END-IF
@@ -192,11 +192,11 @@
            COMPUTE N = A(1)
            COMPUTE K = (N + 1) * (N + 2) / 2
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2 * K
-              MOVE A(I + 1) TO CF(I)
+              MOVE A(I + 1) TO CX(I)
            END-PERFORM
            COMPUTE LEN-OUT = N + 1
            CALL "rmc_power_spectrum" USING
-              BY REFERENCE CF(1) BY VALUE K BY VALUE N
+              BY REFERENCE CX(1) BY VALUE K BY VALUE N
               BY REFERENCE R(1) BY VALUE LEN-OUT
               RETURNING RC
            PERFORM COMPARE.
@@ -205,11 +205,11 @@
            COMPUTE N = A(1)
            COMPUTE K = (N + 1) * (N + 2) / 2
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2 * K
-              MOVE A(3 + I) TO CF(I)
+              MOVE A(3 + I) TO CX(I)
            END-PERFORM
            MOVE 1 TO LEN-OUT
            CALL "rmc_synthesis_at" USING
-              BY REFERENCE CF(1) BY VALUE K BY VALUE N
+              BY REFERENCE CX(1) BY VALUE K BY VALUE N
               BY VALUE A(2) BY VALUE A(3)
               BY REFERENCE R(1) BY VALUE LEN-OUT
               RETURNING RC
@@ -239,17 +239,17 @@
            COMPUTE N = A(1)
            COMPUTE K = (N + 1) * (N + 2) / 2
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2 * K
-              MOVE A(4 + I) TO CF(I)
+              MOVE A(4 + I) TO CX(I)
            END-PERFORM
            COMPUTE LEN-OUT = 2 * K
            COMPUTE M = N * N + 4 * N + 8
            CALL "rmc_rotate" USING
-              BY REFERENCE CF(1) BY VALUE K BY VALUE N
+              BY REFERENCE CX(1) BY VALUE K BY VALUE N
               BY VALUE A(2) BY VALUE A(3) BY VALUE A(4)
               BY REFERENCE SC(1) BY VALUE M
               RETURNING RC
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2 * K
-              MOVE CF(I) TO R(I)
+              MOVE CX(I) TO R(I)
            END-PERFORM
            PERFORM COMPARE.
 
