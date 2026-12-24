@@ -34,16 +34,17 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "wigner.tsv"
 MANIFEST = ROOT / "tests" / "fixtures" / "MANIFEST"
 Key = tuple[int, int, int, int, int, int]
+Num = Any  # an mpmath number (mpmath has no usable type for pyright)
 ROWS: list[str] = []
 DIGITS = 900
 
 
-def row(function: str, args: list[object], value: object, scale: str = "1.0") -> None:
+def row(function: str, args: list[object], value: Any, scale: str = "1.0") -> None:
     """Add one row."""
     text = ";".join(str(a) for a in args)
     if isinstance(value, list):
         value = ",".join(repr(float(v)) for v in value)
-    elif isinstance(value, (int, float, mp.mpf)):
+    elif not isinstance(value, str):
         value = repr(float(value))
     ROWS.append(f"{function}\t{text}\t\t{value}\t{scale}")
 
@@ -60,7 +61,7 @@ def allowed(key: Key) -> bool:
     )
 
 
-def terms(key: Key, one: object, fact: Callable[[int], object]) -> Iterator[Any]:
+def terms(key: Key, one: Any, fact: Callable[[int], Any]) -> Iterator[Any]:
     """Yield the terms of the Racah sum, from the first non-zero term."""
     j1, j2, j3, m1, m2, _ = key
     lo = max(0, j2 - j3 - m1, j1 - j3 + m2)
@@ -106,17 +107,16 @@ class Big:
     """Racah sums with mpmath: factorials are cached as floats of high precision."""
 
     def __init__(self) -> None:
-        """Set the precision and an empty cache."""
-        mp.mp.dps = DIGITS
-        self.cache: dict[int, mp.mpf] = {}
+        """Start an empty cache; the caller sets the precision."""
+        self.cache: dict[int, Num] = {}
 
-    def fact(self, n: int) -> mp.mpf:
+    def fact(self, n: int) -> Num:
         """Give the factorial n! with DIGITS digits."""
         if n not in self.cache:
             self.cache[n] = mp.factorial(n)
         return self.cache[n]
 
-    def w3j(self, key: Key) -> mp.mpf:
+    def w3j(self, key: Key) -> Num:
         """Give the symbol as an mpmath number; 0 for a forbidden combination."""
         j1, j2, j3, m1, m2, m3 = key
         if not allowed(key):
@@ -192,7 +192,7 @@ def big_rows(big: Big, rng: random.Random) -> None:
         row("w3j_all", [j1, j2, m1, m2], values)
 
 
-def cg_value(big: Big, key: Key) -> mp.mpf:
+def cg_value(big: Big, key: Key) -> Num:
     """Give the Clebsch-Gordan coefficient (j1, m1, j2, m2, j, m) with the 3j symbol."""
     j1, m1, j2, m2, j, m = key
     if m1 + m2 != m:
@@ -220,7 +220,7 @@ def cg_rows(big: Big, rng: random.Random) -> None:
         row("cg", list(key), cg_value(big, key))
 
 
-def gaunt_value(big: Big, key: Key) -> mp.mpf:
+def gaunt_value(big: Big, key: Key) -> Num:
     """Give the integral of Y(l1,m1) Y(l2,m2) Y(l3,m3) over the sphere, with 3j symbols."""
     l1, l2, l3, *_ = key
     if not allowed(key) or (l1 + l2 + l3) % 2:
@@ -229,17 +229,17 @@ def gaunt_value(big: Big, key: Key) -> mp.mpf:
     return root * big.w3j((l1, l2, l3, 0, 0, 0)) * big.w3j(key)
 
 
-def gaunt_integral(key: Key) -> mp.mpf:
+def gaunt_integral(key: Key) -> Num:
     """Integrate the same product by quadrature of Legendre functions (no 3j symbol)."""
     l1, l2, l3, m1, m2, m3 = key
     if m1 + m2 + m3 != 0:
         return mp.mpf(0)
 
-    def norm(deg: int, order: int) -> mp.mpf:
+    def norm(deg: int, order: int) -> Num:
         ratio = mp.factorial(deg - order) / mp.factorial(deg + order)
         return mp.sqrt((2 * deg + 1) / (4 * mp.pi) * ratio)
 
-    def f(x: mp.mpf) -> mp.mpf:
+    def f(x: Num) -> Num:
         value = 1
         for deg, order in ((l1, m1), (l2, m2), (l3, m3)):
             value *= norm(deg, abs(order)) * mp.legenp(deg, abs(order), x, type=2)
@@ -262,9 +262,8 @@ def gaunt_rows(big: Big, rng: random.Random) -> None:
         key = (l1, l2, l3, m1, m2, -m1 - m2)
         value = gaunt_value(big, key)
         if max(l1, l2) <= 5:
-            mp.mp.dps = 30
-            assert abs(gaunt_integral(key) - value) < mp.mpf(10) ** -20, key
-            mp.mp.dps = DIGITS
+            with mp.workdps(30):
+                assert abs(gaunt_integral(key) - value) < mp.mpf(10) ** -20, key
         row("gaunt", list(key), value)
         count += 1
     for key in (
@@ -280,9 +279,10 @@ def main() -> None:
     rng = random.Random(20261224)
     big = Big()
     exact_rows(rng)
-    big_rows(big, rng)
-    cg_rows(big, rng)
-    gaunt_rows(big, rng)
+    with mp.workdps(DIGITS):
+        big_rows(big, rng)
+        cg_rows(big, rng)
+        gaunt_rows(big, rng)
     made_with = f"Python {platform.python_version()}, mpmath {mp.__version__}"
     head = [
         f"# generator: tools/oracle/gen_wigner.py ({made_with})",
