@@ -1,6 +1,5 @@
 with Ada.Command_Line;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Sht;
 with Ricemath_Sht.Instances;
 
@@ -46,7 +45,7 @@ package body Ricemath_Tests is
       pragma Unreferenced (T);
       use Ricemath_Sht.Instances;
    begin
-      Assert (Max_Degree = 16384, "MAX_DEGREE");
+      Assert (Integer'Image (Max_Degree) = " 16384", "MAX_DEGREE");
       Assert (Single.Complex_Zero.Re = 0.0 and Single.Complex_Zero.Im = 0.0,
               "Float complex zero");
       Assert (Double.Complex_Zero.Re = 0.0 and Double.Complex_Zero.Im = 0.0,

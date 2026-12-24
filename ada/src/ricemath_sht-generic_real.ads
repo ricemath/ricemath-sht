@@ -1,7 +1,8 @@
 generic
    type Real is digits <>;
-package Ricemath_Sht.Generic_Real
-  with SPARK_Mode => Off, Pure  --  Floating-point types.
+package Ricemath_Sht.Generic_Real with
+    SPARK_Mode => Off,
+    Pure  --  Floating-point types.
 is
 
    type Complex is record

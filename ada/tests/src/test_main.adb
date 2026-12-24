@@ -18,6 +18,7 @@ procedure Test_Main is
    end Suite;
 
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
    Status   : constant AUnit.Status := Run (Reporter);
 begin

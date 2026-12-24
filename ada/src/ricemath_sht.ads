@@ -14,7 +14,7 @@ is
 
    type Text is record
       Size : Natural range 0 .. Max_Text := 0;
-      Data   : String (1 .. Max_Text) := [others => ' '];
+      Data : String (1 .. Max_Text) := [others => ' '];
    end record;
 
    --  Cuts the argument to Max_Text characters.
@@ -29,13 +29,16 @@ is
       case Kind is
          when Ok | Write =>
             null;
+
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when Length =>
             Length_Name : Text;
             Expected    : Natural;
             Found       : Natural;
+
          when Overflow =>
             Function_Name : Text;
       end case;

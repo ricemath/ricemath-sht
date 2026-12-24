@@ -7,8 +7,7 @@ is
       Result : Text;
    begin
       Result.Size := Last;
-      Result.Data (1 .. Last) :=
-        Item (Item'First .. Item'First + Last - 1);
+      Result.Data (1 .. Last) := Item (Item'First .. Item'First + Last - 1);
       return Result;
    end To_Text;
 
@@ -25,18 +24,20 @@ is
 
    function Invalid_Input_Error (Name, Reason : String) return Error is
    begin
-      return (Kind   => Invalid_Input,
-              Name   => To_Text (Name),
-              Reason => To_Text (Reason));
+      return
+        (Kind   => Invalid_Input,
+         Name   => To_Text (Name),
+         Reason => To_Text (Reason));
    end Invalid_Input_Error;
 
    function Length_Error
      (Name : String; Expected, Found : Natural) return Error is
    begin
-      return (Kind        => Length,
-              Length_Name => To_Text (Name),
-              Expected    => Expected,
-              Found       => Found);
+      return
+        (Kind        => Length,
+         Length_Name => To_Text (Name),
+         Expected    => Expected,
+         Found       => Found);
    end Length_Error;
 
    function Overflow_Error (Function_Name : String) return Error is
@@ -47,17 +48,24 @@ is
    function Message (Item : Error) return String is
    begin
       case Item.Kind is
-         when Ok =>
+         when Ok            =>
             return "";
+
          when Invalid_Input =>
             return Image (Item.Name) & ": " & Image (Item.Reason);
-         when Length =>
-            return Image (Item.Length_Name) & ": length "
-              & Number_Image (Item.Found) & ", expected "
+
+         when Length        =>
+            return
+              Image (Item.Length_Name)
+              & ": length "
+              & Number_Image (Item.Found)
+              & ", expected "
               & Number_Image (Item.Expected);
-         when Overflow =>
+
+         when Overflow      =>
             return Image (Item.Function_Name) & ": the value does not fit";
-         when Write =>
+
+         when Write         =>
             return "the writer reported an error";
       end case;
    end Message;
