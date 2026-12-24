@@ -1378,3 +1378,6 @@ harness: 230 checks, 0 failures
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sht	63.341s
+ok  	ricemath.com/sht/cgo	1.184s
+?   	ricemath.com/sht/internal/fixture	[no test files]
