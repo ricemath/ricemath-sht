@@ -114,6 +114,8 @@ Build it with cargo build --offline --release -p ricemath-sht-capi.
 
 A pure Go port of every function is in `go/` (package `sht`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+The Perl module `Math::RiceMath::Sht` is in `perl/` (FFI::Platypus over the C library); see [docs/perl.md](docs/perl.md).
+
 The Java package `com.ricemath.sht` is in [java/](java/README.md). It needs Java 22 or later and has each C function in double and float forms.
 
 - [Excel add-in](docs/excel.md)

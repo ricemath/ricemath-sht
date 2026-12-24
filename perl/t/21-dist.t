@@ -1,11 +1,11 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Cwd qw(getcwd);
-use English qw(-no_match_vars);
+use Carp           qw(croak);
+use Cwd            qw(getcwd);
+use English        qw(-no_match_vars);
 use File::Basename qw(dirname);
-use File::Copy qw(copy);
+use File::Copy     qw(copy);
 use File::Find;
 use File::Path qw(make_path);
 use File::Spec;
@@ -44,7 +44,11 @@ for my $cmd ( [ $EXECUTABLE_NAME, 'Makefile.PL' ], [ 'make', 'distcheck' ], [ 'm
     close $out;
     is( $CHILD_ERROR, 0, "@{$cmd} works" ) or diag($text);
     if ( $cmd->[-1] eq 'distcheck' ) {
-        unlike( $text, qr/^Not[ ]in[ ]MANIFEST|^No[ ]such[ ]file/mx, 'distcheck finds no missing file' );
+        unlike(
+            $text,
+            qr/^Not[ ]in[ ]MANIFEST|^No[ ]such[ ]file/mx,
+            'distcheck finds no missing file'
+        );
     }
 }
 my @tarball = glob 'Math-RiceMath-Sht-*.tar.gz';

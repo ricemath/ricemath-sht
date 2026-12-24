@@ -1,7 +1,7 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use English qw(-no_match_vars);
 use Test2::V0;
 
@@ -25,8 +25,8 @@ my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my $pos    = index $doc, $marker;
 ok( $pos >= 0, 'the document has the marker' ) or bail_out('no marker');
 
-my $before = substr $doc, 0, $pos;
-my $after  = substr $doc, $pos + length $marker;
+my $before  = substr $doc, 0, $pos;
+my $after   = substr $doc, $pos + length $marker;
 my ($block) = $after =~ m{\A\s*```text\n(.*?)```}sx;
 ok( defined $block, 'a text block follows the marker' ) or bail_out('no text block');
 
