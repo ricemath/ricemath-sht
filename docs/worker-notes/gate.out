@@ -1182,3 +1182,162 @@ manifest.xml: ok, 4 resource URLs
 == Excel: custom functions under Node over the wasm module
     Finished `release` profile [optimized] target(s) in 0.05s
 TAP version 13
+# Subtest: functions.json matches the JSDoc and holds 27 functions
+ok 1 - functions.json matches the JSDoc and holds 27 functions
+  ---
+  duration_ms: 69.904914
+  type: 'test'
+  ...
+# Subtest: one changed @param makes --check fail and name the function
+ok 2 - one changed @param makes --check fail and name the function
+  ---
+  duration_ms: 134.027971
+  type: 'test'
+  ...
+# Subtest: a @param without text fails and names the function
+ok 3 - a @param without text fails and names the function
+  ---
+  duration_ms: 118.251452
+  type: 'test'
+  ...
+# Subtest: the manifest passes check-manifest
+ok 4 - the manifest passes check-manifest
+  ---
+  duration_ms: 125.183575
+  type: 'test'
+  ...
+# Subtest: a wrong namespace fails check-manifest
+ok 5 - a wrong namespace fails check-manifest
+  ---
+  duration_ms: 80.031133
+  type: 'test'
+  ...
+# Subtest: a resource that the build does not write fails check-manifest
+ok 6 - a resource that the build does not write fails check-manifest
+  ---
+  duration_ms: 53.386212
+  type: 'test'
+  ...
+# Subtest: a version that differs from package.json fails check-manifest
+ok 7 - a version that differs from package.json fails check-manifest
+  ---
+  duration_ms: 77.091975
+  type: 'test'
+  ...
+# Subtest: the map of register.ts holds every id of functions.json and no other
+ok 8 - the map of register.ts holds every id of functions.json and no other
+  ---
+  duration_ms: 2.605509
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 9 - engine() before setEngine throws
+  ---
+  duration_ms: 3.170674
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper bit for bit
+ok 10 - functions equal the wrapper bit for bit
+  ---
+  duration_ms: 11.348956
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 11 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.136373
+  type: 'test'
+  ...
+# Subtest: the example output equals the block of the document
+ok 12 - the example output equals the block of the document
+  ---
+  duration_ms: 269.080745
+  type: 'test'
+  ...
+# Subtest: the ts block equals the source of the example
+ok 13 - the ts block equals the source of the example
+  ---
+  duration_ms: 0.562913
+  type: 'test'
+  ...
+# Subtest: the document names every id of functions.json
+ok 14 - the document names every id of functions.json
+  ---
+  duration_ms: 30.834946
+  type: 'test'
+  ...
+# Subtest: the document has the sections and no TODO
+ok 15 - the document has the sections and no TODO
+  ---
+  duration_ms: 0.373625
+  type: 'test'
+  ...
+# replayed 271 rows, 0 rows of functions not bound
+# wrapper fault (buffers overlap): synthesis_at line 53, synthesis_at line 54, synthesis_at line 55, synthesis_at line 56, synthesis_at line 57, synthesis_at line 58, synthesis_at line 59, synthesis_at line 60, synthesis_at line 61, power_spectrum line 62, synthesis_at line 63, synthesis_at line 64, synthesis_at line 65, synthesis_at line 66, synthesis_at line 67, synthesis_at line 68, synthesis_at line 69, synthesis_at line 70, synthesis_at line 71, power_spectrum line 72, synthesis_at line 73, synthesis_at line 74, synthesis_at line 75, synthesis_at line 76, synthesis_at line 77, synthesis_at line 78, synthesis_at line 79, synthesis_at line 80, synthesis_at line 81, power_spectrum line 82, synthesis_at line 83, synthesis_at line 84, synthesis_at line 85, synthesis_at line 86, synthesis_at line 87, synthesis_at line 88, synthesis_at line 89, synthesis_at line 90, synthesis_at line 91, power_spectrum line 92
+# Subtest: every fixture row of a bound function replays through its custom function
+ok 16 - every fixture row of a bound function replays through its custom function
+  ---
+  duration_ms: 133.434424
+  type: 'test'
+  ...
+# Subtest: every wrapper member has a custom function
+ok 17 - every wrapper member has a custom function
+  ---
+  duration_ms: 1.676331
+  type: 'test'
+  ...
+# Subtest: the names that the wrapper does not give are an exact list
+ok 18 - the names that the wrapper does not give are an exact list
+  ---
+  duration_ms: 0.601288
+  type: 'test'
+  ...
+# Subtest: the _u functions equal the wrapper with stdDev bit for bit
+ok 19 - the _u functions equal the wrapper with stdDev bit for bit
+  ---
+  duration_ms: 2.205154
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 905.944939
+
+== Excel: add-in build
+manifest.xml: ok, 4 resource URLs
+build: written to /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/target/excel/dist
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Sht/Error.pm syntax OK
+perl/lib/Math/RiceMath/Sht/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Sht.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Sht/Error.pm source OK
+perl/lib/Math/RiceMath/Sht/FFI.pm source OK
+perl/lib/Math/RiceMath/Sht.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
