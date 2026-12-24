@@ -80,7 +80,7 @@ static void doc_compare(size_t count, char lines[][DOC_LINE_CAP])
         size_t length = end == NULL ? strlen(cursor) : (size_t)(end - cursor);
         int same = strlen(lines[i]) == length && strncmp(cursor, lines[i], length) == 0;
         if (!same) {
-            (void)snprintf(message, sizeof message, "document example line %zu differs", i + 1U);
+            (void)snprintf(message, sizeof message, "document example line %lu differs", (unsigned long)(i + 1U));
             check(0, message);
             (void)printf("  expected: %s\n  document: %.*s\n", lines[i], (int)length, cursor);
             return;
