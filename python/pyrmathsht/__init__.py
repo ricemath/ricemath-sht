@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 
-__version__ = "0.0.0"
+__version__ = "0.1.0"
 MAX_DEGREE = 16384
 _MAX_SPIN_DEGREE = 4096
 StdDev = float | Sequence[float]

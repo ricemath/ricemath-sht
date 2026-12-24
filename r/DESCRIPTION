@@ -1,7 +1,7 @@
 Package: ricemathsht
 Type: Package
 Title: Spherical Harmonic Transforms with Uncertainties
-Version: 0.0.0
+Version: 0.1.0
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "kevin@ricemath.com")
 Description: Calls the ricemath-sht C library for real and spin spherical
     harmonic transforms, ring weights, rotations, power and uncertainties.
