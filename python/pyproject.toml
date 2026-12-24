@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "pyrmathsht"
-version = "0.0.0"
+version = "0.1.0"
 description = "Spherical harmonic transforms through the ricemath-sht C library"
 requires-python = ">=3.10"
 dependencies = []

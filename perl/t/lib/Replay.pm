@@ -8,7 +8,7 @@ use Math::RiceMath::Sht qw(
     power_spectrum spin_value equal_area_rings ring_weights synthesis_at
 );
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 # Bit helpers: a double is 16 hex digits, a float is 8 hex digits.
 sub bits_to_double { my ($hex)   = @_; return unpack q{d>}, pack q{H16}, $hex }

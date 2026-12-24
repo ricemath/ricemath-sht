@@ -3,7 +3,12 @@
 ## Unreleased
 
 - Add the power spectrum of a masked scalar field: mask coupling matrix, binning, solve with exact uncertainty, and an apodised cap mask (Rust).
+- Add the COBOL binding in cobol/ over the C library, tested with the fixtures of the repository.
 - Add Wigner 3j symbols, a fill of all third degrees by recurrence, Clebsch-Gordan and Gaunt coefficients for degrees through 1023 (Rust).
+- The wheels and release-ci workflows call their own copies of the platform workflows; a test checks that each `uses:` line is local or pinned to a full commit id.
+
+## 0.1.0 - 2026-12-24
+
 - Add vector harmonics, gradient, divergence, vertical curl, Laplacian and Gaussian smoothing on the sphere (Rust).
 - Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.
 - Add pyrmathsht for Python 3.10 or later, with no Python dependencies.

@@ -4,7 +4,7 @@
 #include "ricemath_sht.h"
 #include <stddef.h>
 #include <stdint.h>
-#define RM_MEX_VERSION "0.0.0"
+#define RM_MEX_VERSION "0.1.0"
 #define RM_MAX_IN 5
 #define RM_MAX_OUT 4
 typedef int32_t (*rm_call_fn)(const double *in, double *res, rm_sht_detail *detail);
