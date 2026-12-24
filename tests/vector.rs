@@ -49,7 +49,7 @@ fn fixtures<T: Float>() {
             n,
             &mut north,
             &mut east,
-            VectorBuffers::new(&mut work, &mut scratch)),
+            VectorBuffers::new(&mut work, &mut scratch),
         )
         .unwrap();
         let expected: Vec<f64> = common::list(g.value);
@@ -68,7 +68,7 @@ fn fixtures<T: Float>() {
             n,
             &mut north,
             &mut east,
-            VectorBuffers::new(&mut work, &mut scratch)),
+            VectorBuffers::new(&mut work, &mut scratch),
         )
         .unwrap();
         let expected: Vec<f64> = common::list(c.value);
@@ -204,7 +204,7 @@ fn synthesis_then_analysis_returns_the_coefficients() {
         n,
         &mut north,
         &mut east,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     let (mut g2, mut c2) = (vec![zero::<f64>(); g.len()], vec![zero::<f64>(); g.len()]);
@@ -216,7 +216,7 @@ fn synthesis_then_analysis_returns_the_coefficients() {
         4,
         &mut g2,
         &mut c2,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     for (x, y) in g.iter().zip(&g2).chain(c.iter().zip(&c2)) {
@@ -241,7 +241,7 @@ fn curl_of_a_gradient_and_divergence_of_a_curl_are_zero() {
         n,
         &mut north,
         &mut east,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     vertical_curl(
@@ -251,7 +251,7 @@ fn curl_of_a_gradient_and_divergence_of_a_curl_are_zero() {
         radius,
         4,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     assert!(largest(&out) < 1e-4 * largest(&s), "{}", largest(&out));
@@ -262,7 +262,7 @@ fn curl_of_a_gradient_and_divergence_of_a_curl_are_zero() {
         radius,
         4,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     let mut lap = s.clone();
@@ -279,7 +279,7 @@ fn curl_of_a_gradient_and_divergence_of_a_curl_are_zero() {
         n,
         &mut north,
         &mut east,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     divergence(
@@ -289,7 +289,7 @@ fn curl_of_a_gradient_and_divergence_of_a_curl_are_zero() {
         radius,
         4,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     assert!(largest(&out) < 1e-4 * largest(&lap));
@@ -301,12 +301,11 @@ fn solid_body_rotation_has_vertical_curl_two_omega_cos_theta() {
     let mut rings = vec![0.0; 3 * (4 * n - 1)];
     equal_area_rings(n, &mut rings).unwrap();
     let mut east = vec![];
-    for r in rings.chunks(3) {
-        let count = (r[1] + 0.5) as usize;
-        east.extend(std::iter::repeat_n(
-            omega * radius * (1.0 - r[0] * r[0]).sqrt(),
-            count,
-        ));
+    for (k, r) in rings.chunks(3).enumerate() {
+        let near = (k + 1).min(4 * n - k - 1);
+        let count = if near < n { 4 * near } else { 4 * n };
+        let speed = omega * radius * (1.0 - r[0] * r[0]).sqrt();
+        east.extend(core::iter::repeat_n(speed, count));
     }
     let north = vec![0.0; east.len()];
     let mut work = vec![Complex::new(0.0, 0.0); vector_work_len(top, n)];
@@ -319,7 +318,7 @@ fn solid_body_rotation_has_vertical_curl_two_omega_cos_theta() {
         radius,
         4,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     )
     .unwrap();
     let expected = 2.0 * omega * (4.0 * core::f64::consts::PI / 3.0).sqrt();
@@ -346,7 +345,7 @@ fn invalid_arguments_give_errors() {
             n,
             &mut north,
             &mut east,
-            VectorBuffers::new(&mut work, &mut scratch)),
+            VectorBuffers::new(&mut work, &mut scratch),
         )
     };
     assert!(call(1, 1.0, 1).is_ok());
@@ -392,7 +391,7 @@ fn invalid_arguments_give_errors() {
         1,
         &mut north,
         &mut east,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     );
     assert!(matches!(
         r,
@@ -409,7 +408,7 @@ fn invalid_arguments_give_errors() {
         -1.0,
         1,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     );
     assert!(matches!(r, Err(Error::InvalidInput { name: "radius", .. })));
     north[0] = f64::INFINITY;
@@ -420,7 +419,7 @@ fn invalid_arguments_give_errors() {
         1.0,
         1,
         &mut out,
-        VectorBuffers::new(&mut work, &mut scratch)),
+        VectorBuffers::new(&mut work, &mut scratch),
     );
     assert!(r.is_err());
     let mut c = a.clone();
