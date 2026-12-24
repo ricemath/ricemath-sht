@@ -266,20 +266,26 @@ fn forbidden_combinations_are_zero() {
     assert!(wigner_3j_all(1, 1, 1, 1, &mut none).is_err());
 }
 
-#[test]
-fn one_invalid_input_for_each_limited_argument() {
-    fn name<T>(r: Result<T, Error>) -> &'static str {
-        match r.err() {
-            Some(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => name,
-            _ => "ok",
-        }
+#[cfg(test)]
+fn name<T>(r: Result<T, Error>) -> &'static str {
+    match r.err() {
+        Some(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => name,
+        _ => "ok",
     }
+}
+
+#[test]
+fn one_invalid_input_for_each_limited_argument_of_wigner_3j() {
     assert_eq!(name(wigner_3j::<f64>(1024, 1, 1, 0, 0, 0)), "j1");
     assert_eq!(name(wigner_3j::<f64>(1, 1024, 1, 0, 0, 0)), "j2");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 2047, 0, 0, 0)), "j3");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, 2, -1, -1)), "m1");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, -1, 2, -1)), "m2");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, 0, 0, 2)), "m3");
+}
+
+#[test]
+fn one_invalid_input_for_each_limited_argument_of_the_family_calls() {
     assert_eq!(name(wigner_3j_range(1024, 1, 0, 0)), "j1");
     assert_eq!(name(wigner_3j_range(1, 1024, 0, 0)), "j2");
     assert_eq!(name(wigner_3j_range(1, 1, 2, 0)), "m1");
@@ -288,6 +294,10 @@ fn one_invalid_input_for_each_limited_argument() {
     assert_eq!(name(wigner_3j_all(1, 1, 0, 0, &mut out)), "out");
     assert_eq!(out, [0.0, 0.0]);
     assert_eq!(name(wigner_3j_all(1, 1, 5, 0, &mut out)), "m1");
+}
+
+#[test]
+fn one_invalid_input_for_each_limited_argument_of_cg_and_gaunt() {
     assert_eq!(name(clebsch_gordan::<f64>(1024, 0, 1, 0, 1, 0)), "j1");
     assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1024, 0, 1, 0)), "j2");
     assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1, 0, 2047, 0)), "j");
@@ -309,11 +319,7 @@ fn sum_rules_hold_at_the_largest_tested_degree() {
         let (jmin, count) = wigner_3j_range(j1, j2, m1, m2).unwrap();
         let mut f = vec![0.0_f64; count];
         wigner_3j_all(j1, j2, m1, m2, &mut f).unwrap();
-        let norm: f64 = f
-            .iter()
-            .enumerate()
-            .map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v)
-            .sum();
+        let norm = weighted(&f, jmin, &f, jmin);
         assert!((norm - 1.0).abs() < 1e-12, "{m1} {m2}: {norm}");
         assert!(f.iter().all(|v| v.is_finite()));
     }
