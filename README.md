@@ -112,7 +112,14 @@ The C99 API is in capi/. It has f64 and f32 exports for each operation.
 See [docs/c-api.md](docs/c-api.md) for buffers, status codes and a complete example.
 Build it with cargo build --offline --release -p ricemath-sht-capi.
 
+A pure Go port of every function is in `go/` (package `sht`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
+The Perl module `Math::RiceMath::Sht` is in `perl/` (FFI::Platypus over the C library); see [docs/perl.md](docs/perl.md).
+
 The Java package `com.ricemath.sht` is in [java/](java/README.md). It needs Java 22 or later and has each C function in double and float forms.
+
+- [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 The Python package is in [python/](python/README.md). It has all Rust functions,
 private buffers and optional sample uncertainties. Its wheel holds the C library.
