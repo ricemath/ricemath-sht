@@ -172,6 +172,15 @@ func runRow[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, e
 	case "synthesis_at":
 		v, err := b.synthAt(pairs[T](list(t, a[3])), whole(t, a[0]), T(num(t, a[1])), T(num(t, a[2])))
 		return []float64{float64(v)}, err
+	}
+	return runMore(t, b, r)
+}
+
+// runMore is the second half of runRow.
+func runMore[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, error) {
+	t.Helper()
+	a := r.args
+	switch r.function {
 	case "wigner_d":
 		l := whole(t, a[0])
 		out := make([]T, (2*l+1)*(2*l+1))
@@ -193,7 +202,7 @@ func runRow[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, e
 		err := b.power(pairs[T](list(t, a[1])), top, out)
 		return widen(out), err
 	case "spin_value":
-		v, err := b.spin(int32(whole(t, a[0])), int32(whole(t, a[1])), whole(t, a[2]), T(num(t, a[3])))
+		v, err := b.spin(small(t, a[0]), small(t, a[1]), whole(t, a[2]), T(num(t, a[3])))
 		return []float64{float64(v)}, err
 	case "equal_area_rings":
 		n := whole(t, a[0])
@@ -207,6 +216,16 @@ func runRow[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, e
 	}
 	t.Fatalf("no adapter for %s", r.function)
 	return nil, nil
+}
+
+// small parses an int32 argument.
+func small(t testing.TB, s string) int32 {
+	t.Helper()
+	v, err := strconv.ParseInt(s, 10, 32)
+	if err != nil {
+		t.Fatalf("int32 %q: %v", s, err)
+	}
+	return int32(v)
 }
 
 func widen[T sht.Float](s []T) []float64 {
@@ -479,8 +498,10 @@ func TestTransformsAgree(t *testing.T) {
 	}
 	near(t, "analysis", flat(backC), flat(backP), 1e-12)
 	near(t, "round trip", flat(backC), flat(coefficients), 1e-10)
+}
 
-	// The spin transform at spin 2 and n_side 2.
+// Given spin coefficients, when the spin transforms run in both packages, then they agree.
+func TestSpinTransformsAgree(t *testing.T) {
 	const spinTop, nSide = 3, 2
 	spinCoefficients := make([]sht.Complex[float64], (spinTop+1)*(spinTop+1))
 	for i := range spinCoefficients {
@@ -566,11 +587,12 @@ func oneCall(w, round int) string {
 	n := 2 + w%3
 	var err error
 	var name string
-	if w%3 == 0 {
+	switch w % 3 {
+	case 0:
 		err, name = RingWeights(sht.NewFejer(n), make([]float64, n+1), make([]float64, n)), "cosines"
-	} else if w%3 == 1 {
+	case 1:
 		err, name = RingWeights(sht.NewFejer(0), nil, nil), "rings"
-	} else {
+	default:
 		err, name = LegendreColumn(0, 3+float64(w), make([]float64, 2)), "cosine"
 	}
 	if err == nil || argumentName(err) != name {

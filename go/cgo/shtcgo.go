@@ -73,14 +73,14 @@ func first[E any](s []E) *E {
 // library rejects.
 func size(i int) C.size_t {
 	if i < 0 {
-		return C.size_t(math.MaxUint) //nolint:gosec // a negative size must stay invalid
+		return C.size_t(math.MaxUint)
 	}
-	return C.size_t(i) //nolint:gosec // i is not negative
+	return C.size_t(i)
 }
 
 // cGrid converts a grid of package sht.
 func cGrid(g sht.Grid) C.rm_sht_grid {
-	return C.rm_sht_grid{kind: C.int32_t(g.Rings.Kind), count: size(g.Rings.Count), longitudes: size(g.Longitudes)} //nolint:gosec // the kind is small
+	return C.rm_sht_grid{kind: C.int32_t(g.Rings.Kind), count: size(g.Rings.Count), longitudes: size(g.Longitudes)}
 }
 
 // sizeOut makes a size output buffer of length one.
@@ -91,51 +91,51 @@ func sizeOut(p *C.size_t) C.rm_sht_output_size { return C.rm_sht_output_size{ptr
 // package sht have the layout of the C structs.
 
 func rIn(s []float64) C.rm_sht_input_real {
-	return C.rm_sht_input_real{ptr: (*C.double)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_input_real{ptr: (*C.double)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func rOut(s []float64) C.rm_sht_output_real {
-	return C.rm_sht_output_real{ptr: (*C.double)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_real{ptr: (*C.double)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func cIn(s []sht.Complex[float64]) C.rm_sht_input_complex {
-	return C.rm_sht_input_complex{ptr: (*C.rm_sht_complex)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_input_complex{ptr: (*C.rm_sht_complex)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func cOut(s []sht.Complex[float64]) C.rm_sht_output_complex {
-	return C.rm_sht_output_complex{ptr: (*C.rm_sht_complex)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_complex{ptr: (*C.rm_sht_complex)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func vOut(s []sht.ComplexVariance[float64]) C.rm_sht_output_complexvariance {
-	return C.rm_sht_output_complexvariance{ptr: (*C.rm_sht_complexvariance)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_complexvariance{ptr: (*C.rm_sht_complexvariance)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func pOut(s []sht.Polar[float64]) C.rm_sht_output_polar {
-	return C.rm_sht_output_polar{ptr: (*C.rm_sht_polar_result)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_polar{ptr: (*C.rm_sht_polar_result)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func rIn32(s []float32) C.rm_sht_input_real_f32 {
-	return C.rm_sht_input_real_f32{ptr: (*C.float)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_input_real_f32{ptr: (*C.float)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func rOut32(s []float32) C.rm_sht_output_real_f32 {
-	return C.rm_sht_output_real_f32{ptr: (*C.float)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_real_f32{ptr: (*C.float)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func cIn32(s []sht.Complex[float32]) C.rm_sht_input_complex_f32 {
-	return C.rm_sht_input_complex_f32{ptr: (*C.rm_sht_complex_f32)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_input_complex_f32{ptr: (*C.rm_sht_complex_f32)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func cOut32(s []sht.Complex[float32]) C.rm_sht_output_complex_f32 {
-	return C.rm_sht_output_complex_f32{ptr: (*C.rm_sht_complex_f32)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_complex_f32{ptr: (*C.rm_sht_complex_f32)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func vOut32(s []sht.ComplexVariance[float32]) C.rm_sht_output_complexvariance_f32 {
-	return C.rm_sht_output_complexvariance_f32{ptr: (*C.rm_sht_complexvariance_f32)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_complexvariance_f32{ptr: (*C.rm_sht_complexvariance_f32)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 func pOut32(s []sht.Polar[float32]) C.rm_sht_output_polar_f32 {
-	return C.rm_sht_output_polar_f32{ptr: (*C.rm_sht_polar_result_f32)(unsafe.Pointer(first(s))), len: size(len(s))} //nolint:gosec // C boundary
+	return C.rm_sht_output_polar_f32{ptr: (*C.rm_sht_polar_result_f32)(unsafe.Pointer(first(s))), len: size(len(s))}
 }
 
 // GaussLegendreRings is the Rust function gauss_legendre_rings with float64 values.
