@@ -334,26 +334,46 @@ func invalidCalls() []callPair {
 	z3, w3, w2 := make([]float64, 3), make([]float64, 3), make([]float64, 2)
 	grid := sht.Grid{Rings: sht.NewGaussLegendre(4), Longitudes: 8}
 	return []callPair{
-		{"rings count 0", func() error { return RingWeights(sht.NewFejer(0), nil, nil) },
-			func() error { return sht.RingWeights(sht.NewFejer(0), nil, []float64(nil)) }},
-		{"cosines length", func() error { return RingWeights(sht.NewFejer(3), w2, w3) },
-			func() error { return sht.RingWeights(sht.NewFejer(3), w2, w3) }},
-		{"weights length", func() error { return RingWeights(sht.NewFejer(3), z3, w2) },
-			func() error { return sht.RingWeights(sht.NewFejer(3), z3, w2) }},
-		{"column cosine", func() error { return LegendreColumn(0, 2, z3) },
-			func() error { return sht.LegendreColumn(0, 2.0, z3) }},
-		{"column cosine NaN", func() error { return LegendreColumn(0, math.NaN(), z3) },
-			func() error { return sht.LegendreColumn(0, math.NaN(), z3) }},
-		{"wigner length", func() error { return WignerD(1, 0.5, z3) },
-			func() error { return sht.WignerD(1, 0.5, z3) }},
-		{"power length", func() error { return PowerSpectrum(make([]sht.Complex[float64], 2), 1, z3) },
-			func() error { return sht.PowerSpectrum(make([]sht.Complex[float64], 2), 1, z3) }},
-		{"synthesis top", func() error { return Synthesis(nil, -1, grid, nil, nil) },
-			func() error { return sht.Synthesis(nil, -1, grid, nil, nil) }},
-		{"spin column", func() error { return SpinColumn(1, 5, 0.5, z3) },
-			func() error { return sht.SpinColumn(1, 5, 0.5, z3) }},
-		{"equal area length", func() error { return EqualAreaRings(2, z3) },
-			func() error { return sht.EqualAreaRings(2, z3) }},
+		{
+			"rings count 0", func() error { return RingWeights(sht.NewFejer(0), nil, nil) },
+			func() error { return sht.RingWeights(sht.NewFejer(0), nil, []float64(nil)) },
+		},
+		{
+			"cosines length", func() error { return RingWeights(sht.NewFejer(3), w2, w3) },
+			func() error { return sht.RingWeights(sht.NewFejer(3), w2, w3) },
+		},
+		{
+			"weights length", func() error { return RingWeights(sht.NewFejer(3), z3, w2) },
+			func() error { return sht.RingWeights(sht.NewFejer(3), z3, w2) },
+		},
+		{
+			"column cosine", func() error { return LegendreColumn(0, 2, z3) },
+			func() error { return sht.LegendreColumn(0, 2.0, z3) },
+		},
+		{
+			"column cosine NaN", func() error { return LegendreColumn(0, math.NaN(), z3) },
+			func() error { return sht.LegendreColumn(0, math.NaN(), z3) },
+		},
+		{
+			"wigner length", func() error { return WignerD(1, 0.5, z3) },
+			func() error { return sht.WignerD(1, 0.5, z3) },
+		},
+		{
+			"power length", func() error { return PowerSpectrum(make([]sht.Complex[float64], 2), 1, z3) },
+			func() error { return sht.PowerSpectrum(make([]sht.Complex[float64], 2), 1, z3) },
+		},
+		{
+			"synthesis top", func() error { return Synthesis(nil, -1, grid, nil, nil) },
+			func() error { return sht.Synthesis[float64](nil, -1, grid, nil, nil) },
+		},
+		{
+			"spin column", func() error { return SpinColumn(1, 5, 0.5, z3) },
+			func() error { return sht.SpinColumn(1, 5, 0.5, z3) },
+		},
+		{
+			"equal area length", func() error { return EqualAreaRings(2, z3) },
+			func() error { return sht.EqualAreaRings(2, z3) },
+		},
 	}
 }
 
