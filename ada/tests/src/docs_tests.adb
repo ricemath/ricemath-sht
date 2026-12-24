@@ -82,13 +82,21 @@ package body Docs_Tests is
       loop
          Assert
            (Got (I) = Want (I),
-            What & ": docs/ada.md line" & Integer'Image (First + I - 1)
-            & " differs. Document: " & Got (I) & " Program: " & Want (I));
+            What
+            & ": docs/ada.md line"
+            & Integer'Image (First + I - 1)
+            & " differs. Document: "
+            & Got (I)
+            & " Program: "
+            & Want (I));
       end loop;
       Assert
         (Got.Length = Want.Length,
-         What & ": docs/ada.md has" & Integer'Image (Natural (Got.Length))
-         & " lines, the program has" & Integer'Image (Natural (Want.Length)));
+         What
+         & ": docs/ada.md has"
+         & Integer'Image (Natural (Got.Length))
+         & " lines, the program has"
+         & Integer'Image (Natural (Want.Length)));
    end Compare;
 
    function Split (Text : String) return Line_Vectors.Vector is
@@ -212,8 +220,12 @@ package body Docs_Tests is
       Doc    : constant Line_Vectors.Vector := Read_Lines (Doc_Path);
       Prefix : constant String := "ricemath_sht-";
       Names  : constant array (1 .. 6) of String (1 .. 11) :=
-        ["legendre   ", "quadrature ", "rings_api  ", "uncertainty",
-         "rotation   ", "spin       "];
+        ["legendre   ",
+         "quadrature ",
+         "rings_api  ",
+         "uncertainty",
+         "rotation   ",
+         "spin       "];
    begin
       Check_Spec (Doc, "ada/src/ricemath_sht.ads", "Ricemath_Sht");
       for Padded of Names loop
@@ -241,24 +253,26 @@ package body Docs_Tests is
 
    procedure Check_Alire (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Lines : constant Line_Vectors.Vector := Read_Lines (Alire_Path);
-      Desc  : constant String := Value_Of (Lines, "description");
-      Tags  : constant String := Value_Of (Lines, "tags");
-      Count : Natural := 0;
-      Start : Natural := 0;
+      Lines  : constant Line_Vectors.Vector := Read_Lines (Alire_Path);
+      Desc   : constant String := Value_Of (Lines, "description");
+      Tags   : constant String := Value_Of (Lines, "tags");
+      Count  : Natural := 0;
+      Start  : Natural := 0;
       Linked : Boolean := False;
    begin
       --  The text of the description has two quotation marks around it.
       Assert (Desc'Length - 2 <= 72, "the description has at most 72 chars");
       Assert (Desc'Length > 2, "the description is not empty");
-      Assert (Starts (Value_Of (Lines, "long-description"), """""""\"),
-              "long-description is a multi-line text");
+      Assert
+        (Starts (Value_Of (Lines, "long-description"), """""""\"),
+         "long-description is a multi-line text");
       for Line of Lines loop
          Linked := Linked or else Has (Line, "https://ricemath.com/sht");
       end loop;
       Assert (Linked, "the long description has the link");
-      Assert (Value_Of (Lines, "website") = """https://ricemath.com/sht""",
-              "website");
+      Assert
+        (Value_Of (Lines, "website") = """https://ricemath.com/sht""",
+         "website");
       Assert (Value_Of (Lines, "authors") = "[""Kevin J. Rice""]", "authors");
       Assert
         (Value_Of (Lines, "maintainers")
