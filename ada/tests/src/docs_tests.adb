@@ -251,7 +251,7 @@ package body Docs_Tests is
       --  The text of the description has two quotation marks around it.
       Assert (Desc'Length - 2 <= 72, "the description has at most 72 chars");
       Assert (Desc'Length > 2, "the description is not empty");
-      Assert (Starts (Value_Of (Lines, "long-description"), """\"),
+      Assert (Starts (Value_Of (Lines, "long-description"), """""""\"),
               "long-description is a multi-line text");
       for Line of Lines loop
          Linked := Linked or else Has (Line, "https://ricemath.com/sht");
