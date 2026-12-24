@@ -1381,3 +1381,68 @@ harness: 230 checks, 0 failures
 ok  	ricemath.com/sht	63.341s
 ok  	ricemath.com/sht/cgo	1.184s
 ?   	ricemath.com/sht/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sht	0.052s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sht/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkRingWeightsGo-88        	       1	      3133 ns/op
+BenchmarkRingWeightsCgo-88       	       1	     33242 ns/op
+BenchmarkLegendreColumnGo-88     	       1	      3044 ns/op
+BenchmarkLegendreColumnCgo-88    	       1	     14935 ns/op
+PASS
+ok  	ricemath.com/sht/cgo	0.059s
+?   	ricemath.com/sht/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Ada: required tools (gnat, gprbuild, gnatformat, gnatcheck, gnatprove, AUnit)
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck (no goto, no abort, no recursion, complexity at most 20)
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (17 checks).
+Summary logged in /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/target/ada/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+
+OK ricemath_sht crate : Version equals Cargo.toml
+OK ricemath_sht crate : Error texts equal Rust
+OK ricemath_sht crate : Text is cut
+OK ricemath_sht crate : Constants, both types
+OK ricemath_sht crate : Row counts equal Go
+OK ricemath_sht crate : Bad row names the line
+OK ricemath_sht crate : Fields and tolerance
+OK ricemath_sht crate : Float helpers
+OK ricemath_sht spin : Fixture replay, both types
+OK ricemath_sht spin : Rings have equal areas
+OK ricemath_sht spin : Column agrees with value
+OK ricemath_sht spin : Errors name the argument
+OK ricemath_sht spin : Uncertainty forms keep the bits
+OK ricemath_sht spin : Refinement reduces the error
+OK ricemath_sht spin : Doc examples
+OK ricemath_sht rings : Fixture replay, both types
+OK ricemath_sht rings : Rings integrate polynomials
+OK ricemath_sht rings : Errors name the argument
+OK ricemath_sht rings : Large Gauss grid
+OK ricemath_sht rings : Doc example
+
+Total Tests Run:   20
+Successful Tests:  20
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== MATLAB: generated files match the C header
+gen_mex: 31 generated files match
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 29 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 29 file(s) excluded from analysis
