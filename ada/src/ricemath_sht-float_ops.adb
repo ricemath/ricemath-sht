@@ -120,6 +120,37 @@ is
       end if;
    end Sin_Cos;
 
+   function Acos (X : Real) return Real is
+   begin
+      if Is_Nan (X) or else abs X > Real (1.0) then
+         return Not_A_Number;
+      end if;
+      return Fn.Arccos (X);
+   end Acos;
+
+   --  Exact product for N up to 20, then the Stirling series of ln (N!).
+   function Log_Factorial (N : Natural) return Real is
+      Product : Real := 1.0;
+   begin
+      if N <= 20 then
+         for K in 2 .. N loop
+            Product := Product * Real (K);
+         end loop;
+         return Ln (Product);
+      end if;
+      declare
+         X  : constant Real := Real (N) + 1.0;
+         X2 : constant Real := X * X;
+         T  : constant Real :=
+           Real (1.0)
+           / (Real (12.0) * X)
+           - Real (1.0) / (Real (360.0) * X * X2)
+           + Real (1.0) / (Real (1260.0) * X * X2 * X2);
+      begin
+         return (X - Real (0.5)) * Ln (X) - X + Real (0.9189385332046727) + T;
+      end;
+   end Log_Factorial;
+
    function Atan2 (Y, X : Real) return Real is
    begin
       if Is_Nan (Y) or else Is_Nan (X) then
