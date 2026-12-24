@@ -1,4 +1,4 @@
-//! Checks the NuGet workflow and package metadata: pinned actions, tag-only publishing, no foreign workflow.
+//! Checks the `NuGet` workflow and package metadata: pinned actions, tag-only publishing, no foreign workflow.
 #[cfg(test)]
 fn read(path: &str) -> String {
     let full = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
