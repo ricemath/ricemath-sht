@@ -16,9 +16,12 @@
 //! The identities used: `div grad S = laplacian S`, `div (r x grad T) = 0`,
 //! `r . curl grad S = 0`, `r . curl (r x grad T) = laplacian T`, and `laplacian Y_lm = -l (l+1) / R^2 Y_lm`.
 use crate::{
-    Complex, ComplexVariance, Error, Float, MAX_DEGREE, RefineBuffers, coefficient_index,
+    Complex, ComplexVariance, Error, Float, RefineBuffers, coefficient_index,
     spin_analysis_refined, spin_coefficient_index, spin_scratch_len, spin_synthesis,
 };
+
+/// The largest degree and the largest `n_side`, as in the spin transforms.
+const LIMIT: usize = 4096;
 
 /// The sign that links the spin-1 function of the crate to the raising operator of spin.
 const SIGN: f64 = 1.0;
@@ -65,7 +68,7 @@ const fn scalar_len(top: usize) -> usize {
 }
 
 fn check_top(top: usize) -> Result<(), Error> {
-    if top > MAX_DEGREE {
+    if top > LIMIT {
         return Err(invalid("top", "exceeds supported degree"));
     }
     Ok(())
@@ -79,7 +82,7 @@ fn check_radius<T: Float>(radius: T) -> Result<(), Error> {
 }
 
 fn check_side(n_side: usize) -> Result<(), Error> {
-    if n_side == 0 || n_side > MAX_DEGREE {
+    if n_side == 0 || n_side > LIMIT {
         return Err(invalid("n_side", "must be from 1 to 4096"));
     }
     Ok(())
@@ -166,10 +169,17 @@ fn synthesize<T: Float>(
         for m in 0..=l {
             let (g, c) = (
                 get(gradient, coefficient_index(top, l, m)?),
-                curl.map_or((0.0, 0.0), |c| get(c, coefficient_index(top, l, m).unwrap_or(0))),
+                curl.map_or((0.0, 0.0), |c| {
+                    get(c, coefficient_index(top, l, m).unwrap_or(0))
+                }),
             );
             // S + i T and conj(S) + i conj(T), times (-1)^m for the negative order.
-            put(spin, spin_coefficient_index(top, l, order(m))?, k * (g.0 - c.1), k * (g.1 + c.0));
+            put(
+                spin,
+                spin_coefficient_index(top, l, order(m))?,
+                k * (g.0 - c.1),
+                k * (g.1 + c.0),
+            );
             let s = sign(m) * k;
             put(
                 spin,
@@ -350,7 +360,11 @@ fn decompose<T: Float>(
     } = parts;
     for l in 0..=top {
         let k = if l == 0 { 0.0 } else { SIGN * r / kappa(l) };
-        let factor = if laplace { -num(l) * (num(l) + 1.0) / (r * r) } else { 1.0 };
+        let factor = if laplace {
+            -num(l) * (num(l) + 1.0) / (r * r)
+        } else {
+            1.0
+        };
         for m in 0..=l {
             let a = get(spin, spin_coefficient_index(top, l, order(m))?);
             let b = get(spin, spin_coefficient_index(top, l, -order(m))?);
@@ -418,7 +432,16 @@ pub fn vector_analysis<T: Float>(
         curl: Some(curl),
         laplace: false,
     };
-    decompose(north, east, n_side, top, radius, iterations, parts, (work, scratch))
+    decompose(
+        north,
+        east,
+        n_side,
+        top,
+        radius,
+        iterations,
+        parts,
+        (work, scratch),
+    )
 }
 
 /// Finds the coefficients of the divergence of a wind field on the equal-area grid. Use it to
@@ -462,7 +485,16 @@ pub fn divergence<T: Float>(
         curl: None,
         laplace: true,
     };
-    decompose(north, east, n_side, top, radius, iterations, parts, (work, scratch))
+    decompose(
+        north,
+        east,
+        n_side,
+        top,
+        radius,
+        iterations,
+        parts,
+        (work, scratch),
+    )
 }
 
 /// Finds the coefficients of the vertical curl (the component along the outward normal) of a
@@ -507,7 +539,16 @@ pub fn vertical_curl<T: Float>(
         curl: Some(out),
         laplace: true,
     };
-    decompose(north, east, n_side, top, radius, iterations, parts, (work, scratch))
+    decompose(
+        north,
+        east,
+        n_side,
+        top,
+        radius,
+        iterations,
+        parts,
+        (work, scratch),
+    )
 }
 
 /// The factor of degree `l` for [`diagonal`].
@@ -688,7 +729,13 @@ pub fn gaussian_smooth<T: Float>(
     radius: T,
     sigma: T,
 ) -> Result<(), Error> {
-    diagonal(coefficients, None, top, radius, Kind::Smooth(sigma.to_f64()))
+    diagonal(
+        coefficients,
+        None,
+        top,
+        radius,
+        Kind::Smooth(sigma.to_f64()),
+    )
 }
 
 /// Applies [`laplacian`] and gives the variances of the result. Use it when the coefficients have
@@ -726,7 +773,13 @@ pub fn laplacian_u<T: Float>(
     radius: T,
     uncertainty: &mut [ComplexVariance<T>],
 ) -> Result<(), Error> {
-    diagonal(coefficients, Some((std_dev, uncertainty)), top, radius, Kind::Laplacian)
+    diagonal(
+        coefficients,
+        Some((std_dev, uncertainty)),
+        top,
+        radius,
+        Kind::Laplacian,
+    )
 }
 
 /// Applies [`inverse_laplacian`] and gives the variances of the result.
@@ -759,7 +812,13 @@ pub fn inverse_laplacian_u<T: Float>(
     radius: T,
     uncertainty: &mut [ComplexVariance<T>],
 ) -> Result<(), Error> {
-    diagonal(coefficients, Some((std_dev, uncertainty)), top, radius, Kind::Inverse)
+    diagonal(
+        coefficients,
+        Some((std_dev, uncertainty)),
+        top,
+        radius,
+        Kind::Inverse,
+    )
 }
 
 /// Applies [`gaussian_smooth`] and gives the variances of the result.
@@ -793,5 +852,11 @@ pub fn gaussian_smooth_u<T: Float>(
     uncertainty: &mut [ComplexVariance<T>],
 ) -> Result<(), Error> {
     let kind = Kind::Smooth(sigma.to_f64());
-    diagonal(coefficients, Some((std_dev, uncertainty)), top, radius, kind)
+    diagonal(
+        coefficients,
+        Some((std_dev, uncertainty)),
+        top,
+        radius,
+        kind,
+    )
 }
