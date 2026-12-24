@@ -317,6 +317,38 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+ADA_OBJ_DIR="$PWD/target/ada"
+export PATH ADA_OBJ_DIR
+GPR_PROJECT_PATH="/usr/share/gpr:/usr/lib/gnat/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+export GPR_PROJECT_PATH
+
+step "Ada: required tools (gnat, gprbuild, gnatformat, gnatcheck, gnatprove, AUnit)"
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do need_tool "$tool"; done
+aunit_found=no
+IFS=: read -r -a ada_gpr_dirs <<< "$GPR_PROJECT_PATH"
+for d in "${ada_gpr_dirs[@]}"; do if [ -f "$d/aunit.gpr" ]; then aunit_found=yes; fi; done
+[ "$aunit_found" = yes ] || { echo "FAILED: required tool AUnit (aunit.gpr) is missing"; exit 1; }
+
+step "Ada: build with warnings as errors (ada/)"
+mkdir -p "$ADA_OBJ_DIR"
+gprbuild -q -p -P ada/ricemath_sht.gpr
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_sht.gpr
+gnatformat --check -P ada/tests/ricemath_sht_tests.gpr
+
+step "Ada: gnatcheck (no goto, no abort, no recursion, complexity at most 20)"
+gnatcheck -q -P ada/ricemath_sht.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+gnatprove -P ada/ricemath_sht.gpr --level=2 --mode=silver --warnings=error
+
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -q -p -P ada/tests/ricemath_sht_tests.gpr
+ADA_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+"$ADA_OBJ_DIR/tests/test_main" "$ADA_VERSION"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
