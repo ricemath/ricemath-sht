@@ -270,8 +270,8 @@ fn laplacian_row<T: Float>(r: &common::Row) -> Outcome {
     worst_of::<T>(&got, &common::list(r.value), scale_of(r)?)
 }
 
-fn ints(r: &common::Row) -> Result<[isize; 6], String> {
-    let mut out = [0_isize; 6];
+fn ints<const N: usize>(r: &common::Row) -> Result<[isize; N], String> {
+    let mut out = [0_isize; N];
     for (i, slot) in out.iter_mut().enumerate() {
         *slot = num(r, i)?;
     }
@@ -283,7 +283,7 @@ fn deg(v: isize) -> Result<usize, String> {
 }
 
 fn exact_row<T: Float>(r: &common::Row) -> Outcome {
-    let a = ints(r)?;
+    let a = ints::<6>(r)?;
     let got = wigner_3j::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
     let sign = if r.value.starts_with('-') { -1.0 } else { 1.0 };
     let (n, d) = r
@@ -296,7 +296,7 @@ fn exact_row<T: Float>(r: &common::Row) -> Outcome {
 }
 
 fn big_row<T: Float>(r: &common::Row) -> Outcome {
-    let a = ints(r)?;
+    let a = ints::<6>(r)?;
     let got = wigner_3j::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
     worst_of::<T>(
         &[got.to_f64()],
@@ -306,7 +306,7 @@ fn big_row<T: Float>(r: &common::Row) -> Outcome {
 }
 
 fn family_row<T: Float>(r: &common::Row) -> Outcome {
-    let a = ints(r)?;
+    let a = ints::<4>(r)?;
     let want: Vec<f64> = common::list(r.value);
     let mut out = vec![T::ZERO; want.len()];
     wigner_3j_all(deg(a[0])?, deg(a[1])?, a[2], a[3], &mut out).map_err(bad)?;
@@ -314,7 +314,7 @@ fn family_row<T: Float>(r: &common::Row) -> Outcome {
 }
 
 fn cg_row<T: Float>(r: &common::Row) -> Outcome {
-    let a = ints(r)?;
+    let a = ints::<6>(r)?;
     let got =
         clebsch_gordan::<T>(deg(a[0])?, a[1], deg(a[2])?, a[3], deg(a[4])?, a[5]).map_err(bad)?;
     worst_of::<T>(
@@ -325,7 +325,7 @@ fn cg_row<T: Float>(r: &common::Row) -> Outcome {
 }
 
 fn gaunt_row<T: Float>(r: &common::Row) -> Outcome {
-    let a = ints(r)?;
+    let a = ints::<6>(r)?;
     let got = gaunt::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
     worst_of::<T>(
         &[got.to_f64()],
