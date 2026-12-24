@@ -215,12 +215,14 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
         return Err(bad("k", "must be finite"));
     }
     let w = 2 * n;
-    let mut scale = 0.0_f64;
+    let (mut scale, mut norm_k) = (0.0_f64, 0.0_f64);
     for (i, row) in work.chunks_exact_mut(w).enumerate() {
+        let mut row_sum = 0.0_f64;
         for (j, v) in row.iter_mut().enumerate() {
             *v = if j < n {
                 let a = k.get(i * n + j).map_or(0.0, |x| x.to_f64());
                 scale = scale.max(a.abs());
+                row_sum += a.abs();
                 a
             } else if j - n == i {
                 1.0
@@ -228,6 +230,7 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
                 0.0
             };
         }
+        norm_k = norm_k.max(row_sum);
     }
     let tiny = num(n) * f64::EPSILON * scale;
     for col in 0..n {
@@ -267,6 +270,23 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
             }
         }
     }
+    // A condition number (infinity norm) above 1 / sqrt(epsilon) loses more than half the digits.
+    let norm_inv = work
+        .chunks_exact(w)
+        .map(|row| {
+            row.get(n..)
+                .unwrap_or(&[])
+                .iter()
+                .map(|x| x.abs())
+                .sum::<f64>()
+        })
+        .fold(0.0_f64, f64::max);
+    if norm_k * norm_inv * libm::sqrt(f64::EPSILON) > 1.0 {
+        return Err(bad(
+            "k",
+            "the coupling matrix cannot be solved: use wider bins",
+        ));
+    }
     Ok(())
 }
 
@@ -275,7 +295,8 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
 /// `k` is the binned matrix of [`bin_matrix`] (`n` by `n`, row by row), `c` the binned spectrum
 /// of the masked field, `out` the result, in the unit of `c`. `work` has
 /// [`decouple_work_len`]`(n)` values and holds `f64` for any float type. The solve is done in
-/// `f64`.
+/// `f64`. A matrix with a condition number (infinity norm) above `1 / sqrt(epsilon)` of `f64`,
+/// about 6.7e7, is refused: more than half the digits would be lost.
 ///
 /// # How it fits
 /// Last step after [`bin_spectrum`]. [`decouple_u`] adds the uncertainty.

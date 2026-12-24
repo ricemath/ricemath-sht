@@ -310,9 +310,8 @@ fn ensemble_returns_the_input_spectrum_within_five_sigma() {
         .iter()
         .map(|c| apodised_cap(c.acos(), radius, width).unwrap())
         .collect();
-    let truth: Vec<f64> = (0..=top)
-        .map(|l| 1.0 / ((l + 1) * (l + 1)) as f64)
-        .collect();
+    // The model of the binned solve: the spectrum is constant inside each bin.
+    let truth: Vec<f64> = (0..=top).map(|l| [1.0, 0.5, 0.25][l / 3]).collect();
     let edges = [0, 3, 6, 9];
     let nb = edges.len() - 1;
     let (mut sum, mut sum2) = (vec![0.0; nb], vec![0.0; nb]);
