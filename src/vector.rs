@@ -461,16 +461,7 @@ pub fn vector_analysis<T: Float>(
         curl: Some(curl),
         laplace: false,
     };
-    decompose(
-        north,
-        east,
-        n_side,
-        top,
-        radius,
-        iterations,
-        parts,
-        (work, scratch),
-    )
+    decompose(wind, n_side, top, radius, iterations, parts, buffers)
 }
 
 /// Finds the coefficients of the divergence of a wind field on the equal-area grid. Use it to
@@ -512,16 +503,7 @@ pub fn divergence<T: Float>(
         curl: None,
         laplace: true,
     };
-    decompose(
-        north,
-        east,
-        n_side,
-        top,
-        radius,
-        iterations,
-        parts,
-        (work, scratch),
-    )
+    decompose(wind, n_side, top, radius, iterations, parts, buffers)
 }
 
 /// Finds the coefficients of the vertical curl (the component along the outward normal) of a
@@ -564,16 +546,7 @@ pub fn vertical_curl<T: Float>(
         curl: Some(out),
         laplace: true,
     };
-    decompose(
-        north,
-        east,
-        n_side,
-        top,
-        radius,
-        iterations,
-        parts,
-        (work, scratch),
-    )
+    decompose(wind, n_side, top, radius, iterations, parts, buffers)
 }
 
 /// The factor of degree `l` for [`diagonal`].
