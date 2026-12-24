@@ -7,9 +7,11 @@ package body Fixture_Reader is
    Zero : constant Long_Float := 0.0;
 
    --  Volatile: the compiler must not fold the overflow at compile time.
-   pragma Warnings
-     (Off, "*is not modified*",
-      Reason => "a volatile read keeps the overflow at run time");
+   pragma
+     Warnings
+       (Off,
+        "*is not modified*",
+        Reason => "a volatile read keeps the overflow at run time");
    Largest : Long_Float := Long_Float'Last
    with Volatile;
 
@@ -82,8 +84,12 @@ package body Fixture_Reader is
                   Ada.Text_IO.Close (File);
                   return
                     Failure
-                      (Path & ":" & Image (Number) & ": "
-                       & Image (Natural (Fields.Length)) & " fields, expected "
+                      (Path
+                       & ":"
+                       & Image (Number)
+                       & ": "
+                       & Image (Natural (Fields.Length))
+                       & " fields, expected "
                        & Image (Natural (Data.Columns.Length)));
                else
                   Data.Rows.Append (Fields);

@@ -3,6 +3,7 @@ with Fixture_Reader;
 
 --  The replay helper: the Ada port of tests/common/mod.rs and
 --  go/replay_test.go. No tolerance is widened here.
+
 package Replay is
 
    type Fixture_Row is record
@@ -12,8 +13,7 @@ package Replay is
       Scale : Fixture_Reader.Row;
    end record;
 
-   package Row_Lists is new
-     Ada.Containers.Vectors (Positive, Fixture_Row);
+   package Row_Lists is new Ada.Containers.Vectors (Positive, Fixture_Row);
 
    --  The rows of one function. Ok is False when there is none or when a
    --  row is not whole.
@@ -37,7 +37,6 @@ package Replay is
    --  The comparison of a value with its expected value: true when the
    --  absolute error is at most Tolerance * Scale, or both are NaN, or both
    --  are the same infinity.
-   function Within
-     (Got, Want, Tolerance, Scale : Long_Float) return Boolean;
+   function Within (Got, Want, Tolerance, Scale : Long_Float) return Boolean;
 
 end Replay;

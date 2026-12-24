@@ -77,11 +77,10 @@ package body Ricemath_Tests is
          "Long_Float variance zero");
    end Check_Constants;
 
-
    procedure Check_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use type Ada.Containers.Count_Type;
-      Result : constant Fixture_Reader.Read_Result :=
+      Result   : constant Fixture_Reader.Read_Result :=
         Fixture_Reader.Read (Replay.Values_Path);
       type Count is record
          Name : String (1 .. 21);
@@ -101,7 +100,8 @@ package body Ricemath_Tests is
          ("synthesis_at         ", 12, 36),
          ("wigner_d             ", 8, 12)];
    begin
-      Assert (Result.Ok, "values.tsv reads: " & Fixture_Reader.Error_Text (Result));
+      Assert
+        (Result.Ok, "values.tsv reads: " & Fixture_Reader.Error_Text (Result));
       Assert (Result.Data.Rows.Length = 311, "311 data rows, as in Go");
       Assert (Result.Data.Columns.Length = 5, "5 columns");
       Assert (Fixture_Reader.Column (Result.Data, "scale") = 5, "scale");
@@ -171,8 +171,8 @@ package body Ricemath_Tests is
       package Ops is new Ricemath_Sht.Float_Ops (Real);
       use Ops;
       S, C : Real;
-      function Near (A : Real; B : Long_Float) return Boolean is
-        (Replay.Within (To_F64 (A), B, Tolerance, 1.0));
+      function Near (A : Real; B : Long_Float) return Boolean
+      is (Replay.Within (To_F64 (A), B, Tolerance, 1.0));
    begin
       Assert (Round (2.5) = 3.0 and Round (-2.5) = -3.0, "round");
       Assert (Sqrt (4.0) = 2.0, "sqrt");
@@ -182,7 +182,8 @@ package body Ricemath_Tests is
       Assert (Atan2 (1.0, 0.0) > 1.57, "atan2");
       Assert (Near (Atan2 (1.0, 1.0), 0.7853981633974483), "atan2 pi/4");
       Assert (Hypot (3.0, 4.0) = 5.0, "hypot");
-      Assert (not Is_Finite (Infinity) and not Is_Finite (Not_A_Number), "finite");
+      Assert
+        (not Is_Finite (Infinity) and not Is_Finite (Not_A_Number), "finite");
       Assert (Is_Nan (Sqrt (-1.0)), "sqrt negative");
       Assert (Exp (1000.0) = Infinity, "exp overflow");
       Assert (Ln (0.0) = -Infinity, "ln zero");
@@ -193,8 +194,8 @@ package body Ricemath_Tests is
    procedure Check_Single is new Check_Helpers_For (Float, 1.0e-6);
    procedure Check_Double is new Check_Helpers_For (Long_Float, 1.0e-14);
 
-   procedure Check_Float_Helpers
-     (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Check_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
    begin
       Check_Single;

@@ -4,6 +4,7 @@ with Ada.Containers.Vectors;
 --  Reads a tab-separated fixture file of tests/fixtures/.
 --  A line that starts with '#' is a comment. The first other line holds the
 --  column names. An error is a value that names the line.
+
 package Fixture_Reader is
 
    package Field_Vectors is new
@@ -12,7 +13,10 @@ package Fixture_Reader is
    subtype Row is Field_Vectors.Vector;
 
    package Row_Vectors is new
-     Ada.Containers.Vectors (Positive, Field_Vectors.Vector, Field_Vectors."=");
+     Ada.Containers.Vectors
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    type Table is record
       Columns : Row;

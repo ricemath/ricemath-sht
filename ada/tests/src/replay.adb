@@ -66,8 +66,7 @@ package body Replay is
       return Parse (Text).Value;
    end Scale_Of;
 
-   function Within
-     (Got, Want, Tolerance, Scale : Long_Float) return Boolean is
+   function Within (Got, Want, Tolerance, Scale : Long_Float) return Boolean is
    begin
       if Got /= Got or else Want /= Want then
          return Got /= Got and then Want /= Want;
