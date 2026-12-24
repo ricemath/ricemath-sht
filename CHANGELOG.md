@@ -4,6 +4,7 @@
 
 - Run the wasm tests in the gate, fix the length of complex inputs in the JavaScript binding and add a user page for JavaScript.
 - Add Wigner 3j symbols, a fill of all third degrees by recurrence, Clebsch-Gordan and Gaunt coefficients for degrees through 1023 (Rust).
+- The wheels and release-ci workflows call their own copies of the platform workflows; a test checks that each `uses:` line is local or pinned to a full commit id.
 
 ## 0.1.0 - 2026-12-24
 
