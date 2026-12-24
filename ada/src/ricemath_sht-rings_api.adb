@@ -18,8 +18,7 @@ is
    end Endpoint;
 
    function Cosine_Sum
-     (N : Natural; Angle : Long_Float; Endpoints : Boolean)
-      return Long_Float
+     (N : Natural; Angle : Long_Float; Endpoints : Boolean) return Long_Float
    is
       Sum       : Long_Float := 1.0;
       Frequency : Long_Float;
@@ -30,7 +29,8 @@ is
          Factor := (if Endpoints and then 2 * K = N then 1.0 else 2.0);
          Sum :=
            Sum
-           - Factor * D.Cos (Frequency * Angle)
+           - Factor
+             * D.Cos (Frequency * Angle)
              / (Frequency * Frequency - 1.0);
       end loop;
       return 2.0 * Sum / Long_Float (N);
@@ -62,11 +62,11 @@ is
             Angle := Pi * Jf / Long_Float (N - 1);
             Weight := Clenshaw_Curtis (N - 1, J);
 
-         when Fejer =>
+         when Fejer           =>
             Angle := Pi * (Jf + 0.5) / Nf;
             Weight := Cosine_Sum (N, Angle, False);
 
-         when others =>
+         when others          =>
             Angle := Pi * Jf / Nf;
             --  Remove the south endpoint of the (n+1)-node Clenshaw-Curtis
             --  rule. Its alternating null vector has zero moments below

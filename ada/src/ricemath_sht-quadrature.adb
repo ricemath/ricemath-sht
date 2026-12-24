@@ -13,8 +13,7 @@ is
 
    --  The Legendre polynomial of degree N at X and its derivative, for
    --  abs X < 1.
-   procedure Legendre
-     (N : Natural; X : Long_Float; P, Slope : out Long_Float)
+   procedure Legendre (N : Natural; X : Long_Float; P, Slope : out Long_Float)
    is
       Before : Long_Float := 1.0;
       Cur    : Long_Float := X;
@@ -34,7 +33,7 @@ is
 
    --  One positive node and its weight.
    procedure Node (N, Ring : Natural; X, Weight : out Long_Float) is
-      Angle : constant Long_Float :=
+      Angle          : constant Long_Float :=
         (Long_Float (Ring) + 0.75) / (Long_Float (N) + 0.5);
       P, Slope, Step : Long_Float;
    begin
