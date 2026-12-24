@@ -14,6 +14,7 @@ Spherical harmonic transforms for f32 and f64 on Gauss-Legendre and equiangular 
 - `rings`: ring_weights(rings, cosines, weights)
 - `rotation`: wigner_d(l, beta, out), rotate(coefficients, top, alpha, beta, gamma, scratch), rotate_u, power_spectrum(coefficients, top, out), power_spectrum_u
 - `spin`: spin_column(spin, m, theta, out), spin_synthesis, spin_analysis (spin from -2 to 2), equal_area_rings(n_side, out), and their _u forms
+- `wigner3j`: wigner_3j(j1, j2, j3, m1, m2, m3), wigner_3j_range, wigner_3j_all(j1, j2, m1, m2, out), clebsch_gordan(j1, m1, j2, m2, j, m), gaunt(l1, l2, l3, m1, m2, m3); no `_u` forms (integer inputs)
 - `vector`: vector_synthesis, gradient_field, vector_analysis, divergence, vertical_curl, laplacian, inverse_laplacian, gaussian_smooth, vector_work_len, and _u forms of the three diagonal ones
 
 Signatures are the short form: a function that can fail gives `Result<_, Error>`, `out` and `work` or

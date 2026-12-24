@@ -18,6 +18,7 @@
 //! - Fields with spin on an equal-area grid: [`spin_synthesis`], [`spin_analysis`],
 //!   [`equal_area_rings`] and the other `spin_*` functions.
 //! - Amplitude and phase with uncertainties: [`polar`].
+//! - Coupling of angular momenta: [`wigner_3j`], [`wigner_3j_all`], [`clebsch_gordan`], [`gaunt`].
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -32,6 +33,7 @@ mod spin;
 mod transform;
 mod uncertainty;
 mod vector;
+mod wigner3j;
 
 pub use complex::Complex;
 pub use error::Error;
@@ -58,3 +60,5 @@ pub use self::vector::{
     inverse_laplacian, inverse_laplacian_u, laplacian, laplacian_u, vector_analysis,
     vector_synthesis, vector_work_len, vertical_curl,
 };
+
+pub use self::wigner3j::{clebsch_gordan, gaunt, wigner_3j, wigner_3j_all, wigner_3j_range};
