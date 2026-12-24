@@ -39,18 +39,19 @@ package body Uncertainty_Tests is
             Want : constant Fixture_Reader.Field_Vectors.Vector :=
               Replay.Items (Row.Value.Element (1), Good);
             P    : S.G.Polar;
+            Value    : S.G.Complex;
+            Variance : S.G.Complex_Variance;
          begin
             for I in V'Range loop
                V (I) := Fixture_Reader.Parse (Row.Args.Element (I)).Value;
             end loop;
             Assert (Good and then Natural (Want.Length) = 4, "len");
-            S.Polar
-              ((Re => S.Real (V (1)), Im => S.Real (V (2))),
-               (Re         => S.Real (V (3)),
-                Im         => S.Real (V (4)),
-                Covariance => S.Real (V (5))),
-               P,
-               St);
+            Value.Re := S.Real (V (1));
+            Value.Im := S.Real (V (2));
+            Variance.Re := S.Real (V (3));
+            Variance.Im := S.Real (V (4));
+            Variance.Covariance := S.Real (V (5));
+            S.Polar (Value, Variance, P, St);
             Assert (St.Kind = Ok, "polar row");
             declare
                Got : constant array (1 .. 4) of Long_Float :=
