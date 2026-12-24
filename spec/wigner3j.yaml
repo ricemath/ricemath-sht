@@ -1,0 +1,50 @@
+{
+  "name": "wigner3j",
+  "module": "src/wigner3j/mod.rs",
+  "status": "implemented",
+  "functions": [
+    "wigner_3j",
+    "wigner_3j_range",
+    "wigner_3j_all",
+    "clebsch_gordan",
+    "gaunt"
+  ],
+  "signatures": "pub fn wigner_3j<T: Float>(\n    j1: usize,\n    j2: usize,\n    j3: usize,\n    m1: isize,\n    m2: isize,\n    m3: isize,\n) -> Result<T, Error> {\npub fn wigner_3j_range(\n    j1: usize,\n    j2: usize,\n    m1: isize,\n    m2: isize,\n) -> Result<(usize, usize), Error> {\npub fn wigner_3j_all<T: Float>(\n    j1: usize,\n    j2: usize,\n    m1: isize,\n    m2: isize,\n    out: &mut [T],\n) -> Result<usize, Error> {\npub fn clebsch_gordan<T: Float>(\n    j1: usize,\n    m1: isize,\n    j2: usize,\n    m2: isize,\n    j: usize,\n    m: isize,\n) -> Result<T, Error> {\npub fn gaunt<T: Float>(\n    l1: usize,\n    l2: usize,\n    l3: usize,\n    m1: isize,\n    m2: isize,\n    m3: isize,\n) -> Result<T, Error> {",
+  "summary": "Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients for integer degrees.",
+  "fixture": {
+    "file": "tests/fixtures/wigner.tsv",
+    "function": "w3j_exact"
+  },
+  "formula": "j E(j+1) f(j+1) + F(j) f(j) + (j+1) E(j) f(j-1) = 0, fixed in size by sum (2 j3 + 1) f^2 = 1 (src/wigner3j/mod.rs module doc).",
+  "range_note": "j1, j2 <= 1023, j3 <= 2046, |m| <= j; a forbidden combination gives 0.",
+  "citations": [
+    {
+      "source": "src/wigner3j/mod.rs module doc (no paper read)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "exact rows of the oracle",
+      "test": "tests/wigner3j.rs"
+    },
+    {
+      "route": "X",
+      "what": "single values to degree 1000",
+      "test": "tests/wigner3j.rs"
+    },
+    {
+      "route": "P",
+      "what": "orthogonality and symmetry",
+      "test": "tests/wigner3j.rs"
+    },
+    {
+      "route": "P",
+      "what": "sum rules",
+      "test": "tests/wigner3j.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

@@ -1,0 +1,42 @@
+{
+  "name": "spin_transform",
+  "module": "src/spin.rs",
+  "status": "implemented",
+  "functions": [
+    "spin_synthesis",
+    "spin_analysis",
+    "spin_analysis_refined",
+    "spin_synthesis_u",
+    "spin_analysis_u"
+  ],
+  "signatures": "pub fn spin_synthesis<T: Float>(\n    spin: i32,\n    coefficients: &[Complex<T>],\n    top: usize,\n    n_side: usize,\n    map: &mut [Complex<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn spin_analysis<T: Float>(\n    spin: i32,\n    map: &[Complex<T>],\n    n_side: usize,\n    top: usize,\n    coefficients: &mut [Complex<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn spin_analysis_refined<T: Float>(\n    spin: i32,\n    map: &[Complex<T>],\n    n_side: usize,\n    top: usize,\n    iterations: usize,\n    coefficients: &mut [Complex<T>],\n    buffers: RefineBuffers<'_, T>,\n) -> Result<(), Error> {\npub fn spin_synthesis_u<T: Float>(\n    spin: i32,\n    coefficients: &[Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    n_side: usize,\n    map: &mut [Complex<T>],\n    variance: &mut [ComplexVariance<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn spin_analysis_u<T: Float>(\n    spin: i32,\n    map: &[Complex<T>],\n    std_dev: &[T],\n    n_side: usize,\n    top: usize,\n    coefficients: &mut [Complex<T>],\n    variance: &mut [ComplexVariance<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {",
+  "summary": "Spin transforms on the equal-area grid, with refinement and uncertainty forms.",
+  "fixture": "none",
+  "formula": "none recorded beyond the module doc: a map holds pixels ring by ring from the north.",
+  "range_note": "Coefficients of a degree below |spin| are not used by synthesis; analysis sets them to zero.",
+  "citations": [
+    {
+      "source": "src/spin.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "P",
+      "what": "uncertainty forms match direct sums",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "S",
+      "what": "Monte Carlo agrees with the variance",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "P",
+      "what": "analysis error measured and refinement reduces it",
+      "test": "tests/spin.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

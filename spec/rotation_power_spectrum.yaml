@@ -1,0 +1,37 @@
+{
+  "name": "rotation_power_spectrum",
+  "module": "src/rotation.rs",
+  "status": "implemented",
+  "functions": [
+    "power_spectrum",
+    "power_spectrum_u"
+  ],
+  "signatures": "pub fn power_spectrum<T: Float>(\n    coefficients: &[Complex<T>],\n    top: usize,\n    out: &mut [T],\n) -> Result<(), Error> {\npub fn power_spectrum_u<T: Float>(\n    coefficients: &[Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    out: &mut [T],\n    uncertainty: &mut [T],\n    noise_bias: &mut [T],\n) -> Result<(), Error> {",
+  "summary": "The power per degree of real-map coefficients, with uncertainty and noise bias.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "power_spectrum"
+  },
+  "formula": "none recorded in the doc comment; the example gives power 4 for one coefficient 2.",
+  "range_note": "Errors name top, coefficients, out, std_dev, uncertainty or noise_bias.",
+  "citations": [
+    {
+      "source": "src/rotation.rs doc comment",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/rotation.rs"
+    },
+    {
+      "route": "P",
+      "what": "power uncertainty checks",
+      "test": "tests/rotation.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

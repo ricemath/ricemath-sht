@@ -1,0 +1,28 @@
+{
+  "name": "complex",
+  "module": "src/complex.rs",
+  "status": "implemented",
+  "functions": [
+    "new"
+  ],
+  "signatures": "    pub const fn new(re: T, im: T) -> Self {",
+  "summary": "Builds a complex number from its real and imaginary part.",
+  "fixture": "none",
+  "formula": "none: a constructor; the type holds two floats, real part first.",
+  "range_note": "No range limit; any float is stored as given.",
+  "citations": [
+    {
+      "source": "src/complex.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "P",
+      "what": "the constructor is used by every transform test",
+      "test": "tests/transform.rs"
+    }
+  ],
+  "types": "Complex<T>"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "rotation_wigner_d",
+  "module": "src/rotation.rs",
+  "status": "implemented",
+  "functions": [
+    "wigner_d"
+  ],
+  "signatures": "pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error> {",
+  "summary": "The Wigner small-d matrix of degree l for the angle beta.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "wigner_d"
+  },
+  "formula": "none recorded in the doc comment.",
+  "range_note": "out must have exactly (2*l+1)^2 entries; beta must be finite.",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Goldberg et al. 1967 (paper)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle, both types",
+      "test": "tests/rotation.rs"
+    },
+    {
+      "route": "P",
+      "what": "properties and high degree",
+      "test": "tests/rotation.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

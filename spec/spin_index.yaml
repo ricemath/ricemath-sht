@@ -1,0 +1,34 @@
+{
+  "name": "spin_index",
+  "module": "src/spin.rs",
+  "status": "implemented",
+  "functions": [
+    "spin_scratch_len",
+    "spin_coefficient_index"
+  ],
+  "signatures": "pub const fn spin_scratch_len(top: usize) -> usize {\npub fn spin_coefficient_index(top: usize, l: usize, m: i32) -> Result<usize, Error> {",
+  "summary": "Scratch length and coefficient index of the spin transforms.",
+  "fixture": "none",
+  "formula": "none: index arithmetic; order m from -top to top, degree l from |m| to top (src/spin.rs module doc).",
+  "range_note": "An order above the degree is an error.",
+  "citations": [
+    {
+      "source": "src/spin.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "P",
+      "what": "coefficient layout and sizes",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "P",
+      "what": "input errors name the argument",
+      "test": "tests/spin.rs"
+    }
+  ],
+  "types": "usize, i32"
+}

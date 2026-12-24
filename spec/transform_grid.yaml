@@ -1,0 +1,41 @@
+{
+  "name": "transform_grid",
+  "module": "src/transform.rs",
+  "status": "implemented",
+  "functions": [
+    "synthesis",
+    "analysis",
+    "synthesis_u",
+    "analysis_u"
+  ],
+  "signatures": "pub fn synthesis<T: Float>(\n    coefficients: &[Complex<T>],\n    top: usize,\n    grid: Grid,\n    map: &mut [T],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn analysis<T: Float>(\n    map: &[T],\n    grid: Grid,\n    top: usize,\n    coefficients: &mut [Complex<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn synthesis_u<T: Float>(\n    coefficients: &[Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    grid: Grid,\n    map: &mut [T],\n    uncertainty: &mut [T],\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn analysis_u<T: Float>(\n    map: &[T],\n    std_dev: &[T],\n    grid: Grid,\n    top: usize,\n    coefficients: &mut [Complex<T>],\n    variance: &mut [ComplexVariance<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {",
+  "summary": "Real-map synthesis and analysis on complete ring grids, with uncertainty.",
+  "fixture": "none",
+  "formula": "none recorded beyond the module doc: exact uncertainty squares the Legendre kernels ring by ring, O(top^3) work.",
+  "range_note": "The imaginary part at order zero must be zero.",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Driscoll and Healy 1994; Schaeffer 2013",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "P",
+      "what": "round trips",
+      "test": "tests/transform.rs"
+    },
+    {
+      "route": "S",
+      "what": "uncertainties match direct squares",
+      "test": "tests/transform.rs"
+    },
+    {
+      "route": "P",
+      "what": "Monte Carlo and rings tests",
+      "test": "tests/rings.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

@@ -1,0 +1,34 @@
+{
+  "name": "transform_index",
+  "module": "src/transform.rs",
+  "status": "implemented",
+  "functions": [
+    "coefficient_index",
+    "scratch_len"
+  ],
+  "signatures": "pub fn coefficient_index(top: usize, l: usize, m: usize) -> Result<usize, Error> {\n    pub fn scratch_len(self, top: usize) -> Result<usize, Error> {",
+  "summary": "Coefficient index and scratch length of the scalar transforms.",
+  "fixture": "none",
+  "formula": "none: index arithmetic; order first, then degree (src/transform.rs module doc).",
+  "range_note": "m <= l <= top must hold.",
+  "citations": [
+    {
+      "source": "src/transform.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "P",
+      "what": "coefficient layout",
+      "test": "tests/transform.rs"
+    },
+    {
+      "route": "P",
+      "what": "grid and buffer errors name arguments",
+      "test": "tests/transform.rs"
+    }
+  ],
+  "types": "usize"
+}

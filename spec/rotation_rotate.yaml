@@ -1,0 +1,42 @@
+{
+  "name": "rotation_rotate",
+  "module": "src/rotation.rs",
+  "status": "implemented",
+  "functions": [
+    "rotate",
+    "rotate_u"
+  ],
+  "signatures": "pub fn rotate<T: Float>(\n    coefficients: &mut [Complex<T>],\n    top: usize,\n    alpha: T,\n    beta: T,\n    gamma: T,\n    scratch: &mut [T],\n) -> Result<(), Error> {\npub fn rotate_u<T: Float>(\n    coefficients: &mut [Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    alpha: T,\n    beta: T,\n    gamma: T,\n    uncertainty: &mut [ComplexVariance<T>],\n    scratch: &mut [T],\n) -> Result<(), Error> {",
+  "summary": "Rotates real-map coefficients by three angles, with the uncertainty form.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "rotate"
+  },
+  "formula": "none recorded in the doc comment; uncertainty variances of stored real and imaginary parts are independent.",
+  "range_note": "Negative orders follow real-map conjugate symmetry (src/rotation.rs module doc).",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Goldberg et al. 1967 (paper)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/rotation.rs"
+    },
+    {
+      "route": "S",
+      "what": "fixed-seed Monte Carlo of the power",
+      "test": "tests/rotation.rs"
+    },
+    {
+      "route": "P",
+      "what": "uncertainty direct sums",
+      "test": "tests/rotation.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

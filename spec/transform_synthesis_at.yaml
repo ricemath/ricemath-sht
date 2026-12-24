@@ -1,0 +1,31 @@
+{
+  "name": "transform_synthesis_at",
+  "module": "src/transform.rs",
+  "status": "implemented",
+  "functions": [
+    "synthesis_at"
+  ],
+  "signatures": "pub fn synthesis_at<T: Float>(\n    coefficients: &[Complex<T>],\n    top: usize,\n    longitude: T,\n    cosine: T,\n) -> Result<T, Error> {",
+  "summary": "The value of a real map at one point from its coefficients.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "synthesis_at"
+  },
+  "formula": "none recorded in the doc comment; l = 0 gives a_00 * 0.2820947917738781.",
+  "range_note": "Errors name top, coefficients, longitude or cosine.",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Schaeffer 2013 (paper)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows, both types",
+      "test": "tests/transform.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

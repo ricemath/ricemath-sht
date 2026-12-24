@@ -1,0 +1,41 @@
+{
+  "name": "rings",
+  "module": "src/rings.rs",
+  "status": "implemented",
+  "functions": [
+    "ring_weights"
+  ],
+  "signatures": "pub fn ring_weights<T: Float>(\n    rings: Rings,\n    cosines: &mut [T],\n    weights: &mut [T],\n) -> Result<(), Error> {",
+  "summary": "Quadrature weights and cosines for complete spherical ring grids (Clenshaw-Curtis and Gauss-Legendre).",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "ring_weights"
+  },
+  "formula": "none recorded in the doc comment; the example checks the Clenshaw-Curtis three-ring weight 4/3.",
+  "range_note": "Ring counts below the minimum of the family are an error (minimum_rules test).",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Driscoll and Healy 1994 (paper)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle, both types",
+      "test": "tests/rings.rs"
+    },
+    {
+      "route": "P",
+      "what": "quadrature properties",
+      "test": "tests/rings.rs"
+    },
+    {
+      "route": "P",
+      "what": "unlisted sizes integrate polynomials",
+      "test": "tests/rings.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

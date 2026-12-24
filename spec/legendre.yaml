@@ -1,0 +1,42 @@
+{
+  "name": "legendre",
+  "module": "src/legendre.rs",
+  "status": "implemented",
+  "functions": [
+    "legendre_column",
+    "legendre_value"
+  ],
+  "signatures": "pub fn legendre_column<T: Float>(m: usize, cosine: T, out: &mut [T]) -> Result<(), Error> {\npub fn legendre_value<T: Float>(m: usize, degree: usize, x: T) -> Result<T, Error> {",
+  "summary": "Orthonormal associated Legendre functions with the Condon-Shortley sign, as a column of degrees or one value.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "legendre_value"
+  },
+  "formula": "sqrt((2 l + 1) / (4 pi) (l - m)! / (l + m)!) P_l^m(x), with P_l^m of Condon-Shortley sign; upward recurrence in l with a separate exponent in powers of 2^256 (src/legendre.rs module doc).",
+  "range_note": "A value below the range of the float gives 0 (src/legendre.rs module doc). A cosine outside -1..=1 is an error.",
+  "citations": [
+    {
+      "source": "PROVENANCE.md Methods: Schaeffer 2013 (paper)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle, both types",
+      "test": "tests/legendre.rs"
+    },
+    {
+      "route": "P",
+      "what": "the last item of a column is the value",
+      "test": "tests/legendre.rs"
+    },
+    {
+      "route": "P",
+      "what": "the squares sum by the addition theorem",
+      "test": "tests/legendre.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}
