@@ -19,6 +19,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "values.tsv"
+OUT_VECTOR = ROOT / "tests" / "fixtures" / "vector.tsv"
+# Rust-only families: other language bindings replay values.tsv and do not know these yet.
+VECTOR_FUNCTIONS = ("vector_gradient", "vector_curl", "laplacian_scalar", "smooth_factor")
 ROWS: list[str] = []
 
 
@@ -291,9 +294,16 @@ def main() -> None:
         "function\targs\terror\tvalue\tscale",
     ]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(head + ROWS) + "\n", encoding="utf-8")
+    extra = [r for r in ROWS if r.split("\t")[0] in VECTOR_FUNCTIONS]
+    base = [r for r in ROWS if r.split("\t")[0] not in VECTOR_FUNCTIONS]
+    OUT.write_text("\n".join(head + base) + "\n", encoding="utf-8")
+    OUT_VECTOR.write_text("\n".join(head + extra) + "\n", encoding="utf-8")
     lines = ["# sha256, data rows, file"]
-    for path, count in ((OUT, len(ROWS)), (Path(__file__).resolve(), 0)):
+    for path, count in (
+        (OUT, len(base)),
+        (OUT_VECTOR, len(extra)),
+        (Path(__file__).resolve(), 0),
+    ):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         lines.append(f"{digest} {count} {path.relative_to(ROOT)}")
     (OUT.parent / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")

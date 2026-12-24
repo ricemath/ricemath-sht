@@ -18,10 +18,13 @@ pub(crate) struct Row {
 
 /// The rows of one function.
 pub(crate) fn rows(function: &str) -> Vec<Row> {
-    let text = include_str!("../fixtures/values.tsv");
-    let found: Vec<Row> = text
-        .lines()
-        .skip(2)
+    let files = [
+        include_str!("../fixtures/values.tsv"),
+        include_str!("../fixtures/vector.tsv"),
+    ];
+    let found: Vec<Row> = files
+        .iter()
+        .flat_map(|text| text.lines().skip(2))
         .filter_map(|line| {
             let c: Vec<&str> = line.split('\t').collect();
             (c[0] == function).then(|| Row {
