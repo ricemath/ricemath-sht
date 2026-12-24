@@ -1361,3 +1361,20 @@ Result: PASS
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/excel-xll/src/xll.c.
+77956 warnings generated.
+[2/2] Processing file /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/excel-xll/tests/harness.c.
+158905 warnings generated.
+
+== XLL: UDF harness under wine
+error: socket path "/data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/target/xll/run/wayland-0" plus null terminator exceeds 108 bytes
+replay: 311 R lines, 311 replayed, 0 not registered, 0 other type, 0 skipped above 2^53, 0 differences
+harness: 230 checks, 0 failures
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
