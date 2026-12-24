@@ -8,6 +8,13 @@ is
 
    Zero : constant Real := 0.0;
 
+   --  Volatile: the compiler must not fold the overflow at compile time.
+   pragma Warnings
+     (Off, "*is not modified*",
+      Reason => "a volatile read keeps the overflow at run time");
+   Largest : Real := Real'Last
+   with Volatile;
+
    function Epsilon return Real is
    begin
       return Real'Epsilon;
@@ -24,7 +31,7 @@ is
    end To_F64;
 
    function Infinity return Real is
-      Big : constant Real := Real'Last;
+      Big : constant Real := Largest;
    begin
       return Big + Big;
    end Infinity;

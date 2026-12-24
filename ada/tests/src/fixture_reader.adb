@@ -2,7 +2,16 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
 
+   use type Ada.Containers.Count_Type;
+
    Zero : constant Long_Float := 0.0;
+
+   --  Volatile: the compiler must not fold the overflow at compile time.
+   pragma Warnings
+     (Off, "*is not modified*",
+      Reason => "a volatile read keeps the overflow at run time");
+   Largest : Long_Float := Long_Float'Last
+   with Volatile;
 
    function Error_Text (Item : Read_Result) return String is
    begin
@@ -97,7 +106,7 @@ package body Fixture_Reader is
    end Column;
 
    function Parse (Field : String) return Number is
-      Huge : constant Long_Float := Long_Float'Last;
+      Huge : constant Long_Float := Largest;
    begin
       if Field = "-" then
          return (Present => False, Valid => True, Value => Zero);
