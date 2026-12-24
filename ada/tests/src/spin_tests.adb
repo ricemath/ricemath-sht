@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
+with Ricemath_Sht.Float_Ops;
 with Ricemath_Sht.Spin;
 
 package body Spin_Tests is
@@ -10,6 +11,10 @@ package body Spin_Tests is
 
    package Sd is new Ricemath_Sht.Spin (Long_Float);
    package Ss is new Ricemath_Sht.Spin (Float);
+   package Ops is new Ricemath_Sht.Float_Ops (Long_Float);
+
+   use type Sd.Complex_Array;
+   use type Sd.G.Complex_Variance;
 
    --  The name of the argument that an error names.
    function Name_Of (E : Error) return String
@@ -17,6 +22,9 @@ package body Spin_Tests is
          when Invalid_Input => Image (E.Name),
          when Length => Image (E.Length_Name),
          when others => "other");
+
+   function Arg (Row : Replay.Fixture_Row; I : Positive) return String
+   is (Row.Args.Element (I));
 
    --  The replay of the fixture rows, with the tolerance of the Rust
    --  replay: 128 epsilon times the scale of the row.
@@ -34,34 +42,34 @@ package body Spin_Tests is
       Assert (Rows.Ok and Ring.Ok, "fixture rows of the spin functions");
       for Row of Rows.Items loop
          S.Spin_Value
-           (Integer'Value (Row.Args (1)),
-            Integer'Value (Row.Args (2)),
-            Natural'Value (Row.Args (3)),
-            S.Real (Fixture_Reader.Parse (Row.Args (4)).Value),
+           (Integer'Value (Arg (Row,1)),
+            Integer'Value (Arg (Row,2)),
+            Natural'Value (Arg (Row,3)),
+            S.Real (Fixture_Reader.Parse (Arg (Row,4)).Value),
             V,
             St);
-         Assert (St.Kind = Ok, "spin_value row " & Row.Args (3));
+         Assert (St.Kind = Ok, "spin_value row " & Arg (Row,3));
          Assert
            (Replay.Within
               (Long_Float (V),
-               Fixture_Reader.Parse (Row.Value (1)).Value,
+               Fixture_Reader.Parse (Row.Value.Element (1)).Value,
                128.0 * Eps,
                Replay.Scale_Of (Row)),
             "spin_value "
-            & Row.Args (1)
+            & Arg (Row,1)
             & ";"
-            & Row.Args (2)
+            & Arg (Row,2)
             & ";"
-            & Row.Args (3)
+            & Arg (Row,3)
             & ";"
-            & Row.Args (4));
+            & Arg (Row,4));
       end loop;
       for Row of Ring.Items loop
          declare
-            N      : constant Natural := Natural'Value (Row.Args (1));
+            N      : constant Natural := Natural'Value (Arg (Row,1));
             Valid  : Boolean;
             Want   : constant Fixture_Reader.Field_Vectors.Vector :=
-              Replay.Items (Row.Value (1), Valid);
+              Replay.Items (Row.Value.Element (1), Valid);
             Output : S.Real_Array (0 .. 3 * (4 * N - 1) - 1);
          begin
             Assert (Valid, "ring values parse");
@@ -71,10 +79,10 @@ package body Spin_Tests is
                Assert
                  (Replay.Within
                     (Long_Float (Output (K)),
-                     Fixture_Reader.Parse (Want (K + 1)).Value,
+                     Fixture_Reader.Parse (Want.Element (K + 1)).Value,
                      128.0 * Eps,
                      Replay.Scale_Of (Row)),
-                  "equal_area_rings " & Row.Args (1));
+                  "equal_area_rings " & Arg (Row,1));
             end loop;
          end;
       end loop;
@@ -191,11 +199,9 @@ package body Spin_Tests is
       V       : Long_Float;
       Index   : Natural;
       Bad     : Sd.Complex_Array (0 .. 3) := A;
-      Nan     : constant Long_Float := Ops.Not_A_Number;
-      Devs    : constant array (1 .. 4) of Long_Float :=
-        [-1.0, Ops.Infinity, 2.0, 1.0];
+      Devs    : constant array (1 .. 3) of Long_Float :=
+        [-1.0, Ops.Not_A_Number, Ops.Infinity];
       Triple  : constant Sd.Real_Array (0 .. 2) := [others => 1.0];
-      pragma Unreferenced (Nan);
    begin
       Sd.Spin_Column (3, 0, 1.0, Out2, St);
       Assert (Name_Of (St) = "spin", "spin of column");
