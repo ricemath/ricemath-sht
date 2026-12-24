@@ -118,7 +118,8 @@ is
    function Check (M, Count : Natural; X : Real) return Error is
    begin
       if Cosine_Bad (X) then
-         return Invalid_Input_Error ("cosine", "must be finite and in [-1, 1]");
+         return
+           Invalid_Input_Error ("cosine", "must be finite and in [-1, 1]");
       elsif M > Max_Degree then
          return
            Invalid_Input_Error
