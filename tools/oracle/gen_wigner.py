@@ -39,7 +39,7 @@ ROWS: list[str] = []
 DIGITS = 900
 
 
-def row(function: str, args: list[object], value: Any, scale: str = "1.0") -> None:
+def row(function: str, args: list[object], value: Num, scale: str = "1.0") -> None:
     """Add one row."""
     text = ";".join(str(a) for a in args)
     if isinstance(value, list):
@@ -61,7 +61,7 @@ def allowed(key: Key) -> bool:
     )
 
 
-def terms(key: Key, one: Any, fact: Callable[[int], Any]) -> Iterator[Any]:
+def terms(key: Key, one: Num, fact: Callable[[int], Num]) -> Iterator[Num]:
     """Yield the terms of the Racah sum, from the first non-zero term."""
     j1, j2, j3, m1, m2, _ = key
     lo = max(0, j2 - j3 - m1, j1 - j3 + m2)
