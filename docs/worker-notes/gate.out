@@ -1059,3 +1059,126 @@ test synthesis_at_replays_every_fixture_in_both_types ... ok
 test f32_uncertainty_values_match_bits_and_zero_errors_stay_zero ... ok
 test synthesis_uncertainties_match_direct_squares_and_bits ... ok
 test analysis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_of_synthesis_returns_coefficients ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.15s
+
+     Running tests/vector.rs (target/debug/build/ricemath-sht/0d181c5278b8e04f/out/vector-0d181c5278b8e04f)
+
+running 9 tests
+test invalid_buffers_and_inputs_give_errors ... ok
+test invalid_arguments_give_errors ... ok
+test inverse_laplacian_undoes_it_and_zeroes_degree_zero ... ok
+test uncertainty_forms_scale_the_deviations ... ok
+test laplacian_matches_the_oracle_and_the_eigenvalue ... ok
+test fixture_rows_f64_and_f32 ... ok
+test solid_body_rotation_has_vertical_curl_two_omega_cos_theta ... ok
+test synthesis_then_analysis_returns_the_coefficients ... ok
+test curl_of_a_gradient_and_divergence_of_a_curl_are_zero ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/wheels_workflow.rs (target/debug/build/ricemath-sht/f49d09cbe57a4d33/out/wheels_workflow-f49d09cbe57a4d33)
+
+running 2 tests
+test only_a_py_tag_publishes_wheels ... ok
+test root_crate_is_0_1_0_and_publishable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wigner3j.rs (target/debug/build/ricemath-sht/b55aaeb6fc6d75bb/out/wigner3j-b55aaeb6fc6d75bb)
+
+running 16 tests
+test forbidden_combinations_are_zero ... ok
+test one_invalid_input_for_each_limited_argument_of_the_family_calls ... ok
+test odd_parity_symbols_with_zero_orders_are_exact_zeros ... ok
+test family_agrees_with_single_values ... ok
+test one_invalid_input_for_each_limited_argument_of_wigner_3j ... ok
+test one_invalid_input_for_each_limited_argument_of_cg_and_gaunt ... ok
+test clebsch_gordan_matches_the_reference ... ok
+test symmetry_under_exchange_of_columns_and_sign_of_orders ... ok
+test sum_rules_hold_at_the_largest_tested_degree ... ok
+test exact_square_roots_of_rationals_f64 ... ok
+test single_values_up_to_degree_1000 ... ok
+test exact_square_roots_of_rationals_f32 ... ok
+test orthogonality_over_third_degree_and_order ... ok
+test whole_families_match_the_reference_in_both_floats ... ok
+test gaunt_matches_the_reference_in_both_floats ... ok
+test orthogonality_over_the_orders ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests ricemath_sht
+
+running 44 tests
+test src/legendre.rs - legendre::legendre_column (line 330) ... ok
+test src/rotation.rs - rotation::power_spectrum_u (line 439) ... ok
+test src/rings.rs - rings::ring_weights (line 31) ... ok
+test src/quadrature.rs - quadrature::gauss_legendre_rings (line 29) ... ok
+test src/rotation.rs - rotation::power_spectrum (line 393) ... ok
+test src/legendre.rs - legendre::legendre_value (line 377) ... ok
+test src/rotation.rs - rotation::rotate_u (line 327) ... ok
+test src/rotation.rs - rotation::rotate (line 263) ... ok
+test src/spin.rs - spin::equal_area_rings (line 263) ... ok
+test src/spin.rs - spin::spin_coefficient_index (line 346) ... ok
+test src/rotation.rs - rotation::wigner_d (line 83) ... ok
+test src/spin.rs - spin::spin_analysis (line 551) ... ok
+test src/spin.rs - spin::spin_analysis_refined (line 634) ... ok
+test src/spin.rs - spin::equal_area_pixels (line 320) ... ok
+test src/spin.rs - spin::spin_column (line 173) ... ok
+test src/spin.rs - spin::spin_synthesis (line 471) ... ok
+test src/spin.rs - spin::spin_value (line 210) ... ok
+test src/spin.rs - spin::spin_synthesis_u (line 707) ... ok
+test src/transform.rs - transform::analysis (line 333) ... ok
+test src/transform.rs - transform::analysis_u (line 527) ... ok
+test src/transform.rs - transform::synthesis (line 248) ... ok
+test src/transform.rs - transform::Grid::scratch_len (line 97) ... ok
+test src/transform.rs - transform::coefficient_index (line 130) ... ok
+test src/uncertainty.rs - uncertainty::polar (line 58) ... ok
+test src/transform.rs - transform::synthesis_at (line 175) ... ok
+test src/transform.rs - transform::synthesis_u (line 439) ... ok
+test src/vector/mod.rs - vector::divergence (line 484) ... ok
+test src/spin.rs - spin::spin_analysis_u (line 798) ... ok
+test src/vector/mod.rs - vector::gaussian_smooth (line 715) ... ok
+test src/vector/mod.rs - vector::gradient_field (line 307) ... ok
+test src/vector/mod.rs - vector::inverse_laplacian (line 681) ... ok
+test src/vector/mod.rs - vector::gaussian_smooth_u (line 836) ... ok
+test src/vector/mod.rs - vector::laplacian (line 647) ... ok
+test src/vector/mod.rs - vector::laplacian_u (line 759) ... ok
+test src/vector/mod.rs - vector::inverse_laplacian_u (line 797) ... ok
+test src/vector/mod.rs - vector::vector_synthesis (line 257) ... ok
+test src/vector/mod.rs - vector::vector_work_len (line 112) ... ok
+test src/vector/mod.rs - vector::vector_analysis (line 440) ... ok
+test src/wigner3j/mod.rs - wigner3j::clebsch_gordan (line 446) ... ok
+test src/wigner3j/mod.rs - wigner3j::wigner_3j_all (line 397) ... ok
+test src/vector/mod.rs - vector::vertical_curl (line 527) ... ok
+test src/wigner3j/mod.rs - wigner3j::gaunt (line 497) ... ok
+test src/wigner3j/mod.rs - wigner3j::wigner_3j_range (line 365) ... ok
+test src/wigner3j/mod.rs - wigner3j::wigner_3j (line 329) ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 1.06s; merged doctests compilation took 1.04s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/target/doc/ricemath_sht/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== Excel: functions.json matches the JSDoc
+functions.json: 27 functions match the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest.xml: ok, 4 resource URLs
+
+== Excel: custom functions under Node over the wasm module
+    Finished `release` profile [optimized] target(s) in 0.05s
+TAP version 13
