@@ -841,7 +841,6 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **How it fits:** Use it on a coefficient and its variance from [`analysis_u`](#analysis_u), [`rotate_u`](#rotate_u) or [`spin_analysis_u`](#spin_analysis_u).
 
-<!-- user-page -->
 
 ## Fortran
 
@@ -863,3 +862,5 @@ print "(2f20.16)", cosines(1), weights(1)
 ```
   0.7745966692414834  0.5555555555555552
 ```
+
+<!-- user-page -->

@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 """Check the user pages of the languages: the mark, the Languages line and the footer."""
+
 import pathlib
 import sys
 
@@ -10,7 +10,8 @@ PAGES = ["fortran/README.md", "cobol/README.md"]
 UNDER_CONSTRUCTION = ROOT / "docs" / "pages" / "under-construction.md"
 
 
-def check(rel):
+def check(rel: str) -> list[str]:
+    """Return the faults of one user page."""
     errors = []
     path = ROOT / rel
     if not path.is_file():
@@ -26,7 +27,8 @@ def check(rel):
     return errors
 
 
-def main():
+def main() -> int:
+    """Check all pages and return the exit code."""
     errors = []
     for rel in PAGES:
         errors += check(rel)
@@ -34,7 +36,9 @@ def main():
         language = "fortran"
         for line in UNDER_CONSTRUCTION.read_text(encoding="utf-8").splitlines():
             if line.startswith("#") and language in line.lower():
-                errors.append(f"docs/pages/under-construction.md: section for {language} must be removed")
+                errors.append(
+                    f"docs/pages/under-construction.md: section for {language} must be removed"
+                )
     for e in errors:
         print(e)
     print("PAGES OK" if not errors else "PAGES FAILED")
