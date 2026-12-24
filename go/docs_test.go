@@ -16,7 +16,7 @@ func fencedBlocks(document, language string) []string {
 	for line := range strings.SplitSeq(document, "\n") {
 		switch {
 		case !inside && strings.TrimSpace(line) == "```"+language:
-			inside, current = true, nil
+			inside, current = true, make([]string, 0, 16)
 		case inside && strings.TrimSpace(line) == "```":
 			inside = false
 			blocks = append(blocks, strings.Join(current, "\n"))
@@ -37,7 +37,7 @@ func markedParts(t *testing.T, source string) (code, output []string) {
 		trimmed := strings.TrimSpace(line)
 		switch {
 		case trimmed == "// docs:start":
-			mode, part, out = "code", nil, nil
+			mode, part, out = "code", make([]string, 0, 16), make([]string, 0, 16)
 		case mode == "code" && trimmed == "// docs:end":
 			code = append(code, strings.Join(part, "\n"))
 			mode = "gap"
