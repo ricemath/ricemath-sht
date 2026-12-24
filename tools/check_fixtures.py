@@ -28,7 +28,7 @@ def main() -> int:
         if path.parent == FIX and len(data.decode().splitlines()) - 2 != int(count):
             errors.append(f"{name}: the number of rows differs from the MANIFEST")
     errors += [f"{p}: not in the MANIFEST" for p in sorted(FIX.iterdir()) if p not in listed]
-    needed = {FIX / "values.tsv", ROOT / "tools" / "oracle" / "gen_fixtures.py"}
+    needed = {FIX / "values.tsv", FIX / "vector.tsv", ROOT / "tools" / "oracle" / "gen_fixtures.py"}
     errors += [f"{p}: the MANIFEST has no line for it" for p in sorted(needed - listed)]
     print("\n".join(errors) or "fixtures: OK")
     return 1 if errors else 0

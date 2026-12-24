@@ -9,14 +9,19 @@ items by a comma. No route calls the crate.
 import hashlib
 import platform
 import random
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "values.tsv"
+OUT_VECTOR = ROOT / "tests" / "fixtures" / "vector.tsv"
+# Rust-only families: other language bindings replay values.tsv and do not know these yet.
+VECTOR_FUNCTIONS = ("vector_gradient", "vector_curl", "laplacian_scalar", "smooth_factor")
 ROWS: list[str] = []
 
 
@@ -214,7 +219,67 @@ def polar() -> None:
             row("polar", [re, im, a, b, c], value)
 
 
-GROUPS = (nodes, functions, maps, rings, rotations, spins, polar)
+def equal_area_pixels(n: int) -> list[tuple[Any, Any]]:
+    """Give the (theta, phi) of each pixel of the equal-area grid, from the north."""
+    out = []
+    for i in range(1, 4 * n):
+        near = min(i, 4 * n - i)
+        if near < n:
+            z, count, shift = 1 - Fraction(near**2, 3 * n * n), 4 * near, Fraction(1, 2)
+        else:
+            z, count = Fraction(4, 3) - Fraction(2 * near, 3 * n), 4 * n
+            shift = Fraction((near - n + 1) % 2, 2)
+        z = z if near == i else -z
+        for j in range(count):
+            phi = 2 * mp.pi * (mp.mpf(shift.numerator) / shift.denominator + j) / count
+            out.append((mp.acos(mp.mpf(z.numerator) / z.denominator), phi))
+    return out
+
+
+def real_ylm(degree: int, m: int) -> Callable[[Any, Any], Any]:
+    """Give the real field of one coefficient 1: Y_l0, or 2 Re Y_lm for m > 0."""
+    if m == 0:
+        return lambda t, p: mp.re(mp.spherharm(degree, 0, t, p))
+    return lambda t, p: 2 * mp.re(mp.spherharm(degree, m, t, p))
+
+
+def _sin_times_dtheta(f: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
+    """Give sin(theta) times the theta derivative of f, with f bound."""
+    return lambda x, y: mp.sin(x) * mp.diff(f, (x, y), (1, 0))
+
+
+def vectors() -> None:
+    """Make rows of the vector, Laplacian and smoothing functions.
+
+    Rows are vector_gradient, vector_curl, laplacian_scalar (l, m, n_side, radius) and
+    smooth_factor (l, radius, sigma). They use derivatives of mpmath harmonics only.
+    """
+    radius = mp.mpf("1.5")
+    for degree, m in ((1, 0), (1, 1), (2, 1), (3, 2), (3, 0)):
+        f = real_ylm(degree, m)
+        north, east, curl_n, curl_e, lap = [], [], [], [], []
+        for t, p in equal_area_pixels(2):
+            d_t = mp.diff(f, (t, p), (1, 0))
+            d_p = mp.diff(f, (t, p), (0, 1)) / mp.sin(t)
+            north.append(float(-d_t / radius))
+            east.append(float(d_p / radius))
+            curl_n.append(float(d_p / radius))
+            curl_e.append(float(d_t / radius))
+            sin_t = mp.sin(t)
+            inner = _sin_times_dtheta(f)
+            lap_t = mp.diff(inner, (t, p), (1, 0)) / sin_t
+            lap.append(float((lap_t + mp.diff(f, (t, p), (0, 2)) / sin_t**2) / radius**2))
+        args = [degree, m, 2, "1.5"]
+        row("vector_gradient", args, north + east, scale="1.0")
+        row("vector_curl", args, curl_n + curl_e, scale="1.0")
+        row("laplacian_scalar", args, lap, scale="1.0")
+    for degree in (0, 1, 4, 9):
+        for sigma in (0.0, 0.25, 0.75):
+            factor = mp.exp(-degree * (degree + 1) * mp.mpf(sigma) ** 2 / (2 * radius**2))
+            row("smooth_factor", [degree, "1.5", sigma], float(factor), scale="1.0")
+
+
+GROUPS = (nodes, functions, maps, rings, rotations, spins, polar, vectors)
 
 
 def main() -> None:
@@ -229,9 +294,16 @@ def main() -> None:
         "function\targs\terror\tvalue\tscale",
     ]
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(head + ROWS) + "\n", encoding="utf-8")
+    extra = [r for r in ROWS if r.split("\t")[0] in VECTOR_FUNCTIONS]
+    base = [r for r in ROWS if r.split("\t")[0] not in VECTOR_FUNCTIONS]
+    OUT.write_text("\n".join(head + base) + "\n", encoding="utf-8")
+    OUT_VECTOR.write_text("\n".join(head + extra) + "\n", encoding="utf-8")
     lines = ["# sha256, data rows, file"]
-    for path, count in ((OUT, len(ROWS)), (Path(__file__).resolve(), 0)):
+    for path, count in (
+        (OUT, len(base)),
+        (OUT_VECTOR, len(extra)),
+        (Path(__file__).resolve(), 0),
+    ):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         lines.append(f"{digest} {count} {path.relative_to(ROOT)}")
     (OUT.parent / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")

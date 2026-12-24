@@ -31,6 +31,7 @@ mod rotation;
 mod spin;
 mod transform;
 mod uncertainty;
+mod vector;
 
 pub use complex::Complex;
 pub use error::Error;
@@ -50,4 +51,10 @@ pub use spin::{
     RefineBuffers, equal_area_pixels, equal_area_rings, spin_analysis, spin_analysis_refined,
     spin_analysis_u, spin_coefficient_index, spin_column, spin_scratch_len, spin_synthesis,
     spin_synthesis_u, spin_value,
+};
+
+pub use self::vector::{
+    VectorBuffers, Wind, divergence, gaussian_smooth, gaussian_smooth_u, gradient_field,
+    inverse_laplacian, inverse_laplacian_u, laplacian, laplacian_u, vector_analysis,
+    vector_synthesis, vector_work_len, vertical_curl,
 };
