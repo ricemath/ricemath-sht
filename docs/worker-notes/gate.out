@@ -134,3 +134,20 @@ installing to /tmp/skybuild-worker-demand-690a7f7595844230acd4b52e0600af55/tmp.s
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemathsht)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2031 ]
+
+== Fortran package build and tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+Project is up to date
+fixtures: 311 cases checked, 0 failed
+errors: all checks passed
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sht/a30da32609bf2ae6/out/ricemath_sht-a30da32609bf2ae6)
+
+running 3 tests
+test transform::same_bits::non_finite_input_gives_the_same_result ... ok
+test transform::same_bits::synthesis_and_analysis_keep_every_bit ... ok
