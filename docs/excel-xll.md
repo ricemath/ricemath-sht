@@ -215,7 +215,7 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | --- | --- | --- | --- | --- |
 | `l` | number | none | Degree | a whole number from 0 to 16384 |
 | `beta` | number | radian | Rotation angle | a number in radian |
-| `out` | number | radian | See the summary above (out) | - |
+| `out` | number | none | Count or size; see the summary (out) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -249,7 +249,7 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `alpha` | number | radian | First angle | a number in radian |
 | `beta` | number | radian | Second angle | a number in radian |
 | `gamma` | number | radian | Third angle | a number in radian |
-| `scratch` | number | radian | See the summary above (scratch) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -284,8 +284,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `alpha` | number | radian | First angle | a number in radian |
 | `beta` | number | radian | Second angle | a number in radian |
 | `gamma` | number | radian | Third angle | a number in radian |
-| `uncertainty` | number | radian | See the summary above (uncertainty) | - |
-| `scratch` | number | radian | See the summary above (scratch) | - |
+| `uncertainty` | number | none | Count or size; see the summary (uncertainty) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -316,7 +316,7 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | --- | --- | --- | --- | --- |
 | `coefficients` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `out` | number | unit of the field | See the summary above (out) | - |
+| `out` | number | none | Count or size; see the summary (out) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -348,9 +348,9 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `coefficients` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `std_dev` | range or number | unit of the field | One standard uncertainty, or one for each value, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `out` | number | none | See the summary above (out) | - |
-| `uncertainty` | number | none | See the summary above (uncertainty) | - |
-| `noise_bias` | number | none | See the summary above (noise_bias) | - |
+| `out` | number | none | Count or size; see the summary (out) | - |
+| `uncertainty` | number | none | Count or size; see the summary (uncertainty) | - |
+| `noise_bias` | number | none | Count or size; see the summary (noise_bias) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -382,7 +382,7 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `spin` | number | none | Spin weight | a whole number from -16384 to 16384 |
 | `m` | number | none | Order | a whole number from -16384 to 16384 |
 | `theta` | number | radian | Colatitude | a number from 0 to pi in radian |
-| `out` | number | radian | See the summary above (out) | - |
+| `out` | number | none | Count or size; see the summary (out) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -444,7 +444,7 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
-| `out` | number | radian | See the summary above (out) | - |
+| `out` | number | none | Count or size; see the summary (out) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -566,8 +566,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `coefficients` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
-| `map` | number | none | See the summary above (map) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `map` | number | none | Count or size; see the summary (map) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -600,8 +600,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `map` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `coefficients` | number | none | See the summary above (coefficients) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `coefficients` | number | none | Count or size; see the summary (coefficients) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -635,8 +635,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
 | `iterations` | number | none | Number of iterations | a whole number from 0 to 1000 |
-| `coefficients` | number | none | See the summary above (coefficients) | - |
-| `buffers` | number | none | See the summary above (buffers) | - |
+| `coefficients` | number | none | Count or size; see the summary (coefficients) | - |
+| `buffers` | number | none | Count or size; see the summary (buffers) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -670,9 +670,9 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `std_dev` | range or number | unit of the field | One standard uncertainty, or one for each value, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
-| `map` | number | none | See the summary above (map) | - |
-| `variance` | number | none | See the summary above (variance) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `map` | number | none | Count or size; see the summary (map) | - |
+| `variance` | number | none | Count or size; see the summary (variance) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -706,9 +706,9 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `std_dev` | range or number | unit of the field | One standard uncertainty, or one for each value, in the unit of the field | - |
 | `n_side` | number | none | Pixels on a side | a whole number from 1 to 8192 |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `coefficients` | number | none | See the summary above (coefficients) | - |
-| `variance` | number | none | See the summary above (variance) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `coefficients` | number | none | Count or size; see the summary (coefficients) | - |
+| `variance` | number | none | Count or size; see the summary (variance) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -738,8 +738,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `rings` | range or number | none | Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy | - |
-| `cosines` | number | none | See the summary above (cosines) | - |
-| `weights` | number | none | See the summary above (weights) | - |
+| `cosines` | number | none | Count or size; see the summary (cosines) | - |
+| `weights` | number | none | Count or size; see the summary (weights) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -768,8 +768,8 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `grid` | range or number | none | See the summary above (grid) | - |
-| `top` | number | none | See the summary above (top) | - |
+| `grid` | range or number | none | Count or size; see the summary (grid) | - |
+| `top` | number | none | Count or size; see the summary (top) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -863,9 +863,9 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | --- | --- | --- | --- | --- |
 | `coefficients` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `grid` | range or number | unit of the field | See the summary above (grid) | - |
-| `map` | number | unit of the field | See the summary above (map) | - |
-| `scratch` | number | unit of the field | See the summary above (scratch) | - |
+| `grid` | range or number | none | Count or size; see the summary (grid) | - |
+| `map` | number | none | Count or size; see the summary (map) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -895,10 +895,10 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `map` | range or number | unit of the field | Column of the map, ring by ring, in the unit of the field | - |
-| `grid` | range or number | none | See the summary above (grid) | - |
+| `grid` | range or number | none | Count or size; see the summary (grid) | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `coefficients` | number | none | See the summary above (coefficients) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `coefficients` | number | none | Count or size; see the summary (coefficients) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -930,10 +930,10 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `coefficients` | range or number | unit of the field | Range of re and im columns, row by row, in the unit of the field | - |
 | `std_dev` | range or number | unit of the field | One standard uncertainty, or one for each value, in the unit of the field | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `grid` | range or number | none | See the summary above (grid) | - |
-| `map` | number | none | See the summary above (map) | - |
-| `uncertainty` | number | none | See the summary above (uncertainty) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `grid` | range or number | none | Count or size; see the summary (grid) | - |
+| `map` | number | none | Count or size; see the summary (map) | - |
+| `uncertainty` | number | none | Count or size; see the summary (uncertainty) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
@@ -964,11 +964,11 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | --- | --- | --- | --- | --- |
 | `map` | range or number | unit of the field | Column of the map, ring by ring, in the unit of the field | - |
 | `std_dev` | range or number | unit of the field | One standard uncertainty, or one for each value, in the unit of the field | - |
-| `grid` | range or number | none | See the summary above (grid) | - |
+| `grid` | range or number | none | Count or size; see the summary (grid) | - |
 | `top` | number | none | Highest degree | a whole number from 0 to 16384 |
-| `coefficients` | number | none | See the summary above (coefficients) | - |
-| `variance` | number | none | See the summary above (variance) | - |
-| `scratch` | number | none | See the summary above (scratch) | - |
+| `coefficients` | number | none | Count or size; see the summary (coefficients) | - |
+| `variance` | number | none | Count or size; see the summary (variance) | - |
+| `scratch` | number | none | Count or size; see the summary (scratch) | - |
 
 **Result:** a number, or an array that spills over the cells below and to the right.
 
