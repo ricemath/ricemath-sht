@@ -1,7 +1,7 @@
 with Ricemath_Sht.Float_Ops;
 
-package body Ricemath_Sht.Spin with
-    SPARK_Mode => Off  --  Floating-point arithmetic.
+package body Ricemath_Sht.Spin
+  with SPARK_Mode => Off  --  Floating-point arithmetic.
 is
 
    package D is new Ricemath_Sht.Float_Ops (Long_Float);
@@ -35,8 +35,7 @@ is
    end Check_Spin;
 
    --  A length of at least Expected.
-   function At_Least (Name : String; Found, Expected : Natural) return Error
-   is
+   function At_Least (Name : String; Found, Expected : Natural) return Error is
    begin
       if Found < Expected then
          return Length_Error (Name, Expected, Found);
@@ -91,7 +90,8 @@ is
       end Apply;
    begin
       Scale :=
-        0.5 * (Lf (L0 + A) + Lf (L0 - A) + Lf (L0 + B) + Lf (L0 - B))
+        0.5
+        * (Lf (L0 + A) + Lf (L0 - A) + Lf (L0 + B) + Lf (L0 - B))
         - Lf (L0 + B - S0)
         - Lf (S0)
         - Lf (A - B + S0)
@@ -116,7 +116,9 @@ is
         * D.Sqrt (Long_Float'Max (Fl * Fl - Fb * Fb, 0.0));
    begin
       return
-        ((2.0 * Fl + 1.0) * (Fl * (Fl + 1.0) * Cosb - Fa * Fb) * Cur
+        ((2.0 * Fl + 1.0)
+         * (Fl * (Fl + 1.0) * Cosb - Fa * Fb)
+         * Cur
          - Down * Prev)
         / Up;
    end Walk_Next;
@@ -124,8 +126,7 @@ is
    --  Walks Vals'Length degrees of the function from degree
    --  max (|m|, |spin|), without the phase. The recurrence runs on a scaled
    --  value, so a start below the range of Long_Float is exact.
-   procedure Walk
-     (Spin, M : Integer; Theta : Long_Float; Vals : out F64_Array)
+   procedure Walk (Spin, M : Integer; Theta : Long_Float; Vals : out F64_Array)
    is
       L0    : constant Natural := First_Degree (Spin, M);
       Cosb  : constant Long_Float := D.Cos (Theta);
@@ -160,8 +161,7 @@ is
       end loop;
    end Walk;
 
-   function Check_Point (Spin, M : Integer; Theta : Long_Float) return Error
-   is
+   function Check_Point (Spin, M : Integer; Theta : Long_Float) return Error is
       Status : constant Error := Check_Spin (Spin);
    begin
       if Status.Kind /= Ok then
@@ -225,8 +225,7 @@ is
          return;
       end if;
       if Degree < L0 or else Degree > Limit then
-         Status :=
-           Invalid ("degree", "must be from max(|m|, |spin|) to 4096");
+         Status := Invalid ("degree", "must be from max(|m|, |spin|) to 4096");
          return;
       end if;
       declare
@@ -252,8 +251,7 @@ is
       Shift : Long_Float;
    begin
       if Near < N then
-         Z :=
-           Long_Float (3 * N * N - Near * Near) / Long_Float (3 * N * N);
+         Z := Long_Float (3 * N * N - Near * Near) / Long_Float (3 * N * N);
          Count := 4 * Near;
          Shift := 0.5;
       else
@@ -329,9 +327,7 @@ is
          end;
       end if;
       return
-        Top * (Top + 1) / 2
-        + J * (Top + 1)
-        - J * Natural'Max (J - 1, 0) / 2;
+        Top * (Top + 1) / 2 + J * (Top + 1) - J * Natural'Max (J - 1, 0) / 2;
    end Block;
 
    procedure Spin_Coefficient_Index
@@ -400,8 +396,8 @@ is
    end Phase;
 
    function Check_Shape
-     (Spin                                  : Integer;
-      N_Side, Top, Coefficients, Map, Scratch : Natural) return Error
+     (Spin : Integer; N_Side, Top, Coefficients, Map, Scratch : Natural)
+      return Error
    is
       Status : Error := Check_Spin (Spin);
    begin
@@ -435,8 +431,7 @@ is
       return Ok_Value;
    end All_Finite;
 
-   function Check_Dev (Std_Dev : Real_Array; Samples : Natural) return Error
-   is
+   function Check_Dev (Std_Dev : Real_Array; Samples : Natural) return Error is
       Status : Error := Ok_Value;
    begin
       if Std_Dev'Length /= 1 then
@@ -540,12 +535,7 @@ is
    begin
       Status :=
         Check_Shape
-          (Spin,
-           N_Side,
-           Top,
-           Coefficients'Length,
-           Map'Length,
-           Scratch'Length);
+          (Spin, N_Side, Top, Coefficients'Length, Map'Length, Scratch'Length);
       if Status.Kind /= Ok then
          return;
       end if;
@@ -597,7 +587,8 @@ is
       Scratch      : in out Real_Array;
       Status       : out Error)
    is
-      W      : constant Long_Float := Pi / (3.0 * Long_Float (N_Side * N_Side));
+      W      : constant Long_Float :=
+        Pi / (3.0 * Long_Float (N_Side * N_Side));
       Offset : Natural := 0;
       N      : Natural;
       F_Re   : Long_Float;
@@ -607,12 +598,7 @@ is
    begin
       Status :=
         Check_Shape
-          (Spin,
-           N_Side,
-           Top,
-           Coefficients'Length,
-           Map'Length,
-           Scratch'Length);
+          (Spin, N_Side, Top, Coefficients'Length, Map'Length, Scratch'Length);
       if Status.Kind /= Ok then
          return;
       end if;
@@ -633,10 +619,12 @@ is
                   Y := W * R.To_F64 (Scratch (Scratch'First + T));
                   Index := Coefficients'First + Start (Spin, M, Top) + T;
                   Coefficients (Index) :=
-                    (Re => R.From_F64 (R.To_F64 (Coefficients (Index).Re)
-                                       + F_Re * Y),
-                     Im => R.From_F64 (R.To_F64 (Coefficients (Index).Im)
-                                       + F_Im * Y));
+                    (Re =>
+                       R.From_F64
+                         (R.To_F64 (Coefficients (Index).Re) + F_Re * Y),
+                     Im =>
+                       R.From_F64
+                         (R.To_F64 (Coefficients (Index).Im) + F_Im * Y));
                end loop;
             end loop;
             Offset := Offset + Info.Count;
@@ -780,12 +768,7 @@ is
    begin
       Status :=
         Check_Shape
-          (Spin,
-           N_Side,
-           Top,
-           Coefficients'Length,
-           Map'Length,
-           Scratch'Length);
+          (Spin, N_Side, Top, Coefficients'Length, Map'Length, Scratch'Length);
       if Status.Kind /= Ok then
          return;
       end if;
@@ -797,8 +780,7 @@ is
       if Status.Kind /= Ok then
          return;
       end if;
-      Spin_Synthesis
-        (Spin, Coefficients, Top, N_Side, Map, Scratch, Status);
+      Spin_Synthesis (Spin, Coefficients, Top, N_Side, Map, Scratch, Status);
       if Status.Kind /= Ok then
          return;
       end if;
@@ -817,10 +799,8 @@ is
    --  The sums over the pixels of a ring of the squared phase, weighted by
    --  the variances of the pixels.
    function Phase_Variance
-     (Std_Dev : Real_Array;
-      Offset  : Natural;
-      M       : Integer;
-      Info    : Ring_Info) return Triple
+     (Std_Dev : Real_Array; Offset : Natural; M : Integer; Info : Ring_Info)
+      return Triple
    is
       S, C   : Long_Float;
       Vr, Vi : Long_Float;
@@ -847,7 +827,8 @@ is
       Scratch      : in out Real_Array;
       Status       : out Error)
    is
-      W      : constant Long_Float := Pi / (3.0 * Long_Float (N_Side * N_Side));
+      W      : constant Long_Float :=
+        Pi / (3.0 * Long_Float (N_Side * N_Side));
       Offset : Natural := 0;
       N      : Natural;
       Q      : Triple;
@@ -856,12 +837,7 @@ is
    begin
       Status :=
         Check_Shape
-          (Spin,
-           N_Side,
-           Top,
-           Coefficients'Length,
-           Map'Length,
-           Scratch'Length);
+          (Spin, N_Side, Top, Coefficients'Length, Map'Length, Scratch'Length);
       if Status.Kind /= Ok then
          return;
       end if;

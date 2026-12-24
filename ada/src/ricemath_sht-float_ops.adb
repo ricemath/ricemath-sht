@@ -142,12 +142,12 @@ is
          X  : constant Real := Real (N) + 1.0;
          X2 : constant Real := X * X;
          T  : constant Real :=
-           Real (1.0) / (Real (12.0) * X)
+           Real (1.0)
+           / (Real (12.0) * X)
            - Real (1.0) / (Real (360.0) * X * X2)
            + Real (1.0) / (Real (1260.0) * X * X2 * X2);
       begin
-         return
-           (X - Real (0.5)) * Ln (X) - X + Real (0.9189385332046727) + T;
+         return (X - Real (0.5)) * Ln (X) - X + Real (0.9189385332046727) + T;
       end;
    end Log_Factorial;
 
