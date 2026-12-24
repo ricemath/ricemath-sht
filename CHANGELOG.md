@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the Fortran user page fortran/README.md and a checker for the user pages, tools/check_pages.py.
+
 - Add the power spectrum of a masked scalar field: mask coupling matrix, binning, solve with exact uncertainty, and an apodised cap mask (Rust).
 - Add the COBOL binding in cobol/ over the C library, tested with the fixtures of the repository.
 - Add Wigner 3j symbols, a fill of all third degrees by recurrence, Clebsch-Gordan and Gaunt coefficients for degrees through 1023 (Rust).
