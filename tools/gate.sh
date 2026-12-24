@@ -338,7 +338,7 @@ gnatformat --check -P ada/ricemath_sht.gpr
 gnatformat --check -P ada/tests/ricemath_sht_tests.gpr
 
 step "Ada: gnatcheck (no goto, no abort, no recursion, complexity at most 20)"
-gnatcheck -q -P ada/ricemath_sht.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -q -P ada/ricemath_sht.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 gnatprove -P ada/ricemath_sht.gpr --level=2 --mode=silver --warnings=error
