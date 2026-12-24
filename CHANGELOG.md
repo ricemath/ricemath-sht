@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add vector harmonics, gradient, divergence, vertical curl, Laplacian and Gaussian smoothing on the sphere (Rust).
 - Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.
