@@ -48,6 +48,16 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "JavaScript: build the wasm package and run the Node tests of wasm/"
+need_js_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing"; exit 1; }; }
+need_js_tool node
+need_js_tool npm
+need_js_tool cargo
+rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || { echo "FAILED: required rust target wasm32-unknown-unknown is missing"; exit 1; }
+bash wasm/build-npm.sh
+cargo test --offline --locked $J -p ricemath-sht-wasm
+node wasm/tests/replay.mjs
+node --test wasm/tests/package.mjs
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "Python package lint and offline wheel tests"
