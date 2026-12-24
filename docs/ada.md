@@ -46,16 +46,25 @@ package body Ricemath_Example is
       end if;
       declare
          Success : constant String :=
-           "degree 0: " & Fixed (Values (0)) & New_Line
-           & "degree 2: " & Fixed (Values (2)) & New_Line
-           & "degree 4: " & Fixed (Values (4)) & New_Line;
+           "degree 0: "
+           & Fixed (Values (0))
+           & New_Line
+           & "degree 2: "
+           & Fixed (Values (2))
+           & New_Line
+           & "degree 4: "
+           & Fixed (Values (4))
+           & New_Line;
       begin
          Legendre.Column (0, 2.0, Refused, Status);
          return
            Success
-           & "error kind: " & Ricemath_Sht.Error_Kind'Image (Status.Kind)
+           & "error kind: "
+           & Ricemath_Sht.Error_Kind'Image (Status.Kind)
            & New_Line
-           & "text: " & Ricemath_Sht.Message (Status) & New_Line;
+           & "text: "
+           & Ricemath_Sht.Message (Status)
+           & New_Line;
       end;
    end Run;
 
