@@ -565,4 +565,347 @@ is
       end loop;
    end Spin_Synthesis;
 
+   --  The sum over the pixels of a ring of f * conj (e^(i m phi)).
+   procedure Phase_Sum
+     (Map    : Complex_Array;
+      Offset : Natural;
+      M      : Integer;
+      Info   : Ring_Info;
+      F_Re   : out Long_Float;
+      F_Im   : out Long_Float)
+   is
+      S, C   : Long_Float;
+      Re, Im : Long_Float;
+   begin
+      F_Re := 0.0;
+      F_Im := 0.0;
+      for J in 0 .. Info.Count - 1 loop
+         D.Sin_Cos (Phase (M, J, Info.Count, Info.Phi), S, C);
+         Re := R.To_F64 (Map (Map'First + Offset + J).Re);
+         Im := R.To_F64 (Map (Map'First + Offset + J).Im);
+         F_Re := F_Re + Re * C + Im * S;
+         F_Im := F_Im + Im * C - Re * S;
+      end loop;
+   end Phase_Sum;
+
+   procedure Spin_Analysis
+     (Spin         : Integer;
+      Map          : Complex_Array;
+      N_Side       : Natural;
+      Top          : Natural;
+      Coefficients : in out Complex_Array;
+      Scratch      : in out Real_Array;
+      Status       : out Error)
+   is
+      W      : constant Long_Float := Pi / (3.0 * Long_Float (N_Side * N_Side));
+      Offset : Natural := 0;
+      N      : Natural;
+      F_Re   : Long_Float;
+      F_Im   : Long_Float;
+      Y      : Long_Float;
+      Index  : Integer;
+   begin
+      Status :=
+        Check_Shape
+          (Spin,
+           N_Side,
+           Top,
+           Coefficients'Length,
+           Map'Length,
+           Scratch'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := All_Finite (Map, "map");
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Coefficients := [others => G.Complex_Zero];
+      for I in 1 .. 4 * N_Side - 1 loop
+         declare
+            Info  : constant Ring_Info := Ring (N_Side, I);
+            Theta : constant Long_Float := D.Acos (Info.Z);
+         begin
+            for M in -Top .. Top loop
+               Column (Spin, M, Theta, Top, Scratch, N);
+               Phase_Sum (Map, Offset, M, Info, F_Re, F_Im);
+               for T in 0 .. N - 1 loop
+                  Y := W * R.To_F64 (Scratch (Scratch'First + T));
+                  Index := Coefficients'First + Start (Spin, M, Top) + T;
+                  Coefficients (Index) :=
+                    (Re => R.From_F64 (R.To_F64 (Coefficients (Index).Re)
+                                       + F_Re * Y),
+                     Im => R.From_F64 (R.To_F64 (Coefficients (Index).Im)
+                                       + F_Im * Y));
+               end loop;
+            end loop;
+            Offset := Offset + Info.Count;
+         end;
+      end loop;
+   end Spin_Analysis;
+
+   procedure Spin_Analysis_Refined
+     (Spin         : Integer;
+      Map          : Complex_Array;
+      N_Side       : Natural;
+      Top          : Natural;
+      Iterations   : Natural;
+      Coefficients : in out Complex_Array;
+      Residual     : in out Complex_Array;
+      Delta_Buffer : in out Complex_Array;
+      Scratch      : in out Real_Array;
+      Status       : out Error) is
+   begin
+      Status := Exact ("residual", Residual'Length, Map'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Exact ("delta", Delta_Buffer'Length, Coefficients'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Spin_Analysis (Spin, Map, N_Side, Top, Coefficients, Scratch, Status);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      for Pass in 1 .. Iterations loop
+         Spin_Synthesis
+           (Spin, Coefficients, Top, N_Side, Residual, Scratch, Status);
+         if Status.Kind /= Ok then
+            return;
+         end if;
+         for K in 0 .. Map'Length - 1 loop
+            Residual (Residual'First + K) :=
+              (Re => Map (Map'First + K).Re - Residual (Residual'First + K).Re,
+               Im =>
+                 Map (Map'First + K).Im - Residual (Residual'First + K).Im);
+         end loop;
+         Spin_Analysis
+           (Spin, Residual, N_Side, Top, Delta_Buffer, Scratch, Status);
+         if Status.Kind /= Ok then
+            return;
+         end if;
+         for K in 0 .. Coefficients'Length - 1 loop
+            Coefficients (Coefficients'First + K) :=
+              (Re =>
+                 Coefficients (Coefficients'First + K).Re
+                 + Delta_Buffer (Delta_Buffer'First + K).Re,
+               Im =>
+                 Coefficients (Coefficients'First + K).Im
+                 + Delta_Buffer (Delta_Buffer'First + K).Im);
+         end loop;
+      end loop;
+   end Spin_Analysis_Refined;
+
+   --  For each order: the sums over the degrees of the squared function
+   --  times the variances of the coefficients.
+   procedure Variance_Columns
+     (Spin    : Integer;
+      Std_Dev : Real_Array;
+      Top     : Natural;
+      Theta   : Long_Float;
+      Scratch : in out Real_Array)
+   is
+      First_Col : constant Integer := Scratch'First;
+      Rest      : constant Integer := Scratch'First + Top + 1;
+      N         : Natural;
+      First     : Natural;
+      G_Re      : Long_Float;
+      G_Im      : Long_Float;
+      V_Re      : Long_Float;
+      V_Im      : Long_Float;
+      Y2        : Long_Float;
+   begin
+      for M in -Top .. Top loop
+         Column (Spin, M, Theta, Top, Scratch (First_Col .. Rest - 1), N);
+         First := Start (Spin, M, Top);
+         G_Re := 0.0;
+         G_Im := 0.0;
+         for T in 0 .. N - 1 loop
+            Dev (Std_Dev, First + T, V_Re, V_Im);
+            Y2 :=
+              R.To_F64 (Scratch (First_Col + T))
+              * R.To_F64 (Scratch (First_Col + T));
+            G_Re := G_Re + Y2 * V_Re;
+            G_Im := G_Im + Y2 * V_Im;
+         end loop;
+         Scratch (Rest + 2 * (M + Top)) := R.From_F64 (G_Re);
+         Scratch (Rest + 2 * (M + Top) + 1) := R.From_F64 (G_Im);
+      end loop;
+   end Variance_Columns;
+
+   --  The variances of the pixels of one ring from the sums of the orders.
+   procedure Variance_Pixels
+     (Top      : Natural;
+      Info     : Ring_Info;
+      Offset   : Natural;
+      Scratch  : Real_Array;
+      Variance : in out Variance_Array)
+   is
+      Rest : constant Integer := Scratch'First + Top + 1;
+      S, C : Long_Float;
+      Gr   : Long_Float;
+      Gi   : Long_Float;
+      V    : Triple;
+   begin
+      for J in 0 .. Info.Count - 1 loop
+         V := (others => 0.0);
+         for M in -Top .. Top loop
+            D.Sin_Cos (Phase (M, J, Info.Count, Info.Phi), S, C);
+            Gr := R.To_F64 (Scratch (Rest + 2 * (M + Top)));
+            Gi := R.To_F64 (Scratch (Rest + 2 * (M + Top) + 1));
+            V.A := V.A + C * C * Gr + S * S * Gi;
+            V.B := V.B + S * S * Gr + C * C * Gi;
+            V.C := V.C + S * C * (Gr - Gi);
+         end loop;
+         Variance (Variance'First + Offset + J) :=
+           (Re         => R.From_F64 (V.A),
+            Im         => R.From_F64 (V.B),
+            Covariance => R.From_F64 (V.C));
+      end loop;
+   end Variance_Pixels;
+
+   procedure Spin_Synthesis_U
+     (Spin         : Integer;
+      Coefficients : Complex_Array;
+      Std_Dev      : Real_Array;
+      Top          : Natural;
+      N_Side       : Natural;
+      Map          : in out Complex_Array;
+      Variance     : in out Variance_Array;
+      Scratch      : in out Real_Array;
+      Status       : out Error)
+   is
+      Offset : Natural := 0;
+   begin
+      Status :=
+        Check_Shape
+          (Spin,
+           N_Side,
+           Top,
+           Coefficients'Length,
+           Map'Length,
+           Scratch'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Dev (Std_Dev, (Top + 1) * (Top + 1));
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Exact ("variance", Variance'Length, Map'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Spin_Synthesis
+        (Spin, Coefficients, Top, N_Side, Map, Scratch, Status);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      for I in 1 .. 4 * N_Side - 1 loop
+         declare
+            Info  : constant Ring_Info := Ring (N_Side, I);
+            Theta : constant Long_Float := D.Acos (Info.Z);
+         begin
+            Variance_Columns (Spin, Std_Dev, Top, Theta, Scratch);
+            Variance_Pixels (Top, Info, Offset, Scratch, Variance);
+            Offset := Offset + Info.Count;
+         end;
+      end loop;
+   end Spin_Synthesis_U;
+
+   --  The sums over the pixels of a ring of the squared phase, weighted by
+   --  the variances of the pixels.
+   function Phase_Variance
+     (Std_Dev : Real_Array;
+      Offset  : Natural;
+      M       : Integer;
+      Info    : Ring_Info) return Triple
+   is
+      S, C   : Long_Float;
+      Vr, Vi : Long_Float;
+      Q      : Triple;
+   begin
+      for J in 0 .. Info.Count - 1 loop
+         D.Sin_Cos (Phase (M, J, Info.Count, Info.Phi), S, C);
+         Dev (Std_Dev, Offset + J, Vr, Vi);
+         Q.A := Q.A + Vr * C * C + Vi * S * S;
+         Q.B := Q.B + Vi * C * C + Vr * S * S;
+         Q.C := Q.C + (Vi - Vr) * S * C;
+      end loop;
+      return Q;
+   end Phase_Variance;
+
+   procedure Spin_Analysis_U
+     (Spin         : Integer;
+      Map          : Complex_Array;
+      Std_Dev      : Real_Array;
+      N_Side       : Natural;
+      Top          : Natural;
+      Coefficients : in out Complex_Array;
+      Variance     : in out Variance_Array;
+      Scratch      : in out Real_Array;
+      Status       : out Error)
+   is
+      W      : constant Long_Float := Pi / (3.0 * Long_Float (N_Side * N_Side));
+      Offset : Natural := 0;
+      N      : Natural;
+      Q      : Triple;
+      Y2     : Long_Float;
+      Index  : Integer;
+   begin
+      Status :=
+        Check_Shape
+          (Spin,
+           N_Side,
+           Top,
+           Coefficients'Length,
+           Map'Length,
+           Scratch'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Check_Dev (Std_Dev, Map'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := Exact ("variance", Variance'Length, Coefficients'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Spin_Analysis (Spin, Map, N_Side, Top, Coefficients, Scratch, Status);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Variance := [others => G.Variance_Zero];
+      for I in 1 .. 4 * N_Side - 1 loop
+         declare
+            Info  : constant Ring_Info := Ring (N_Side, I);
+            Theta : constant Long_Float := D.Acos (Info.Z);
+         begin
+            for M in -Top .. Top loop
+               Column (Spin, M, Theta, Top, Scratch, N);
+               Q := Phase_Variance (Std_Dev, Offset, M, Info);
+               for T in 0 .. N - 1 loop
+                  Y2 :=
+                    W
+                    * W
+                    * R.To_F64 (Scratch (Scratch'First + T))
+                    * R.To_F64 (Scratch (Scratch'First + T));
+                  Index := Variance'First + Start (Spin, M, Top) + T;
+                  Variance (Index) :=
+                    (Re         =>
+                       R.From_F64 (R.To_F64 (Variance (Index).Re) + Y2 * Q.A),
+                     Im         =>
+                       R.From_F64 (R.To_F64 (Variance (Index).Im) + Y2 * Q.B),
+                     Covariance =>
+                       R.From_F64
+                         (R.To_F64 (Variance (Index).Covariance) + Y2 * Q.C));
+               end loop;
+            end loop;
+            Offset := Offset + Info.Count;
+         end;
+      end loop;
+   end Spin_Analysis_U;
+
 end Ricemath_Sht.Spin;
