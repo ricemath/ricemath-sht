@@ -136,6 +136,12 @@ if have gfortran && have fpm; then
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   bash fortran/check.sh
 fi
+step "COBOL binding build and tests (GnuCOBOL 3 or later)"
+cobc_tool() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: required tool $1 is missing"; exit 1; }; }
+cobc_tool cobc
+cobc_tool gcc
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+bash cobol/check.sh
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
