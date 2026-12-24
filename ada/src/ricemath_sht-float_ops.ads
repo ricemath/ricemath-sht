@@ -39,6 +39,12 @@ is
    --  The sine and the cosine of an angle in radians.
    procedure Sin_Cos (X : Real; Sin, Cos : out Real);
 
+   --  The arc cosine in radians; NaN when X is outside -1 .. 1.
+   function Acos (X : Real) return Real;
+
+   --  The natural logarithm of N factorial, for N from 0.
+   function Log_Factorial (N : Natural) return Real;
+
    --  The angle of the point (X, Y).
    function Atan2 (Y, X : Real) return Real;
 
