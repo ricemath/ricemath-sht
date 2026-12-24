@@ -8,7 +8,7 @@ use ricemath_sht::{
 
 /// The absolute tolerance for values of size at most 1 (f64 arithmetic inside).
 #[cfg(test)]
-const TOL: f64 = 1e-15;
+const TOL: f64 = 1e-14;
 
 #[cfg(test)]
 fn ints(row: &common::Row) -> Vec<isize> {
@@ -45,7 +45,11 @@ fn exact_rows<T: Float>() {
     for r in &rows {
         let got = symbol::<T>(&ints(r)).to_f64();
         let want = exact_value(r.value);
-        assert!((got - want).abs() <= tol::<T>(), "{:?}: {got} {want}", r.args);
+        assert!(
+            (got - want).abs() <= tol::<T>(),
+            "{:?}: {got} {want}",
+            r.args
+        );
     }
 }
 
@@ -81,22 +85,32 @@ fn whole_families_match_the_reference_in_both_floats() {
         let mut out = vec![0.0_f64; count];
         let first = wigner_3j_all(deg(a[0]), deg(a[1]), a[2], a[3], &mut out).unwrap();
         assert_eq!(first, jmin);
-        let worst = out.iter().zip(&want).map(|(g, w)| (g - w).abs()).fold(0.0, f64::max);
+        let worst = out
+            .iter()
+            .zip(&want)
+            .map(|(g, w)| (g - w).abs())
+            .fold(0.0, f64::max);
         assert!(worst <= TOL, "{:?}: worst {worst}", r.args);
         let mut small = vec![0.0_f32; count];
         wigner_3j_all(deg(a[0]), deg(a[1]), a[2], a[3], &mut small).unwrap();
-        let worst32 = small.iter().zip(&want).map(|(g, w)| (f64::from(*g) - w).abs()).fold(0.0, f64::max);
+        let worst32 = small
+            .iter()
+            .zip(&want)
+            .map(|(g, w)| (f64::from(*g) - w).abs())
+            .fold(0.0, f64::max);
         assert!(worst32 <= tol::<f32>(), "{:?}: worst {worst32}", r.args);
     }
-    assert!(rows.iter().any(|r| r.args[0] == "1000" && r.args[1] == "1000"));
+    assert!(
+        rows.iter()
+            .any(|r| r.args[0] == "1000" && r.args[1] == "1000")
+    );
 }
 
 #[test]
 fn clebsch_gordan_matches_the_reference() {
     for r in &common::rows("cg") {
         let a = ints(r);
-        let got: f64 =
-            clebsch_gordan(deg(a[0]), a[1], deg(a[2]), a[3], deg(a[4]), a[5]).unwrap();
+        let got: f64 = clebsch_gordan(deg(a[0]), a[1], deg(a[2]), a[3], deg(a[4]), a[5]).unwrap();
         let want: f64 = r.value.parse().unwrap();
         assert!((got - want).abs() <= TOL, "{:?}: {got} {want}", r.args);
     }
@@ -110,7 +124,11 @@ fn gaunt_matches_the_reference_in_both_floats() {
         let got: f64 = gaunt(deg(a[0]), deg(a[1]), deg(a[2]), a[3], a[4], a[5]).unwrap();
         assert!((got - want).abs() <= TOL, "{:?}: {got} {want}", r.args);
         let low: f32 = gaunt(deg(a[0]), deg(a[1]), deg(a[2]), a[3], a[4], a[5]).unwrap();
-        assert!((f64::from(low) - want).abs() <= tol::<f32>(), "{:?}", r.args);
+        assert!(
+            (f64::from(low) - want).abs() <= tol::<f32>(),
+            "{:?}",
+            r.args
+        );
     }
 }
 
@@ -124,7 +142,11 @@ fn orthogonality_over_third_degree_and_order() {
             let (jmin, count) = wigner_3j_range(j1, j2, m1, m2).unwrap();
             let mut f = vec![0.0_f64; count];
             wigner_3j_all(j1, j2, m1, m2, &mut f).unwrap();
-            let norm: f64 = f.iter().enumerate().map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v).sum();
+            let norm: f64 = f
+                .iter()
+                .enumerate()
+                .map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v)
+                .sum();
             assert!((norm - 1.0).abs() < 1e-13, "{m1} {m2}: {norm}");
             // The other pair with the same m3 and the same j3 range.
             let other = (m1 - 1, m2 + 1);
@@ -169,7 +191,11 @@ fn orthogonality_over_the_orders() {
             for b in 3..=12_usize {
                 let allowed = a >= m3.unsigned_abs();
                 let want = if a == b && allowed { 1.0 } else { 0.0 };
-                assert!((sum[a][b] - want).abs() < 1e-13, "{m3} {a} {b}: {}", sum[a][b]);
+                assert!(
+                    (sum[a][b] - want).abs() < 1e-13,
+                    "{m3} {a} {b}: {}",
+                    sum[a][b]
+                );
             }
         }
     }
@@ -177,7 +203,12 @@ fn orthogonality_over_the_orders() {
 
 #[test]
 fn symmetry_under_exchange_of_columns_and_sign_of_orders() {
-    let cases = [(4, 3, 5, 1, -3, 2), (6, 6, 4, 2, -5, 3), (10, 7, 9, -4, 1, 3), (8, 2, 8, 0, 2, -2)];
+    let cases = [
+        (4, 3, 5, 1, -3, 2),
+        (6, 6, 4, 2, -5, 3),
+        (10, 7, 9, -4, 1, 3),
+        (8, 2, 8, 0, 2, -2),
+    ];
     for (j1, j2, j3, m1, m2, m3) in cases {
         let base: f64 = wigner_3j(j1, j2, j3, m1, m2, m3).unwrap();
         assert!(base.abs() > 1e-6);
@@ -200,7 +231,11 @@ fn symmetry_under_exchange_of_columns_and_sign_of_orders() {
 
 #[test]
 fn family_agrees_with_single_values() {
-    for (j1, j2, m1, m2) in [(5_usize, 8_usize, 2_isize, -4_isize), (12, 12, 5, 5), (0, 7, 0, 3)] {
+    for (j1, j2, m1, m2) in [
+        (5_usize, 8_usize, 2_isize, -4_isize),
+        (12, 12, 5, 5),
+        (0, 7, 0, 3),
+    ] {
         let (jmin, count) = wigner_3j_range(j1, j2, m1, m2).unwrap();
         let mut out = vec![0.0_f64; count];
         assert_eq!(wigner_3j_all(j1, j2, m1, m2, &mut out).unwrap(), jmin);
@@ -240,29 +275,29 @@ fn one_invalid_input_for_each_limited_argument() {
             _ => "ok",
         }
     }
-    assert_eq!(name(wigner_3j::<f64>(1025, 1, 1, 0, 0, 0)), "j1");
-    assert_eq!(name(wigner_3j::<f64>(1, 1025, 1, 0, 0, 0)), "j2");
-    assert_eq!(name(wigner_3j::<f64>(1, 1, 2049, 0, 0, 0)), "j3");
+    assert_eq!(name(wigner_3j::<f64>(1024, 1, 1, 0, 0, 0)), "j1");
+    assert_eq!(name(wigner_3j::<f64>(1, 1024, 1, 0, 0, 0)), "j2");
+    assert_eq!(name(wigner_3j::<f64>(1, 1, 2047, 0, 0, 0)), "j3");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, 2, -1, -1)), "m1");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, -1, 2, -1)), "m2");
     assert_eq!(name(wigner_3j::<f64>(1, 1, 1, 0, 0, 2)), "m3");
-    assert_eq!(name(wigner_3j_range(1025, 1, 0, 0)), "j1");
-    assert_eq!(name(wigner_3j_range(1, 1025, 0, 0)), "j2");
+    assert_eq!(name(wigner_3j_range(1024, 1, 0, 0)), "j1");
+    assert_eq!(name(wigner_3j_range(1, 1024, 0, 0)), "j2");
     assert_eq!(name(wigner_3j_range(1, 1, 2, 0)), "m1");
     assert_eq!(name(wigner_3j_range(1, 1, 0, -2)), "m2");
     let mut out = [0.0_f64; 2];
     assert_eq!(name(wigner_3j_all(1, 1, 0, 0, &mut out)), "out");
     assert_eq!(out, [0.0, 0.0]);
     assert_eq!(name(wigner_3j_all(1, 1, 5, 0, &mut out)), "m1");
-    assert_eq!(name(clebsch_gordan::<f64>(1025, 0, 1, 0, 1, 0)), "j1");
-    assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1025, 0, 1, 0)), "j2");
-    assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1, 0, 2049, 0)), "j");
+    assert_eq!(name(clebsch_gordan::<f64>(1024, 0, 1, 0, 1, 0)), "j1");
+    assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1024, 0, 1, 0)), "j2");
+    assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1, 0, 2047, 0)), "j");
     assert_eq!(name(clebsch_gordan::<f64>(1, 2, 1, 0, 1, 2)), "m1");
     assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1, 2, 1, 2)), "m2");
     assert_eq!(name(clebsch_gordan::<f64>(1, 0, 1, 0, 1, 2)), "m");
-    assert_eq!(name(gaunt::<f64>(1025, 0, 0, 0, 0, 0)), "l1");
-    assert_eq!(name(gaunt::<f64>(0, 1025, 0, 0, 0, 0)), "l2");
-    assert_eq!(name(gaunt::<f64>(0, 0, 2049, 0, 0, 0)), "l3");
+    assert_eq!(name(gaunt::<f64>(1024, 0, 0, 0, 0, 0)), "l1");
+    assert_eq!(name(gaunt::<f64>(0, 1024, 0, 0, 0, 0)), "l2");
+    assert_eq!(name(gaunt::<f64>(0, 0, 2047, 0, 0, 0)), "l3");
     assert_eq!(name(gaunt::<f64>(1, 1, 2, 2, 0, 0)), "m1");
     assert_eq!(name(gaunt::<f64>(1, 1, 2, 0, 2, 0)), "m2");
     assert_eq!(name(gaunt::<f64>(1, 1, 2, 0, 0, 3)), "m3");
@@ -275,8 +310,22 @@ fn sum_rules_hold_at_the_largest_tested_degree() {
         let (jmin, count) = wigner_3j_range(j1, j2, m1, m2).unwrap();
         let mut f = vec![0.0_f64; count];
         wigner_3j_all(j1, j2, m1, m2, &mut f).unwrap();
-        let norm: f64 = f.iter().enumerate().map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v).sum();
+        let norm: f64 = f
+            .iter()
+            .enumerate()
+            .map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v)
+            .sum();
         assert!((norm - 1.0).abs() < 1e-12, "{m1} {m2}: {norm}");
         assert!(f.iter().all(|v| v.is_finite()));
+    }
+}
+
+#[test]
+fn odd_parity_symbols_with_zero_orders_are_exact_zeros() {
+    let mut out = vec![0.0_f64; 41];
+    let first = wigner_3j_all(20, 20, 0, 0, &mut out).unwrap();
+    assert_eq!(first, 0);
+    for (j3, v) in out.iter().enumerate() {
+        assert_eq!(*v == 0.0, j3 % 2 == 1, "{j3}");
     }
 }

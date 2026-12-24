@@ -22,9 +22,9 @@
 use crate::{Error, Float};
 
 /// The largest `j1` or `j2`.
-const MAX_DEGREE: usize = 1024;
+const MAX_DEGREE: usize = 1023;
 /// The largest `j3`.
-const MAX_THIRD: usize = 2048;
+const MAX_THIRD: usize = 2046;
 /// The room for one family: `j1 + j2 + 1` values at most.
 const WORK: usize = 2 * MAX_DEGREE + 1;
 /// A value above this size triggers a rescale.
@@ -248,7 +248,7 @@ fn fill(j1: usize, j2: usize, m1: isize, m2: isize, buf: &mut [f64]) -> (usize, 
         return (c.jmin, 1);
     }
     match c.span(n) {
-        Some((a, b)) if n >= 4 => joined(&c, buf, n, ((a + b) / 2).clamp(1, n - 2)),
+        Some((a, b)) if n >= 4 => joined(&c, buf, n, a.midpoint(b).clamp(1, n - 2)),
         _ => forward(&c, buf, n),
     }
     normalise(&c, buf, n);
@@ -313,7 +313,7 @@ fn symbol(j: [usize; 3], m: [isize; 3]) -> f64 {
 /// a few times the machine epsilon of `f64`; the tests check it against high-precision values up
 /// to degree 1000.
 ///
-/// The valid range is `j1 <= 1024`, `j2 <= 1024`, `j3 <= 2048` and `|m| <= j` for each column.
+/// The valid range is `j1 <= 1023`, `j2 <= 1023`, `j3 <= 2046` and `|m| <= j` for each column.
 /// Work is O(j1 + j2) and the function needs about 16 kB of stack.
 ///
 /// # How it fits
@@ -359,7 +359,7 @@ pub fn wigner_3j<T: Float>(
 /// in [`wigner_3j_all`].
 ///
 /// # Errors
-/// [`Error::InvalidInput`] naming `j1`, `j2` (above 1024), `m1` or `m2` (`|m|` above its degree).
+/// [`Error::InvalidInput`] naming `j1`, `j2` (above 1023), `m1` or `m2` (`|m|` above its degree).
 ///
 /// # Examples
 /// ```
@@ -383,7 +383,7 @@ pub fn wigner_3j_range(
 /// `j3_min` is the value that the call returns and [`wigner_3j_range`] gives before the call.
 /// A three-term recurrence in `j3` runs up from `j3_min` and down from `j1 + j2`; the two runs
 /// join in the middle and are scaled to avoid overflow. Work is O(j1 + j2), about 16 kB of stack.
-/// The valid range is `j1 <= 1024`, `j2 <= 1024` and `|m| <= j`.
+/// The valid range is `j1 <= 1023`, `j2 <= 1023` and `|m| <= j`.
 ///
 /// # How it fits
 ///
@@ -431,8 +431,8 @@ pub fn wigner_3j_all<T: Float>(
 /// Degrees and orders have no unit. The coefficient is the overlap of the coupled state
 /// `|j m>` with the product state `|j1 m1>|j2 m2>`, with the phase rule of Condon and Shortley:
 /// `(-1)^(j1 - j2 + m) sqrt(2j + 1) (j1 j2 j; m1 m2 -m)`. It is 0 for a forbidden combination:
-/// `m1 + m2 != m`, or `j` outside `|j1 - j2| ..= j1 + j2`. Valid range: `j1 <= 1024`,
-/// `j2 <= 1024`, `j <= 2048` and `|m| <= j` for each state.
+/// `m1 + m2 != m`, or `j` outside `|j1 - j2| ..= j1 + j2`. Valid range: `j1 <= 1023`,
+/// `j2 <= 1023`, `j <= 2046` and `|m| <= j` for each state.
 ///
 /// # How it fits
 ///
@@ -482,7 +482,7 @@ pub fn clebsch_gordan<T: Float>(
 /// of Condon and Shortley and unit norm over the sphere; no function is conjugated. The value is
 /// `sqrt((2 l1 + 1)(2 l2 + 1)(2 l3 + 1) / (4 pi)) (l1 l2 l3; 0 0 0) (l1 l2 l3; m1 m2 m3)`. It is
 /// 0 when `m1 + m2 + m3 != 0`, when the triangle rule fails or when `l1 + l2 + l3` is odd.
-/// Valid range: `l1 <= 1024`, `l2 <= 1024`, `l3 <= 2048` and `|m| <= l` for each harmonic.
+/// Valid range: `l1 <= 1023`, `l2 <= 1023`, `l3 <= 2046` and `|m| <= l` for each harmonic.
 /// To integrate a conjugate harmonic, use `m -> -m` and the factor `(-1)^m`.
 ///
 /// # How it fits
