@@ -1,7 +1,7 @@
 # First release: steps of the owner
 
 Do the steps in this order. The workflows never run by themselves before you push a tag.
-`publish = false` stays in the Cargo files until step 1 of crates.io says otherwise.
+`publish = false` stays in the Cargo files of `capi/` and `wasm/`. The root crate has no such guard.
 No registry token is stored in the repository. Each workflow uses trusted publishing, except CPAN.
 
 ## 1. crates.io
