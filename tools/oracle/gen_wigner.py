@@ -22,15 +22,18 @@ Rows:
 import hashlib
 import platform
 import random
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from math import factorial
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "wigner.tsv"
 MANIFEST = ROOT / "tests" / "fixtures" / "MANIFEST"
+Key = tuple[int, int, int, int, int, int]
 ROWS: list[str] = []
 DIGITS = 900
 
@@ -45,8 +48,9 @@ def row(function: str, args: list[object], value: object, scale: str = "1.0") ->
     ROWS.append(f"{function}\t{text}\t\t{value}\t{scale}")
 
 
-def allowed(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> bool:
-    """True when the triangle rule, the sum of orders and the order limits hold."""
+def allowed(key: Key) -> bool:
+    """Tell if the triangle rule, the sum of orders and the order limits hold."""
+    j1, j2, j3, m1, m2, m3 = key
     return (
         m1 + m2 + m3 == 0
         and abs(j1 - j2) <= j3 <= j1 + j2
@@ -56,8 +60,9 @@ def allowed(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> bool:
     )
 
 
-def terms(j1: int, j2: int, j3: int, m1: int, m2: int, one, fact):
-    """The terms of the Racah sum, from the first non-zero term, with the ratio of two terms."""
+def terms(key: Key, one: object, fact: Callable[[int], object]) -> Iterator[Any]:
+    """Yield the terms of the Racah sum, from the first non-zero term."""
+    j1, j2, j3, m1, m2, _ = key
     lo = max(0, j2 - j3 - m1, j1 - j3 + m2)
     hi = min(j1 + j2 - j3, j1 - m1, j2 + m2)
     k = lo
@@ -80,11 +85,12 @@ def terms(j1: int, j2: int, j3: int, m1: int, m2: int, one, fact):
         k += 1
 
 
-def exact(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> tuple[int, Fraction]:
+def exact(key: Key) -> tuple[int, Fraction]:
     """Return the sign and the square of the symbol as exact integers and rationals."""
-    if not allowed(j1, j2, j3, m1, m2, m3):
+    j1, j2, j3, m1, m2, m3 = key
+    if not allowed(key):
         return 0, Fraction(0)
-    total = sum(terms(j1, j2, j3, m1, m2, Fraction(1), factorial), Fraction(0))
+    total = sum(terms(key, Fraction(1), factorial), Fraction(0))
     delta = Fraction(
         factorial(j1 + j2 - j3) * factorial(j1 - j2 + j3) * factorial(-j1 + j2 + j3),
         factorial(j1 + j2 + j3 + 1),
@@ -100,22 +106,26 @@ class Big:
     """Racah sums with mpmath: factorials are cached as floats of high precision."""
 
     def __init__(self) -> None:
+        """Set the precision and an empty cache."""
         mp.mp.dps = DIGITS
         self.cache: dict[int, mp.mpf] = {}
 
     def fact(self, n: int) -> mp.mpf:
-        """The factorial n! with DIGITS digits."""
+        """Give the factorial n! with DIGITS digits."""
         if n not in self.cache:
             self.cache[n] = mp.factorial(n)
         return self.cache[n]
 
-    def w3j(self, j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> mp.mpf:
-        """The symbol as an mpmath number; 0 for a forbidden combination."""
-        if not allowed(j1, j2, j3, m1, m2, m3):
+    def w3j(self, key: Key) -> mp.mpf:
+        """Give the symbol as an mpmath number; 0 for a forbidden combination."""
+        j1, j2, j3, m1, m2, m3 = key
+        if not allowed(key):
             return mp.mpf(0)
-        total = mp.fsum(terms(j1, j2, j3, m1, m2, mp.mpf(1), self.fact))
+        total = mp.fsum(terms(key, mp.mpf(1), self.fact))
         f = self.fact
-        delta = f(j1 + j2 - j3) * f(j1 - j2 + j3) * f(-j1 + j2 + j3) / f(j1 + j2 + j3 + 1)
+        delta = (
+            f(j1 + j2 - j3) * f(j1 - j2 + j3) * f(-j1 + j2 + j3) / f(j1 + j2 + j3 + 1)
+        )
         prod = mp.mpf(1)
         for j, m in ((j1, m1), (j2, m2), (j3, m3)):
             prod *= f(j + m) * f(j - m)
@@ -132,7 +142,7 @@ def exact_rows(rng: random.Random) -> None:
         key = (j1, j2, j3, m1, m2, -m1 - m2)
         if abs(key[5]) > j3 or key in seen:
             continue
-        sign, square = exact(*key)
+        sign, square = exact(key)
         seen.add(key)
         if sign == 0:
             continue
@@ -154,13 +164,17 @@ def big_rows(big: Big, rng: random.Random) -> None:
         (1000, 1000, 1000, 600, -700, 100),
     ]
     for key in singles:
-        row("w3j_big", list(key), big.w3j(*key))
+        row("w3j_big", list(key), big.w3j(key))
     for _ in range(12):
         j1, j2 = rng.randint(20, 400), rng.randint(20, 400)
         j3 = rng.randint(abs(j1 - j2), j1 + j2)
         m1, m2 = rng.randint(-j1, j1), rng.randint(-j2, j2)
         if abs(m1 + m2) <= j3:
-            row("w3j_big", [j1, j2, j3, m1, m2, -m1 - m2], big.w3j(j1, j2, j3, m1, m2, -m1 - m2))
+            row(
+                "w3j_big",
+                [j1, j2, j3, m1, m2, -m1 - m2],
+                big.w3j((j1, j2, j3, m1, m2, -m1 - m2)),
+            )
     fills = [
         (3, 3, 1, -1),
         (5, 5, 2, -2),
@@ -174,15 +188,20 @@ def big_rows(big: Big, rng: random.Random) -> None:
     ]
     for j1, j2, m1, m2 in fills:
         lo, hi = max(abs(j1 - j2), abs(m1 + m2)), j1 + j2
-        values = [big.w3j(j1, j2, j3, m1, m2, -m1 - m2) for j3 in range(lo, hi + 1)]
+        values = [big.w3j((j1, j2, j3, m1, m2, -m1 - m2)) for j3 in range(lo, hi + 1)]
         row("w3j_all", [j1, j2, m1, m2], values)
 
 
-def cg_value(big: Big, j1: int, m1: int, j2: int, m2: int, j: int, m: int) -> mp.mpf:
-    """The Clebsch-Gordan coefficient from its definition with the 3j symbol."""
+def cg_value(big: Big, key: Key) -> mp.mpf:
+    """Give the Clebsch-Gordan coefficient (j1, m1, j2, m2, j, m) with the 3j symbol."""
+    j1, m1, j2, m2, j, m = key
     if m1 + m2 != m:
         return mp.mpf(0)
-    return (-1) ** ((j1 - j2 + m) % 2) * mp.sqrt(2 * j + 1) * big.w3j(j1, j2, j, m1, m2, -m)
+    return (
+        (-1) ** ((j1 - j2 + m) % 2)
+        * mp.sqrt(2 * j + 1)
+        * big.w3j((j1, j2, j, m1, m2, -m))
+    )
 
 
 def cg_rows(big: Big, rng: random.Random) -> None:
@@ -192,21 +211,27 @@ def cg_rows(big: Big, rng: random.Random) -> None:
         j = rng.randint(abs(j1 - j2), j1 + j2)
         m1, m2 = rng.randint(-j1, j1), rng.randint(-j2, j2)
         if abs(m1 + m2) <= j:
-            row("cg", [j1, m1, j2, m2, j, m1 + m2], cg_value(big, j1, m1, j2, m2, j, m1 + m2))
+            row(
+                "cg",
+                [j1, m1, j2, m2, j, m1 + m2],
+                cg_value(big, (j1, m1, j2, m2, j, m1 + m2)),
+            )
     for key in ((200, 17, 150, -40, 300, -23), (500, -250, 500, 100, 600, -150)):
-        row("cg", list(key), cg_value(big, *key))
+        row("cg", list(key), cg_value(big, key))
 
 
-def gaunt_value(big: Big, l1: int, l2: int, l3: int, m1: int, m2: int, m3: int) -> mp.mpf:
-    """The integral of Y(l1,m1) Y(l2,m2) Y(l3,m3) over the sphere, with 3j symbols."""
-    if not allowed(l1, l2, l3, m1, m2, m3) or (l1 + l2 + l3) % 2:
+def gaunt_value(big: Big, key: Key) -> mp.mpf:
+    """Give the integral of Y(l1,m1) Y(l2,m2) Y(l3,m3) over the sphere, with 3j symbols."""
+    l1, l2, l3, m1, m2, m3 = key
+    if not allowed(key) or (l1 + l2 + l3) % 2:
         return mp.mpf(0)
     root = mp.sqrt(mp.mpf((2 * l1 + 1) * (2 * l2 + 1) * (2 * l3 + 1)) / (4 * mp.pi))
-    return root * big.w3j(l1, l2, l3, 0, 0, 0) * big.w3j(l1, l2, l3, m1, m2, m3)
+    return root * big.w3j((l1, l2, l3, 0, 0, 0)) * big.w3j(key)
 
 
-def gaunt_integral(l1: int, l2: int, l3: int, m1: int, m2: int, m3: int) -> mp.mpf:
-    """The same integral by quadrature of associated Legendre functions (no 3j symbol)."""
+def gaunt_integral(key: Key) -> mp.mpf:
+    """Integrate the same product by quadrature of Legendre functions (no 3j symbol)."""
+    l1, l2, l3, m1, m2, m3 = key
     if m1 + m2 + m3 != 0:
         return mp.mpf(0)
 
@@ -235,15 +260,19 @@ def gaunt_rows(big: Big, rng: random.Random) -> None:
         if abs(m1 + m2) > l3:
             continue
         key = (l1, l2, l3, m1, m2, -m1 - m2)
-        value = gaunt_value(big, *key)
+        value = gaunt_value(big, key)
         if max(l1, l2) <= 5:
             mp.mp.dps = 30
-            assert abs(gaunt_integral(*key) - value) < mp.mpf(10) ** -20, key
+            assert abs(gaunt_integral(key) - value) < mp.mpf(10) ** -20, key
             mp.mp.dps = DIGITS
         row("gaunt", list(key), value)
         count += 1
-    for key in ((1000, 1000, 1000, 0, 0, 0), (1000, 1000, 1500, 40, -30, -10), (800, 300, 700, -500, 20, 480)):
-        row("gaunt", list(key), gaunt_value(big, *key))
+    for key in (
+        (1000, 1000, 1000, 0, 0, 0),
+        (1000, 1000, 1500, 40, -30, -10),
+        (800, 300, 700, -500, 20, 480),
+    ):
+        row("gaunt", list(key), gaunt_value(big, key))
 
 
 def main() -> None:
@@ -266,7 +295,7 @@ def main() -> None:
             lines.append(line)
             continue
         _, count, name = line.split(None, 2)
-        if name.endswith("wigner.tsv") or name.endswith("gen_wigner.py"):
+        if name.endswith(("wigner.tsv", "gen_wigner.py")):
             continue
         digest = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         lines.append(f"{digest} {count} {name}")
