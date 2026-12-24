@@ -57,16 +57,20 @@ The file is made from the header `capi/include/ricemath_sht.h` by `cobol/tools/g
            STOP RUN.
 ```
 
-Output: the first cosine, 0.7745966692414834, and its weight, 0.5555555555555556.
-The cosines and the weights are two arrays of the same length, so the example uses a group of
-six items: the cosines first, then the weights, as the fixtures do.
+Output:
+
+```
+0.7745966692414834 0.5555555555555552
+```
+
+The first line shows the first cosine and its weight. The weight differs from the exact 5/9 only in the last digits.
 
 ## Errors
 
 Each call returns a status. 0 means success. Other codes (in `RMSHT-STATUS.cpy`):
 1 `RM-SHT-INVALID` (bad input, grid kind or overlap), 2 `RM-SHT-LENGTH` (an array has the wrong length),
 3 `RM-SHT-OVERFLOW`, 4 `RM-SHT-NULL`, 5 `RM-SHT-INTERNAL`.
-A rejected call leaves your output arrays unchanged and the program goes on. Always test `RC`.
+A rejected call does not stop the program. Always test `RC`.
 
 ## Uncertainty (std_dev) functions
 
@@ -75,7 +79,7 @@ for example `rmc_synthesis_u`, as in the Python and WebAssembly packages. The `_
 
 ## Functions that COBOL cannot call
 
-- The C callback style: the C library has no function that takes a callback, so there is no `PROCEDURE-POINTER` use.
+- Callbacks: no function of the C header takes a callback, so no `PROCEDURE-POINTER` is needed.
 - Vector fields (gradient, divergence, curl, Laplacian, smoothing) and the Wigner 3j, Clebsch-Gordan and Gaunt
   functions are not in the C header, so no COBOL entry exists for them.
 
