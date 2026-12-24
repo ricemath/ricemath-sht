@@ -11,6 +11,7 @@ import platform
 import random
 from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -214,7 +215,7 @@ def polar() -> None:
             row("polar", [re, im, a, b, c], value)
 
 
-def equal_area_pixels(n: int) -> list[tuple[mp.mpf, mp.mpf]]:
+def equal_area_pixels(n: int) -> list[tuple[Any, Any]]:
     """The (theta, phi) of each pixel of the equal-area grid, from the north (exact rings)."""
     out = []
     for i in range(1, 4 * n):
@@ -238,6 +239,11 @@ def real_ylm(degree: int, m: int):
     return lambda t, p: 2 * mp.re(mp.spherharm(degree, m, t, p))
 
 
+def _sin_times_dtheta(f):
+    """The function sin(theta) times the theta derivative of f, with f bound."""
+    return lambda x, y: mp.sin(x) * mp.diff(f, (x, y), (1, 0))
+
+
 def vectors() -> None:
     """Rows of vector_gradient, vector_curl, laplacian_scalar (l, m, n_side, radius) and
     smooth_factor (l, radius, sigma). Derivatives of mpmath harmonics, no code of the crate."""
@@ -253,7 +259,7 @@ def vectors() -> None:
             curl_n.append(float(d_p / radius))
             curl_e.append(float(d_t / radius))
             sin_t = mp.sin(t)
-            inner = lambda x, y: mp.sin(x) * mp.diff(f, (x, y), (1, 0))
+            inner = _sin_times_dtheta(f)
             lap_t = mp.diff(inner, (t, p), (1, 0)) / sin_t
             lap.append(float((lap_t + mp.diff(f, (t, p), (0, 2)) / sin_t**2) / radius**2))
         args = [degree, m, 2, "1.5"]
