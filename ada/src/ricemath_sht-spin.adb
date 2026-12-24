@@ -356,4 +356,213 @@ is
       end if;
    end Spin_Coefficient_Index;
 
+   --  The number of degrees of order M that a transform of top degree Top
+   --  uses.
+   function Used (Spin, M : Integer; Top : Natural) return Natural is
+      L0 : constant Natural := First_Degree (Spin, M);
+   begin
+      return (if L0 > Top then 0 else Top - L0 + 1);
+   end Used;
+
+   --  Fills Col with the used degrees of order M and gives their number.
+   procedure Column
+     (Spin, M : Integer;
+      Theta   : Long_Float;
+      Top     : Natural;
+      Col     : in out Real_Array;
+      N       : out Natural) is
+   begin
+      N := Used (Spin, M, Top);
+      declare
+         Vals : F64_Array (0 .. N - 1);
+      begin
+         Walk (Spin, M, Theta, Vals);
+         for I in Vals'Range loop
+            Col (Col'First + I) := R.From_F64 (Vals (I));
+         end loop;
+      end;
+   end Column;
+
+   --  The coefficient index of the first used degree of order M.
+   function Start (Spin, M : Integer; Top : Natural) return Natural
+   is (Block (Top, M) + First_Degree (Spin, M) - abs M);
+
+   --  The phase m * (phi0 + 2 pi j / count) with the multiple of the full
+   --  turn removed.
+   function Phase
+     (M : Integer; J, Count : Natural; Phi0 : Long_Float) return Long_Float
+   is
+      K : constant Long_Long_Integer :=
+        (Long_Long_Integer (M) * Long_Long_Integer (J))
+        mod Long_Long_Integer (Count);
+   begin
+      return Long_Float (M) * Phi0 + Tau * Long_Float (K) / Long_Float (Count);
+   end Phase;
+
+   function Check_Shape
+     (Spin                                  : Integer;
+      N_Side, Top, Coefficients, Map, Scratch : Natural) return Error
+   is
+      Status : Error := Check_Spin (Spin);
+   begin
+      if Status.Kind /= Ok then
+         return Status;
+      end if;
+      Status := Check_Side (N_Side);
+      if Status.Kind /= Ok then
+         return Status;
+      elsif Top > Limit then
+         return Invalid ("top", "exceeds supported degree");
+      end if;
+      Status := Exact ("coefficients", Coefficients, (Top + 1) * (Top + 1));
+      if Status.Kind /= Ok then
+         return Status;
+      end if;
+      Status := Exact ("map", Map, 12 * N_Side * N_Side);
+      if Status.Kind /= Ok then
+         return Status;
+      end if;
+      return At_Least ("scratch", Scratch, Spin_Scratch_Len (Top));
+   end Check_Shape;
+
+   function All_Finite (V : Complex_Array; Name : String) return Error is
+   begin
+      for X of V loop
+         if not R.Is_Finite (X.Re) or else not R.Is_Finite (X.Im) then
+            return Invalid (Name, "must be finite");
+         end if;
+      end loop;
+      return Ok_Value;
+   end All_Finite;
+
+   function Check_Dev (Std_Dev : Real_Array; Samples : Natural) return Error
+   is
+      Status : Error := Ok_Value;
+   begin
+      if Std_Dev'Length /= 1 then
+         Status := Exact ("std_dev", Std_Dev'Length, 2 * Samples);
+         if Status.Kind /= Ok then
+            return Status;
+         end if;
+      end if;
+      for X of Std_Dev loop
+         if not R.Is_Finite (X) or else X < 0.0 then
+            return Invalid ("std_dev", "must be finite and nonnegative");
+         end if;
+      end loop;
+      return Ok_Value;
+   end Check_Dev;
+
+   --  The variances of the real and the imaginary part of sample I.
+   procedure Dev
+     (Std_Dev : Real_Array; I : Natural; Var_Re, Var_Im : out Long_Float)
+   is
+      Re : constant Natural := (if Std_Dev'Length = 1 then 0 else 2 * I);
+      Im : constant Natural := (if Std_Dev'Length = 1 then 0 else 2 * I + 1);
+      A  : constant Long_Float := R.To_F64 (Std_Dev (Std_Dev'First + Re));
+      B  : constant Long_Float := R.To_F64 (Std_Dev (Std_Dev'First + Im));
+   begin
+      Var_Re := A * A;
+      Var_Im := B * B;
+   end Dev;
+
+   --  For each order: the sums over the degrees of the coefficients times
+   --  the function. Scratch holds the column, then the pairs of the sums.
+   procedure Synth_Columns
+     (Spin         : Integer;
+      Coefficients : Complex_Array;
+      Top          : Natural;
+      Theta        : Long_Float;
+      Scratch      : in out Real_Array)
+   is
+      First_Col : constant Integer := Scratch'First;
+      Rest      : constant Integer := Scratch'First + Top + 1;
+      N         : Natural;
+      First     : Integer;
+      Sum_Re    : Long_Float;
+      Sum_Im    : Long_Float;
+      Y         : Long_Float;
+   begin
+      for M in -Top .. Top loop
+         Column (Spin, M, Theta, Top, Scratch (First_Col .. Rest - 1), N);
+         Sum_Re := 0.0;
+         Sum_Im := 0.0;
+         First := Coefficients'First + Start (Spin, M, Top);
+         for T in 0 .. N - 1 loop
+            Y := R.To_F64 (Scratch (First_Col + T));
+            Sum_Re := Sum_Re + R.To_F64 (Coefficients (First + T).Re) * Y;
+            Sum_Im := Sum_Im + R.To_F64 (Coefficients (First + T).Im) * Y;
+         end loop;
+         Scratch (Rest + 2 * (M + Top)) := R.From_F64 (Sum_Re);
+         Scratch (Rest + 2 * (M + Top) + 1) := R.From_F64 (Sum_Im);
+      end loop;
+   end Synth_Columns;
+
+   --  The pixels of one ring from the sums of the orders.
+   procedure Synth_Pixels
+     (Top     : Natural;
+      Info    : Ring_Info;
+      Offset  : Natural;
+      Scratch : Real_Array;
+      Map     : in out Complex_Array)
+   is
+      Rest   : constant Integer := Scratch'First + Top + 1;
+      S, C   : Long_Float;
+      Re, Im : Long_Float;
+      Val_Re : Long_Float;
+      Val_Im : Long_Float;
+   begin
+      for J in 0 .. Info.Count - 1 loop
+         Val_Re := 0.0;
+         Val_Im := 0.0;
+         for M in -Top .. Top loop
+            D.Sin_Cos (Phase (M, J, Info.Count, Info.Phi), S, C);
+            Re := R.To_F64 (Scratch (Rest + 2 * (M + Top)));
+            Im := R.To_F64 (Scratch (Rest + 2 * (M + Top) + 1));
+            Val_Re := Val_Re + Re * C - Im * S;
+            Val_Im := Val_Im + Re * S + Im * C;
+         end loop;
+         Map (Map'First + Offset + J) :=
+           (Re => R.From_F64 (Val_Re), Im => R.From_F64 (Val_Im));
+      end loop;
+   end Synth_Pixels;
+
+   procedure Spin_Synthesis
+     (Spin         : Integer;
+      Coefficients : Complex_Array;
+      Top          : Natural;
+      N_Side       : Natural;
+      Map          : in out Complex_Array;
+      Scratch      : in out Real_Array;
+      Status       : out Error)
+   is
+      Offset : Natural := 0;
+   begin
+      Status :=
+        Check_Shape
+          (Spin,
+           N_Side,
+           Top,
+           Coefficients'Length,
+           Map'Length,
+           Scratch'Length);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      Status := All_Finite (Coefficients, "coefficients");
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      for I in 1 .. 4 * N_Side - 1 loop
+         declare
+            Info  : constant Ring_Info := Ring (N_Side, I);
+            Theta : constant Long_Float := D.Acos (Info.Z);
+         begin
+            Synth_Columns (Spin, Coefficients, Top, Theta, Scratch);
+            Synth_Pixels (Top, Info, Offset, Scratch, Map);
+            Offset := Offset + Info.Count;
+         end;
+      end loop;
+   end Spin_Synthesis;
+
 end Ricemath_Sht.Spin;
