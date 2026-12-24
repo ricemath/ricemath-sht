@@ -1,0 +1,7 @@
+SHT-GO-4-RINGS-AND-TRANSFORM: Go ports of rings.rs and transform.rs
+
+Adds RingWeights, Grid, Rings, CoefficientIndex, SynthesisAt, Synthesis,
+Analysis, SynthesisU, AnalysisU, with fixture replays, ports of the Rust
+tests and the coverage test of the 27 public Rust functions.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
