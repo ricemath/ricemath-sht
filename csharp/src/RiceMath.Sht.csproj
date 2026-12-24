@@ -5,5 +5,22 @@
     <PackageId>RiceMath.Sht</PackageId>
     <Version>0.0.0</Version>
     <Description>Spherical harmonic transforms with uncertainty, over the ricemath-sht C library.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-sht</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>spherical-harmonics;sht;uncertainty</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- NativeStage: a folder with one subfolder for each runtime id; its files go to runtimes/<rid>/native/. -->
+    <NativeStage></NativeStage>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
 </Project>
