@@ -1,0 +1,5 @@
+name = "ricemath_sht"
+version = "0.0.0"
+description = "Spherical harmonic transforms, a native Ada 2022 port of the ricemath-sht Rust crate"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_sht.gpr"]
