@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sht/go/internal/fixture"
+	"ricemath.com/sht/internal/fixture"
 )
 
 // reporter is the part of testing.TB that the replay uses. A test can give a fake to check the
