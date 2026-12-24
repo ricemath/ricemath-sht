@@ -43,12 +43,12 @@ package body Spin_Tests is
       for Row of Rows.Items loop
          S.Spin_Value
            (Integer'Value (Arg (Row, 1)),
-            Integer'Value (Arg (Row,2)),
-            Natural'Value (Arg (Row,3)),
-            S.Real (Fixture_Reader.Parse (Arg (Row,4)).Value),
+            Integer'Value (Arg (Row, 2)),
+            Natural'Value (Arg (Row, 3)),
+            S.Real (Fixture_Reader.Parse (Arg (Row, 4)).Value),
             V,
             St);
-         Assert (St.Kind = Ok, "spin_value row " & Arg (Row,3));
+         Assert (St.Kind = Ok, "spin_value row " & Arg (Row, 3));
          Assert
            (Replay.Within
               (Long_Float (V),
@@ -58,11 +58,11 @@ package body Spin_Tests is
             "spin_value "
             & Arg (Row, 1)
             & ";"
-            & Arg (Row,2)
+            & Arg (Row, 2)
             & ";"
-            & Arg (Row,3)
+            & Arg (Row, 3)
             & ";"
-            & Arg (Row,4));
+            & Arg (Row, 4));
       end loop;
       for Row of Ring.Items loop
          declare
