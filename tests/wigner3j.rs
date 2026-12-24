@@ -8,7 +8,7 @@ use ricemath_sht::{
 
 /// The absolute tolerance for values of size at most 1 (f64 arithmetic inside).
 #[cfg(test)]
-const TOL: f64 = 2e-12;
+const TOL: f64 = 1e-15;
 
 #[cfg(test)]
 fn ints(row: &common::Row) -> Vec<isize> {
