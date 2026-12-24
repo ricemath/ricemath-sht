@@ -4,6 +4,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Tests;
+with Rings_Tests;
 with Spin_Tests;
 
 procedure Test_Main is
@@ -13,12 +14,16 @@ procedure Test_Main is
    Spin_Access : constant AUnit.Test_Cases.Test_Case_Access :=
      new Spin_Tests.Test_Case;
 
+   Rings_Access : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Rings_Tests.Test_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test (Case_Access);
       Result.Add_Test (Spin_Access);
+      Result.Add_Test (Rings_Access);
       return Result;
    end Suite;
 
