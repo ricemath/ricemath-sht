@@ -5,10 +5,15 @@
 mod common;
 use core::f64::consts::PI;
 use ricemath_sht::{
-    Complex, Error, Grid, Rings, analysis, apodised_cap, apodised_cap_spectrum,
+    Complex, Error, Float, Grid, Rings, analysis, apodised_cap, apodised_cap_spectrum,
     apodised_cap_work_len, bin_matrix, bin_spectrum, coefficient_index, decouple, decouple_u,
     decouple_work_len, gauss_legendre_rings, mask_coupling, power_spectrum, synthesis,
 };
+
+#[cfg(test)]
+fn num(v: usize) -> f64 {
+    f64::from(u32::try_from(v).unwrap())
+}
 
 #[cfg(test)]
 fn parse_f64(text: &str) -> f64 {
@@ -70,7 +75,7 @@ fn coupling_matches_triple_legendre_quadrature() {
             assert!((g - v).abs() <= 1e-12, "{:?}: {g} {v}", r.args);
         }
         let mut single = vec![0.0_f32; got.len()];
-        let w32: Vec<f32> = w.iter().map(|v| *v as f32).collect();
+        let w32: Vec<f32> = w.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
         mask_coupling(&w32, top, &mut single).unwrap();
         for (g, v) in single.iter().zip(&want) {
             assert!((f64::from(*g) - v).abs() <= 1e-5, "f32 {g} {v}");
@@ -100,8 +105,8 @@ fn coupling_has_the_symmetry_of_the_triple_integral() {
     let n = top + 1;
     for l1 in 0..n {
         for l2 in 0..n {
-            let a = (2 * l1 + 1) as f64 * m[l1 * n + l2];
-            let b = (2 * l2 + 1) as f64 * m[l2 * n + l1];
+            let a = num(2 * l1 + 1) * m[l1 * n + l2];
+            let b = num(2 * l2 + 1) * m[l2 * n + l1];
             assert!((a - b).abs() < 1e-13);
         }
     }
@@ -128,7 +133,7 @@ fn solve_uncertainty_is_the_exact_linear_rule() {
     let n: usize = r.args[0].parse().unwrap();
     let k: Vec<f64> = common::list(r.args[1]);
     let c: Vec<f64> = common::list(r.args[2]);
-    let sd: Vec<f64> = (0..n).map(|i| 0.1 + 0.05 * i as f64).collect();
+    let sd: Vec<f64> = (0..n).map(|i| 0.1 + 0.05 * num(i)).collect();
     let (mut work, mut x, mut u) = (vec![0.0; decouple_work_len(n)], vec![0.0; n], vec![0.0; n]);
     decouple_u(&k, n, &c, &sd, &mut work, &mut x, &mut u).unwrap();
     assert_eq!(x, solve(&k, n, &c).unwrap());
@@ -231,6 +236,10 @@ fn invalid_inputs_name_their_argument() {
         name(&bin_spectrum(&[1.0, 2.0], &[0, 2], &mut b[..0]).unwrap_err()),
         "out"
     );
+}
+
+#[test]
+fn invalid_solve_inputs_name_their_argument() {
     let (mut work, mut x, mut u) = ([0.0; 2], [0.0], [0.0]);
     let e = decouple(&[1.0], 0, &[], &mut work, &mut x[..0]).unwrap_err();
     assert_eq!(name(&e), "n");
@@ -286,8 +295,8 @@ impl Rng {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
-        let v = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11;
-        (v as f64 + 0.5) / (1u64 << 53) as f64
+        let v = u32::try_from(self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 32).unwrap();
+        (f64::from(v) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.uniform().ln()).sqrt() * (2.0 * PI * self.uniform()).cos()
@@ -322,9 +331,9 @@ fn ensemble_returns_the_input_spectrum_within_five_sigma() {
     let (mut pseudo, mut binned) = (vec![0.0; top + 1], vec![0.0; nb]);
     for _ in 0..runs {
         let mut alm = vec![Complex::new(0.0, 0.0); count];
-        for l in 0..=top {
+        for (l, c) in truth.iter().enumerate() {
             for m in 0..=l {
-                let s = truth[l].sqrt();
+                let s = c.sqrt();
                 let i = coefficient_index(top, l, m).unwrap();
                 alm[i] = if m == 0 {
                     Complex::new(s * rng.normal(), 0.0)
@@ -336,7 +345,9 @@ fn ensemble_returns_the_input_spectrum_within_five_sigma() {
         }
         synthesis(&alm, top, grid, &mut map, &mut scratch).unwrap();
         for (row, f) in map.chunks_mut(lon).zip(&mask) {
-            row.iter_mut().for_each(|v| *v *= f);
+            for v in row.iter_mut() {
+                *v *= f;
+            }
         }
         analysis(&map, grid, top, &mut back, &mut scratch).unwrap();
         power_spectrum(&back, top, &mut pseudo).unwrap();

@@ -204,35 +204,9 @@ pub const fn decouple_work_len(n: usize) -> usize {
     2 * n * n
 }
 
-/// Inverts the `n` by `n` matrix `k` in `work` (rows `[K | I]`); the inverse ends in the right half.
-fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
-    if n == 0 {
-        return Err(bad("n", "must be at least 1"));
-    }
-    length("k", k.len(), n * n)?;
-    length("work", work.len(), decouple_work_len(n))?;
-    if k.iter().any(|v| !v.is_finite()) {
-        return Err(bad("k", "must be finite"));
-    }
+/// Gauss-Jordan elimination with partial pivoting on the rows `[K | I]`; `tiny` is the smallest pivot.
+fn eliminate(work: &mut [f64], n: usize, tiny: f64) -> Result<(), Error> {
     let w = 2 * n;
-    let (mut scale, mut norm_k) = (0.0_f64, 0.0_f64);
-    for (i, row) in work.chunks_exact_mut(w).enumerate() {
-        let mut row_sum = 0.0_f64;
-        for (j, v) in row.iter_mut().enumerate() {
-            *v = if j < n {
-                let a = k.get(i * n + j).map_or(0.0, |x| x.to_f64());
-                scale = scale.max(a.abs());
-                row_sum += a.abs();
-                a
-            } else if j - n == i {
-                1.0
-            } else {
-                0.0
-            };
-        }
-        norm_k = norm_k.max(row_sum);
-    }
-    let tiny = num(n) * f64::EPSILON * scale;
     for col in 0..n {
         let mut best = col;
         let mut best_abs = 0.0_f64;
@@ -270,6 +244,38 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
             }
         }
     }
+    Ok(())
+}
+
+/// Inverts the `n` by `n` matrix `k` in `work` (rows `[K | I]`); the inverse ends in the right half.
+fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
+    if n == 0 {
+        return Err(bad("n", "must be at least 1"));
+    }
+    length("k", k.len(), n * n)?;
+    length("work", work.len(), decouple_work_len(n))?;
+    if k.iter().any(|v| !v.is_finite()) {
+        return Err(bad("k", "must be finite"));
+    }
+    let w = 2 * n;
+    let (mut scale, mut norm_k) = (0.0_f64, 0.0_f64);
+    for (i, row) in work.chunks_exact_mut(w).enumerate() {
+        let mut row_sum = 0.0_f64;
+        for (j, v) in row.iter_mut().enumerate() {
+            *v = if j < n {
+                let a = k.get(i * n + j).map_or(0.0, |x| x.to_f64());
+                scale = scale.max(a.abs());
+                row_sum += a.abs();
+                a
+            } else if j - n == i {
+                1.0
+            } else {
+                0.0
+            };
+        }
+        norm_k = norm_k.max(row_sum);
+    }
+    eliminate(work, n, num(n) * f64::EPSILON * scale)?;
     // A condition number (infinity norm) above 1 / sqrt(epsilon) loses more than half the digits.
     let norm_inv = work
         .chunks_exact(w)
@@ -419,7 +425,7 @@ fn cap_value(theta: f64, r: f64, w: f64) -> f64 {
 ///
 /// # Examples
 /// ```
-/// let v: f64 = ricemath_sht::apodised_cap(0.5, 1.0, 0.5)?;
+/// let v: f64 = ricemath_sht::apodised_cap(0.75, 1.0, 0.5)?;
 /// assert!((v - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```

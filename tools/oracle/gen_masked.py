@@ -32,7 +32,7 @@ def flat(values: list[object]) -> str:
 
 
 def mask(theta: object, radius: object, width: object) -> object:
-    """The apodised cap: 1 inside, a raised cosine over the width, 0 outside."""
+    """Give the apodised cap: 1 inside, a raised cosine over the width, 0 outside."""
     if theta <= radius - width:
         return mp.mpf(1)
     if theta >= radius:
@@ -49,7 +49,9 @@ def cap_w(radius: object, width: object, top: int) -> list[object]:
         for lo, hi in pieces:
             if hi > lo:
                 total += mp.quad(
-                    lambda t, d=degree: mask(t, radius, width) * mp.legendre(d, mp.cos(t)) * mp.sin(t),
+                    lambda t, d=degree: (
+                        mask(t, radius, width) * mp.legendre(d, mp.cos(t)) * mp.sin(t)
+                    ),
                     mp.linspace(lo, hi, 5),
                 )
         result.append(mp.pi * total * total)
@@ -58,13 +60,19 @@ def cap_w(radius: object, width: object, top: int) -> list[object]:
 
 def coupling(w: list[object], top: int) -> list[object]:
     """M(l1, l2) from the quadrature of the triple Legendre integral."""
+
     def field(x: object) -> object:
-        return sum((2 * k + 1) * w[k] * mp.legendre(k, x) for k in range(len(w))) / (4 * mp.pi)
+        return sum((2 * k + 1) * w[k] * mp.legendre(k, x) for k in range(len(w))) / (
+            4 * mp.pi
+        )
 
     result = []
     for l1 in range(top + 1):
         for l2 in range(top + 1):
-            integral = mp.quad(lambda x: field(x) * mp.legendre(l1, x) * mp.legendre(l2, x), [-1, 0, 1])
+            integral = mp.quad(
+                lambda x, a=l1, b=l2: field(x) * mp.legendre(a, x) * mp.legendre(b, x),
+                [-1, 0, 1],
+            )
             result.append((2 * l2 + 1) * integral / 2)
     return result
 
@@ -73,7 +81,12 @@ def main() -> None:
     """Make the rows, write the file and refresh the lines of the MANIFEST."""
     rng = random.Random(20261224)
     with mp.workdps(40):
-        for radius, width, top in ((1.0, 0.3, 6), (0.8, 0.0, 5), (2.0, 1.0, 8), (3.0, 0.5, 10)):
+        for radius, width, top in (
+            (1.0, 0.3, 6),
+            (0.8, 0.0, 5),
+            (2.0, 1.0, 8),
+            (3.0, 0.5, 10),
+        ):
             w = cap_w(mp.mpf(radius), mp.mpf(width), top)
             ROWS.append(f"mask_w\t{radius};{width};{top}\t\t{flat(w)}\t1.0")
         for top in (3, 5):
@@ -89,7 +102,9 @@ def main() -> None:
             c = mp.matrix([mp.mpf(rng.uniform(-1, 1)) for _ in range(n)])
             x = mp.lu_solve(k, c)
             kl = [k[i, j] for i in range(n) for j in range(n)]
-            ROWS.append(f"mask_solve\t{n};{flat(kl)};{flat(list(c))}\t\t{flat(list(x))}\t1.0")
+            ROWS.append(
+                f"mask_solve\t{n};{flat(kl)};{flat(list(c))}\t\t{flat(list(x))}\t1.0"
+            )
     made_with = f"Python {platform.python_version()}, mpmath {mp.__version__}"
     head = [
         f"# generator: tools/oracle/gen_masked.py ({made_with})",
