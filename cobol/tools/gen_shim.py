@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make cobol/src/ricemath_sht_cobol.c and cobol/copy/RMSHT-ENTRIES.cpy from the C header.
 
 COBOL cannot pass a C struct by value, so each C function gets one flat entry
@@ -48,7 +47,6 @@ def build(header):
             elif re.match(r"rm_sht_(input|output)_", ctype):
                 const = "const " if "_input_" in ctype else ""
                 params += [f"{const}void *{name}", f"size_t {name}_len"]
-                ptrtype = re.sub(r"^(rm_sht_(input|output)_\w+)$", r"\1", ctype)
                 sets.append(f"a.{name}.ptr = (void *){name}; a.{name}.len = {name}_len;")
             else:
                 raise SystemExit("unknown C type " + ctype)
