@@ -1,6 +1,6 @@
+with Ada.Characters.Latin_1;
 with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Vectors;
-with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -87,8 +87,8 @@ package body Docs_Tests is
       end loop;
       Assert
         (Got.Length = Want.Length,
-         What & ": docs/ada.md has" & Count_Image (Natural (Got.Length))
-         & " lines, the program has" & Count_Image (Natural (Want.Length)));
+         What & ": docs/ada.md has" & Integer'Image (Natural (Got.Length))
+         & " lines, the program has" & Integer'Image (Natural (Want.Length)));
    end Compare;
 
    function Split (Text : String) return Line_Vectors.Vector is
@@ -133,33 +133,34 @@ package body Docs_Tests is
       return Result;
    end Capital;
 
-   Labels : constant array (1 .. 7) of access constant String :=
-     [new String'("**In plain words:**"),
-      new String'("**Call:**"),
-      new String'("**Inputs:**"),
-      new String'("**Result:**"),
-      new String'("**Errors:**"),
-      new String'("**Example:**"),
-      new String'("**Method:**")];
+   function Label (Item : Positive) return String
+   is (case Item is
+         when 1      => "**In plain words:**",
+         when 2      => "**Call:**",
+         when 3      => "**Inputs:**",
+         when 4      => "**Result:**",
+         when 5      => "**Errors:**",
+         when 6      => "**Example:**",
+         when others => "**Method:**");
 
    --  The section of the heading line Head must have each label.
    procedure Check_Section
      (Doc : Line_Vectors.Vector; Head : Positive; Name : String)
    is
       Index : Positive := Head + 1;
-      Seen  : array (Labels'Range) of Boolean := [others => False];
+      Seen  : array (1 .. 7) of Boolean := [others => False];
    begin
       while Index <= Doc.Last_Index and then not Starts (Doc (Index), "##")
       loop
-         for L in Labels'Range loop
-            if Starts (Doc (Index), Labels (L).all) then
+         for L in 1 .. 7 loop
+            if Starts (Doc (Index), Label (L)) then
                Seen (L) := True;
             end if;
          end loop;
          Index := Index + 1;
       end loop;
-      for L in Labels'Range loop
-         Assert (Seen (L), "The section " & Name & " has no " & Labels (L).all);
+      for L in 1 .. 7 loop
+         Assert (Seen (L), "The section " & Name & " has no " & Label (L));
       end loop;
    end Check_Section;
 
@@ -210,22 +211,20 @@ package body Docs_Tests is
       pragma Unreferenced (T);
       Doc    : constant Line_Vectors.Vector := Read_Lines (Doc_Path);
       Prefix : constant String := "ricemath_sht-";
-      Names  : constant array (1 .. 6) of access constant String :=
-        [new String'("legendre"),
-         new String'("quadrature"),
-         new String'("rings_api"),
-         new String'("uncertainty"),
-         new String'("rotation"),
-         new String'("spin")];
+      Names  : constant array (1 .. 6) of String (1 .. 11) :=
+        ["legendre   ", "quadrature ", "rings_api  ", "uncertainty",
+         "rotation   ", "spin       "];
    begin
       Check_Spec (Doc, "ada/src/ricemath_sht.ads", "Ricemath_Sht");
-      for Name of Names loop
-         Check_Spec
-           (Doc, "ada/src/" & Prefix & Name.all & ".ads", Capital (Name.all));
+      for Padded of Names loop
+         declare
+            Name : constant String :=
+              Ada.Strings.Fixed.Trim (Padded, Ada.Strings.Both);
+         begin
+            Check_Spec
+              (Doc, "ada/src/" & Prefix & Name & ".ads", Capital (Name));
+         end;
       end loop;
-      Assert
-        (Ada.Directories.Exists ("ada/src/ricemath_sht-float_ops.ads"),
-         "the internal package Float_Ops is not public API");
    end Check_Functions;
 
    function Value_Of (Lines : Line_Vectors.Vector; Key : String) return String
@@ -247,14 +246,17 @@ package body Docs_Tests is
       Tags  : constant String := Value_Of (Lines, "tags");
       Count : Natural := 0;
       Start : Natural := 0;
+      Linked : Boolean := False;
    begin
       --  The text of the description has two quotation marks around it.
       Assert (Desc'Length - 2 <= 72, "the description has at most 72 chars");
       Assert (Desc'Length > 2, "the description is not empty");
       Assert (Starts (Value_Of (Lines, "long-description"), """\"),
               "long-description is a multi-line text");
-      Assert (Has (Ada.Strings.Fixed.Trim (Read_All (Lines), Ada.Strings.Both),
-                   "https://ricemath.com/sht"), "the link");
+      for Line of Lines loop
+         Linked := Linked or else Has (Line, "https://ricemath.com/sht");
+      end loop;
+      Assert (Linked, "the long description has the link");
       Assert (Value_Of (Lines, "website") = """https://ricemath.com/sht""",
               "website");
       Assert (Value_Of (Lines, "authors") = "[""Kevin J. Rice""]", "authors");

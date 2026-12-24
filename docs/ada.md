@@ -260,7 +260,7 @@ spin_scratch_len: the value does not fit
 | --- | --- | --- | --- | --- |
 | `Item` | `Error` | none | The error | any |
 
-**Result:** The text. For `Ok` it is an empty or neutral text.
+**Result:** The text. For `Ok` it is an empty text.
 
 **Errors:** None.
 
