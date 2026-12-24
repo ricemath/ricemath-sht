@@ -2,10 +2,10 @@
 #[cfg(test)]
 mod common;
 use ricemath_sht::{
-    Complex, ComplexVariance, Error, Float, coefficient_index, divergence, equal_area_rings,
-    gaussian_smooth, gaussian_smooth_u, gradient_field, inverse_laplacian, inverse_laplacian_u,
-    laplacian, laplacian_u, spin_coefficient_index, spin_scratch_len, spin_synthesis,
-    vector_analysis, vector_synthesis, vector_work_len, vertical_curl,
+    Complex, ComplexVariance, Error, Float, VectorBuffers, Wind, coefficient_index, divergence,
+    equal_area_rings, gaussian_smooth, gaussian_smooth_u, gradient_field, inverse_laplacian,
+    inverse_laplacian_u, laplacian, laplacian_u, spin_coefficient_index, spin_scratch_len,
+    spin_synthesis, vector_analysis, vector_synthesis, vector_work_len, vertical_curl,
 };
 
 #[cfg(test)]

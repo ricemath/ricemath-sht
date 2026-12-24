@@ -117,6 +117,40 @@ pub const fn vector_work_len(top: usize, n_side: usize) -> usize {
     2 * (12 * n_side * n_side + (top + 1) * (top + 1))
 }
 
+/// The work memory of the vector functions, given by the caller.
+#[derive(Debug)]
+pub struct VectorBuffers<'a, T> {
+    /// [`vector_work_len`] complex items.
+    pub work: &'a mut [Complex<T>],
+    /// [`spin_scratch_len`](crate::spin_scratch_len) items.
+    pub scratch: &'a mut [T],
+}
+
+impl<'a, T> VectorBuffers<'a, T> {
+    /// Groups the two buffers.
+    #[must_use]
+    pub const fn new(work: &'a mut [Complex<T>], scratch: &'a mut [T]) -> Self {
+        Self { work, scratch }
+    }
+}
+
+/// A tangent wind field on the equal-area grid: the north and the east component of each pixel.
+#[derive(Debug, Clone, Copy)]
+pub struct Wind<'a, T> {
+    /// North components, `12 n_side^2` items, from the north pole ring by ring.
+    pub north: &'a [T],
+    /// East components, with the same layout.
+    pub east: &'a [T],
+}
+
+impl<'a, T> Wind<'a, T> {
+    /// Groups the two components.
+    #[must_use]
+    pub const fn new(north: &'a [T], east: &'a [T]) -> Self {
+        Self { north, east }
+    }
+}
+
 fn kappa(l: usize) -> f64 {
     libm::sqrt(num(l) * (num(l) + 1.0))
 }
@@ -143,10 +177,10 @@ fn synthesize<T: Float>(
     radius: T,
     n_side: usize,
     out: (&mut [T], &mut [T]),
-    buffers: (&mut [Complex<T>], &mut [T]),
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     let (north, east) = out;
-    let (work, scratch) = buffers;
+    let VectorBuffers { work, scratch } = buffers;
     check_top(top)?;
     check_side(n_side)?;
     check_radius(radius)?;
@@ -228,7 +262,7 @@ fn synthesize<T: Float>(
 /// let (mut north, mut east) = ([0.0; 12], [0.0; 12]);
 /// let mut work = [zero; 32];
 /// let mut scratch = [0.0; 8];
-/// ricemath_sht::vector_synthesis(&[zero; 3], &curl, 1, 1.0, 1, &mut north, &mut east, &mut work, &mut scratch)?;
+/// ricemath_sht::vector_synthesis(&[zero; 3], &curl, 1, 1.0, 1, &mut north, &mut east, ricemath_sht::VectorBuffers::new(&mut work, &mut scratch))?;
 /// assert!(north[0].abs() < 1e-12 && east[0] != 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
@@ -240,8 +274,7 @@ pub fn vector_synthesis<T: Float>(
     n_side: usize,
     north: &mut [T],
     east: &mut [T],
-    work: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     synthesize(
         gradient,
@@ -250,7 +283,7 @@ pub fn vector_synthesis<T: Float>(
         radius,
         n_side,
         (north, east),
-        (work, scratch),
+        buffers,
     )
 }
 
@@ -277,7 +310,7 @@ pub fn vector_synthesis<T: Float>(
 /// let mut s = [zero; 3];
 /// s[1] = Complex::new(1.0, 0.0); // S = Y_10, which falls toward the south
 /// let (mut north, mut east) = ([0.0; 12], [0.0; 12]);
-/// ricemath_sht::gradient_field(&s, 1, 1.0, 1, &mut north, &mut east, &mut [zero; 32], &mut [0.0; 8])?;
+/// ricemath_sht::gradient_field(&s, 1, 1.0, 1, &mut north, &mut east, ricemath_sht::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]))?;
 /// assert!(east[0].abs() < 1e-12);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
@@ -288,8 +321,7 @@ pub fn gradient_field<T: Float>(
     n_side: usize,
     north: &mut [T],
     east: &mut [T],
-    work: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     synthesize(
         coefficients,
@@ -298,7 +330,7 @@ pub fn gradient_field<T: Float>(
         radius,
         n_side,
         (north, east),
-        (work, scratch),
+        buffers,
     )
 }
 
@@ -310,18 +342,17 @@ struct Parts<'a, T> {
     laplace: bool,
 }
 
-#[expect(clippy::too_many_arguments, reason = "the buffers of the caller")]
 fn decompose<T: Float>(
-    north: &[T],
-    east: &[T],
+    wind: Wind<'_, T>,
     n_side: usize,
     top: usize,
     radius: T,
     iterations: usize,
     parts: Parts<'_, T>,
-    buffers: (&mut [Complex<T>], &mut [T]),
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
-    let (work, scratch) = buffers;
+    let VectorBuffers { work, scratch } = buffers;
+    let Wind { north, east } = wind;
     check_top(top)?;
     check_side(n_side)?;
     check_radius(radius)?;
@@ -370,8 +401,8 @@ fn decompose<T: Float>(
             let b = get(spin, spin_coefficient_index(top, l, -order(m))?);
             let s = sign(m);
             // (a + (-1)^m conj b) / 2 is S + 0, (a - (-1)^m conj b) / 2 is i T.
-            let (gr, gi) = (0.5 * (a.0 + s * b.0), 0.5 * (a.1 - s * b.1));
-            let (dr, di) = (0.5 * (a.0 - s * b.0), 0.5 * (a.1 + s * b.1));
+            let (gr, gi) = (f64::midpoint(a.0, s * b.0), f64::midpoint(a.1, -s * b.1));
+            let (dr, di) = (f64::midpoint(a.0, -s * b.0), f64::midpoint(a.1, s * b.1));
             let at = coefficient_index(top, l, m)?;
             let im = |x: f64| if m == 0 { 0.0 } else { x };
             if let Some(g) = gradient.as_deref_mut() {
@@ -412,20 +443,18 @@ fn decompose<T: Float>(
 /// let east = [1.0; 12]; // a constant east wind is not smooth at the poles; only a check of the call
 /// let north = [0.0; 12];
 /// let (mut g, mut c) = ([zero; 3], [zero; 3]);
-/// ricemath_sht::vector_analysis(&north, &east, 1, 1, 1.0, 1, &mut g, &mut c, &mut [zero; 32], &mut [0.0; 8])?;
+/// ricemath_sht::vector_analysis(ricemath_sht::Wind::new(&north, &east), 1, 1, 1.0, 1, &mut g, &mut c, ricemath_sht::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]))?;
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
 pub fn vector_analysis<T: Float>(
-    north: &[T],
-    east: &[T],
+    wind: Wind<'_, T>,
     n_side: usize,
     top: usize,
     radius: T,
     iterations: usize,
     gradient: &mut [Complex<T>],
     curl: &mut [Complex<T>],
-    work: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     let parts = Parts {
         gradient: Some(gradient),
@@ -465,20 +494,18 @@ pub fn vector_analysis<T: Float>(
 /// use ricemath_sht::Complex;
 /// let zero = Complex::new(0.0_f64, 0.0);
 /// let mut out = [zero; 3];
-/// ricemath_sht::divergence(&[0.0; 12], &[0.0; 12], 1, 1, 1.0, 1, &mut out, &mut [zero; 32], &mut [0.0; 8])?;
+/// ricemath_sht::divergence(ricemath_sht::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut out, ricemath_sht::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]))?;
 /// assert_eq!(out[1].re, 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
 pub fn divergence<T: Float>(
-    north: &[T],
-    east: &[T],
+    wind: Wind<'_, T>,
     n_side: usize,
     top: usize,
     radius: T,
     iterations: usize,
     out: &mut [Complex<T>],
-    work: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     let parts = Parts {
         gradient: Some(out),
@@ -519,20 +546,18 @@ pub fn divergence<T: Float>(
 /// use ricemath_sht::Complex;
 /// let zero = Complex::new(0.0_f64, 0.0);
 /// let mut out = [zero; 3];
-/// ricemath_sht::vertical_curl(&[0.0; 12], &[0.0; 12], 1, 1, 1.0, 1, &mut out, &mut [zero; 32], &mut [0.0; 8])?;
+/// ricemath_sht::vertical_curl(ricemath_sht::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut out, ricemath_sht::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]))?;
 /// assert_eq!(out[1].re, 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
 pub fn vertical_curl<T: Float>(
-    north: &[T],
-    east: &[T],
+    wind: Wind<'_, T>,
     n_side: usize,
     top: usize,
     radius: T,
     iterations: usize,
     out: &mut [Complex<T>],
-    work: &mut [Complex<T>],
-    scratch: &mut [T],
+    buffers: VectorBuffers<'_, T>,
 ) -> Result<(), Error> {
     let parts = Parts {
         gradient: None,
@@ -600,7 +625,7 @@ fn diagonal<T: Float>(
         exact("uncertainty", var.len(), n)?;
     }
     let r = radius.to_f64();
-    let mut var = std_dev.map(|(d, v)| (d, v));
+    let mut var = std_dev;
     for l in 0..=top {
         let f = factor(kind, l, r);
         for m in 0..=l {
