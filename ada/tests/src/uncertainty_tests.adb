@@ -34,11 +34,11 @@ package body Uncertainty_Tests is
       Assert (Natural (Rows.Items.Length) = 12, "12 polar rows");
       for Row of Rows.Items loop
          declare
-            V    : array (1 .. 5) of Long_Float;
-            Good : Boolean;
-            Want : constant Fixture_Reader.Field_Vectors.Vector :=
+            V        : array (1 .. 5) of Long_Float;
+            Good     : Boolean;
+            Want     : constant Fixture_Reader.Field_Vectors.Vector :=
               Replay.Items (Row.Value.Element (1), Good);
-            P    : S.G.Polar;
+            P        : S.G.Polar;
             Value    : S.G.Complex;
             Variance : S.G.Complex_Variance;
          begin
