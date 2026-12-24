@@ -1027,3 +1027,35 @@ test uncertainty_direct_sums_bits_and_zeros ... ok
 test fixture_rows_f64_and_f32 ... ok
 test inverse_power_and_degree_locality ... ok
 test fixed_seed_power_monte_carlo ... ok
+test degree_1024_stability ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.50s
+
+     Running tests/spin.rs (target/debug/build/ricemath-sht/969de73bcf2825de/out/spin-969de73bcf2825de)
+
+running 9 tests
+test column_agrees_with_value_and_large_order_is_finite ... ok
+test input_errors_name_the_argument ... ok
+test rings_have_equal_area_pixels ... ok
+test spin_zero_matches_scalar_transform ... ok
+test analysis_u_matches_direct_sum_and_bits ... ok
+test fixture_rows_f64_and_f32 ... ok
+test synthesis_u_matches_direct_sum_and_bits ... ok
+test monte_carlo_agrees_with_variance ... ok
+test analysis_error_is_measured_and_refinement_reduces_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/transform.rs (target/debug/build/ricemath-sht/3327953efdb7f8c4/out/transform-3327953efdb7f8c4)
+
+running 11 tests
+test constant_round_trip ... ok
+test grid_and_buffer_errors_name_arguments ... ok
+test invalid_inputs_name_arguments_without_panics ... ok
+test finite_extreme_longitudes_and_endpoint_cosines_do_not_overflow_angles ... ok
+test invalid_deviations_name_std_dev_and_preserve_outputs ... ok
+test concentrated_sample_uncertainty_has_nonnegative_f32_variances ... ok
+test synthesis_at_replays_every_fixture_in_both_types ... ok
+test f32_uncertainty_values_match_bits_and_zero_errors_stay_zero ... ok
+test synthesis_uncertainties_match_direct_squares_and_bits ... ok
+test analysis_uncertainties_match_direct_squares_and_bits ... ok
