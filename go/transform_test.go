@@ -506,8 +506,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, use := range regexp.MustCompile(`pub use\s+\w+::(\{[^}]*\}|\w+)\s*;`).FindAllStringSubmatch(string(source), -1) {
-		for _, item := range strings.FieldsFunc(use[1], func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' || r == '\n' }) {
+	for _, use := range regexp.MustCompile(`pub use\s+(\w+)::(\{[^}]*\}|\w+)\s*;`).FindAllStringSubmatch(string(source), -1) {
+		if use[1] == "vector" {
+			// Rust-only until the Go binding task; see docs/expansion/vector-harmonics-and-gradient-rs.md.
+			continue
+		}
+		for _, item := range strings.FieldsFunc(use[2], func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' || r == '\n' }) {
 			if item[0] >= 'a' && item[0] <= 'z' {
 				names = append(names, item)
 			}
