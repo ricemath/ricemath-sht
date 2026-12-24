@@ -252,6 +252,14 @@ fn fill(j1: usize, j2: usize, m1: isize, m2: isize, buf: &mut [f64]) -> (usize, 
         _ => forward(&c, buf, n),
     }
     normalise(&c, buf, n);
+    if m1 == 0 && m2 == 0 {
+        // Exact zeros: the symbol with all orders 0 is 0 when j1 + j2 + j3 is odd.
+        for i in 0..n {
+            if (j1 + j2 + c.jmin + i) % 2 == 1 {
+                wr(buf, i, 0.0);
+            }
+        }
+    }
     (c.jmin, n)
 }
 
