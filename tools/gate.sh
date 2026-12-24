@@ -120,6 +120,7 @@ if ! command -v dotnet >/dev/null 2>&1; then
 fi
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 bash csharp/tests/run.sh
+bash csharp/tests/package.sh
 
 step "R package install and header tests"
 if have R && have Rscript; then
