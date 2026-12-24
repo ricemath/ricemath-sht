@@ -61,4 +61,4 @@ pub use self::vector::{
     vector_synthesis, vector_work_len, vertical_curl,
 };
 
-pub use wigner3j::{clebsch_gordan, gaunt, wigner_3j, wigner_3j_all, wigner_3j_range};
+pub use self::wigner3j::{clebsch_gordan, gaunt, wigner_3j, wigner_3j_all, wigner_3j_range};
