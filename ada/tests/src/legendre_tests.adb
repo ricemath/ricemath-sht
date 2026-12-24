@@ -42,13 +42,13 @@ package body Legendre_Tests is
       Assert (Natural (Vals.Items.Length) = 22, "22 legendre_value rows");
       for Row of Cols.Items loop
          declare
-            M    : constant Natural := Natural'Value (Arg (Row, 1));
-            Top  : constant Natural := Natural'Value (Arg (Row, 2));
-            X    : constant S.Real :=
+            M         : constant Natural := Natural'Value (Arg (Row, 1));
+            Top       : constant Natural := Natural'Value (Arg (Row, 2));
+            X         : constant S.Real :=
               S.Real (Fixture_Reader.Parse (Arg (Row, 3)).Value);
             Out_Items : S.Real_Array (0 .. Top - M) := [others => 0.0];
-            Good : Boolean;
-            Want : constant Fixture_Reader.Field_Vectors.Vector :=
+            Good      : Boolean;
+            Want      : constant Fixture_Reader.Field_Vectors.Vector :=
               Replay.Items (Row.Value.Element (1), Good);
          begin
             Assert (Good and then Natural (Want.Length) = Top - M + 1, "len");
@@ -75,8 +75,7 @@ package body Legendre_Tests is
             Want   : constant Long_Float :=
               Fixture_Reader.Parse (Row.Value.Element (1)).Value;
             Limit  : constant Long_Float :=
-              Long_Float'Max
-                (32768.0 * Eps * Replay.Scale_Of (Row), Floor);
+              Long_Float'Max (32768.0 * Eps * Replay.Scale_Of (Row), Floor);
          begin
             S.Value (M, Degree, X, Got, St);
             Assert (St.Kind = Ok, "legendre_value row");
@@ -138,13 +137,12 @@ package body Legendre_Tests is
             Ld.Value (0, L, X, V, St);
             Assert (St.Kind = Ok, "value m = 0");
             declare
-               Sum  : Long_Float := V ** 2;
-               Want : constant Long_Float :=
-                 Long_Float (2 * L + 1) / Four_Pi;
+               Sum  : Long_Float := V**2;
+               Want : constant Long_Float := Long_Float (2 * L + 1) / Four_Pi;
             begin
                for M in 1 .. L loop
                   Ld.Value (M, L, X, V, St);
-                  Sum := Sum + 2.0 * V ** 2;
+                  Sum := Sum + 2.0 * V**2;
                end loop;
                Assert
                  (abs (Sum - Want) <= 1.0e-11 * Want,

@@ -42,8 +42,7 @@ is
    end Start_Factor;
 
    --  The two recurrence coefficients of the step I for the order Mf.
-   procedure Coefficients
-     (Mf : Long_Float; I : Natural; A, B : out Long_Float)
+   procedure Coefficients (Mf : Long_Float; I : Natural; A, B : out Long_Float)
    is
       N  : constant Long_Float := Mf + Long_Float (I) + 1.0;
       L  : constant Long_Float := N - 1.0;
@@ -131,10 +130,7 @@ is
    end Check;
 
    procedure Column
-     (M      : Natural;
-      Cosine : Real;
-      Item   : in out Real_Array;
-      Status : out Error)
+     (M : Natural; Cosine : Real; Item : in out Real_Array; Status : out Error)
    is
       Last : Long_Float;
    begin
