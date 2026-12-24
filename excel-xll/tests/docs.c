@@ -61,7 +61,7 @@ static size_t doc_example(HMODULE xll, char lines[][DOC_LINE_CAP])
 }
 
 /* Compares the example with the block after the marker; prints the first differing line. */
-static void doc_compare(size_t count, char lines[][DOC_LINE_CAP])
+static void doc_compare(size_t count, const char lines[][DOC_LINE_CAP])
 {
     const char *cursor = strstr(g_doc, DOC_MARKER);
     char message[TEXT_CAP];
