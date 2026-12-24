@@ -12,10 +12,11 @@ const rows = readFileSync(new URL('../../tests/fixtures/values.tsv', import.meta
   .split('\n').filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
 const rings = { clenshaw_curtis: 'clenshaw-curtis', fejer: 'fejer', driscoll_healy: 'driscoll-healy' };
 
+// The limit is the formula of the Rust tests: 32768 times epsilon times the scale.
 function close(got, want, scale, label) {
   const g = typeof got === 'number' ? [got] : Array.from(got);
   assert.equal(g.length, want.length, `${label}: length`);
-  g.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 1e-12 * Math.max(scale, 1), `${label}[${i}]: ${v} vs ${want[i]}`));
+  g.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 32768 * Number.EPSILON * Math.max(scale, 1), `${label}[${i}]: ${v} vs ${want[i]}`));
 }
 
 const seen = new Set();
