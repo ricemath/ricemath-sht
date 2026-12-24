@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as csharp/tests, but against the packed RiceMath.Sht package (no project reference). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Sht.PackageTests</AssemblyName>
+    <RootNamespace>RiceMath.Sht.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Sht" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
