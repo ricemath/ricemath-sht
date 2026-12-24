@@ -114,5 +114,7 @@ Build it with cargo build --offline --release -p ricemath-sht-capi.
 
 The Java package `com.ricemath.sht` is in [java/](java/README.md). It needs Java 22 or later and has each C function in double and float forms.
 
+- [Excel add-in](docs/excel.md)
+
 The Python package is in [python/](python/README.md). It has all Rust functions,
 private buffers and optional sample uncertainties. Its wheel holds the C library.
