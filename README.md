@@ -118,6 +118,7 @@ The Java package `com.ricemath.sht` is in [java/](java/README.md). It needs Java
 
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB and Octave functions (`ricemath.sht`, in `matlab/`): [docs/matlab.md](docs/matlab.md)
 
 The Python package is in [python/](python/README.md). It has all Rust functions,
 private buffers and optional sample uncertainties. Its wheel holds the C library.
