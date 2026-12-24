@@ -1,4 +1,0 @@
-- Found gate step, wasm/js/README.md (with mark), CHANGELOG line already present from the earlier attempt.
-- Ran wasm/build-npm.sh, replay.mjs and package.mjs: all pass. Restored the rebuilt wasm binary.
-- tools/check_pages.py and docs/pages/under-construction.md do not exist on this base, so those parts of step 2 cannot be done here.
-- Added a JavaScript section to docs/pages/functions.md. Done.
