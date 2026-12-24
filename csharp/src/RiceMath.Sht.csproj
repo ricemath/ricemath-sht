@@ -21,6 +21,6 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup Condition="'$(NativeStage)' != ''">
-    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Visible="false" />
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>
