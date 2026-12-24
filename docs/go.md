@@ -358,7 +358,7 @@ err := sht.RingWeights(sht.NewClenshawCurtis(3), cosines, weights)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `l` | `int` | none | Degree | 0 to `MaxDegree` |
+| `l` | `int` | none | Degree | 0 to 1024 |
 | `beta` | `T` | radians | Euler angle | finite |
 | `out` | `[]T` | none | Result matrix | length `(2*l+1)^2` |
 
@@ -423,7 +423,7 @@ err := sht.RingWeights(sht.NewClenshawCurtis(3), cosines, weights)
 
 **Example:** `err := sht.PowerSpectrum(c, top, make([]float64, top+1))`.
 
-**Method:** Sum of the squared coefficients of each degree.
+**Method:** The mean squared coefficient of each degree.
 
 ### `PowerSpectrumU`
 
@@ -492,13 +492,13 @@ err := sht.SpinColumn(-2, -2, 0.75, out)
 
 **Call:** `func EqualAreaRings[T Float](nSide int, out []T) error`
 
-**Inputs:** `nSide` (grid size, at least 1) and `out` (length `4*nSide-1`).
+**Inputs:** `nSide` (grid size, 1 to 4096) and `out` (length `3*(4*nSide-1)`).
 
-**Result:** `out` holds the cosines, north first.
+**Result:** For each of the `4*nSide-1` rings from the north, `out` holds the cosine of the colatitude, the number of pixels, and the first longitude in radians.
 
 **Errors:** `InvalidInputError` or `LengthError`.
 
-**Example:** `err := sht.EqualAreaRings(2, make([]float64, 7))`.
+**Example:** `err := sht.EqualAreaRings(2, make([]float64, 21))`.
 
 **Method:** The ring layout of the HEALPix grid.
 
@@ -508,11 +508,11 @@ err := sht.SpinColumn(-2, -2, 0.75, out)
 
 **Call:** `func EqualAreaPixels(nSide int) (int, error)`
 
-**Inputs:** `nSide` (at least 1).
+**Inputs:** `nSide` (1 to 4096).
 
 **Result:** `12*nSide*nSide`.
 
-**Errors:** `InvalidInputError`; `OverflowError` when the count does not fit.
+**Errors:** `InvalidInputError`.
 
 **Example:** `n, err := sht.EqualAreaPixels(2)` gives 48.
 
@@ -542,7 +542,7 @@ err := sht.SpinColumn(-2, -2, 0.75, out)
 
 **Inputs:** `top`, degree `l`, and order `m` (negative allowed, `|m|` at most `l`).
 
-**Result:** The index.
+**Result:** The index. The array has `(top+1)^2` coefficients.
 
 **Errors:** `InvalidInputError`.
 
