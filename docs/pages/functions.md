@@ -729,6 +729,100 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 **Left out:** `_u` forms: all inputs are integers, so there is no input uncertainty to carry.
 
+## Power spectrum of a masked field
+
+A mask is a map of weights that is 0 where there is no data. The spectrum of the masked field mixes degrees. These functions build the mixing matrix of a mask, bin it and undo it. They cover scalar fields only. The mask spectrum `W(l)` is `(|a_l0|^2 + 2 sum_(m>0) |a_lm|^2) / (2 l + 1)` for the orthonormal coefficients of the mask, the same as [`power_spectrum`](#power_spectrum). A mask equal to 1 has `W(0) = 4 pi`. The expected spectrum of the masked field is `sum over l2 of M(l1, l2) C(l2)` with `M(l1, l2) = (2 l2 + 1) / (4 pi) sum over l3 of (2 l3 + 1) W(l3) (l1 l2 l3; 0 0 0)^2`.
+
+### mask_coupling
+
+**In plain words:** It builds the matrix that tells how much power of degree `l2` leaks into degree `l1` because of the mask.
+
+**Inputs:** `w`: the mask spectrum `W(l)`, finite, not negative, at least one value; give it up to degree `2 * top` (missing degrees count as 0). `top`: the largest degree, at most 1023. `out`: `(top + 1)^2` values.
+
+**Result:** `out[l1 * (top + 1) + l2]` is `M(l1, l2)`, without a unit. A mask equal to 1 gives the unit matrix.
+
+**It fails when:** `top` is above 1023, `w` is empty or has a value that is not finite or is negative (the error names `w`), or `out` has the wrong length. `out` stays unchanged after an error.
+
+**Method:** A sum over the third degree of the family of [`wigner_3j_all`](#wigner_3j_all). It is derived from the product of two harmonics and was checked against direct quadrature of the triple Legendre integral.
+
+**Example:** `mask_coupling(&[4.0 * PI, 0.0, 0.0], 1, &mut m)?;` gives the unit matrix `[1, 0, 0, 1]`.
+
+### bin_matrix
+
+**In plain words:** It merges the matrix into bands of degrees, so the problem is small and can be solved.
+
+**Inputs:** `m`: the matrix of `mask_coupling`. `top`. `edges`: rising bin edges; bin `b` holds the degrees `edges[b] .. edges[b + 1]`, and the last edge is at most `top + 1`. `out`: `(edges.len() - 1)^2` values.
+
+**Result:** `K(b, c)`, the mean over the degrees of bin `b` of the sum of `M(l1, l2)` over the degrees of bin `c`. The true spectrum is taken as constant inside a bin.
+
+**It fails when:** `top` is above 1023, `edges` has fewer than 2 items, does not rise strictly or ends above `top + 1`, or a slice has the wrong length (the error names `m` or `out`).
+
+**Example:** `bin_matrix(&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut k)?;` gives `k = [1.0]`.
+
+### bin_spectrum
+
+**In plain words:** It averages a spectrum over the same bands.
+
+**Inputs:** `c`: a spectrum. `edges` as above, with a last edge at most `c.len()`. `out`: one value for each bin.
+
+**Result:** the mean of `c[l]` in each bin, in the unit of `c`.
+
+**It fails when:** `edges` is invalid (the error names `edges`) or `out` has the wrong length.
+
+**Example:** `bin_spectrum(&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut out)?;` gives `[2.0, 6.0]`.
+
+### decouple
+
+**In plain words:** It solves for the binned spectrum of the sky from the binned spectrum of the masked field.
+
+**Inputs:** `k`: the binned matrix (`n` by `n`). `n`. `c`: the binned spectrum of the masked field (`n` values). `work`: `decouple_work_len(n)` values of `f64`. `out`: `n` values.
+
+**Result:** `x` with `K x = c`, in the unit of `c`. The solve uses `f64`.
+
+**It fails when:** `n` is 0, `k` is not finite, a slice has the wrong length, or the matrix cannot be solved (its condition number is above about 6.7e7). In the last case the error names `k` and asks for wider bins.
+
+**Method:** Gauss-Jordan elimination with partial pivoting.
+
+**Example:** `decouple(&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut work, &mut x)?;` gives `x = [1.0, 0.5]`.
+
+### decouple_u
+
+**In plain words:** It does the same as `decouple` and also gives the uncertainty of each result.
+
+**Inputs:** As `decouple`, plus `std_dev`: one standard uncertainty for each `c` value (finite, not negative, independent), and `uncertainty`: `n` values.
+
+**Result:** The values of `decouple` (same bits) and `u(x_i)^2 = sum over j of (K^-1)_ij^2 u(c_j)^2`. The rule is exact for this linear solve. `K` is taken as exact, and cosmic variance is not included.
+
+**It fails when:** as `decouple`, or `std_dev` has a value that is negative or not finite.
+
+**Example:** `decouple_u(&[2.0], 1, &[4.0], &[1.0], &mut work, &mut x, &mut u)?;` gives `x = 2.0` and `u = 0.5`.
+
+### apodised_cap
+
+**In plain words:** It gives the value of a smooth round mask at one colatitude.
+
+**Inputs:** `theta` in `[0, pi]`, `radius` in `(0, pi]`, `width` in `[0, radius]`, all in radians. The cap is centred on the pole.
+
+**Result:** 1 for `theta <= radius - width`, 0 for `theta >= radius`, and `(1 + cos(pi (theta - radius + width) / width)) / 2` between. No unit.
+
+**It fails when:** an argument is out of range; the error names it.
+
+**Example:** `apodised_cap(0.75, 1.0, 0.5)?` gives `0.5`.
+
+### apodised_cap_spectrum
+
+**In plain words:** It gives `W(l)` of that cap, ready for `mask_coupling`.
+
+**Inputs:** `radius`, `width` as above. `top`: at most 2046 (use `2 * top` of the data). `work`: `apodised_cap_work_len(top)` values of `f64`. `out`: `top + 1` values.
+
+**Result:** `W(l)` for `l = 0 ..= top`, from Gauss-Legendre quadrature in `theta` on the two smooth pieces of the mask (`2 top + 32` nodes each).
+
+**It fails when:** `top`, `radius` or `width` is out of range, or `work` or `out` has the wrong length. `out` stays unchanged after an error.
+
+**Example:** `apodised_cap_spectrum(PI, 0.0, 2, &mut work, &mut w)?;` (the whole sphere) gives `w[0] = 4 pi` and `w[1] = w[2] = 0`.
+
+**Left out:** `_u` forms of `mask_coupling`, `bin_matrix`, `bin_spectrum` and the cap functions: their inputs are exact numbers or settings, so there is no measured sample to carry. `decouple_u` has the exact rule.
+
 ## Amplitude and phase
 
 ### polar
