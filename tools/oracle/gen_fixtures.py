@@ -214,7 +214,59 @@ def polar() -> None:
             row("polar", [re, im, a, b, c], value)
 
 
-GROUPS = (nodes, functions, maps, rings, rotations, spins, polar)
+def equal_area_pixels(n: int) -> list[tuple[mp.mpf, mp.mpf]]:
+    """The (theta, phi) of each pixel of the equal-area grid, from the north (exact rings)."""
+    out = []
+    for i in range(1, 4 * n):
+        near = min(i, 4 * n - i)
+        if near < n:
+            z, count, shift = 1 - Fraction(near**2, 3 * n * n), 4 * near, Fraction(1, 2)
+        else:
+            z, count = Fraction(4, 3) - Fraction(2 * near, 3 * n), 4 * n
+            shift = Fraction((near - n + 1) % 2, 2)
+        z = z if near == i else -z
+        for j in range(count):
+            phi = 2 * mp.pi * (mp.mpf(shift.numerator) / shift.denominator + j) / count
+            out.append((mp.acos(mp.mpf(z.numerator) / z.denominator), phi))
+    return out
+
+
+def real_ylm(degree: int, m: int):
+    """The real field of one coefficient 1: Y_l0, or 2 Re Y_lm for m > 0."""
+    if m == 0:
+        return lambda t, p: mp.re(mp.spherharm(degree, 0, t, p))
+    return lambda t, p: 2 * mp.re(mp.spherharm(degree, m, t, p))
+
+
+def vectors() -> None:
+    """Rows of vector_gradient, vector_curl, laplacian_scalar (l, m, n_side, radius) and
+    smooth_factor (l, radius, sigma). Derivatives of mpmath harmonics, no code of the crate."""
+    radius = mp.mpf("1.5")
+    for degree, m in ((1, 0), (1, 1), (2, 1), (3, 2), (3, 0)):
+        f = real_ylm(degree, m)
+        north, east, curl_n, curl_e, lap = [], [], [], [], []
+        for t, p in equal_area_pixels(2):
+            d_t = mp.diff(f, (t, p), (1, 0))
+            d_p = mp.diff(f, (t, p), (0, 1)) / mp.sin(t)
+            north.append(float(-d_t / radius))
+            east.append(float(d_p / radius))
+            curl_n.append(float(d_p / radius))
+            curl_e.append(float(d_t / radius))
+            sin_t = mp.sin(t)
+            inner = lambda x, y: mp.sin(x) * mp.diff(f, (x, y), (1, 0))
+            lap_t = mp.diff(inner, (t, p), (1, 0)) / sin_t
+            lap.append(float((lap_t + mp.diff(f, (t, p), (0, 2)) / sin_t**2) / radius**2))
+        args = [degree, m, 2, "1.5"]
+        row("vector_gradient", args, north + east, scale="1.0")
+        row("vector_curl", args, curl_n + curl_e, scale="1.0")
+        row("laplacian_scalar", args, lap, scale="1.0")
+    for degree in (0, 1, 4, 9):
+        for sigma in (0.0, 0.25, 0.75):
+            factor = mp.exp(-degree * (degree + 1) * mp.mpf(sigma) ** 2 / (2 * radius**2))
+            row("smooth_factor", [degree, "1.5", sigma], float(factor), scale="1.0")
+
+
+GROUPS = (nodes, functions, maps, rings, rotations, spins, polar, vectors)
 
 
 def main() -> None:
