@@ -19,7 +19,7 @@ KEYS = ["name", "module", "status", "functions", "signatures", "summary", "fixtu
 PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)")
 
 
-def public_functions(path):
+def public_functions(path: str) -> set[str]:
     """Names of `pub fn` outside the test module (a private module is not callable)."""
     names = set()
     for line in (ROOT / path).read_text(encoding="utf-8").splitlines():
@@ -31,36 +31,43 @@ def public_functions(path):
     return names
 
 
-def main():
+def check_spec(spec_path: Path, covered: dict[str, set[str]]) -> list[str]:
+    """Check one spec file; add the functions it names to `covered`."""
+    label = spec_path.name
+    try:
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return [f"{label}: cannot read: {exc}"]
+    errors = [f"{label}: key missing: {k}" for k in KEYS if k not in spec]
+    module = spec.get("module")
+    if module not in covered:
+        return [*errors, f"{label}: module {module!r} is not a listed module"]
+    existing = public_functions(module)
+    for fn in spec.get("functions", []):
+        if fn not in existing:
+            errors.append(f"{label}: function {fn} does not exist in {module}")
+        covered[module].add(fn)
+    for item in spec.get("validation", []):
+        test = item.get("test", "")
+        if not test or not (ROOT / test.split("::")[0]).is_file():
+            errors.append(f"{label}: test file does not exist: {test!r}")
+    return errors
+
+
+def main() -> int:
+    """Run all checks and print the errors."""
     errors = []
     covered = {m: set() for m in MODULES}
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     if not specs:
         errors.append("spec/: no spec file")
     for spec_path in specs:
-        label = spec_path.name
-        try:
-            spec = json.loads(spec_path.read_text(encoding="utf-8"))
-        except ValueError as exc:
-            errors.append(f"{label}: cannot read: {exc}")
-            continue
-        errors += [f"{label}: key missing: {k}" for k in KEYS if k not in spec]
-        module = spec.get("module")
-        if module not in covered:
-            errors.append(f"{label}: module {module!r} is not a listed module")
-            continue
-        existing = public_functions(module)
-        for fn in spec.get("functions", []):
-            if fn not in existing:
-                errors.append(f"{label}: function {fn} does not exist in {module}")
-            covered[module].add(fn)
-        for item in spec.get("validation", []):
-            test = item.get("test", "")
-            if not test or not (ROOT / test.split("::")[0]).is_file():
-                errors.append(f"{label}: test file does not exist: {test!r}")
+        errors += check_spec(spec_path, covered)
     for module in MODULES:
-        for fn in sorted(public_functions(module) - covered[module]):
-            errors.append(f"{module}: pub fn {fn} is in no spec")
+        errors += [
+            f"{module}: pub fn {fn} is in no spec"
+            for fn in sorted(public_functions(module) - covered[module])
+        ]
     print("\n".join(errors) or "specs: OK")
     return 1 if errors else 0
 
