@@ -401,23 +401,23 @@ func nonnegativeRoot[T Float](v T) T {
 // kernelSquares adds the squared kernels of order m to the Fourier slots and gives the part of
 // the constant term.
 func kernelSquares[T Float](fourier, p, stdDev []T, top, m, n int) T {
-	var real, imaginary T
+	var reSum, imSum T
 	for i, pv := range p {
 		k := packedOffset(top, m) + i
 		re := T(pv * deviationOf(stdDev, 2*k))
 		im := T(pv * deviationOf(stdDev, 2*k+1))
-		real += T(re * re)
-		imaginary += T(im * im)
+		reSum += T(re * re)
+		imSum += T(im * im)
 	}
 	if m == 0 {
-		return real
+		return reSum
 	}
-	v := NewComplex(real-imaginary, 0)
+	v := NewComplex(reSum-imSum, 0)
 	k := (2 * m) % n
 	fftSet(fourier, k, fftGet(fourier, k).Add(v))
 	k = (n - k) % n
 	fftSet(fourier, k, fftGet(fourier, k).Add(v))
-	return T(fftNumber[T](2) * (real + imaginary))
+	return T(fftNumber[T](2) * (reSum + imSum))
 }
 
 // AnalysisU is the Rust function analysis_u. It finds the coefficients of a real map like

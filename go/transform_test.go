@@ -210,7 +210,7 @@ func TestSynthesisUncertaintiesMatchDirectSquaresAndBits(t *testing.T) {
 				}
 				s := deviationOf(std, k)
 				for i, h := range kernel {
-					variance[i] += math.Pow(h*s, 2)
+					variance[i] += (h * s) * (h * s)
 				}
 			}
 			for i, v := range u {
@@ -256,8 +256,8 @@ func TestAnalysisUncertaintiesMatchDirectSquaresAndBits(t *testing.T) {
 				}
 				s := deviationOf(std, j)
 				for i, h := range kernel {
-					direct[i].Re += math.Pow(s*h.Re, 2)
-					direct[i].Im += math.Pow(s*h.Im, 2)
+					direct[i].Re += (s * h.Re) * (s * h.Re)
+					direct[i].Im += (s * h.Im) * (s * h.Im)
 					direct[i].Covariance += s * s * h.Re * h.Im
 				}
 			}
@@ -514,7 +514,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	slices.Sort(names)
-	var have []string
+	have := make([]string, 0, len(goFunctions))
 	for name := range goFunctions {
 		have = append(have, name)
 	}
