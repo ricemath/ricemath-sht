@@ -845,4 +845,26 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **How it fits:** Use it on a coefficient and its variance from [`analysis_u`](#analysis_u), [`rotate_u`](#rotate_u) or [`spin_analysis_u`](#spin_analysis_u).
 
+
+## Fortran
+
+The Fortran module `ricemath_sht` (folder `fortran/`) has one subroutine for each function above, named `sht_<name>`, with a `_f32` form for single precision. The page [fortran/README.md](../../fortran/README.md) lists each subroutine with its inputs, units, errors and result.
+
+- Errors are a `status` argument. `SHT_OK` is 0. A bad input gives a code and never stops the program.
+- Angles are in radians. `std_dev` arguments have the unit of the values they belong to.
+- Fortran has optional arguments, so the `_u` functions are the same subroutine with `std_dev` and an uncertainty output.
+- The work buffers (`scratch_len`) are allocated inside the subroutine. The scratch routines only tell the size.
+- Not offered in Fortran: the vector functions (gradient, divergence, curl, Laplacian, smoothing) and the Wigner 3j, Clebsch-Gordan and Gaunt functions. The C header does not have them.
+
+Example, with its real output:
+
+```fortran
+call sht_gauss_legendre_rings(cosines, weights, status)   ! three rings
+print "(2f20.16)", cosines(1), weights(1)
+```
+
+```
+  0.7745966692414834  0.5555555555555552
+```
+
 <!-- user-page -->
