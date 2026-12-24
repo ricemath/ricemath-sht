@@ -21,18 +21,20 @@ from typing import Any
 
 import mpmath as mp
 
+Num = Any  # an mpmath number (mpmath has no usable type for pyright)
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "masked.tsv"
 MANIFEST = ROOT / "tests" / "fixtures" / "MANIFEST"
 ROWS: list[str] = []
 
 
-def flat(values: list[Any]) -> str:
+def flat(values: list[Num]) -> str:
     """Write a list of numbers as comma-separated floats."""
     return ",".join(repr(float(v)) for v in values)
 
 
-def mask(theta: Any, radius: Any, width: Any) -> Any:
+def mask(theta: Num, radius: Num, width: Num) -> Num:
     """Give the apodised cap: 1 inside, a raised cosine over the width, 0 outside."""
     if theta <= radius - width:
         return mp.mpf(1)
@@ -41,7 +43,7 @@ def mask(theta: Any, radius: Any, width: Any) -> Any:
     return (1 + mp.cos(mp.pi * (theta - (radius - width)) / width)) / 2
 
 
-def cap_w(radius: Any, width: Any, top: int) -> list[Any]:
+def cap_w(radius: Num, width: Num, top: int) -> list[Num]:
     """W(l) of the cap for l = 0..top."""
     result = []
     pieces = [(mp.mpf(0), radius - width), (radius - width, radius)]
@@ -59,10 +61,10 @@ def cap_w(radius: Any, width: Any, top: int) -> list[Any]:
     return result
 
 
-def coupling(w: list[Any], top: int) -> list[Any]:
+def coupling(w: list[Num], top: int) -> list[Num]:
     """M(l1, l2) from the quadrature of the triple Legendre integral."""
 
-    def field(x: Any) -> Any:
+    def field(x: Num) -> Num:
         return sum((2 * k + 1) * w[k] * mp.legendre(k, x) for k in range(len(w))) / (
             4 * mp.pi
         )
@@ -70,7 +72,7 @@ def coupling(w: list[Any], top: int) -> list[Any]:
     result = []
     for l1 in range(top + 1):
         for l2 in range(top + 1):
-            integral: Any = mp.quad(
+            integral: Num = mp.quad(
                 lambda x, a=l1, b=l2: field(x) * mp.legendre(a, x) * mp.legendre(b, x),
                 [-1, 0, 1],
             )
