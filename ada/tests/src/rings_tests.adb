@@ -58,8 +58,7 @@ package body Rings_Tests is
               Replay.Items (Row.Value.Element (1), Good);
          begin
             Assert (Good and then Natural (Want.Length) = N, "row length");
-            S.Ring_Weights
-              ((Family_Of (Arg (Row, 1)), N), Z, W, St);
+            S.Ring_Weights ((Family_Of (Arg (Row, 1)), N), Z, W, St);
             Assert (St.Kind = Ok, "ring_weights row " & Arg (Row, 1));
             for I in 0 .. N - 1 loop
                Assert
@@ -68,7 +67,9 @@ package body Rings_Tests is
                      Fixture_Reader.Parse (Want.Element (I + 1)).Value,
                      64.0 * Eps,
                      Replay.Scale_Of (Row)),
-                  "weight " & Arg (Row, 1) & Natural'Image (N)
+                  "weight "
+                  & Arg (Row, 1)
+                  & Natural'Image (N)
                   & Natural'Image (I));
             end loop;
          end;
@@ -86,15 +87,13 @@ package body Rings_Tests is
             Assert (St.Kind = Ok, "gauss row");
             for I in 0 .. N - 1 loop
                Assert
-                 (abs
-                    (Long_Float (Z (I))
-                     - Fixture_Reader.Parse (Want.Element (I + 1)).Value)
+                 (abs (Long_Float (Z (I))
+                       - Fixture_Reader.Parse (Want.Element (I + 1)).Value)
                   <= 8.0 * Eps,
                   "cosine" & Natural'Image (N) & Natural'Image (I));
                Assert
-                 (abs
-                    (Long_Float (W (I))
-                     - Fixture_Reader.Parse (Want.Element (N + I + 1)).Value)
+                 (abs (Long_Float (W (I))
+                       - Fixture_Reader.Parse (Want.Element (N + I + 1)).Value)
                   <= 8.0 * Eps,
                   "weight" & Natural'Image (N) & Natural'Image (I));
             end loop;
@@ -138,17 +137,16 @@ package body Rings_Tests is
                      Turn : constant Long_Float :=
                        (case Family is
                           when Clenshaw_Curtis => Jf / (Nf - 1.0),
-                          when Fejer => (Jf + 0.5) / Nf,
-                          when others => Jf / Nf);
+                          when Fejer           => (Jf + 0.5) / Nf,
+                          when others          => Jf / Nf);
                   begin
                      Assert (W (J) >= 0.0, "weight not negative");
                      if J > 0 then
                         Assert (Z (J - 1) > Z (J), "cosines decrease");
                      end if;
                      Assert
-                       (abs
-                          (Long_Float (Z (J))
-                           - Ops.Cos (3.141592653589793 * Turn))
+                       (abs (Long_Float (Z (J))
+                             - Ops.Cos (3.141592653589793 * Turn))
                         < 8.0 * Eps,
                         "node cosine");
                   end;
@@ -164,12 +162,12 @@ package body Rings_Tests is
                      for J in 0 .. N - 1 loop
                         Got :=
                           Got
-                          + Long_Float (W (J))
-                            * Long_Float (Z (J)) ** Degree;
+                          + Long_Float (W (J)) * Long_Float (Z (J))**Degree;
                      end loop;
                      Assert
                        (abs (Got - Want) < 64.0 * Eps,
-                        "polynomial moment" & Natural'Image (N)
+                        "polynomial moment"
+                        & Natural'Image (N)
                         & Natural'Image (Degree));
                   end;
                end loop;
@@ -192,7 +190,7 @@ package body Rings_Tests is
    --  input_rules.
    procedure Check_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      St : Error;
+      St  : Error;
       Bad : constant array (1 .. 5) of Rings :=
         [(Clenshaw_Curtis, 0),
          (Clenshaw_Curtis, 1),
@@ -284,8 +282,7 @@ package body Rings_Tests is
       Register_Routine (T, Check_Replay'Access, "Fixture replay, both types");
       Register_Routine
         (T, Check_Properties'Access, "Rings integrate polynomials");
-      Register_Routine
-        (T, Check_Errors'Access, "Errors name the argument");
+      Register_Routine (T, Check_Errors'Access, "Errors name the argument");
       Register_Routine (T, Check_Large'Access, "Large Gauss grid");
       Register_Routine (T, Check_Example'Access, "Doc example");
    end Register_Tests;
