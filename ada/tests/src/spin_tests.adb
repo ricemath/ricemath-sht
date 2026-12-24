@@ -20,8 +20,8 @@ package body Spin_Tests is
    function Name_Of (E : Error) return String
    is (case E.Kind is
          when Invalid_Input => Image (E.Name),
-         when Length => Image (E.Length_Name),
-         when others => "other");
+         when Length        => Image (E.Length_Name),
+         when others        => "other");
 
    function Arg (Row : Replay.Fixture_Row; I : Positive) return String
    is (Row.Args.Element (I));
@@ -187,21 +187,21 @@ package body Spin_Tests is
    procedure Check_Input_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      Out2    : Sd.Real_Array (0 .. 1);
-      Empty   : Sd.Real_Array (1 .. 0);
-      A       : constant Sd.Complex_Array (0 .. 3) := [others => (1.0, 0.0)];
-      Map     : Sd.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
-      Work    : Sd.Real_Array (0 .. 7) := [others => 0.0];
-      Var     : Sd.Variance_Array (0 .. 11);
-      Var4    : Sd.Variance_Array (0 .. 3);
-      C       : Sd.Complex_Array (0 .. 3) := A;
-      St      : Error;
-      V       : Long_Float;
-      Index   : Natural;
-      Bad     : Sd.Complex_Array (0 .. 3) := A;
-      Devs    : constant array (1 .. 3) of Long_Float :=
+      Out2   : Sd.Real_Array (0 .. 1);
+      Empty  : Sd.Real_Array (1 .. 0);
+      A      : constant Sd.Complex_Array (0 .. 3) := [others => (1.0, 0.0)];
+      Map    : Sd.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
+      Work   : Sd.Real_Array (0 .. 7) := [others => 0.0];
+      Var    : Sd.Variance_Array (0 .. 11);
+      Var4   : Sd.Variance_Array (0 .. 3);
+      C      : Sd.Complex_Array (0 .. 3) := A;
+      St     : Error;
+      V      : Long_Float;
+      Index  : Natural;
+      Bad    : Sd.Complex_Array (0 .. 3) := A;
+      Devs   : constant array (1 .. 3) of Long_Float :=
         [-1.0, Ops.Not_A_Number, Ops.Infinity];
-      Triple  : constant Sd.Real_Array (0 .. 2) := [others => 1.0];
+      Triple : constant Sd.Real_Array (0 .. 2) := [others => 1.0];
    begin
       Sd.Spin_Column (3, 0, 1.0, Out2, St);
       Assert (Name_Of (St) = "spin", "spin of column");
@@ -241,8 +241,7 @@ package body Spin_Tests is
       Sd.Spin_Coefficient_Index (1, 0, 1, Index, St);
       Assert (Name_Of (St) = "m", "m of index");
       for Dev of Devs loop
-         Sd.Spin_Synthesis_U
-           (0, A, [Dev], 1, 1, Map, Var, Work, St);
+         Sd.Spin_Synthesis_U (0, A, [Dev], 1, 1, Map, Var, Work, St);
          Assert (Name_Of (St) = "std_dev", "std_dev of synthesis_u");
          Sd.Spin_Analysis_U (0, Map, [Dev], 1, 1, C, Var4, Work, St);
          Assert (Name_Of (St) = "std_dev", "std_dev of analysis_u");
@@ -283,8 +282,7 @@ package body Spin_Tests is
          Assert
            ((for all V of Zero => V = Sd.G.Variance_Zero),
             "zero std_dev gives zero variance");
-         Assert
-           ((for some V of Var => V.Re > 0.0), "variance is not zero");
+         Assert ((for some V of Var => V.Re > 0.0), "variance is not zero");
       end loop;
    end Check_Transforms;
 
@@ -297,9 +295,7 @@ package body Spin_Tests is
       Spins  : constant array (1 .. 2) of Integer := [0, 2];
       St     : Error;
 
-      function Error_Of
-        (B, A : Sd.Complex_Array) return Long_Float
-      is
+      function Error_Of (B, A : Sd.Complex_Array) return Long_Float is
          Size  : Long_Float := 0.0;
          Worst : Long_Float := 0.0;
       begin
@@ -344,7 +340,15 @@ package body Spin_Tests is
             Refined := Error_Of (B, A);
             Assert (Refined < Plain, "refinement reduces the error");
             Sd.Spin_Analysis_Refined
-              (Spin, Map, N_Side, Top, 3, B, Resid (0 .. 4), Delta_B, Work,
+              (Spin,
+               Map,
+               N_Side,
+               Top,
+               3,
+               B,
+               Resid (0 .. 4),
+               Delta_B,
+               Work,
                St);
             Assert (Name_Of (St) = "residual", "residual length");
          end;
@@ -354,17 +358,17 @@ package body Spin_Tests is
    --  The examples of the Rust docs: spin 0, top 1, n_side 1.
    procedure Check_Examples (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Pi_Root : constant Long_Float := 1.7724538509055159;
-      Out2    : Sd.Real_Array (0 .. 1);
-      A       : Sd.Complex_Array (0 .. 3) := [others => (0.0, 0.0)];
-      Map     : Sd.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
-      Back    : Sd.Complex_Array (0 .. 3) := [others => (0.0, 0.0)];
-      Work    : Sd.Real_Array (0 .. 7);
-      Var     : Sd.Variance_Array (0 .. 11);
-      St      : Error;
-      Pixels  : Natural;
-      Index   : Natural;
-      Single  : Ss.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
+      Pi_Root  : constant Long_Float := 1.7724538509055159;
+      Out2     : Sd.Real_Array (0 .. 1);
+      A        : Sd.Complex_Array (0 .. 3) := [others => (0.0, 0.0)];
+      Map      : Sd.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
+      Back     : Sd.Complex_Array (0 .. 3) := [others => (0.0, 0.0)];
+      Work     : Sd.Real_Array (0 .. 7);
+      Var      : Sd.Variance_Array (0 .. 11);
+      St       : Error;
+      Pixels   : Natural;
+      Index    : Natural;
+      Single   : Ss.Complex_Array (0 .. 11) := [others => (0.0, 0.0)];
       Single_A : constant Ss.Complex_Array (0 .. 3) :=
         [1 => (3.5449077, 0.0), others => (0.0, 0.0)];
       Single_W : Ss.Real_Array (0 .. 7);
