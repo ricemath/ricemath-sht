@@ -14,7 +14,7 @@ import (
 	"math"
 	"unsafe"
 
-	sht "github.com/ricemath/ricemath-sht/go"
+	sht "ricemath.com/sht"
 )
 
 // InternalError means that the C library reported status 5, an internal failure or a caught

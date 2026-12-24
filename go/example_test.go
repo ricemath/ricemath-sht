@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	sht "github.com/ricemath/ricemath-sht/go"
+	sht "ricemath.com/sht"
 )
 
 // ExampleLegendreColumn writes the Legendre functions of order 0 at cosine 0.
