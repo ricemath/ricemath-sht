@@ -20,7 +20,8 @@ end
 %!  end
 %!endfunction
 
-%!function cleanup(work, old_path, old_prefix)
+%!function cleanup(work, old_dir, old_path, old_prefix)
+%!  cd(old_dir);
 %!  path(old_path);
 %!  pkg('prefix', old_prefix, old_prefix);
 %!  remove_all({work});
@@ -34,7 +35,7 @@ end
 %! mkdir(work);
 %! old_path = path();
 %! old_prefix = pkg('prefix');
-%! cleaner = onCleanup(@() cleanup(work, old_path, old_prefix));
+%! cleaner = onCleanup(@() cleanup(work, pwd(), old_path, old_prefix));
 %! before = dir(fullfile(root, 'matlab'));
 %! tarball = build_pkg(work, mex_file);
 %! assert(exist(tarball, 'file') == 2);
