@@ -70,7 +70,7 @@ def coupling(w: list[Any], top: int) -> list[Any]:
     result = []
     for l1 in range(top + 1):
         for l2 in range(top + 1):
-            integral = mp.quad(
+            integral: Any = mp.quad(
                 lambda x, a=l1, b=l2: field(x) * mp.legendre(a, x) * mp.legendre(b, x),
                 [-1, 0, 1],
             )
