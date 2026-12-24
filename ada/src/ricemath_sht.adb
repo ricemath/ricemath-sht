@@ -4,10 +4,14 @@ is
 
    function To_Text (Item : String) return Text is
       Last   : constant Natural := Natural'Min (Item'Length, Max_Text);
+      Stop   : constant Integer :=
+        (if Item'Length <= Max_Text
+         then Item'Last
+         else Item'First + (Max_Text - 1));
       Result : Text;
    begin
       Result.Size := Last;
-      Result.Data (1 .. Last) := Item (Item'First .. Item'First + Last - 1);
+      Result.Data (1 .. Last) := Item (Item'First .. Stop);
       return Result;
    end To_Text;
 
