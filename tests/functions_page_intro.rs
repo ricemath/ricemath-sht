@@ -20,7 +20,7 @@ fn plain_words_paragraph(page: &str) -> String {
 
 #[cfg(test)]
 fn first_sentence(paragraph: &str) -> &str {
-    let end = paragraph.find(". ").map(|i| i + 1).unwrap_or(paragraph.len());
+    let end = paragraph.find(". ").map_or(paragraph.len(), |i| i + 1);
     &paragraph[..end]
 }
 
