@@ -657,6 +657,78 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **Left out:** `_u` forms of `vector_synthesis`, `gradient_field`, `vector_analysis`, `divergence` and `vertical_curl`: they need the covariance of the spin transform, which the crate does not propagate for the refinement loop.
 
+## Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients
+
+All five functions take integer degrees and orders (no unit). Degrees are `usize`, orders are `isize`. A forbidden combination gives 0. An order larger than its degree is an error.
+
+### wigner_3j
+
+**In plain words:** It gives the Wigner 3j symbol `(j1 j2 j3; m1 m2 m3)`. This number says how three angular momenta couple to zero total.
+
+**Inputs:** `j1`, `j2` at most 1023, `j3` at most 2046, and the orders `m1`, `m2`, `m3` with `|m| <= j` for each column.
+
+**Result:** The symbol in `f32` or `f64`. It is 0 when `m1 + m2 + m3` is not 0 or `j3` is outside `|j1 - j2| ..= j1 + j2`.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `j1`, `j2`, `j3`, `m1`, `m2` or `m3`.
+
+**Method:** The three-term recurrence in `j3`, up from the smallest and down from the largest third degree, joined in the middle, scaled, and normalised by the sum rule.
+
+**More detail:** The tests agree with high-precision values to 1e-14 in `f64` up to degree 1000. The function needs about 16 kB of stack.
+
+**Example:** `let v: f64 = wigner_3j(1, 1, 0, 0, 0, 0)?;` gives `-1/sqrt(3)`.
+
+### wigner_3j_range
+
+**In plain words:** It gives the smallest third degree and the number of third degrees of one family. Use the count as the length of `out` for `wigner_3j_all`.
+
+**Inputs:** `j1`, `j2` (at most 1023), `m1`, `m2` (`|m| <= j`).
+
+**Result:** `(j3_min, count)`.
+
+**It fails when:** a degree is above 1023 or an order is larger than its degree.
+
+**Example:** `let (jmin, count) = wigner_3j_range(2, 3, 1, -1)?;` gives `(1, 5)`.
+
+### wigner_3j_all
+
+**In plain words:** It fills the symbols of all allowed third degrees in one call. It is the fast way to get many values.
+
+**Inputs:** `j1`, `j2`, `m1`, `m2` as above. `out`: a slice with exactly `count` items.
+
+**Result:** `out[i]` is `(j1 j2 j3; m1 m2 -m1-m2)` for `j3 = j3_min + i`. The call returns `j3_min`.
+
+**It fails when:** an argument is invalid, or `out` has another length than `count` (the error names `out`). `out` stays unchanged after a check error.
+
+**Method:** As `wigner_3j`. With `m1 = m2 = 0` the symbols with odd `j1 + j2 + j3` are exact zeros.
+
+**Example:** `let mut out = [0.0_f64; 3]; let first = wigner_3j_all(1, 1, 0, 0, &mut out)?;` gives `first = 0` and the values of `(1 1 j3; 0 0 0)` for `j3 = 0, 1, 2`.
+
+### clebsch_gordan
+
+**In plain words:** It gives the Clebsch-Gordan coefficient `<j1 m1 j2 m2 | j m>`: the share of the coupled state `|j m>` in the product state `|j1 m1>|j2 m2>`.
+
+**Inputs:** `j1`, `j2` at most 1023, `j` at most 2046, and orders with `|m| <= j` for each state.
+
+**Result:** `(-1)^(j1 - j2 + m) sqrt(2j + 1) (j1 j2 j; m1 m2 -m)`, with the sign rule of Condon and Shortley. It is 0 when `m1 + m2 != m` or the triangle rule fails.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `j1`, `j2`, `j`, `m1`, `m2` or `m`.
+
+**Example:** `let v: f64 = clebsch_gordan(1, 0, 1, 0, 0, 0)?;` gives `-1/sqrt(3)`.
+
+### gaunt
+
+**In plain words:** It gives the integral over the sphere of three spherical harmonics. You need it for the product of two patterns.
+
+**Inputs:** `l1`, `l2` at most 1023, `l3` at most 2046, orders with `|m| <= l`.
+
+**Result:** The integral of `Y(l1,m1) Y(l2,m2) Y(l3,m3)`, with no conjugate. It is 0 when the orders do not sum to 0, the triangle rule fails or `l1 + l2 + l3` is odd.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `l1`, `l2`, `l3`, `m1`, `m2` or `m3`.
+
+**Example:** `let g: f64 = gaunt(0, 0, 0, 0, 0, 0)?;` gives `1/sqrt(4 pi)`.
+
+**Left out:** `_u` forms: all inputs are integers, so there is no input uncertainty to carry.
+
 ## Amplitude and phase
 
 ### polar
