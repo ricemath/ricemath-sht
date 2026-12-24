@@ -8,7 +8,7 @@ use overload
     'bool'   => sub {1},
     fallback => 1;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 # C status code => subclass suffix; the order follows enum rm_sht_status.
 my %KIND = (

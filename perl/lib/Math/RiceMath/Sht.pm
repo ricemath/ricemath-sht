@@ -6,7 +6,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::Sht::FFI;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 # One line for each public function: name, then the argument names with their kinds.
 #   size, real, int: a number.  ir, ic, icv: an input array ref of reals, of

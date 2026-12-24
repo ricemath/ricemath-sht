@@ -250,7 +250,7 @@ Each function below has a `double` form. The `float` form is described in the ru
 
 ## Release notes
 
-- 0.0.0: first C# binding. It covers every function of the C library in `double` and `float`.
+- 0.1.0: first C# binding. It covers every function of the C library in `double` and `float`.
 
 More: [ricemath-sht on GitHub](https://github.com/ricemath/ricemath-sht/tree/main/csharp) .
 

@@ -319,7 +319,7 @@ It turns a complex number and its uncertainty into a size and an angle, each wit
 
 ## Release notes
 
-Version 0.0.0 adds the R interface for every C operation in both precisions.
+Version 0.1.0 adds the R interface for every C operation in both precisions.
 It includes array inputs, standard deviations and R errors for rejected input.
 
 [Source folder](https://github.com/ricemath/ricemath-sht/tree/main/r)
