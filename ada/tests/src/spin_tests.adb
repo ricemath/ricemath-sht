@@ -191,15 +191,15 @@ package body Spin_Tests is
       V       : Long_Float;
       Index   : Natural;
       Bad     : Sd.Complex_Array (0 .. 3) := A;
-      Nan     : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last;
+      Nan     : constant Long_Float := Ops.Not_A_Number;
       Devs    : constant array (1 .. 4) of Long_Float :=
-        [-1.0, Long_Float'Last * 2.0, 2.0, 1.0];
+        [-1.0, Ops.Infinity, 2.0, 1.0];
       Triple  : constant Sd.Real_Array (0 .. 2) := [others => 1.0];
       pragma Unreferenced (Nan);
    begin
       Sd.Spin_Column (3, 0, 1.0, Out2, St);
       Assert (Name_Of (St) = "spin", "spin of column");
-      Sd.Spin_Column (0, 0, Long_Float'Last * 2.0, Out2, St);
+      Sd.Spin_Column (0, 0, Ops.Infinity, Out2, St);
       Assert (Name_Of (St) = "theta", "theta");
       Sd.Spin_Column (0, 0, 1.0, Empty, St);
       Assert (Name_Of (St) = "out", "empty out");
@@ -223,7 +223,7 @@ package body Spin_Tests is
       Assert (Name_Of (St) = "spin", "spin of synthesis");
       Sd.Spin_Synthesis (0, A, 1, 0, Map, Work, St);
       Assert (Name_Of (St) = "n_side", "n_side of synthesis");
-      Bad (0).Re := Long_Float'Last * 2.0;
+      Bad (0).Re := Ops.Infinity;
       Sd.Spin_Synthesis (0, Bad, 1, 1, Map, Work, St);
       Assert (Name_Of (St) = "coefficients", "coefficients not finite");
       Sd.Spin_Analysis (0, Map (0 .. 3), 1, 1, C, Work, St);
@@ -275,10 +275,10 @@ package body Spin_Tests is
          Sd.Spin_Synthesis_U
            (Spin, A, [0.0], Top, N_Side, Map, Zero, Work, St);
          Assert
-           (for all V of Zero => V = Sd.G.Variance_Zero,
+           ((for all V of Zero => V = Sd.G.Variance_Zero),
             "zero std_dev gives zero variance");
          Assert
-           (for some V of Var => V.Re > 0.0, "variance is not zero");
+           ((for some V of Var => V.Re > 0.0), "variance is not zero");
       end loop;
    end Check_Transforms;
 
