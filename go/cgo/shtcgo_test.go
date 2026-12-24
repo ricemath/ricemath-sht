@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	sht "github.com/ricemath/ricemath-sht/go"
-	"github.com/ricemath/ricemath-sht/go/internal/fixture"
+	sht "ricemath.com/sht"
+	"ricemath.com/sht/internal/fixture"
 )
 
 // backend holds the functions of one package that the fixture rows use, for one float type.

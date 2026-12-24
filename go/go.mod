@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-sht/go
+module ricemath.com/sht
 
 go 1.24
