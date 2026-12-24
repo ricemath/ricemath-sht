@@ -276,13 +276,13 @@ fn check_family(j1: usize, j2: usize, m1: isize, m2: isize) -> Result<(), Error>
     check_order(j2, m2, "m2")
 }
 
-fn check_all(j: [usize; 3], m: [isize; 3]) -> Result<(), Error> {
-    check_degree(j[0], "j1", MAX_DEGREE)?;
-    check_degree(j[1], "j2", MAX_DEGREE)?;
-    check_degree(j[2], "j3", MAX_THIRD)?;
-    check_order(j[0], m[0], "m1")?;
-    check_order(j[1], m[1], "m2")?;
-    check_order(j[2], m[2], "m3")
+fn check_all(j: [usize; 3], m: [isize; 3], names: [&'static str; 6]) -> Result<(), Error> {
+    check_degree(j[0], names[0], MAX_DEGREE)?;
+    check_degree(j[1], names[1], MAX_DEGREE)?;
+    check_degree(j[2], names[2], MAX_THIRD)?;
+    check_order(j[0], m[0], names[3])?;
+    check_order(j[1], m[1], names[4])?;
+    check_order(j[2], m[2], names[5])
 }
 
 /// True when the triangle rule or the sum rule of the orders makes the symbol zero.
@@ -336,8 +336,8 @@ pub fn wigner_3j<T: Float>(
     m3: isize,
 ) -> Result<T, Error> {
     let (j, m) = ([j1, j2, j3], [m1, m2, m3]);
-    check_all(j, m)?;
-    if forbidden(j, m) {
+    check_all(j, m, ["j1", "j2", "j3", "m1", "m2", "m3"])?;
+    if forbidden(j, m) || (m == [0, 0, 0] && (j1 + j2 + j3) % 2 == 1) {
         return Ok(T::ZERO);
     }
     Ok(T::from_f64(symbol(j, m)))
@@ -500,7 +500,7 @@ pub fn gaunt<T: Float>(
     m3: isize,
 ) -> Result<T, Error> {
     let (l, m) = ([l1, l2, l3], [m1, m2, m3]);
-    check_all(l, m)?;
+    check_all(l, m, ["l1", "l2", "l3", "m1", "m2", "m3"])?;
     if forbidden(l, m) || (l1 + l2 + l3) % 2 == 1 {
         return Ok(T::ZERO);
     }
