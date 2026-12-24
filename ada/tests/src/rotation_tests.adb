@@ -13,6 +13,9 @@ package body Rotation_Tests is
    package Rs is new Ricemath_Sht.Rotation (Float);
    package Ops is new Ricemath_Sht.Float_Ops (Long_Float);
 
+   use type Rd.G.Complex;
+   use type Rd.G.Complex_Variance;
+
    function Arg (Row : Replay.Fixture_Row; I : Positive) return String
    is (Row.Args.Element (I));
 
@@ -22,11 +25,11 @@ package body Rotation_Tests is
    function Name_Of (E : Error) return String
    is (case E.Kind is
          when Invalid_Input => Image (E.Name),
-         when Length => Image (E.Length_Name),
-         when others => "none");
+         when Length        => Image (E.Length_Name),
+         when others        => "none");
 
    function Scratch_Size (Top : Natural) return Natural
-   is ((2 * Top + 1) ** 2 + 2 * (Top + 1));
+   is ((2 * Top + 1)**2 + 2 * (Top + 1));
 
    --  The coefficients of the Rust tests: sin (i + 0.3) and cos (0.7 i).
    generic
@@ -111,8 +114,8 @@ package body Rotation_Tests is
       Assert (Natural (Powers.Items.Length) = 4, "4 power_spectrum rows");
       for Row of Winners.Items loop
          declare
-            L   : constant Natural := Natural'Value (Arg (Row, 1));
-            Out_Items : S.Real_Array (0 .. (2 * L + 1) ** 2 - 1) :=
+            L         : constant Natural := Natural'Value (Arg (Row, 1));
+            Out_Items : S.Real_Array (0 .. (2 * L + 1)**2 - 1) :=
               [others => 0.0];
          begin
             S.Wigner_D (L, Real_Arg (Row, 2), Out_Items, St);
@@ -175,6 +178,7 @@ package body Rotation_Tests is
    procedure Properties;
 
    procedure Properties is
+      use type S.Real;
       function Make is new Samples (S);
       Eps   : constant Long_Float := Long_Float (S.Real'Epsilon);
       Limit : constant Long_Float := 512.0 * Eps;
@@ -184,14 +188,14 @@ package body Rotation_Tests is
       Beta  : constant S.Real := 1.19;
       Gamma : constant S.Real := -0.83;
    begin
-      for Top in Tops loop
+      for Top of Tops loop
          declare
-            Input   : constant S.Complex_Array := Make (Top);
-            A       : S.Complex_Array := Input;
-            Work    : S.Real_Array (0 .. Scratch_Size (Top) - 1) :=
+            Input  : constant S.Complex_Array := Make (Top);
+            A      : S.Complex_Array := Input;
+            Work   : S.Real_Array (0 .. Scratch_Size (Top) - 1) :=
               [others => 0.0];
-            Before  : S.Real_Array (0 .. Top) := [others => 0.0];
-            After   : S.Real_Array (0 .. Top) := [others => 0.0];
+            Before : S.Real_Array (0 .. Top) := [others => 0.0];
+            After  : S.Real_Array (0 .. Top) := [others => 0.0];
          begin
             S.Power_Spectrum (A, Top, Before, St);
             S.Rotate (A, Top, Alpha, Beta, Gamma, Work, St);
@@ -239,11 +243,16 @@ package body Rotation_Tests is
 
    procedure High_Degree is
       type Real_Access is access S.Real_Array;
+      type Natural_Triple is array (1 .. 3) of Natural;
       L     : constant := 1024;
       N     : constant := 2 * L + 1;
       Eps   : constant Long_Float := Long_Float (S.Real'Epsilon);
       Betas : constant array (1 .. 6) of Long_Float :=
-        [0.000_001, 0.5, 1.570_796_326_794_896_6, 2.25, 3.141_592_653_589_793,
+        [0.000_001,
+         0.5,
+         1.570_796_326_794_896_6,
+         2.25,
+         3.141_592_653_589_793,
          -0.75];
       D     : constant Real_Access := new S.Real_Array (0 .. N * N - 1);
       Rows  : constant array (1 .. 8) of Natural :=
@@ -252,14 +261,14 @@ package body Rotation_Tests is
    begin
       for Beta of Betas loop
          declare
-            Err     : Long_Float := 0.0;
-            Sn, Cs  : Long_Float;
-            Log_Ch  : Long_Float := 0.0;
+            Err    : Long_Float := 0.0;
+            Sn, Cs : Long_Float;
+            Log_Ch : Long_Float := 0.0;
          begin
             S.Wigner_D (L, S.Real (Beta), D.all, St);
             Assert (St.Kind = Ok, "wigner_d 1024");
             for R of Rows loop
-               for Tt of [R, (R + 1) mod N, (R + 37) mod N] loop
+               for Tt of Natural_Triple'(R, (R + 1) mod N, (R + 37) mod N) loop
                   declare
                      Dot : Long_Float := 0.0;
                   begin
@@ -284,13 +293,13 @@ package body Rotation_Tests is
                declare
                   Want : constant Long_Float :=
                     Ops.Exp
-                      (0.5 * Log_Ch
+                      (0.5
+                       * Log_Ch
                        + Number (N - 1 - B) * Ops.Ln (abs Cs)
                        + Number (B) * Ops.Ln (abs Sn))
                     * (if Sn < 0.0 and then B mod 2 = 1 then -1.0 else 1.0);
                begin
-                  Err :=
-                    Long_Float'Max (Err, abs (Long_Float (D (B)) - Want));
+                  Err := Long_Float'Max (Err, abs (Long_Float (D (B)) - Want));
                end;
             end loop;
             Assert (Err < 8192.0 * Eps, "degree 1024 error");
@@ -304,8 +313,7 @@ package body Rotation_Tests is
    procedure High_Double is new High_Degree (Rd);
    procedure High_Single is new High_Degree (Rs);
 
-   procedure Check_High_Degree (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Check_High_Degree (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       High_Double;
@@ -318,6 +326,7 @@ package body Rotation_Tests is
    procedure Uncertainty_Checks;
 
    procedure Uncertainty_Checks is
+      use type S.Real;
       function Make is new Samples (S);
       Top      : constant := 3;
       Input    : constant S.Complex_Array := Make (Top);
@@ -370,9 +379,8 @@ package body Rotation_Tests is
          Assert
            (abs Long_Float (U (I).Re - Direct (I).Re) < Limit
             and then abs Long_Float (U (I).Im - Direct (I).Im) < Limit
-            and then
-              abs Long_Float (U (I).Covariance - Direct (I).Covariance)
-              < Limit,
+            and then abs Long_Float (U (I).Covariance - Direct (I).Covariance)
+                     < Limit,
             "variance by direct sums");
       end loop;
       S.Rotate_U (A, [0.0], Top, Alpha, Beta, Gamma, U, Work, St);
@@ -389,13 +397,15 @@ package body Rotation_Tests is
    procedure Power_Uncertainty_Checks;
 
    procedure Power_Uncertainty_Checks is
+      use type S.Real;
       function Make is new Samples (S);
-      Top   : constant := 3;
-      Input : constant S.Complex_Array := Make (Top);
-      Limit : constant Long_Float := 128.0 * Long_Float (S.Real'Epsilon);
-      Sigma : S.Real_Array (0 .. 2 * Input'Length - 1);
+      Top                 : constant := 3;
+      Input               : constant S.Complex_Array := Make (Top);
+      Limit               : constant Long_Float :=
+        128.0 * Long_Float (S.Real'Epsilon);
+      Sigma               : S.Real_Array (0 .. 2 * Input'Length - 1);
       P, Std, Bias, Plain : S.Real_Array (0 .. Top) := [others => 0.0];
-      St    : Error;
+      St                  : Error;
    begin
       for I in Sigma'Range loop
          Sigma (I) := S.Real (0.01 * (Number (I) + 1.0));
@@ -411,7 +421,8 @@ package body Rotation_Tests is
             Assert (P (L) = Plain (L), "same values as power_spectrum");
             for M in 0 .. L loop
                declare
-                  I      : constant Natural := M * (2 * Top + 3 - M) / 2 + L - M;
+                  I      : constant Natural :=
+                    M * (2 * Top + 3 - M) / 2 + L - M;
                   Weight : constant Long_Float :=
                     (if M = 0 then 1.0 else 2.0) / Number (2 * L + 1);
                   Sr     : constant Long_Float := Long_Float (Sigma (2 * I));
@@ -422,8 +433,8 @@ package body Rotation_Tests is
                begin
                   Variance :=
                     Variance
-                    + (2.0 * Weight * Re * Sr) ** 2
-                    + (2.0 * Weight * Im * Si) ** 2;
+                    + (2.0 * Weight * Re * Sr)**2
+                    + (2.0 * Weight * Im * Si)**2;
                   Noise := Noise + Weight * (Sr * Sr + Si * Si);
                end;
             end loop;
@@ -456,18 +467,20 @@ package body Rotation_Tests is
    --  Port of invalid_inputs_name_arguments_and_preserve_outputs.
    procedure Check_Input_Rules (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Nan  : constant Long_Float := Ops.Not_A_Number;
-      Inf  : constant Long_Float := Ops.Infinity;
-      A    : Rd.Complex_Array (0 .. 0) := [(Re => 1.0, Im => 0.0)];
-      Out_1  : Rd.Real_Array (0 .. 0) := [17.0];
-      U    : Rd.Variance_Array (0 .. 0) := [others => <>];
-      Bias : Rd.Real_Array (0 .. 0) := [17.0];
-      Std  : Rd.Real_Array (0 .. 0) := [17.0];
-      Work : Rd.Real_Array (0 .. 2) := [others => 0.0];
-      None : Rd.Real_Array (1 .. 0);
-      No_U : Rd.Variance_Array (1 .. 0);
-      No_C : Rd.Complex_Array (1 .. 0);
-      St   : Error;
+      Nan       : constant Long_Float := Ops.Not_A_Number;
+      Inf       : constant Long_Float := Ops.Infinity;
+      A         : Rd.Complex_Array (0 .. 0) := [(Re => 1.0, Im => 0.0)];
+      Out_1     : Rd.Real_Array (0 .. 0) := [17.0];
+      U         : Rd.Variance_Array (0 .. 0) := [others => <>];
+      Bias      : Rd.Real_Array (0 .. 0) := [17.0];
+      Std       : Rd.Real_Array (0 .. 0) := [17.0];
+      Work      : Rd.Real_Array (0 .. 2) := [others => 0.0];
+      None      : Rd.Real_Array (1 .. 0);
+      No_U      : Rd.Variance_Array (1 .. 0);
+      No_C      : Rd.Complex_Array (1 .. 0);
+      St        : Error;
+      Bad_Items : constant array (1 .. 3) of Rd.G.Complex :=
+        [(Nan, 0.0), (0.0, 1.0), (1.0, Inf)];
 
       procedure Check_Std (Items : Rd.Real_Array) is
       begin
@@ -508,7 +521,7 @@ package body Rotation_Tests is
       Assert (Name_Of (St) = "uncertainty", "power uncertainty");
       Rd.Power_Spectrum_U (A, [0.0], 0, Out_1, Std, None, St);
       Assert (Name_Of (St) = "noise_bias", "noise_bias");
-      for V of [Rd.G.Complex'(Nan, 0.0), (0.0, 1.0), (1.0, Inf)] loop
+      for V of Bad_Items loop
          Rd.Power_Spectrum ([V], 0, Out_1, St);
          Assert (Name_Of (St) = "coefficients", "bad coefficient");
       end loop;
@@ -532,13 +545,16 @@ package body Rotation_Tests is
    procedure Check_Endpoints (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Make is new Samples (Rd);
-      Top    : constant := 2;
-      Input  : constant Rd.Complex_Array := Make (Top);
-      Work   : Rd.Real_Array (0 .. 30) := [others => 0.0];
-      Betas  : constant array (1 .. 5) of Long_Float :=
-        [0.0, 3.141_592_653_589_793, -3.141_592_653_589_793, 1.0e-100,
+      Top   : constant := 2;
+      Input : constant Rd.Complex_Array := Make (Top);
+      Work  : Rd.Real_Array (0 .. 30) := [others => 0.0];
+      Betas : constant array (1 .. 5) of Long_Float :=
+        [0.0,
+         3.141_592_653_589_793,
+         -3.141_592_653_589_793,
+         1.0e-100,
          6.283_185_307_179_586];
-      St     : Error;
+      St    : Error;
    begin
       for Beta of Betas loop
          declare
@@ -555,10 +571,11 @@ package body Rotation_Tests is
          end;
       end loop;
       declare
-         Broadcast : Rd.Complex_Array := Input;
-         Repeated  : Rd.Complex_Array := Input;
-         U, V      : Rd.Variance_Array (Input'Range) := [others => <>];
-         Ones      : constant Rd.Real_Array (0 .. 11) := [others => 0.2];
+         Broadcast        : Rd.Complex_Array := Input;
+         Repeated         : Rd.Complex_Array := Input;
+         U, V             : Rd.Variance_Array (Input'Range) := [others => <>];
+         Ones             : constant Rd.Real_Array (0 .. 11) :=
+           [others => 0.2];
          P, S, B, Q, R, C : Rd.Real_Array (0 .. Top) := [others => 0.0];
       begin
          Rd.Rotate_U (Broadcast, [0.2], Top, 0.3, 0.7, 0.9, U, Work, St);
@@ -579,20 +596,19 @@ package body Rotation_Tests is
    end Check_Endpoints;
 
    --  Port of fixed_seed_power_monte_carlo.
-   procedure Check_Monte_Carlo (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Check_Monte_Carlo (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Make is new Samples (Rd);
-      type U32 is mod 2 ** 32;
-      Top    : constant := 2;
-      A      : constant Rd.Complex_Array := Make (Top);
-      Sigma  : constant Long_Float := 0.02;
-      Trials : constant := 50_000;
-      P, U, Bias : Rd.Real_Array (0 .. Top) := [others => 0.0];
-      Seed   : U32 := 17;
+      type U32 is mod 2**32;
+      Top                    : constant := 2;
+      A                      : constant Rd.Complex_Array := Make (Top);
+      Sigma                  : constant Long_Float := 0.02;
+      Trials                 : constant := 50_000;
+      P, U, Bias             : Rd.Real_Array (0 .. Top) := [others => 0.0];
+      Seed                   : U32 := 17;
       Sum, Squares, Centered : array (0 .. Top) of Long_Float :=
         [others => 0.0];
-      St     : Error;
+      St                     : Error;
 
       function Uniform return Long_Float is
       begin
@@ -625,10 +641,10 @@ package body Rotation_Tests is
             Rd.Power_Spectrum (Opposite, Top, R, St);
             for L in 0 .. Top loop
                declare
-                  Delta : constant Long_Float := Q (L) - P (L);
+                  Change : constant Long_Float := Q (L) - P (L);
                begin
-                  Sum (L) := Sum (L) + Delta;
-                  Squares (L) := Squares (L) + Delta * Delta;
+                  Sum (L) := Sum (L) + Change;
+                  Squares (L) := Squares (L) + Change * Change;
                   Centered (L) := Centered (L) + (Q (L) + R (L)) / 2.0 - P (L);
                end;
             end loop;
@@ -636,7 +652,7 @@ package body Rotation_Tests is
       end loop;
       for L in 0 .. Top loop
          declare
-            N        : constant Long_Float := Trials;
+            N        : constant Long_Float := Long_Float (Trials);
             Mean     : constant Long_Float := Sum (L) / N;
             Variance : constant Long_Float := Squares (L) / N - Mean * Mean;
          begin
@@ -668,8 +684,7 @@ package body Rotation_Tests is
       Register_Routine (T, Check_Replay'Access, "Fixture replay, both types");
       Register_Routine
         (T, Check_Properties'Access, "Inverse, power and degree locality");
-      Register_Routine
-        (T, Check_High_Degree'Access, "Degree 1024 is stable");
+      Register_Routine (T, Check_High_Degree'Access, "Degree 1024 is stable");
       Register_Routine
         (T, Check_Uncertainty'Access, "Direct sums, bits and zeros");
       Register_Routine

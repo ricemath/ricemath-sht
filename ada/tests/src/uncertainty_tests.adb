@@ -16,7 +16,7 @@ package body Uncertainty_Tests is
    function Name_Of (E : Error) return String
    is (case E.Kind is
          when Invalid_Input => Image (E.Name),
-         when others => "none");
+         when others        => "none");
 
    --  The replay: 1e-14 (1 + |expected|) for Long_Float, as the Rust
    --  replay. For Float the bound is 64 epsilon (1 + |expected|); the
