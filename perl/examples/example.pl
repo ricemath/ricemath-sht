@@ -1,3 +1,4 @@
+package main;
 use strict;
 use warnings;
 use Math::RiceMath::Sht qw(
@@ -16,7 +17,7 @@ printf "weight sum of 3 rings = %.6f\n", $weight[0] + $weight[1] + $weight[2];
 my $polar = polar( [ 3, 4 ], [ 0, 0, 0 ] );
 printf "polar(3+4i) amplitude = %.6f\n", $polar->{amplitude};
 
-printf "equal_area_pixels(4) = %d\n", equal_area_pixels(4);
+printf "equal_area_pixels(4) = %d\n",            equal_area_pixels(4);
 printf "spin_coefficient_index(3, 2, 1) = %d\n", spin_coefficient_index( 3, 2, 1 );
 
 my $ok    = eval { legendre_value( 0, 3, 2.0, [0] ); 1 };
@@ -24,3 +25,5 @@ my $error = $@;
 if ( !$ok && ref $error && $error->isa('Math::RiceMath::Sht::Error::Invalid') ) {
     print "caught: $error\n";
 }
+
+1;
