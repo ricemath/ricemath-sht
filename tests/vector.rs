@@ -372,6 +372,14 @@ fn invalid_arguments_give_errors() {
             ..
         })
     ));
+}
+
+#[test]
+fn invalid_buffers_and_inputs_give_errors() {
+    let a = vec![zero::<f64>(); 3];
+    let (mut north, mut east) = (vec![0.0; 12], vec![0.0; 12]);
+    let mut work = vec![zero::<f64>(); vector_work_len(1, 1)];
+    let mut scratch = vec![0.0; spin_scratch_len(1)];
     let mut short = vec![zero::<f64>(); 3];
     let r = gradient_field(
         &a,
