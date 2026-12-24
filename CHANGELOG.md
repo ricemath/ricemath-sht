@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the COBOL binding in cobol/ over the C library, tested with the fixtures of the repository.
 - Add Wigner 3j symbols, a fill of all third degrees by recurrence, Clebsch-Gordan and Gaunt coefficients for degrees through 1023 (Rust).
 - Add vector harmonics, gradient, divergence, vertical curl, Laplacian and Gaussian smoothing on the sphere (Rust).
 - Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.

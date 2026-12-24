@@ -37,6 +37,8 @@
           05 SC COMP-2 OCCURS 4000.
        01 SCALE COMP-2.
        01 DIFF COMP-2.
+       01 XR COMP-2.
+       01 XW COMP-2.
        01 TOLER COMP-2.
        01 I BINARY-LONG.
        01 J BINARY-LONG.
@@ -134,11 +136,15 @@
            END-IF
            COMPUTE TOLER = 1.0E-10 * SCALE
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > NW
-              IF R(J) > W(J)
-                 COMPUTE DIFF = R(J) - W(J)
+              MOVE R(J) TO XR
+              MOVE W(J) TO XW
+              IF XR = XW
+                 MOVE 0 TO DIFF
+              ELSE IF XR > XW
+                 COMPUTE DIFF = XR - XW
               ELSE
-                 COMPUTE DIFF = W(J) - R(J)
-              END-IF
+                 COMPUTE DIFF = XW - XR
+              END-IF END-IF
               IF DIFF > TOLER
                  ADD 1 TO FAILED
                  DISPLAY "FAIL " FUNCTION TRIM(FN) " "
@@ -232,11 +238,12 @@
            PERFORM COMPARE.
 
        C-POLAR.
-           MOVE 1 TO LEN-OUT
+           MOVE 4 TO LEN-OUT
+           MOVE 1 TO K
            CALL "rmc_polar" USING
               BY VALUE A(1) BY VALUE A(2)
               BY VALUE A(3) BY VALUE A(4) BY VALUE A(5)
-              BY REFERENCE R(1) BY VALUE LEN-OUT
+              BY REFERENCE R(1) BY VALUE K
               RETURNING RC
            PERFORM COMPARE.
 
