@@ -907,3 +907,123 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 3 tests
 test transform::same_bits::non_finite_input_gives_the_same_result ... ok
 test transform::same_bits::synthesis_and_analysis_keep_every_bit ... ok
+test transform::same_bits::degree_255_keeps_every_bit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.82s
+
+     Running tests/bench_synthesis.rs (target/debug/build/ricemath-sht/ca5435a6f65b29b1/out/bench_synthesis-ca5435a6f65b29b1)
+
+running 1 test
+test time_synthesis ... ignored, hand benchmark
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-sht/0b9ccf46d3beb92d/out/c_release_workflow-0b9ccf46d3beb92d)
+
+running 6 tests
+test names_match_cargo_toml ... ok
+test no_retired_runner ... ok
+test c_api_doc_has_download_steps_and_platforms ... ok
+test each_action_has_a_full_commit_id ... ok
+test one_sha256sums_file_and_tag_only_publish ... ok
+test six_targets_in_matrix_and_publish_list ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/docs_power_limit.rs (target/debug/build/ricemath-sht/dbbadc2c4a9dcf1b/out/docs_power_limit-dbbadc2c4a9dcf1b)
+
+running 4 tests
+test functions_page_max_degree_matches_constant ... ok
+test readme_power_limit_matches_max_degree ... ok
+test readme_no_stale_four_thousand_limit ... ok
+test python_readme_max_degree_matches_exported_constant ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/functions_page_intro.rs (target/debug/build/ricemath-sht/0aff8c335180af9a/out/functions_page_intro-0aff8c335180af9a)
+
+running 2 tests
+test first_sentence_ends_before_character_160 ... ok
+test section_keeps_wave_pattern_round_trip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/legendre.rs (target/debug/build/ricemath-sht/f3dd0a20dfe03ee2/out/legendre-f3dd0a20dfe03ee2)
+
+running 5 tests
+test input_rules ... ok
+test the_last_item_of_a_column_is_the_value ... ok
+test a_value_below_the_range_is_zero ... ok
+test legendre_replays_the_fixtures ... ok
+test the_squares_sum_to_the_addition_theorem ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s
+
+     Running tests/maven_workflow.rs (target/debug/build/ricemath-sht/50d2215923b23315/out/maven_workflow-50d2215923b23315)
+
+running 3 tests
+test only_a_version_tag_publishes ... ok
+test pom_has_the_cargo_version ... ok
+test each_action_has_a_full_commit_id ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nuget_workflow.rs (target/debug/build/ricemath-sht/daf9d8e530631be2/out/nuget_workflow-daf9d8e530631be2)
+
+running 3 tests
+test only_a_version_tag_publishes ... ok
+test package_metadata_has_licence_readme_and_repository ... ok
+test each_action_has_a_full_commit_id ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/polar.rs (target/debug/build/ricemath-sht/785dea1f7216c2b7/out/polar-785dea1f7216c2b7)
+
+running 2 tests
+test a_value_that_is_zero_within_its_uncertainty_is_an_error ... ok
+test polar_replays_the_fixtures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quadrature.rs (target/debug/build/ricemath-sht/3a28d388701ffe89/out/quadrature-3a28d388701ffe89)
+
+running 3 tests
+test input_rules ... ok
+test gauss_legendre_rings_replays_the_fixtures ... ok
+test the_weights_of_a_large_grid_have_the_sum_2 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+
+     Running tests/release_files.rs (target/debug/build/ricemath-sht/4cfba1d16b324c67/out/release_files-4cfba1d16b324c67)
+
+running 4 tests
+test each_workflow_publishes_only_for_its_own_tag ... ok
+test release_document_names_each_registry_tag_and_check ... ok
+test go_has_licence_files_equal_to_the_root_and_the_module_path ... ok
+test workflows_pin_actions_and_hold_no_registry_token ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rings.rs (target/debug/build/ricemath-sht/3bbdb4dd230ddef4/out/rings-3bbdb4dd230ddef4)
+
+running 7 tests
+test ring_errors_name_arguments_and_preserve_buffers ... ok
+test minimum_rules_and_gauss_delegation ... ok
+test invalid_deviations_name_std_dev_on_each_grid ... ok
+test every_fixture_agrees_in_both_types ... ok
+test unlisted_sizes_integrate_polynomials_and_order_nodes ... ok
+test analysis_of_synthesis_recovers_each_grid ... ok
+test uncertainties_match_direct_squares_and_value_bits_on_each_grid ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/rotation.rs (target/debug/build/ricemath-sht/9546afd423fc60b6/out/rotation-9546afd423fc60b6)
+
+running 8 tests
+test invalid_inputs_name_arguments_and_preserve_outputs ... ok
+test endpoint_angles_and_broadcast_deviations ... ok
+test zero_deviation_at_large_finite_coefficient ... ok
+test uncertainty_direct_sums_bits_and_zeros ... ok
+test fixture_rows_f64_and_f32 ... ok
+test inverse_power_and_degree_locality ... ok
+test fixed_seed_power_monte_carlo ... ok
