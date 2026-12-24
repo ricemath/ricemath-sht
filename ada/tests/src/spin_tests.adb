@@ -42,7 +42,7 @@ package body Spin_Tests is
       Assert (Rows.Ok and Ring.Ok, "fixture rows of the spin functions");
       for Row of Rows.Items loop
          S.Spin_Value
-           (Integer'Value (Arg (Row,1)),
+           (Integer'Value (Arg (Row, 1)),
             Integer'Value (Arg (Row,2)),
             Natural'Value (Arg (Row,3)),
             S.Real (Fixture_Reader.Parse (Arg (Row,4)).Value),
@@ -56,7 +56,7 @@ package body Spin_Tests is
                128.0 * Eps,
                Replay.Scale_Of (Row)),
             "spin_value "
-            & Arg (Row,1)
+            & Arg (Row, 1)
             & ";"
             & Arg (Row,2)
             & ";"
@@ -66,7 +66,7 @@ package body Spin_Tests is
       end loop;
       for Row of Ring.Items loop
          declare
-            N      : constant Natural := Natural'Value (Arg (Row,1));
+            N      : constant Natural := Natural'Value (Arg (Row, 1));
             Valid  : Boolean;
             Want   : constant Fixture_Reader.Field_Vectors.Vector :=
               Replay.Items (Row.Value.Element (1), Valid);
@@ -82,7 +82,7 @@ package body Spin_Tests is
                      Fixture_Reader.Parse (Want.Element (K + 1)).Value,
                      128.0 * Eps,
                      Replay.Scale_Of (Row)),
-                  "equal_area_rings " & Arg (Row,1));
+                  "equal_area_rings " & Arg (Row, 1));
             end loop;
          end;
       end loop;
