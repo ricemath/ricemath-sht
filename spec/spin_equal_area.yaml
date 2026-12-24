@@ -1,0 +1,37 @@
+{
+  "name": "spin_equal_area",
+  "module": "src/spin.rs",
+  "status": "implemented",
+  "functions": [
+    "equal_area_rings",
+    "equal_area_pixels"
+  ],
+  "signatures": "pub fn equal_area_rings<T: Float>(n_side: usize, out: &mut [T]) -> Result<(), Error> {\npub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {",
+  "summary": "The rings and pixel count of the equal-area grid.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "equal_area_rings"
+  },
+  "formula": "4 n_side - 1 rings and 12 n_side^2 pixels of equal area (src/spin.rs module doc).",
+  "range_note": "n_side of 0 is an error.",
+  "citations": [
+    {
+      "source": "Gorski et al. 2005 (paper, named in src/spin.rs and PROVENANCE.md)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "P",
+      "what": "rings have equal area pixels",
+      "test": "tests/spin.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

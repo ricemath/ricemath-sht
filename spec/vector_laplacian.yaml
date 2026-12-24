@@ -1,0 +1,46 @@
+{
+  "name": "vector_laplacian",
+  "module": "src/vector/mod.rs",
+  "status": "implemented",
+  "functions": [
+    "laplacian",
+    "inverse_laplacian",
+    "gaussian_smooth",
+    "laplacian_u",
+    "inverse_laplacian_u",
+    "gaussian_smooth_u"
+  ],
+  "signatures": "pub fn laplacian<T: Float>(\n    coefficients: &mut [Complex<T>],\n    top: usize,\n    radius: T,\n) -> Result<(), Error> {\npub fn inverse_laplacian<T: Float>(\n    coefficients: &mut [Complex<T>],\n    top: usize,\n    radius: T,\n) -> Result<(), Error> {\npub fn gaussian_smooth<T: Float>(\n    coefficients: &mut [Complex<T>],\n    top: usize,\n    radius: T,\n    sigma: T,\n) -> Result<(), Error> {\npub fn laplacian_u<T: Float>(\n    coefficients: &mut [Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    radius: T,\n    uncertainty: &mut [ComplexVariance<T>],\n) -> Result<(), Error> {\npub fn inverse_laplacian_u<T: Float>(\n    coefficients: &mut [Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    radius: T,\n    uncertainty: &mut [ComplexVariance<T>],\n) -> Result<(), Error> {\npub fn gaussian_smooth_u<T: Float>(\n    coefficients: &mut [Complex<T>],\n    std_dev: &[T],\n    top: usize,\n    radius: T,\n    sigma: T,\n    uncertainty: &mut [ComplexVariance<T>],\n) -> Result<(), Error> {",
+  "summary": "Laplace-Beltrami operator, its inverse, and Gaussian smoothing of coefficients, with uncertainty forms.",
+  "fixture": {
+    "file": "tests/fixtures/vector.tsv",
+    "function": "laplacian_scalar"
+  },
+  "formula": "Laplacian multiplies degree l by -l(l+1)/R^2; smoothing: the example gives exp(-l(l+1)/2) for both arguments 1 (doc example).",
+  "range_note": "radius must be positive; the inverse sets degree 0 to zero.",
+  "citations": [
+    {
+      "source": "src/vector/mod.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/vector.rs"
+    },
+    {
+      "route": "P",
+      "what": "inverse undoes the Laplacian",
+      "test": "tests/vector.rs"
+    },
+    {
+      "route": "P",
+      "what": "uncertainty forms scale",
+      "test": "tests/vector.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

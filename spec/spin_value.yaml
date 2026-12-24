@@ -1,0 +1,42 @@
+{
+  "name": "spin_value",
+  "module": "src/spin.rs",
+  "status": "implemented",
+  "functions": [
+    "spin_column",
+    "spin_value"
+  ],
+  "signatures": "pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Result<(), Error> {\npub fn spin_value<T: Float>(spin: i32, m: i32, degree: usize, theta: T) -> Result<T, Error> {",
+  "summary": "Spin-weighted spherical harmonics, as a column of degrees or one value.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "spin_value"
+  },
+  "formula": "(-1)^s sqrt((2l+1)/(4 pi)) d^l_(m,-s)(theta) e^(i m phi) (src/spin.rs module doc).",
+  "range_note": "Spin and order are limited; the input_errors test names the argument.",
+  "citations": [
+    {
+      "source": "src/spin.rs module doc; PROVENANCE.md Methods: Goldberg et al. 1967",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle, both types",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "P",
+      "what": "a column agrees with the value",
+      "test": "tests/spin.rs"
+    },
+    {
+      "route": "P",
+      "what": "spin zero matches the scalar transform",
+      "test": "tests/spin.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "quadrature",
+  "module": "src/quadrature.rs",
+  "status": "implemented",
+  "functions": [
+    "gauss_legendre_rings"
+  ],
+  "signatures": "pub fn gauss_legendre_rings<T: Float>(cosines: &mut [T], weights: &mut [T]) -> Result<(), Error> {",
+  "summary": "The cosines and weights of the rings of a Gauss-Legendre grid.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "gauss_legendre_rings"
+  },
+  "formula": "none recorded in the doc comment beyond the Gauss-Legendre rule: the weights sum to 2 (tests/quadrature.rs).",
+  "range_note": "The number of rings is the length of the buffers; see the input_rules test for the limits.",
+  "citations": [
+    {
+      "source": "src/quadrature.rs doc comment",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/quadrature.rs"
+    },
+    {
+      "route": "P",
+      "what": "the weights of a large grid sum to 2",
+      "test": "tests/quadrature.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "uncertainty_polar",
+  "module": "src/uncertainty.rs",
+  "status": "implemented",
+  "functions": [
+    "polar"
+  ],
+  "signatures": "pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Result<Polar<T>, Error> {",
+  "summary": "Amplitude and phase of a complex value, with their standard deviations.",
+  "fixture": {
+    "file": "tests/fixtures/values.tsv",
+    "function": "polar"
+  },
+  "formula": "none recorded in the doc comment; the example: 3+4i with variance 0.01 each gives amplitude 5, deviation 0.1.",
+  "range_note": "A value that is zero within its uncertainty is an error.",
+  "citations": [
+    {
+      "source": "src/uncertainty.rs doc comment",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/polar.rs"
+    },
+    {
+      "route": "P",
+      "what": "zero within uncertainty is an error",
+      "test": "tests/polar.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

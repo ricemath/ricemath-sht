@@ -1,0 +1,47 @@
+{
+  "name": "vector_fields",
+  "module": "src/vector/mod.rs",
+  "status": "implemented",
+  "functions": [
+    "vector_work_len",
+    "new",
+    "vector_synthesis",
+    "gradient_field",
+    "vector_analysis",
+    "divergence",
+    "vertical_curl"
+  ],
+  "signatures": "pub const fn vector_work_len(top: usize, n_side: usize) -> usize {\n    pub const fn new(work: &'a mut [Complex<T>], scratch: &'a mut [T]) -> Self {\npub fn vector_synthesis<T: Float>(\n    gradient: &[Complex<T>],\n    curl: &[Complex<T>],\n    top: usize,\n    radius: T,\n    n_side: usize,\n    north: &mut [T],\n    east: &mut [T],\n    buffers: VectorBuffers<'_, T>,\n) -> Result<(), Error> {\npub fn gradient_field<T: Float>(\n    coefficients: &[Complex<T>],\n    top: usize,\n    radius: T,\n    n_side: usize,\n    north: &mut [T],\n    east: &mut [T],\n    buffers: VectorBuffers<'_, T>,\n) -> Result<(), Error> {\npub fn vector_analysis<T: Float>(\n    wind: Wind<'_, T>,\n    n_side: usize,\n    top: usize,\n    radius: T,\n    iterations: usize,\n    gradient: &mut [Complex<T>],\n    curl: &mut [Complex<T>],\n    buffers: VectorBuffers<'_, T>,\n) -> Result<(), Error> {\npub fn divergence<T: Float>(\n    wind: Wind<'_, T>,\n    n_side: usize,\n    top: usize,\n    radius: T,\n    iterations: usize,\n    out: &mut [Complex<T>],\n    buffers: VectorBuffers<'_, T>,\n) -> Result<(), Error> {\npub fn vertical_curl<T: Float>(\n    wind: Wind<'_, T>,\n    n_side: usize,\n    top: usize,\n    radius: T,\n    iterations: usize,\n    out: &mut [Complex<T>],\n    buffers: VectorBuffers<'_, T>,\n) -> Result<(), Error> {",
+  "summary": "Vector fields on the sphere: synthesis from potentials, gradient, analysis, divergence and vertical curl.",
+  "fixture": {
+    "file": "tests/fixtures/vector.tsv",
+    "function": "vector_gradient"
+  },
+  "formula": "v = grad S + r x grad T; the spin-1 field v_n - i v_e has coefficients sqrt(l (l+1)) (S_lm + i T_lm) / R (src/vector/mod.rs module doc).",
+  "range_note": "radius is a length; the grid is the equal-area grid.",
+  "citations": [
+    {
+      "source": "src/vector/mod.rs module doc",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "fixture rows of the oracle",
+      "test": "tests/vector.rs"
+    },
+    {
+      "route": "P",
+      "what": "curl of a gradient is zero",
+      "test": "tests/vector.rs"
+    },
+    {
+      "route": "P",
+      "what": "solid-body rotation",
+      "test": "tests/vector.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}
