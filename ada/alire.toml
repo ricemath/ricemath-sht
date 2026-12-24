@@ -1,5 +1,19 @@
 name = "ricemath_sht"
 version = "0.1.0"
-description = "Spherical harmonic transforms, a native Ada 2022 port of the ricemath-sht Rust crate"
+description = "Spherical harmonic transforms on the sphere, in Ada 2022"
+long-description = """\
+This library works with maps on a sphere, such as a map of the sky or of the Earth. \
+It is a native Ada 2022 port of the ricemath-sht Rust crate. \
+Use it to find the smooth wave patterns (spherical harmonics) of a map, and to build the map back from the patterns. \
+The main functions give Legendre functions, Gauss-Legendre and other quadrature rings, \
+Wigner rotations of coefficients, power spectra, spin-weighted functions on an equal-area grid, \
+and amplitude and phase with their uncertainties. \
+The library works with Float and Long_Float. An error is a value in the Status argument, not an exception. \
+Read more at https://ricemath.com/sht"""
+website = "https://ricemath.com/sht"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["sphere", "harmonics", "math", "science", "numerical"]
 project-files = ["ricemath_sht.gpr"]
