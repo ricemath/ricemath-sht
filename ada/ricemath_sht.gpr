@@ -1,7 +1,7 @@
 project Ricemath_Sht is
 
    --  The gate sets ADA_OBJ_DIR to target/ada so that the tree stays clean.
-   Obj_Dir : String := external ("ADA_OBJ_DIR", "obj");
+   Obj_Dir := external ("ADA_OBJ_DIR", "obj");
 
    for Source_Dirs use ("src");
    for Languages use ("Ada");

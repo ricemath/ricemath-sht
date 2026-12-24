@@ -3,7 +3,7 @@ with "../ricemath_sht.gpr";
 
 project Ricemath_Sht_Tests is
 
-   Obj_Dir : String := external ("ADA_OBJ_DIR", "obj");
+   Obj_Dir := external ("ADA_OBJ_DIR", "obj");
 
    for Source_Dirs use ("src");
    for Object_Dir use Obj_Dir & "/tests";

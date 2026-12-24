@@ -1,19 +1,27 @@
+with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
+with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Tests;
 
 procedure Test_Main is
+   Case_Access : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Ricemath_Tests.Test_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Ricemath_Tests.Test_Case);
+      Result.Add_Test (Case_Access);
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Status   : constant AUnit.Status := Run (Reporter);
 begin
-   Run (Reporter);
+   if Status = AUnit.Failure then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Main;
