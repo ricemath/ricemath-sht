@@ -11,7 +11,7 @@ This library turns a map on a sphere, such as a map of the sky or of the Earth, 
 - The package is not published. Use it from a clone of the repository. Add a `replace` line to your `go.mod`:
 
 ```text
-require ricemath.com/sht v0.0.0
+require ricemath.com/sht v0.1.0
 replace ricemath.com/sht => ../ricemath-sht/go
 ```
 

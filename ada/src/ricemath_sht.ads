@@ -5,7 +5,7 @@ package Ricemath_Sht
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.0.0";
+   Version : constant String := "0.1.0";
 
    Max_Degree : constant := 16384;
 

@@ -18,14 +18,14 @@ Maven:
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-sht</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'com.ricemath:ricemath-sht:0.0.0'
+implementation 'com.ricemath:ricemath-sht:0.1.0'
 ```
 
 The jar holds these platforms: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64,
@@ -413,7 +413,7 @@ A `float` form takes `float` arguments and returns the `float` types.
 
 ## Release notes
 
-- 0.0.0: first Java binding. It covers every function of the C library in `double` and `float`.
+- 0.1.0: first Java binding. It covers every function of the C library in `double` and `float`.
 
 More: [ricemath-sht on GitHub](https://github.com/ricemath/ricemath-sht/tree/main/java) .
 

@@ -25,7 +25,7 @@ To make an Octave package, call `build_pkg` from the folder `matlab/pkg`. It wri
 ```matlab
 addpath("matlab/pkg");
 tarball = build_pkg("/tmp/ricemath-out", "target/matlab/ricemath_sht_mex.mex");
-pkg install -local ricemath-sht-0.0.0.tar.gz
+pkg install -local ricemath-sht-0.1.0.tar.gz
 pkg load ricemath-sht
 ```
 
@@ -1226,7 +1226,7 @@ disp(ricemath.sht.version())
 Output:
 
 ```text
-0.0.0
+0.1.0
 ```
 
 **Method:** The wrapper calls the C export `rm_sht_version` and does no arithmetic of its own.
@@ -1285,7 +1285,7 @@ Every result has the same bits as the Rust core. The tests replay the fixtures o
 
 ## Release notes
 
-- 0.0.0: first version. All functions of the C library, the two output forms, the Octave package and this page. Not published.
+- 0.1.0: first version. All functions of the C library, the two output forms, the Octave package and this page. Not published.
 
 ## Help
 

@@ -5,7 +5,7 @@
     <AssemblyName>RiceMath.Sht.PackageTests</AssemblyName>
     <RootNamespace>RiceMath.Sht.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
-    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.1.0</PackageVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
