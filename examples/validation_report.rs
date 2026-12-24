@@ -9,13 +9,18 @@
 //! of the program. No fixture function has that kind now.
 
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    reason = "the fixture reader of the tests is used as it is, and a bad fixture file must stop the program"
+)]
 mod common;
 
 use core::fmt::Debug;
 use core::str::FromStr;
 use ricemath_sht::{
     Complex, ComplexVariance, Float, Rings, VectorBuffers, clebsch_gordan, coefficient_index,
-    equal_area_rings, gauss_legendre_rings, gaunt, gaussian_smooth, gradient_field, laplacian,
+    equal_area_rings, gaunt, gauss_legendre_rings, gaussian_smooth, gradient_field, laplacian,
     legendre_column, legendre_value, polar, power_spectrum, ring_weights, rotate,
     spin_coefficient_index, spin_scratch_len, spin_synthesis, spin_value, synthesis_at,
     vector_synthesis, vector_work_len, wigner_3j, wigner_3j_all, wigner_d,
@@ -28,7 +33,7 @@ fn bad<E: Debug>(e: E) -> String {
     format!("{e:?}")
 }
 
-fn arg<'r>(r: &'r common::Row, i: usize) -> Result<&'r str, String> {
+fn arg(r: &common::Row, i: usize) -> Result<&str, String> {
     r.args
         .get(i)
         .copied()
@@ -101,8 +106,11 @@ fn legendre_col<T: Float>(r: &common::Row) -> Outcome {
 fn legendre_val<T: Float>(r: &common::Row) -> Outcome {
     let (m, degree): (usize, usize) = (num(r, 0)?, num(r, 1)?);
     let got = legendre_value(m, degree, real::<T>(r, 2)?).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[num(r, 0).map(|_: usize| 0.0)?; 0], 1.0)
-        .or_else(|_| worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?))
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 fn weights<T: Float>(r: &common::Row) -> Outcome {
@@ -150,8 +158,11 @@ fn spin_row<T: Float>(r: &common::Row) -> Outcome {
     let (spin, m): (i32, i32) = (num(r, 0)?, num(r, 1)?);
     let degree: usize = num(r, 2)?;
     let got = spin_value(spin, m, degree, real::<T>(r, 3)?).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[num(r, 0).map(|_: f64| 0.0).unwrap_or(0.0)], 1.0)
-        .and_then(|_| worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?))
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 fn equal_area_row<T: Float>(r: &common::Row) -> Outcome {
@@ -165,7 +176,11 @@ fn synthesis_row<T: Float>(r: &common::Row) -> Outcome {
     let top: usize = num(r, 0)?;
     let a = pairs::<T>(arg(r, 3)?);
     let got = synthesis_at(&a, top, real::<T>(r, 1)?, real::<T>(r, 2)?).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?)
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 fn polar_row<T: Float>(r: &common::Row) -> Outcome {
@@ -271,7 +286,11 @@ fn exact_row<T: Float>(r: &common::Row) -> Outcome {
     let a = ints(r)?;
     let got = wigner_3j::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
     let sign = if r.value.starts_with('-') { -1.0 } else { 1.0 };
-    let (n, d) = r.value.get(1..).and_then(|t| t.split_once('/')).ok_or("value")?;
+    let (n, d) = r
+        .value
+        .get(1..)
+        .and_then(|t| t.split_once('/'))
+        .ok_or("value")?;
     let want = sign * (n.parse::<f64>().map_err(bad)? / d.parse::<f64>().map_err(bad)?).sqrt();
     worst_of::<T>(&[got.to_f64()], &[want], scale_of(r)?)
 }
@@ -279,7 +298,11 @@ fn exact_row<T: Float>(r: &common::Row) -> Outcome {
 fn big_row<T: Float>(r: &common::Row) -> Outcome {
     let a = ints(r)?;
     let got = wigner_3j::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?)
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 fn family_row<T: Float>(r: &common::Row) -> Outcome {
@@ -292,18 +315,27 @@ fn family_row<T: Float>(r: &common::Row) -> Outcome {
 
 fn cg_row<T: Float>(r: &common::Row) -> Outcome {
     let a = ints(r)?;
-    let got = clebsch_gordan::<T>(deg(a[0])?, a[1], deg(a[2])?, a[3], deg(a[4])?, a[5]).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?)
+    let got =
+        clebsch_gordan::<T>(deg(a[0])?, a[1], deg(a[2])?, a[3], deg(a[4])?, a[5]).map_err(bad)?;
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 fn gaunt_row<T: Float>(r: &common::Row) -> Outcome {
     let a = ints(r)?;
     let got = gaunt::<T>(deg(a[0])?, deg(a[1])?, deg(a[2])?, a[3], a[4], a[5]).map_err(bad)?;
-    worst_of::<T>(&[got.to_f64()], &[r.value.parse().map_err(bad)?], scale_of(r)?)
+    worst_of::<T>(
+        &[got.to_f64()],
+        &[r.value.parse().map_err(bad)?],
+        scale_of(r)?,
+    )
 }
 
 /// One record of the report for one fixture function and one type.
-fn record<T: Float>(name: &str, ty: &str, row: fn(&common::Row) -> Outcome) -> Result<String, String> {
+fn record(name: &str, ty: &str, row: fn(&common::Row) -> Outcome) -> Result<String, String> {
     let rows = common::rows(name);
     let (mut errors, mut worst) = (0_usize, 0.0_f64);
     for r in &rows {
@@ -319,10 +351,14 @@ fn record<T: Float>(name: &str, ty: &str, row: fn(&common::Row) -> Outcome) -> R
     ))
 }
 
-fn both(name: &str, f64_row: fn(&common::Row) -> Outcome, f32_row: fn(&common::Row) -> Outcome) -> Result<Vec<String>, String> {
+fn both(
+    name: &str,
+    f64_row: fn(&common::Row) -> Outcome,
+    f32_row: fn(&common::Row) -> Outcome,
+) -> Result<Vec<String>, String> {
     Ok(vec![
-        record::<f64>(name, "f64", f64_row)?,
-        record::<f32>(name, "f32", f32_row)?,
+        record(name, "f64", f64_row)?,
+        record(name, "f32", f32_row)?,
     ])
 }
 
