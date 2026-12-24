@@ -553,6 +553,110 @@ The two main objects are a list of **coefficients** and a **map** on a ring grid
 
 **How it fits:** It is the uncertainty form of [`spin_analysis`](#spin_analysis). The other direction is [`spin_synthesis_u`](#spin_synthesis_u).
 
+## Vector fields, gradient and Laplacian
+
+These functions work on a sphere of radius `radius` (a length; any unit, the same as the field's length unit). A tangent field has a north and an east component. The gradient part `S` and the curl part `T` are scalar potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. Method: Laplace-Beltrami calculus on the sphere, derived from the definition (`read: none`, `locator: missing`). Buffers: `VectorBuffers { work: vector_work_len(top, n_side) complex items, scratch: spin_scratch_len(top) items }`.
+
+### vector_work_len
+
+**In plain words:** It gives the size of the complex work buffer for the vector functions.
+
+**Inputs:** `top`, `n_side`.
+
+**Result:** `2 * (12 n_side^2 + (top+1)^2)`.
+
+**It fails when:** never.
+
+**Example:** `assert_eq!(ricemath_sht::vector_work_len(1, 1), 32);`
+
+### vector_synthesis
+
+**In plain words:** It builds the north and east maps of a tangent field from gradient and curl coefficients.
+
+**Inputs:** `gradient`, `curl`: coefficients of `S` and `T` ((top+1)(top+2)/2 items); `top` (at most 4096); `radius` (finite, above 0); `n_side` (1 to 4096); `north`, `east`: maps of `12 n_side^2` items; `buffers`.
+
+**Result:** The maps, in the unit of the field. Sign: spin-1 field `v_n - i v_e` has coefficients `sqrt(l(l+1)) (S + iT) / R`.
+
+**It fails when:** an argument is outside its limit or a buffer has the wrong length (`InvalidInput` or `Length`).
+
+**Example:** `vector_synthesis(&g, &c, top, 1.0, n_side, &mut north, &mut east, VectorBuffers { work: &mut work, scratch: &mut scratch })?;` (see `tests/vector.rs`).
+
+### gradient_field
+
+**In plain words:** Same as `vector_synthesis` with no curl part: the gradient of a scalar field `S`, in units of `S` per length.
+
+**Inputs:** `coefficients`, `top`, `radius`, `n_side`, `north`, `east`, `buffers`.
+
+**It fails when:** as `vector_synthesis`.
+
+**Example:** `gradient_field(&s, top, 6.371e6, n_side, &mut north, &mut east, buffers)?;`
+
+### vector_analysis
+
+**In plain words:** It finds the gradient and curl coefficients of a wind field. It reverses `vector_synthesis` (tested to 1e-4 of the largest value after refinement).
+
+**Inputs:** `wind: Wind { north, east }`, `n_side`, `top`, `radius`, `iterations` (refinement passes), `gradient`, `curl` (outputs), `buffers`.
+
+**It fails when:** an argument is outside its limit or a buffer has the wrong length.
+
+**Example:** `vector_analysis(Wind { north: &n, east: &e }, n_side, top, 1.0, 3, &mut g, &mut c, buffers)?;`
+
+### divergence
+
+**In plain words:** It gives the coefficients of the divergence of a wind field, in field unit per length. It is the Laplacian of the gradient part.
+
+**Inputs:** as `vector_analysis` with one output `out`.
+
+**It fails when:** as `vector_analysis`.
+
+**Example:** `divergence(Wind { north: &n, east: &e }, n_side, top, 1.0, 3, &mut out, buffers)?;`
+
+### vertical_curl
+
+**In plain words:** It gives the coefficients of the vertical curl of a wind field. Solid-body rotation `omega` has curl `2 omega cos(theta)`.
+
+**Inputs:** as `divergence`.
+
+**It fails when:** as `divergence`.
+
+**Example:** `vertical_curl(Wind { north: &n, east: &e }, n_side, top, 1.0, 3, &mut out, buffers)?;`
+
+### laplacian
+
+**In plain words:** It multiplies each coefficient of degree `l` by `-l(l+1)/R^2`, in place.
+
+**Inputs:** `coefficients`, `top`, `radius` (finite, above 0).
+
+**It fails when:** `top` is above 4096, `radius` is not finite or not above 0, or the slice has the wrong length.
+
+**Example:** `laplacian(&mut coefficients, top, 2.0)?;`
+
+### inverse_laplacian
+
+**In plain words:** It divides by `-l(l+1)/R^2`. Degree 0 has no inverse and is set to zero (the mean is lost).
+
+**Inputs, errors:** as `laplacian`.
+
+**Example:** `inverse_laplacian(&mut coefficients, top, 2.0)?;`
+
+### gaussian_smooth
+
+**In plain words:** It multiplies degree `l` by `exp(-l(l+1) sigma^2 / (2 R^2))`, a Gaussian of width `sigma` (a length) on the sphere.
+
+**Inputs:** `coefficients`, `top`, `radius`, `sigma` (finite, 0 or more).
+
+**It fails when:** as `laplacian`, or `sigma` is negative or not finite.
+
+**Example:** `gaussian_smooth(&mut coefficients, top, 1.0, 0.1)?;`
+
+### laplacian_u, inverse_laplacian_u, gaussian_smooth_u
+
+**In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Example:** `laplacian_u(&mut c, &sd, top, 1.0, &mut var)?;`
+
+**Left out:** `_u` forms of `vector_synthesis`, `gradient_field`, `vector_analysis`, `divergence` and `vertical_curl`: they need the covariance of the spin transform, which the crate does not propagate for the refinement loop.
+
 ## Amplitude and phase
 
 ### polar
