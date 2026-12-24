@@ -1,5 +1,5 @@
 package body Ricemath_Sht
-  with SPARK_Mode => Off  --  Image of numbers and string concatenation.
+  with SPARK_Mode => On
 is
 
    function To_Text (Item : String) return Text is
@@ -16,7 +16,9 @@ is
       return Item.Data (1 .. Item.Size);
    end Image;
 
-   function Number_Image (Item : Natural) return String is
+   function Number_Image (Item : Natural) return String
+   with SPARK_Mode => Off  --  Natural'Image is not in SPARK.
+   is
       Raw : constant String := Natural'Image (Item);
    begin
       return Raw (Raw'First + 1 .. Raw'Last);
@@ -45,7 +47,9 @@ is
       return (Kind => Overflow, Function_Name => To_Text (Function_Name));
    end Overflow_Error;
 
-   function Message (Item : Error) return String is
+   function Message (Item : Error) return String
+   with SPARK_Mode => Off  --  String concatenation of unbounded length.
+   is
    begin
       case Item.Kind is
          when Ok            =>
