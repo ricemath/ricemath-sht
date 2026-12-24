@@ -2,7 +2,7 @@
 
 ## In plain words
 
-This library turns a map on a sphere, such as a map of the sky or of the Earth, into a short list of smooth wave patterns, and turns the patterns back into a map. It can also turn the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
+This library turns a map on a sphere into a short list of smooth wave patterns. It turns the patterns back into a map. The map can show the sky or the Earth. It can also turn the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
 
 **What you can do with it:**
 
