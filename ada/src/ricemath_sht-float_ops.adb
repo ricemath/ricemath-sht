@@ -9,9 +9,11 @@ is
    Zero : constant Real := 0.0;
 
    --  Volatile: the compiler must not fold the overflow at compile time.
-   pragma Warnings
-     (Off, "*is not modified*",
-      Reason => "a volatile read keeps the overflow at run time");
+   pragma
+     Warnings
+       (Off,
+        "*is not modified*",
+        Reason => "a volatile read keeps the overflow at run time");
    Largest : Real := Real'Last
    with Volatile;
 
@@ -129,8 +131,8 @@ is
    end Atan2;
 
    function Hypot (X, Y : Real) return Real is
-      Ax : constant Real := abs X;
-      Ay : constant Real := abs Y;
+      Ax  : constant Real := abs X;
+      Ay  : constant Real := abs Y;
       Big : constant Real := Real'Max (Ax, Ay);
       Rx  : Real;
       Ry  : Real;

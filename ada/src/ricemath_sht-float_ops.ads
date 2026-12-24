@@ -2,8 +2,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Sht.Float_Ops
-  with SPARK_Mode => Off  --  Floating-point arithmetic.
+package Ricemath_Sht.Float_Ops with
+    SPARK_Mode => Off  --  Floating-point arithmetic.
 is
 
    --  The machine epsilon.
