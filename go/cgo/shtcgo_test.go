@@ -154,25 +154,29 @@ func runRow[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, e
 	case "gauss_legendre_rings":
 		n := whole(t, a[0])
 		both := make([]T, 2*n)
-		return widen(both), b.gauss(both[:n], both[n:])
+		err := b.gauss(both[:n], both[n:])
+		return widen(both), err
 	case "legendre_column":
 		m, top := whole(t, a[0]), whole(t, a[1])
 		out := make([]T, top-m+1)
-		return widen(out), b.column(m, T(num(t, a[2])), out)
+		err := b.column(m, T(num(t, a[2])), out)
+		return widen(out), err
 	case "legendre_value":
 		v, err := b.value(whole(t, a[0]), whole(t, a[1]), T(num(t, a[2])))
 		return []float64{float64(v)}, err
 	case "ring_weights":
 		n := whole(t, a[1])
 		z, w := make([]T, n), make([]T, n)
-		return widen(w), b.rings(ringsOf(t, a[0], n), z, w)
+		err := b.rings(ringsOf(t, a[0], n), z, w)
+		return widen(w), err
 	case "synthesis_at":
 		v, err := b.synthAt(pairs[T](list(t, a[3])), whole(t, a[0]), T(num(t, a[1])), T(num(t, a[2])))
 		return []float64{float64(v)}, err
 	case "wigner_d":
 		l := whole(t, a[0])
 		out := make([]T, (2*l+1)*(2*l+1))
-		return widen(out), b.wigner(l, T(num(t, a[1])), out)
+		err := b.wigner(l, T(num(t, a[1])), out)
+		return widen(out), err
 	case "rotate":
 		top := whole(t, a[0])
 		c := pairs[T](list(t, a[4]))
@@ -186,14 +190,16 @@ func runRow[T sht.Float](t testing.TB, b backend[T], r fixtureRow) ([]float64, e
 	case "power_spectrum":
 		top := whole(t, a[0])
 		out := make([]T, top+1)
-		return widen(out), b.power(pairs[T](list(t, a[1])), top, out)
+		err := b.power(pairs[T](list(t, a[1])), top, out)
+		return widen(out), err
 	case "spin_value":
 		v, err := b.spin(int32(whole(t, a[0])), int32(whole(t, a[1])), whole(t, a[2]), T(num(t, a[3])))
 		return []float64{float64(v)}, err
 	case "equal_area_rings":
 		n := whole(t, a[0])
 		out := make([]T, 3*(4*n-1))
-		return widen(out), b.equalArea(n, out)
+		err := b.equalArea(n, out)
+		return widen(out), err
 	case "polar":
 		p, err := b.polar(sht.NewComplex(T(num(t, a[0])), T(num(t, a[1]))),
 			sht.ComplexVariance[T]{Re: T(num(t, a[2])), Im: T(num(t, a[3])), Covariance: T(num(t, a[4]))})
@@ -221,7 +227,12 @@ func limit[T sht.Float](function string, scale, expected float64) float64 {
 	case "gauss_legendre_rings":
 		return 8 * e
 	case "legendre_column", "legendre_value":
-		return 32768 * e * scale
+		// A value below the smallest normal float32 may be 0 in float32.
+		floor := 0.0
+		if e > 1e-10 && function == "legendre_value" {
+			floor = math.SmallestNonzeroFloat32 * (1 << 23)
+		}
+		return max(32768*e*scale, floor)
 	case "ring_weights":
 		return 64 * e * scale
 	case "wigner_d", "spin_value", "equal_area_rings":
@@ -367,8 +378,8 @@ func invalidCalls() []callPair {
 			func() error { return sht.Synthesis[float64](nil, -1, grid, nil, nil) },
 		},
 		{
-			"spin column", func() error { return SpinColumn(1, 5, 0.5, z3) },
-			func() error { return sht.SpinColumn(1, 5, 0.5, z3) },
+			"spin column", func() error { return SpinColumn(1, 0, math.NaN(), z3) },
+			func() error { return sht.SpinColumn(1, 0, math.NaN(), z3) },
 		},
 		{
 			"equal area length", func() error { return EqualAreaRings(2, z3) },
@@ -441,8 +452,8 @@ func TestTransformsAgree(t *testing.T) {
 	for i := range coefficients {
 		coefficients[i] = sht.NewComplex(math.Sin(float64(i)+1), math.Cos(float64(i)*0.7))
 	}
-	for m := 0; m <= top; m++ {
-		idx, _ := sht.CoefficientIndex(top, m, m)
+	for l := 0; l <= top; l++ {
+		idx, _ := sht.CoefficientIndex(top, l, 0)
 		coefficients[idx].Im = 0
 	}
 	grid := sht.Grid{Rings: sht.NewGaussLegendre(top + 1), Longitudes: 2*top + 2}
