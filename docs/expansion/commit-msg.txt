@@ -1,0 +1,3 @@
+SHT-WIGNER-3J-AND-GAUNT-RS: fix pyright and vulture findings in gen_wigner.py
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
