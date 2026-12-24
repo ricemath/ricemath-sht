@@ -1446,3 +1446,119 @@ gen_mex: 31 generated files match
 == MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
 MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 29 file(s) excluded from analysis
 MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 29 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 29 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
+test_docs: 3 of 3 passed
+test_errors: 9 of 9 passed
+test_part1: 9 of 9 passed
+warning: rmpath: /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/matlab/src: not found
+warning: called from
+    __test__ at line 20 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load_path: matlab/src: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load-path: update failed for 'matlab/src', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load_path: matlab/generated: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load-path: update failed for 'matlab/generated', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load_path: target/matlab: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load-path: update failed for 'target/matlab', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load_path: matlab/tests: No such file or directory
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: load-path: update failed for 'matlab/tests', removing from path
+warning: called from
+    unpack at line 273 column 5
+    untar at line 48 column 5
+    install at line 99 column 9
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+warning: doc_cache_create: unusable help text found in file 'ricemath_sht_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    __test__ at line 21 column 2
+    test at line 685 column 11
+    run_tests at line 17 column 10
+
+test_pkg: 1 of 1 passed
+replayed 311 lines, 0 differences, 5.0 seconds
+test_replay: 4 of 4 passed
+test_shapes: 17 of 17 passed
+
+GATE GREEN
