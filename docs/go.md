@@ -653,9 +653,36 @@ The Go functions take the steps of the Rust code. But the transcendental functio
 
 A product that feeds a sum is written `T(x*y) + z`. The explicit conversion stops every architecture from fusing the product into an FMA (fused multiply-add), so the result does not depend on the processor.
 
+## cgo package
+
+Import path: `github.com/ricemath/ricemath-sht/go/cgo` (package `shtcgo`).
+
+The package is optional. It calls the Rust code itself through the C library of `capi/`, so a Go user who needs the exact Rust results can have them. It needs cgo and a C compiler. Build the static library first, from the root of the repository:
+
+~~~sh
+cargo build --release -p ricemath-sht-capi
+~~~
+
+The package links `target/release/libricemath_sht_capi.a`. With `CGO_ENABLED=0` only the package comment is built and the package has no function.
+
+It gives each function of the table above that has a C function, with the name and the arguments of package `sht`. A function for `float32` has the suffix `F32`, for example `RingWeightsF32`. `Grid.ScratchLen` is the function `GridScratchLen`. The types (`Complex`, `ComplexVariance`, `Polar`, `Rings`, `Grid`, `RefineBuffers`) and the error types are those of package `sht`, so `errors.As` works the same way. A C status 1 or 4 is an `InvalidInputError`, 2 is a `LengthError` that has the name only, and 3 is an `OverflowError`. Status 5 is an `InternalError` of the cgo package.
+
+A test of the package runs each row of `tests/fixtures/values.tsv` in both packages. The two results are within the limit of the fixture check, and differ from each other by at most twice that limit. For `float64`, 1280 of 1467 values have equal bits; for `float32`, all 1467 do.
+
+Benchmark results of one run (`go test -bench . -benchtime 2000x ./cgo/`, Intel Xeon E5-2699 v4):
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkRingWeightsGo` | 87.83 |
+| `BenchmarkRingWeightsCgo` | 433.3 |
+| `BenchmarkLegendreColumnGo` | 236.3 |
+| `BenchmarkLegendreColumnCgo` | 366.0 |
+
+Which package to choose: use package `sht` by default. It is as fast or faster for short calls, needs no C compiler, and builds for every target. Use the cgo package only when you need the results of the Rust code to the last bit, and accept the build of the static library and the cost of each call across the C boundary.
+
 ## Release notes
 
-The port has the version of the Rust crate. Parts 1 to 5 of the Go rows are done (the library, the document and the example). Part 6, a cgo package, is planned.
+The port has the version of the Rust crate. Parts 1 to 6 of the Go rows are done (the library, the document, the example and the cgo package).
 
 ## Help
 
@@ -683,7 +710,7 @@ The test `TestDocsGoHoldsTheExample` keeps the code and the output of the Quick 
 | 3 | Rotation and spin functions | done |
 | 4 | Rings and transforms | done |
 | 5 | This page, the example, the README line | done |
-| 6 | cgo package | planned |
+| 6 | cgo package | done |
 
 ---
 
