@@ -1341,3 +1341,23 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=376,  3 wallclock secs ( 0.10 usr  0.02 sys +  1.91 cusr  0.37 csys =  2.40 CPU)
+Result: PASS
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /data2/skybuild-keeper-runs/run-158774-22b84455fc004875b959ce2005c82362/demand-690a7f7595844230acd4b52e0600af55-20261224-120243/work/excel-xll/src/xll.c.
