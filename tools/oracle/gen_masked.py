@@ -17,6 +17,7 @@ import hashlib
 import platform
 import random
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
@@ -26,12 +27,12 @@ MANIFEST = ROOT / "tests" / "fixtures" / "MANIFEST"
 ROWS: list[str] = []
 
 
-def flat(values: list[object]) -> str:
+def flat(values: list[Any]) -> str:
     """Write a list of numbers as comma-separated floats."""
     return ",".join(repr(float(v)) for v in values)
 
 
-def mask(theta: object, radius: object, width: object) -> object:
+def mask(theta: Any, radius: Any, width: Any) -> Any:
     """Give the apodised cap: 1 inside, a raised cosine over the width, 0 outside."""
     if theta <= radius - width:
         return mp.mpf(1)
@@ -40,7 +41,7 @@ def mask(theta: object, radius: object, width: object) -> object:
     return (1 + mp.cos(mp.pi * (theta - (radius - width)) / width)) / 2
 
 
-def cap_w(radius: object, width: object, top: int) -> list[object]:
+def cap_w(radius: Any, width: Any, top: int) -> list[Any]:
     """W(l) of the cap for l = 0..top."""
     result = []
     pieces = [(mp.mpf(0), radius - width), (radius - width, radius)]
@@ -58,10 +59,10 @@ def cap_w(radius: object, width: object, top: int) -> list[object]:
     return result
 
 
-def coupling(w: list[object], top: int) -> list[object]:
+def coupling(w: list[Any], top: int) -> list[Any]:
     """M(l1, l2) from the quadrature of the triple Legendre integral."""
 
-    def field(x: object) -> object:
+    def field(x: Any) -> Any:
         return sum((2 * k + 1) * w[k] * mp.legendre(k, x) for k in range(len(w))) / (
             4 * mp.pi
         )
