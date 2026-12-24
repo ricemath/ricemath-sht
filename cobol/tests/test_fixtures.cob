@@ -134,10 +134,15 @@
            END-IF
            COMPUTE TOLER = 1.0E-10 * SCALE
            PERFORM VARYING J FROM 1 BY 1 UNTIL J > NW
-              COMPUTE DIFF = FUNCTION ABS(R(J) - W(J))
+              IF R(J) > W(J)
+                 COMPUTE DIFF = R(J) - W(J)
+              ELSE
+                 COMPUTE DIFF = W(J) - R(J)
+              END-IF
               IF DIFF > TOLER
                  ADD 1 TO FAILED
-                 DISPLAY "FAIL " FUNCTION TRIM(FN) " " FUNCTION TRIM(ARGS-TXT(1:60)) " index " J
+                 DISPLAY "FAIL " FUNCTION TRIM(FN) " "
+                    FUNCTION TRIM(ARGS-TXT(1:60)) " index " J
                     " difference " DIFF
                  EXIT PERFORM
               END-IF
@@ -227,7 +232,7 @@
            PERFORM COMPARE.
 
        C-POLAR.
-           MOVE 4 TO LEN-OUT
+           MOVE 1 TO LEN-OUT
            CALL "rmc_polar" USING
               BY VALUE A(1) BY VALUE A(2)
               BY VALUE A(3) BY VALUE A(4) BY VALUE A(5)
@@ -242,7 +247,7 @@
               MOVE A(4 + I) TO CX(I)
            END-PERFORM
            COMPUTE LEN-OUT = 2 * K
-           COMPUTE M = N * N + 4 * N + 8
+           MOVE 4000 TO M
            CALL "rmc_rotate" USING
               BY REFERENCE CX(1) BY VALUE K BY VALUE N
               BY VALUE A(2) BY VALUE A(3) BY VALUE A(4)
