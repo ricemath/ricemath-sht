@@ -9,6 +9,7 @@ items by a comma. No route calls the crate.
 import hashlib
 import platform
 import random
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -216,7 +217,7 @@ def polar() -> None:
 
 
 def equal_area_pixels(n: int) -> list[tuple[Any, Any]]:
-    """The (theta, phi) of each pixel of the equal-area grid, from the north (exact rings)."""
+    """Give the (theta, phi) of each pixel of the equal-area grid, from the north."""
     out = []
     for i in range(1, 4 * n):
         near = min(i, 4 * n - i)
@@ -232,21 +233,24 @@ def equal_area_pixels(n: int) -> list[tuple[Any, Any]]:
     return out
 
 
-def real_ylm(degree: int, m: int):
-    """The real field of one coefficient 1: Y_l0, or 2 Re Y_lm for m > 0."""
+def real_ylm(degree: int, m: int) -> Callable[[Any, Any], Any]:
+    """Give the real field of one coefficient 1: Y_l0, or 2 Re Y_lm for m > 0."""
     if m == 0:
         return lambda t, p: mp.re(mp.spherharm(degree, 0, t, p))
     return lambda t, p: 2 * mp.re(mp.spherharm(degree, m, t, p))
 
 
-def _sin_times_dtheta(f):
-    """The function sin(theta) times the theta derivative of f, with f bound."""
+def _sin_times_dtheta(f: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
+    """Give sin(theta) times the theta derivative of f, with f bound."""
     return lambda x, y: mp.sin(x) * mp.diff(f, (x, y), (1, 0))
 
 
 def vectors() -> None:
-    """Rows of vector_gradient, vector_curl, laplacian_scalar (l, m, n_side, radius) and
-    smooth_factor (l, radius, sigma). Derivatives of mpmath harmonics, no code of the crate."""
+    """Make rows of the vector, Laplacian and smoothing functions.
+
+    Rows are vector_gradient, vector_curl, laplacian_scalar (l, m, n_side, radius) and
+    smooth_factor (l, radius, sigma). They use derivatives of mpmath harmonics only.
+    """
     radius = mp.mpf("1.5")
     for degree, m in ((1, 0), (1, 1), (2, 1), (3, 2), (3, 0)):
         f = real_ylm(degree, m)
