@@ -22,6 +22,7 @@ pub(crate) fn rows(function: &str) -> Vec<Row> {
         include_str!("../fixtures/values.tsv"),
         include_str!("../fixtures/vector.tsv"),
         include_str!("../fixtures/wigner.tsv"),
+        include_str!("../fixtures/masked.tsv"),
     ];
     let found: Vec<Row> = files
         .iter()
