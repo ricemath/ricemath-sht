@@ -118,30 +118,34 @@ is
 
    --  The step of the recurrence for the entry B + 1 from the left.
    function Left_Next
-     (N, B : Natural; A, S, C : Long_Float; Row : Real_Array)
-      return Long_Float
+     (N, B : Natural; A, S, C : Long_Float; Row : Real_Array) return Long_Float
    is
       Prev : constant Long_Float :=
         (if B = 0 then 0.0 else At_Item (Row, B - 1));
       Lm   : constant Long_Float := Num (B) - Num ((N - 1) / 2);
    begin
       return
-        ((-2.0) * Diagonal (A, Lm, S, C) / S * At_Item (Row, B)
+        ((-2.0)
+         * Diagonal (A, Lm, S, C)
+         / S
+         * At_Item (Row, B)
          - D.Sqrt (Num (B) * Num (N - B)) * Prev)
         / D.Sqrt (Num (B + 1) * Num (N - 1 - B));
    end Left_Next;
 
    --  The step of the recurrence for the entry B - 1 from the right.
    function Right_Next
-     (N, B : Natural; A, S, C : Long_Float; Row : Real_Array)
-      return Long_Float
+     (N, B : Natural; A, S, C : Long_Float; Row : Real_Array) return Long_Float
    is
       Following : constant Long_Float :=
         (if B + 1 = N then 0.0 else At_Item (Row, B + 1));
       Lm        : constant Long_Float := Num (B) - Num ((N - 1) / 2);
    begin
       return
-        ((-2.0) * Diagonal (A, Lm, S, C) / S * At_Item (Row, B)
+        ((-2.0)
+         * Diagonal (A, Lm, S, C)
+         / S
+         * At_Item (Row, B)
          - D.Sqrt (Num (B + 1) * Num (N - 1 - B)) * Following)
         / D.Sqrt (Num (B) * Num (N - B));
    end Right_Next;
@@ -171,7 +175,8 @@ is
                Put (Row, B + 1, Next);
             end if;
          end;
-         while Active_Start < B and then abs At_Item (Row, Active_Start) < 1.0e-30
+         while Active_Start < B
+           and then abs At_Item (Row, Active_Start) < 1.0e-30
          loop
             Put (Row, Active_Start, 0.0);
             Active_Start := Active_Start + 1;
@@ -223,8 +228,10 @@ is
         (Row, 0, (if S > 0.0 and then Row_Index mod 2 = 1 then -1.0 else 1.0));
       Left_Sweep (N, Split, A, S, C, Row);
       declare
-         Left_0 : constant Long_Float := At_Item (Row, Split);
-         Left_1 : constant Long_Float := At_Item (Row, Split + 1);
+         Left_0                             : constant Long_Float :=
+           At_Item (Row, Split);
+         Left_1                             : constant Long_Float :=
+           At_Item (Row, Split + 1);
          Right_0, Right_1, Ratio, Sum, Norm : Long_Float;
       begin
          Right_Sweep (N, Split, A, S, C, Row);
@@ -256,16 +263,17 @@ is
       for Row_Index in 0 .. N - 1 loop
          Put
            (Output,
-            Row_Index * N + (if C >= 0.0 then Row_Index else N - 1 - Row_Index),
-            (if C < 0.0 and then (L + Row_Index) mod 2 = 1 then -1.0 else 1.0));
+            Row_Index
+            * N
+            + (if C >= 0.0 then Row_Index else N - 1 - Row_Index),
+            (if C < 0.0 and then (L + Row_Index) mod 2 = 1
+             then -1.0
+             else 1.0));
       end loop;
    end Wigner_Endpoint;
 
    procedure Wigner_D
-     (L      : Natural;
-      Beta   : Real;
-      Output : in out Real_Array;
-      Status : out Error)
+     (L : Natural; Beta : Real; Output : in out Real_Array; Status : out Error)
    is
       N    : Natural;
       S, C : Long_Float;
@@ -295,7 +303,9 @@ is
             S,
             C,
             Output
-              (Output'First + Row_Index * N .. Output'First + Row_Index * N + N - 1));
+              (Output'First
+               + Row_Index * N
+               .. Output'First + Row_Index * N + N - 1));
       end loop;
    end Wigner_D;
 
@@ -310,14 +320,16 @@ is
    --  The kernels for the independent real and imaginary part of a stored
    --  coefficient of order K, for the output of order M of degree L.
    procedure Kernels
-     (Table : Real_Array;
-      L, M, K : Natural;
-      Alpha, Gamma : Real;
+     (Table                    : Real_Array;
+      L, M, K                  : Natural;
+      Alpha, Gamma             : Real;
       Real_Kernel, Imag_Kernel : out Pair)
    is
       N        : constant Natural := 2 * L + 1;
-      Angle_A  : constant Long_Float := Num (M) * Fmod (Long_Float (Alpha), Tau);
-      Angle_G  : constant Long_Float := Num (K) * Fmod (Long_Float (Gamma), Tau);
+      Angle_A  : constant Long_Float :=
+        Num (M) * Fmod (Long_Float (Alpha), Tau);
+      Angle_G  : constant Long_Float :=
+        Num (K) * Fmod (Long_Float (Gamma), Tau);
       P        : constant Pair := Phase (Angle_A + Angle_G);
       Positive : constant Long_Float := At_Item (Table, (L + M) * N + L + K);
    begin
@@ -341,11 +353,11 @@ is
    end Kernels;
 
    procedure Rotation_Valid
-     (A      : Complex_Array;
-      Top    : Natural;
-      Angles : Real_Array;
+     (A       : Complex_Array;
+      Top     : Natural;
+      Angles  : Real_Array;
       Scratch : Real_Array;
-      Status : out Error)
+      Status  : out Error)
    is
       Names    : constant array (0 .. 2) of Text :=
         [To_Text ("alpha"), To_Text ("beta"), To_Text ("gamma")];
@@ -364,7 +376,7 @@ is
             return;
          end if;
       end loop;
-      Expected := (2 * Top + 1) ** 2 + 2 * (Top + 1);
+      Expected := (2 * Top + 1)**2 + 2 * (Top + 1);
       if Scratch'Length < Expected then
          Status := Length_Error ("scratch", Expected, Scratch'Length);
       end if;
@@ -386,7 +398,7 @@ is
       end if;
       for L in 0 .. Top loop
          declare
-            N      : constant Natural := (2 * L + 1) ** 2;
+            N      : constant Natural := (2 * L + 1)**2;
             Table  : Real_Array renames
               Scratch (Scratch'First .. Scratch'First + N - 1);
             Values : Real_Array renames
@@ -415,11 +427,13 @@ is
                   Kernels (Table, L, M, K, Alpha, Gamma, Kr, Ki);
                   Sum.Re :=
                     Sum.Re
-                    + (Kr.Re * At_Item (Values, 2 * K)
+                    + (Kr.Re
+                       * At_Item (Values, 2 * K)
                        + Ki.Re * At_Item (Values, 2 * K + 1));
                   Sum.Im :=
                     Sum.Im
-                    + (Kr.Im * At_Item (Values, 2 * K)
+                    + (Kr.Im
+                       * At_Item (Values, 2 * K)
                        + Ki.Im * At_Item (Values, 2 * K + 1));
                end loop;
                Coefficients (Coefficients'First + Index (Top, L, M)) :=
@@ -491,7 +505,7 @@ is
       end if;
       for L in 0 .. Top loop
          declare
-            N     : constant Natural := (2 * L + 1) ** 2;
+            N     : constant Natural := (2 * L + 1)**2;
             Table : Real_Array renames
               Scratch (Scratch'First .. Scratch'First + N - 1);
          begin

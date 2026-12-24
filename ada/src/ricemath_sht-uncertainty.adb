@@ -29,8 +29,7 @@ is
               and then R.Is_Finite (Variance.Covariance))
       then
          Status :=
-           Invalid_Input_Error
-             ("variance", "must be finite and not negative");
+           Invalid_Input_Error ("variance", "must be finite and not negative");
          return;
       end if;
       declare
