@@ -15,6 +15,24 @@ fn ints(row: &common::Row) -> Vec<isize> {
     row.args.iter().map(|a| a.parse().unwrap()).collect()
 }
 
+/// The weight `2 j + 1` of a degree.
+#[cfg(test)]
+fn weight(j: usize) -> f64 {
+    2.0 * f64::from(u32::try_from(j).unwrap()) + 1.0
+}
+
+/// The sum over `j3` of `(2 j3 + 1) a(j3) b(j3)`; `a` starts at `ja` and `b` at `jb`.
+#[cfg(test)]
+fn weighted(a: &[f64], ja: usize, b: &[f64], jb: usize) -> f64 {
+    let mut sum = 0.0;
+    for (i, x) in a.iter().enumerate() {
+        if let Some(y) = (ja + i).checked_sub(jb).and_then(|k| b.get(k)) {
+            sum += weight(ja + i) * x * y;
+        }
+    }
+    sum
+}
+
 #[cfg(test)]
 fn deg(v: isize) -> usize {
     usize::try_from(v).unwrap()
@@ -142,11 +160,7 @@ fn orthogonality_over_third_degree_and_order() {
             let (jmin, count) = wigner_3j_range(j1, j2, m1, m2).unwrap();
             let mut f = vec![0.0_f64; count];
             wigner_3j_all(j1, j2, m1, m2, &mut f).unwrap();
-            let norm: f64 = f
-                .iter()
-                .enumerate()
-                .map(|(i, v)| (2.0 * (jmin + i) as f64 + 1.0) * v * v)
-                .sum();
+            let norm = weighted(&f, jmin, &f, jmin);
             assert!((norm - 1.0).abs() < 1e-13, "{m1} {m2}: {norm}");
             // The other pair with the same m3 and the same j3 range.
             let other = (m1 - 1, m2 + 1);
@@ -154,12 +168,7 @@ fn orthogonality_over_third_degree_and_order() {
                 let (jo, co) = wigner_3j_range(j1, j2, other.0, other.1).unwrap();
                 let mut g = vec![0.0_f64; co];
                 wigner_3j_all(j1, j2, other.0, other.1, &mut g).unwrap();
-                let mut dot = 0.0;
-                for (i, v) in f.iter().enumerate() {
-                    if let Some(w) = (jmin + i).checked_sub(jo).and_then(|k| g.get(k)) {
-                        dot += (2.0 * (jmin + i) as f64 + 1.0) * v * w;
-                    }
-                }
+                let dot = weighted(&f, jmin, &g, jo);
                 assert!(dot.abs() < 1e-13, "{m1} {m2}: {dot}");
                 sums += 1;
             }
@@ -173,29 +182,20 @@ fn orthogonality_over_the_orders() {
     // sum over m1, m2 of (2 j3 + 1) (j1 j2 j3; m1 m2 m3) (j1 j2 j3'; m1 m2 m3') = delta.
     let (j1, j2) = (7_usize, 5_usize);
     for m3 in [-3_isize, 0, 2] {
-        let mut sum = [[0.0_f64; 13]; 13];
-        for m1 in -7_isize..=7 {
-            let m2 = -m1 - m3;
-            if m2.abs() > 5 {
-                continue;
-            }
-            for a in 3..=12_usize {
-                for b in 3..=12_usize {
-                    let x: f64 = wigner_3j(j1, j2, a, m1, m2, m3).unwrap();
-                    let y: f64 = wigner_3j(j1, j2, b, m1, m2, m3).unwrap();
-                    sum[a][b] += (2.0 * a as f64 + 1.0) * x * y;
-                }
-            }
-        }
         for a in 3..=12_usize {
             for b in 3..=12_usize {
-                let allowed = a >= m3.unsigned_abs();
-                let want = if a == b && allowed { 1.0 } else { 0.0 };
-                assert!(
-                    (sum[a][b] - want).abs() < 1e-13,
-                    "{m3} {a} {b}: {}",
-                    sum[a][b]
-                );
+                let mut sum = 0.0_f64;
+                for m1 in -7_isize..=7 {
+                    let m2 = -m1 - m3;
+                    if m2.abs() > 5 {
+                        continue;
+                    }
+                    let x: f64 = wigner_3j(j1, j2, a, m1, m2, m3).unwrap();
+                    let y: f64 = wigner_3j(j1, j2, b, m1, m2, m3).unwrap();
+                    sum += weight(a) * x * y;
+                }
+                let want = if a == b { 1.0 } else { 0.0 };
+                assert!((sum - want).abs() < 1e-13, "{m3} {a} {b}: {sum}");
             }
         }
     }
@@ -269,9 +269,8 @@ fn forbidden_combinations_are_zero() {
 #[test]
 fn one_invalid_input_for_each_limited_argument() {
     fn name<T>(r: Result<T, Error>) -> &'static str {
-        match r {
-            Err(Error::InvalidInput { name, .. }) => name,
-            Err(Error::Length { name, .. }) => name,
+        match r.err() {
+            Some(Error::InvalidInput { name, .. } | Error::Length { name, .. }) => name,
             _ => "ok",
         }
     }
