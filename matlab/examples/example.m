@@ -1,7 +1,7 @@
 % EXAMPLE Typical calls of ricemath-sht from Octave or MATLAB, and one error.
 %
 %   Run it with: addpath('matlab/src', 'matlab/generated', 'target/matlab');
-%   then: run('matlab/examples/example.m')
+%   then: source('matlab/examples/example.m') in Octave, or run it in MATLAB.
 %
 %   Copyright (c) 2026 Kevin J. Rice
 [z, w] = ricemath.sht.gauss_legendre_rings(2);

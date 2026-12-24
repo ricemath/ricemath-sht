@@ -35,6 +35,7 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(here, 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
+    copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
     write_index(fullfile(stage, 'INDEX'), root);
     tarball = fullfile(out_dir, [stage_name '.tar.gz']);
     tar_name = fullfile(out_dir, [stage_name '.tar']);
