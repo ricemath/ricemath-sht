@@ -28,10 +28,6 @@ class PackageTests(unittest.TestCase):
         """Given Rust functions, each has a documented, typed Python entry."""
         names = set()
         for source in (ROOT / "src").glob("*.rs"):
-            # vector.rs is Rust-only until the Python binding task; see
-            # docs/expansion/vector-harmonics-and-gradient-rs.md.
-            if source.name == "vector.rs":
-                continue
             names.update(re.findall(r"^pub (?:const )?fn (\w+)", source.read_text(), re.MULTILINE))
         names.discard("new")
         names.discard("scratch_len")
