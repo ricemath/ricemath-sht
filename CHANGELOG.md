@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Run the wasm tests in the gate, fix the length of complex inputs in the JavaScript binding and add a user page for JavaScript.
 - Add the power spectrum of a masked scalar field: mask coupling matrix, binning, solve with exact uncertainty, and an apodised cap mask (Rust).
 - Add the COBOL binding in cobol/ over the C library, tested with the fixtures of the repository.
 - Add Wigner 3j symbols, a fill of all third degrees by recurrence, Clebsch-Gordan and Gaunt coefficients for degrees through 1023 (Rust).

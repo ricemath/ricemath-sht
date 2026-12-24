@@ -99,6 +99,10 @@ The two main objects are a list of **coefficients** and a **map** on a ring grid
 
 ![The 12 pixels of the equal-area grid with n_side = 1, in three rings of four pixels.](../images/sht-equal-area-rings.svg)
 
+## Use from JavaScript
+
+The package `@ricemath/sht` runs these functions as WebAssembly in Node.js and in a browser. Its user page [wasm/js/README.md](../../wasm/js/README.md) lists each function with its inputs, units, errors and one example with its real output. The gate builds the package and runs its Node tests. A function that the package cannot offer is named on that page with the reason.
+
 ## Types and constants
 
 - `Complex<T>`: a complex number with the fields `re` and `im`. It has `ZERO`, `new`, and the operators `+`, `-` and `*`.

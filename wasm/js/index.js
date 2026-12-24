@@ -270,7 +270,12 @@ function run(fn, fields) {
         new Float64Array(x.memory.buffer, ptr, values.length).set(values);
         const view = new DataView(x.memory.buffer);
         view.setUint32(args + at, ptr, true);
-        view.setUint32(args + at + 4, values.length, true);
+        // The length is in elements: a complex element has two numbers.
+        const per = kind === 'ic' ? 2 : 1;
+        if (values.length % per !== 0) {
+          throw new ShtError('length', name, 'must have an even number of values (re, im)');
+        }
+        view.setUint32(args + at + 4, values.length / per, true);
       } else {
         // An output buffer. A complex or variance buffer gives its length in elements.
         const element = /** @type {number} */ (ELEMENT[kind[1] ?? 'r']);
