@@ -89,19 +89,19 @@ func qualityProperties[T Float](t *testing.T) {
 				t.Fatal(err)
 			}
 			for j := 1; j < n; j++ {
-				if !(z[j-1] > z[j]) {
+				if z[j-1] <= z[j] {
 					t.Fatalf("%v: nodes not decreasing at %d", rings, j)
 				}
 			}
 			for j, x := range z {
 				turn := float64(j) / float64(n)
-				switch rings.Kind {
-				case RingsClenshawCurtis:
+				if rings.Kind == RingsClenshawCurtis {
 					turn = float64(j) / float64(n-1)
-				case RingsFejer:
+				}
+				if rings.Kind == RingsFejer {
 					turn = (float64(j) + 0.5) / float64(n)
 				}
-				if !(w[j] >= 0) || !isFinite(w[j]) || !(math.Abs(float64(x)-math.Cos(math.Pi*turn)) < 8*eps[T]()) {
+				if w[j] < 0 || !isFinite(w[j]) || !isFinite(x) || math.Abs(float64(x)-math.Cos(math.Pi*turn)) >= 8*eps[T]() {
 					t.Fatalf("%v ring %d: node %v weight %v", rings, j, x, w[j])
 				}
 			}

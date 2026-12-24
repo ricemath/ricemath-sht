@@ -45,11 +45,11 @@ func RingWeights[T Float](rings Rings, cosines []T, weights []T) error {
 // ringNode gives the angle and the weight of ring j of an equiangular family of n rings.
 func ringNode(kind RingsKind, n, j int) (angle, weight float64) {
 	nf, jf := float64(n), float64(j)
-	switch kind {
-	case RingsClenshawCurtis:
+	if kind == RingsClenshawCurtis {
 		intervals := n - 1
 		return math.Pi * jf / float64(intervals), clenshawCurtis(intervals, j)
-	case RingsFejer:
+	}
+	if kind == RingsFejer {
 		angle = math.Pi * (jf + 0.5) / nf
 		return angle, cosineSum(n, angle, false)
 	}

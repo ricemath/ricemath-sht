@@ -555,7 +555,7 @@ func fftRadix[T Float](a []T, inverse bool) {
 	if inverse {
 		scale := fftNumber[T](n)
 		for i := range a {
-			a[i] = a[i] / scale
+			a[i] /= scale
 		}
 	}
 }
