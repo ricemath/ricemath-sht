@@ -6,13 +6,13 @@ This library turns a map on a sphere, such as a map of the sky or of the Earth, 
 
 ## Install
 
-- Module path: `github.com/ricemath/ricemath-sht/go`. Package name: `sht`.
+- Module path: `ricemath.com/sht`. Package name: `sht`.
 - Go 1.24 or newer. The package uses the Go standard library only.
 - The package is not published. Use it from a clone of the repository. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-sht/go v0.0.0
-replace github.com/ricemath/ricemath-sht/go => ../ricemath-sht/go
+require ricemath.com/sht v0.0.0
+replace ricemath.com/sht => ../ricemath-sht/go
 ```
 
 ## Quick start
@@ -655,7 +655,7 @@ A product that feeds a sum is written `T(x*y) + z`. The explicit conversion stop
 
 ## cgo package
 
-Import path: `github.com/ricemath/ricemath-sht/go/cgo` (package `shtcgo`).
+Import path: `ricemath.com/sht/cgo` (package `shtcgo`).
 
 The package is optional. It calls the Rust code itself through the C library of `capi/`, so a Go user who needs the exact Rust results can have them. It needs cgo and a C compiler. Build the static library first, from the root of the repository:
 
