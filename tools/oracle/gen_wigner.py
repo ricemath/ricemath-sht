@@ -222,7 +222,7 @@ def cg_rows(big: Big, rng: random.Random) -> None:
 
 def gaunt_value(big: Big, key: Key) -> mp.mpf:
     """Give the integral of Y(l1,m1) Y(l2,m2) Y(l3,m3) over the sphere, with 3j symbols."""
-    l1, l2, l3, m1, m2, m3 = key
+    l1, l2, l3, *_ = key
     if not allowed(key) or (l1 + l2 + l3) % 2:
         return mp.mpf(0)
     root = mp.sqrt(mp.mpf((2 * l1 + 1) * (2 * l2 + 1) * (2 * l3 + 1)) / (4 * mp.pi))
