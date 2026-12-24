@@ -175,11 +175,11 @@ package body Rotation_Tests is
    --  Port of inverse_power_and_degree_locality.
    generic
       with package S is new Ricemath_Sht.Rotation (<>);
+      with function Make (Top : Natural) return S.Complex_Array;
    procedure Properties;
 
    procedure Properties is
-      use type S.Real;
-      function Make is new Samples (S);
+      use S;
       Eps   : constant Long_Float := Long_Float (S.Real'Epsilon);
       Limit : constant Long_Float := 512.0 * Eps;
       Tops  : constant array (1 .. 5) of Natural := [0, 2, 7, 16, 32];
@@ -226,8 +226,11 @@ package body Rotation_Tests is
       end loop;
    end Properties;
 
-   procedure Properties_Double is new Properties (Rd);
-   procedure Properties_Single is new Properties (Rs);
+   function Make_Double is new Samples (Rd);
+   function Make_Single is new Samples (Rs);
+
+   procedure Properties_Double is new Properties (Rd, Make_Double);
+   procedure Properties_Single is new Properties (Rs, Make_Single);
 
    procedure Check_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -323,11 +326,11 @@ package body Rotation_Tests is
    --  Port of uncertainty_direct_sums_bits_and_zeros.
    generic
       with package S is new Ricemath_Sht.Rotation (<>);
+      with function Make (Top : Natural) return S.Complex_Array;
    procedure Uncertainty_Checks;
 
    procedure Uncertainty_Checks is
-      use type S.Real;
-      function Make is new Samples (S);
+      use S;
       Top      : constant := 3;
       Input    : constant S.Complex_Array := Make (Top);
       Eps      : constant Long_Float := Long_Float (S.Real'Epsilon);
@@ -394,11 +397,11 @@ package body Rotation_Tests is
    --  Port of the power part of uncertainty_direct_sums_bits_and_zeros.
    generic
       with package S is new Ricemath_Sht.Rotation (<>);
+      with function Make (Top : Natural) return S.Complex_Array;
    procedure Power_Uncertainty_Checks;
 
    procedure Power_Uncertainty_Checks is
-      use type S.Real;
-      function Make is new Samples (S);
+      use S;
       Top                 : constant := 3;
       Input               : constant S.Complex_Array := Make (Top);
       Limit               : constant Long_Float :=
@@ -450,10 +453,10 @@ package body Rotation_Tests is
       end loop;
    end Power_Uncertainty_Checks;
 
-   procedure Unc_Double is new Uncertainty_Checks (Rd);
-   procedure Unc_Single is new Uncertainty_Checks (Rs);
-   procedure Pow_Double is new Power_Uncertainty_Checks (Rd);
-   procedure Pow_Single is new Power_Uncertainty_Checks (Rs);
+   procedure Unc_Double is new Uncertainty_Checks (Rd, Make_Double);
+   procedure Unc_Single is new Uncertainty_Checks (Rs, Make_Single);
+   procedure Pow_Double is new Power_Uncertainty_Checks (Rd, Make_Double);
+   procedure Pow_Single is new Power_Uncertainty_Checks (Rs, Make_Single);
 
    procedure Check_Uncertainty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
