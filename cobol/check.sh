@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
+# The system compiler has the GMP header that cobc needs; other tool folders may not.
+export PATH="/usr/bin:/bin:$PATH"
+export COB_CC=/usr/bin/gcc
 command -v cobc >/dev/null || { echo "FAILED: required tool cobc is missing"; exit 1; }
 cobc -V | head -1 | grep -E 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' >/dev/null \
   || { echo "FAILED: cobc must be GnuCOBOL 3 or later"; exit 1; }
