@@ -1,8 +1,0 @@
-SHT-ADA-4-RINGS-AND-TRANSFORM: Ada quadrature and rings, with tests
-
-Ports gauss_legendre_rings (src/quadrature.rs) and ring_weights (src/rings.rs)
-with fixture replay in Float and Long_Float and ports of the Rust tests.
-Left for a continuation row: src/transform.rs (needs the Legendre part of
-src/legendre.rs, the FFT and the uncertainty paths).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
