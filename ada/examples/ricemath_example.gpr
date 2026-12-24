@@ -1,0 +1,18 @@
+with "../ricemath_sht.gpr";
+
+project Ricemath_Example is
+
+   Obj_Dir := external ("ADA_OBJ_DIR", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/examples";
+   for Exec_Dir use Obj_Dir & "/examples";
+   for Main use ("example_main.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-ffp-contract=off",
+         "-O1");
+   end Compiler;
+
+end Ricemath_Example;
