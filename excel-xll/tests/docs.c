@@ -61,7 +61,7 @@ static size_t doc_example(HMODULE xll, char lines[][DOC_LINE_CAP])
 }
 
 /* Compares the example with the block after the marker; prints the first differing line. */
-static void doc_compare(size_t count, const char lines[][DOC_LINE_CAP])
+static void doc_compare(size_t count, const char *lines)
 {
     const char *cursor = strstr(g_doc, DOC_MARKER);
     char message[TEXT_CAP];
@@ -78,11 +78,11 @@ static void doc_compare(size_t count, const char lines[][DOC_LINE_CAP])
     for (size_t i = 0U; i < count; i++) {
         const char *end = strchr(cursor, '\n');
         size_t length = end == NULL ? strlen(cursor) : (size_t)(end - cursor);
-        int same = strlen(lines[i]) == length && strncmp(cursor, lines[i], length) == 0;
+        int same = strlen(&lines[i * DOC_LINE_CAP]) == length && strncmp(cursor, &lines[i * DOC_LINE_CAP], length) == 0;
         if (!same) {
             (void)snprintf(message, sizeof message, "document example line %lu differs", (unsigned long)(i + 1U));
             check(0, message);
-            (void)printf("  expected: %s\n  document: %.*s\n", lines[i], (int)length, cursor);
+            (void)printf("  expected: %s\n  document: %.*s\n", &lines[i * DOC_LINE_CAP], (int)length, cursor);
             return;
         }
         cursor = end == NULL ? cursor + length : end + 1;
@@ -102,7 +102,7 @@ static void test_docs(HMODULE xll)
     }
     count = doc_example(xll, lines);
     check(count > 0U, "example lines are made");
-    doc_compare(count, lines);
+    doc_compare(count, &lines[0][0]);
 #define DOC_ID(name_, id_, shape_, types_, argnames_, help_)            \
     (void)snprintf(needle, sizeof needle, "`SHT." id_ "`");             \
     (void)snprintf(message, sizeof message, "document names SHT." id_); \
