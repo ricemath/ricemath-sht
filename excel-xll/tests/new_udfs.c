@@ -128,7 +128,7 @@ static int next_row(FILE *file, char **field)
         if (g_nline[0] == '#' || strncmp(g_nline, "function", 8U) == 0) {
             continue;
         }
-        g_nline[strcspn(g_nline, "\r\n")] = '\0';
+        g_nline[strcspn(g_nline, "\r\n") % NEW_LINE] = '\0';
         for (size_t i = 0U; i < 4U; i++) {
             field[i] = at;
             at = strchr(at, i < 3U ? '\t' : '\0');
@@ -167,113 +167,147 @@ static double exact_3j(const char *text)
     return sign * sqrt(top / bottom);
 }
 
-static void replay_wigner(HMODULE xll, const char *dir)
+typedef struct {
+    fn_n_d6 w3j;
+    fn_n_d6 cg;
+    fn_n_d6 gaunt;
+    fn_n_d4 all;
+    fn_n_d4 range;
+} wigner_fns;
+
+/* One w3j_all row: the rows of the UDF equal the fixture, and the range UDF gives first and count. */
+static void wigner_all_row(const wigner_fns *f, size_t want)
 {
-    char path[512];
-    char *field[4];
-    size_t rows = 0U;
-    fn_n_d6 w3j = (fn_n_d6)find(xll, "xll_wigner_3j");
-    fn_n_d6 cg = (fn_n_d6)find(xll, "xll_clebsch_gordan");
-    fn_n_d6 gaunt = (fn_n_d6)find(xll, "xll_gaunt");
-    fn_n_d4 all = (fn_n_d4)find(xll, "xll_wigner_3j_all");
-    fn_n_d4 range = (fn_n_d4)find(xll, "xll_wigner_3j_range");
-    FILE *file = NULL;
-    (void)snprintf(path, sizeof path, "%s/wigner.tsv", dir);
-    file = fopen(path, "r");
-    check(file != NULL, "new UDFs: wigner.tsv opens");
-    if (file == NULL || w3j == NULL || cg == NULL || gaunt == NULL || all == NULL || range == NULL) {
+    const snapshot *r = take(0U, f->all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
+    const snapshot *c = take(1U, f->range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
+    check(r->type == (int32_t)xltypeMulti && (size_t)r->rows == want && r->columns == 2, "wigner_3j_all: rows");
+    check(c->type == (int32_t)xltypeMulti && snap_cell(c, 0U, 1U) == (double)want, "wigner_3j_range: count");
+    for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows; i++) {
+        new_near(snap_cell(r, i, 1U), g_nwant[i], 1e-14, "wigner_3j_all");
+        new_near(snap_cell(r, i, 0U), snap_cell(c, 0U, 0U) + (double)i, 0.0, "wigner_3j_all j3");
+    }
+}
+
+/* One row of a single symbol: w3j_exact, w3j_big, cg or gaunt. */
+static void wigner_one_row(const wigner_fns *f, const char *kind, const char *value)
+{
+    const XLOPER12 *r = NULL;
+    double want = strtod(value, NULL);
+    if (strcmp(kind, "cg") == 0) {
+        r = f->cg(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
+    } else if (strcmp(kind, "gaunt") == 0) {
+        r = f->gaunt(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
+    } else {
+        r = f->w3j(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
+        want = strcmp(kind, "w3j_exact") == 0 ? exact_3j(value) : want;
+    }
+    if (r == NULL || r->xltype != xltypeNum) {
+        g_new_differences++;
+        (void)printf("new UDF difference: %s: no number\n", kind);
         return;
     }
+    new_near(r->val.num, want, 1e-14, kind);
+}
+
+static size_t replay_wigner_rows(FILE *file, const wigner_fns *f)
+{
+    char *field[4];
+    size_t rows = 0U;
     while (next_row(file, field) != 0) {
         const size_t n = parse_semicolons(field[1], g_nargs, 8U);
-        const char *kind = field[0];
         rows++;
-        if (strcmp(kind, "w3j_all") == 0 && n == 4U) {
-            const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
-            const snapshot *r = take(0U, all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
-            const snapshot *c = take(1U, range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
-            check(r->type == (int32_t)xltypeMulti && (size_t)r->rows == want && r->columns == 2, "wigner_3j_all: rows");
-            check(c->type == (int32_t)xltypeMulti && snap_cell(c, 0U, 1U) == (double)want, "wigner_3j_range: count");
-            for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows; i++) {
-                new_near(snap_cell(r, i, 1U), g_nwant[i], 1e-14, "wigner_3j_all");
-                new_near(snap_cell(r, i, 0U), snap_cell(c, 0U, 0U) + (double)i, 0.0, "wigner_3j_all j3");
-            }
+        if (strcmp(field[0], "w3j_all") == 0 && n == 4U) {
+            wigner_all_row(f, parse_numbers(field[3], g_nwant, NEW_CELLS));
         } else if (n == 6U) {
-            const XLOPER12 *r = NULL;
-            double want = 0.0;
-            if (strcmp(kind, "cg") == 0) {
-                r = cg(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
-                want = strtod(field[3], NULL);
-            } else if (strcmp(kind, "gaunt") == 0) {
-                r = gaunt(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
-                want = strtod(field[3], NULL);
-            } else {
-                r = w3j(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3], g_nargs[4], g_nargs[5]);
-                want = strcmp(kind, "w3j_exact") == 0 ? exact_3j(field[3]) : strtod(field[3], NULL);
-            }
-            if (r == NULL || r->xltype != xltypeNum) {
-                g_new_differences++;
-                (void)printf("new UDF difference: %s: no number\n", kind);
-            } else {
-                new_near(r->val.num, want, 1e-14, kind);
-            }
+            wigner_one_row(f, field[0], field[3]);
         } else {
             g_new_differences++;
         }
     }
-    (void)fclose(file);
-    check(rows > 300U, "new UDFs: wigner.tsv rows replayed");
+    return rows;
+}
+
+static void replay_wigner(HMODULE xll, const char *dir)
+{
+    char path[512];
+    wigner_fns f;
+    FILE *file = NULL;
+    f.w3j = (fn_n_d6)find(xll, "xll_wigner_3j");
+    f.cg = (fn_n_d6)find(xll, "xll_clebsch_gordan");
+    f.gaunt = (fn_n_d6)find(xll, "xll_gaunt");
+    f.all = (fn_n_d4)find(xll, "xll_wigner_3j_all");
+    f.range = (fn_n_d4)find(xll, "xll_wigner_3j_range");
+    (void)snprintf(path, sizeof path, "%s/wigner.tsv", dir);
+    file = fopen(path, "r");
+    check(file != NULL, "new UDFs: wigner.tsv opens");
+    if (file != NULL) {
+        const int ready = f.w3j != NULL && f.cg != NULL && f.gaunt != NULL && f.all != NULL && f.range != NULL;
+        check(ready && replay_wigner_rows(file, &f) > 300U, "new UDFs: wigner.tsv rows replayed");
+        (void)fclose(file);
+    }
+}
+
+typedef struct {
+    fn_n_d3 spectrum;
+    fn_n_qd coupling;
+    fn_n_qdq decouple;
+} masked_fns;
+
+static void masked_row(const masked_fns *f, char **field)
+{
+    const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
+    const char *at = field[1];
+    char *end = NULL;
+    const snapshot *r = NULL;
+    double tolerance = 1e-13;
+    if (strcmp(field[0], "mask_w") == 0) {
+        r = take(0U, parse_semicolons(at, g_nargs, 3U) == 3U ? f->spectrum(g_nargs[0], g_nargs[1], g_nargs[2]) : NULL);
+        tolerance = 1e-10;
+    } else if (strcmp(field[0], "mask_m") == 0) {
+        const double top = strtod(at, &end);
+        const size_t nw = parse_numbers(end + 1, g_nlist[0], NEW_CELLS);
+        r = take(0U, f->coupling(nrange(0U, g_nlist[0], nw), top));
+        tolerance = 1e-12;
+    } else {
+        const double n = strtod(at, &end);
+        const char *semi = strchr(end + 1, ';');
+        const size_t nk = parse_numbers(end + 1, g_nlist[0], NEW_CELLS);
+        const size_t nc = semi != NULL ? parse_numbers(semi + 1, g_nlist[1], NEW_CELLS) : 0U;
+        r = take(0U, f->decouple(nrange(0U, g_nlist[0], nk), n, nrange(1U, g_nlist[1], nc)));
+    }
+    check(r->type == (int32_t)xltypeMulti && (size_t)r->rows * (size_t)r->columns == want, field[0]);
+    for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows * (size_t)r->columns; i++) {
+        new_near(r->cells[i], g_nwant[i], tolerance, field[0]);
+    }
+}
+
+static size_t replay_masked_rows(FILE *file, const masked_fns *f)
+{
+    char *field[4];
+    size_t rows = 0U;
+    while (next_row(file, field) != 0) {
+        rows++;
+        masked_row(f, field);
+    }
+    return rows;
 }
 
 static void replay_masked(HMODULE xll, const char *dir)
 {
     char path[512];
-    char *field[4];
-    size_t rows = 0U;
-    fn_n_d3 spectrum = (fn_n_d3)find(xll, "xll_apodised_cap_spectrum");
-    fn_n_qd coupling = (fn_n_qd)find(xll, "xll_mask_coupling");
-    fn_n_qdq decouple = (fn_n_qdq)find(xll, "xll_decouple");
+    masked_fns f;
     FILE *file = NULL;
+    f.spectrum = (fn_n_d3)find(xll, "xll_apodised_cap_spectrum");
+    f.coupling = (fn_n_qd)find(xll, "xll_mask_coupling");
+    f.decouple = (fn_n_qdq)find(xll, "xll_decouple");
     (void)snprintf(path, sizeof path, "%s/masked.tsv", dir);
     file = fopen(path, "r");
     check(file != NULL, "new UDFs: masked.tsv opens");
-    if (file == NULL || spectrum == NULL || coupling == NULL || decouple == NULL) {
-        return;
+    if (file != NULL) {
+        const int ready = f.spectrum != NULL && f.coupling != NULL && f.decouple != NULL;
+        check(ready && replay_masked_rows(file, &f) == 10U, "new UDFs: masked.tsv rows replayed");
+        (void)fclose(file);
     }
-    while (next_row(file, field) != 0) {
-        const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
-        char *at = field[1];
-        const XLOPER12 *r = NULL;
-        rows++;
-        if (strcmp(field[0], "mask_w") == 0) {
-            const size_t n = parse_semicolons(at, g_nargs, 3U);
-            r = n == 3U ? spectrum(g_nargs[0], g_nargs[1], g_nargs[2]) : NULL;
-            check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows == want, "apodised_cap_spectrum rows");
-            for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows; i++) {
-                new_near(result_cell(r, i, 0U, 1U), g_nwant[i], 1e-10, "apodised_cap_spectrum");
-            }
-        } else if (strcmp(field[0], "mask_m") == 0) {
-            const double top = strtod(at, &at);
-            const size_t nw = parse_numbers(at + 1, g_nlist[0], NEW_CELLS);
-            r = coupling(nrange(0U, g_nlist[0], nw), top);
-            check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows * (size_t)r->val.array.columns == want, "mask_coupling cells");
-            for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows * (size_t)r->val.array.columns; i++) {
-                new_near(r->val.array.lparray[i].val.num, g_nwant[i], 1e-12, "mask_coupling");
-            }
-        } else if (strcmp(field[0], "mask_solve") == 0) {
-            const double n = strtod(at, &at);
-            size_t nk = parse_numbers(at + 1, g_nlist[0], NEW_CELLS);
-            const char *semi = strchr(at + 1, ';');
-            size_t nc = semi != NULL ? parse_numbers(semi + 1, g_nlist[1], NEW_CELLS) : 0U;
-            r = decouple(nrange(0U, g_nlist[0], nk), n, nrange(1U, g_nlist[1], nc));
-            check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows == want, "decouple rows");
-            for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows; i++) {
-                new_near(result_cell(r, i, 0U, 1U), g_nwant[i], 1e-13, "decouple");
-            }
-        }
-    }
-    (void)fclose(file);
-    check(rows == 10U, "new UDFs: masked.tsv rows replayed");
 }
 
 /* A unit coefficient of degree l and order m (re = 1) in a list of top = l. */
@@ -293,69 +327,97 @@ static size_t unit_coefficients(size_t l, size_t m, double *out)
     return count;
 }
 
-static void replay_vector(HMODULE xll, const char *dir)
+typedef struct {
+    fn_n_qd3 gradient;
+    fn_n_qdd laplacian;
+    fn_n_qdd inverse;
+    fn_n_qd3 smooth;
+} vector_fns;
+
+/* The position of the unit coefficient in a list of complex numbers. */
+static size_t unit_position(size_t count)
 {
-    char path[512];
+    size_t at = 0U;
+    for (size_t i = 0U; i < count; i++) {
+        at = g_nlist[0][2U * i] == 1.0 ? i : at;
+    }
+    return at;
+}
+
+static void gradient_row(const vector_fns *f, size_t want)
+{
+    const size_t count = unit_coefficients((size_t)g_nargs[0], (size_t)g_nargs[1], g_nlist[0]);
+    const snapshot *r = take(0U, f->gradient(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[3], g_nargs[2]));
+    const size_t pixels = r->type == (int32_t)xltypeMulti ? (size_t)r->rows : 0U;
+    check(2U * pixels == want, "gradient_field pixels");
+    for (size_t i = 0U; i < pixels && 2U * pixels == want; i++) {
+        new_near(snap_cell(r, i, 0U), g_nwant[i], 4096.0 * 2.220446049250313e-16, "gradient_field north");
+        new_near(snap_cell(r, i, 1U), g_nwant[pixels + i], 4096.0 * 2.220446049250313e-16, "gradient_field east");
+    }
+}
+
+static void laplacian_row(const vector_fns *f)
+{
+    const size_t l = (size_t)g_nargs[0];
+    const size_t count = unit_coefficients(l, (size_t)g_nargs[1], g_nlist[0]);
+    const size_t at = unit_position(count);
+    const snapshot *r = take(0U, f->laplacian(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[3]));
+    new_near(snap_cell(r, at, 0U), -((double)l * ((double)l + 1.0)) / (g_nargs[3] * g_nargs[3]), 1e-14, "laplacian");
+    if (l > 0U) {
+        const snapshot *back = NULL;
+        for (size_t i = 0U; i < count; i++) {
+            g_nlist[1][2U * i] = snap_cell(r, i, 0U);
+            g_nlist[1][(2U * i) + 1U] = snap_cell(r, i, 1U);
+        }
+        back = take(1U, f->inverse(nrange(1U, g_nlist[1], 2U * count), g_nargs[0], g_nargs[3]));
+        new_near(snap_cell(back, at, 0U), 1.0, 1e-14, "inverse_laplacian");
+    }
+}
+
+static void smooth_row(const vector_fns *f, double want)
+{
+    const size_t count = unit_coefficients((size_t)g_nargs[0], 0U, g_nlist[0]);
+    const size_t at = unit_position(count);
+    const snapshot *r = take(0U, f->smooth(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[1], g_nargs[2]));
+    new_near(snap_cell(r, at, 0U), want, 4096.0 * 2.220446049250313e-16, "gaussian_smooth");
+}
+
+static size_t replay_vector_rows(FILE *file, const vector_fns *f)
+{
     char *field[4];
     size_t rows = 0U;
-    fn_n_qd3 gradient = (fn_n_qd3)find(xll, "xll_gradient_field");
-    fn_n_qdd laplacian = (fn_n_qdd)find(xll, "xll_laplacian");
-    fn_n_qdd inverse = (fn_n_qdd)find(xll, "xll_inverse_laplacian");
-    fn_n_qd3 smooth = (fn_n_qd3)find(xll, "xll_gaussian_smooth");
-    FILE *file = NULL;
-    (void)snprintf(path, sizeof path, "%s/vector.tsv", dir);
-    file = fopen(path, "r");
-    check(file != NULL, "new UDFs: vector.tsv opens");
-    if (file == NULL || gradient == NULL || laplacian == NULL || inverse == NULL || smooth == NULL) {
-        return;
-    }
     while (next_row(file, field) != 0) {
         const size_t n = parse_semicolons(field[1], g_nargs, 4U);
         const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
         rows++;
         if (strcmp(field[0], "vector_gradient") == 0 && n == 4U) {
-            const size_t count = unit_coefficients((size_t)g_nargs[0], (size_t)g_nargs[1], g_nlist[0]);
-            const XLOPER12 *r = gradient(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[3], g_nargs[2]);
-            const size_t pixels = r != NULL && r->xltype == xltypeMulti ? (size_t)r->val.array.rows : 0U;
-            check(2U * pixels == want, "gradient_field pixels");
-            for (size_t i = 0U; i < pixels && 2U * pixels == want; i++) {
-                new_near(result_cell(r, i, 0U, 2U), g_nwant[i], 4096.0 * 2.220446049250313e-16, "gradient_field north");
-                new_near(result_cell(r, i, 1U, 2U), g_nwant[pixels + i], 4096.0 * 2.220446049250313e-16, "gradient_field east");
-            }
+            gradient_row(f, want);
         } else if (strcmp(field[0], "laplacian_scalar") == 0 && n == 4U) {
-            const size_t l = (size_t)g_nargs[0];
-            const size_t count = unit_coefficients(l, (size_t)g_nargs[1], g_nlist[0]);
-            const XLOPER12 *r = laplacian(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[3]);
-            const double first = g_nlist[0][0];
-            size_t at = 0U;
-            for (size_t i = 0U; i < count; i++) {
-                at = g_nlist[0][2U * i] == 1.0 ? i : at;
-            }
-            (void)first;
-            new_near(result_cell(r, at, 0U, 2U), -((double)l * ((double)l + 1.0)) / (g_nargs[3] * g_nargs[3]), 1e-14, "laplacian");
-            if (l > 0U) {
-                const XLOPER12 *back = NULL;
-                for (size_t i = 0U; i < count; i++) {
-                    g_nlist[1][2U * i] = result_cell(r, i, 0U, 2U);
-                    g_nlist[1][(2U * i) + 1U] = result_cell(r, i, 1U, 2U);
-                }
-                back = inverse(nrange(1U, g_nlist[1], 2U * count), g_nargs[0], g_nargs[3]);
-                new_near(result_cell(back, at, 0U, 2U), 1.0, 1e-14, "inverse_laplacian");
-            }
+            laplacian_row(f);
         } else if (strcmp(field[0], "smooth_factor") == 0 && n == 3U && want == 1U) {
-            const size_t l = (size_t)g_nargs[0];
-            const size_t count = unit_coefficients(l, 0U, g_nlist[0]);
-            const XLOPER12 *r = NULL;
-            size_t at = 0U;
-            for (size_t i = 0U; i < count; i++) {
-                at = g_nlist[0][2U * i] == 1.0 ? i : at;
-            }
-            r = smooth(nrange(0U, g_nlist[0], 2U * count), g_nargs[0], g_nargs[1], g_nargs[2]);
-            new_near(result_cell(r, at, 0U, 2U), g_nwant[0], 4096.0 * 2.220446049250313e-16, "gaussian_smooth");
+            smooth_row(f, g_nwant[0]);
         }
     }
-    (void)fclose(file);
-    check(rows == 27U, "new UDFs: vector.tsv rows replayed");
+    return rows;
+}
+
+static void replay_vector(HMODULE xll, const char *dir)
+{
+    char path[512];
+    vector_fns f;
+    FILE *file = NULL;
+    f.gradient = (fn_n_qd3)find(xll, "xll_gradient_field");
+    f.laplacian = (fn_n_qdd)find(xll, "xll_laplacian");
+    f.inverse = (fn_n_qdd)find(xll, "xll_inverse_laplacian");
+    f.smooth = (fn_n_qd3)find(xll, "xll_gaussian_smooth");
+    (void)snprintf(path, sizeof path, "%s/vector.tsv", dir);
+    file = fopen(path, "r");
+    check(file != NULL, "new UDFs: vector.tsv opens");
+    if (file != NULL) {
+        const int ready = f.gradient != NULL && f.laplacian != NULL && f.inverse != NULL && f.smooth != NULL;
+        check(ready && replay_vector_rows(file, &f) == 27U, "new UDFs: vector.tsv rows replayed");
+        (void)fclose(file);
+    }
 }
 
 static int first_is_error(const XLOPER12 *r, int32_t code)
@@ -369,12 +431,12 @@ static void test_new_invalid(HMODULE xll)
     double ones[16];
     double wind[12];
     double coef[12];
-    double minus[1] = {-1.0};
+    const double minus[1] = {-1.0};
     double std_bad[6];
-    double edges_bad[2] = {3.0, 1.0};
-    double edges_far[2] = {0.0, 5.0};
-    double two[2] = {1.0, 2.0};
-    double three[3] = {1.0, 2.0, 3.0};
+    const double edges_bad[2] = {3.0, 1.0};
+    const double edges_far[2] = {0.0, 5.0};
+    const double two[2] = {1.0, 2.0};
+    const double three[3] = {1.0, 2.0, 3.0};
     fn_n_d6 w3j = (fn_n_d6)find(xll, "xll_wigner_3j");
     fn_n_d6 cg = (fn_n_d6)find(xll, "xll_clebsch_gordan");
     fn_n_d6 gaunt = (fn_n_d6)find(xll, "xll_gaunt");
@@ -442,11 +504,11 @@ static void test_new_invalid(HMODULE xll)
 static void test_new_shapes(HMODULE xll)
 {
     double c4[8] = {1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 7.0, 8.0};
-    double zero[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    const double zero[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     double ones[16];
     double wind[12] = {0.0};
-    double data[4] = {1.0, 2.0, 3.0, 4.0};
-    double edges[3] = {0.0, 2.0, 4.0};
+    const double data[4] = {1.0, 2.0, 3.0, 4.0};
+    const double edges[3] = {0.0, 2.0, 4.0};
     fn_n_q2 bin_spectrum = (fn_n_q2)find(xll, "xll_bin_spectrum");
     fn_n_qdq bin_matrix = (fn_n_qdq)find(xll, "xll_bin_matrix");
     fn_n_d4 range = (fn_n_d4)find(xll, "xll_wigner_3j_range");
