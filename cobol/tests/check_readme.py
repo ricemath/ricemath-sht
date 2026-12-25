@@ -10,7 +10,9 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAIR = re.compile(r"```cobol\n((?:(?!```).)*?)```\n\nOutput:\n\n```text\n(.*?)```", re.S)
+PAIR = re.compile(
+    r"```cobol\n((?:(?!```).)*?)```\n\nOutput:\n\n```text\n(.*?)```", re.DOTALL
+)
 
 
 def main(shim: str, libdir: str) -> int:
@@ -27,12 +29,27 @@ def main(shim: str, libdir: str) -> int:
             exe = pathlib.Path(tmp) / f"example{index}"
             source.write_text(code, encoding="utf-8")
             subprocess.run(
-                ["cobc", "-x", "-fixed", "-I", str(ROOT / "cobol" / "copy"), "-o", str(exe),
-                 str(source), shim, f"-L{libdir}", "-l:libricemath_sht_capi.a", "-lm", "-ldl",
-                 "-lpthread"],
+                [
+                    "cobc",
+                    "-x",
+                    "-fixed",
+                    "-I",
+                    str(ROOT / "cobol" / "copy"),
+                    "-o",
+                    str(exe),
+                    str(source),
+                    shim,
+                    f"-L{libdir}",
+                    "-l:libricemath_sht_capi.a",
+                    "-lm",
+                    "-ldl",
+                    "-lpthread",
+                ],
                 check=True,
             )
-            got = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
+            got = subprocess.run(
+                [str(exe)], check=True, capture_output=True, text=True
+            ).stdout
             if got != shown:
                 print(f"example {index}: printed {got!r}, page shows {shown!r}")
                 failed += 1

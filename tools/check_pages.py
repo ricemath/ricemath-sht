@@ -35,30 +35,34 @@ def check(rel: str) -> list[str]:
 
 
 def function_sections(text: str) -> dict[str, str]:
-    """Return each function name of docs/pages/functions.md with its words after 'In plain words'."""
-    text = text.split("\n## Fortran")[0]
+    """Return each function name of functions.md with its words after 'In plain words'."""
+    text = text.partition("\n## Fortran")[0]
     found = {}
     pattern = r"^### (.+?)\n\n\*\*In plain words:\*\* (.*)$"
-    for match in re.finditer(pattern, text, re.M):
+    for match in re.finditer(pattern, text, re.MULTILINE):
         for name in match.group(1).split(","):
             found[name.strip()] = match.group(2)
     return found
 
 
 def check_functions(rel: str, text: str, functions: dict[str, str]) -> list[str]:
-    """Return the faults of a language page: each function has a section or is on the not-here line."""
+    """Return the faults of a page: each function has a section or is on the not-here line."""
     errors = []
     lines = text.splitlines()
     not_here = " ".join(line for line in lines if line.startswith(NOT_HERE))
     headings = [line for line in lines if line.startswith("### ")]
-    for name, words in functions.items():
+    for name in functions:
         local = ALIASES.get(name, name)
         edge = r"(?<![A-Za-z0-9_])(?:rmc_)?" + re.escape(local) + r"(?![A-Za-z0-9_])"
         in_heading = any(re.search(edge, h) for h in headings)
-        in_table = any(re.match(r"\|\s*`" + re.escape(local) + r"\(", line) for line in lines)
+        in_table = any(
+            re.match(r"\|\s*`" + re.escape(local) + r"\(", line) for line in lines
+        )
         in_not_here = re.search(r"`" + re.escape(name) + r"`", not_here) is not None
         if not (in_heading or in_table or in_not_here):
-            errors.append(f"{rel}: function {name} has no section and is not on the line '{NOT_HERE}'")
+            errors.append(
+                f"{rel}: function {name} has no section and is not on the line '{NOT_HERE}'"
+            )
     for index, line in enumerate(lines):
         match = re.match(r"### (?:rmc_)?(\w+)", line)
         if not match or match.group(1) not in functions:
@@ -66,7 +70,10 @@ def check_functions(rel: str, text: str, functions: dict[str, str]) -> list[str]
         for later in lines[index + 1 : index + 12]:
             if later.startswith("**In plain words:**"):
                 if later[len("**In plain words:** ") :] != functions[match.group(1)]:
-                    errors.append(f"{rel}: the words after 'In plain words' of {match.group(1)} differ from functions.md")
+                    errors.append(
+                        f"{rel}: words after 'In plain words' of {match.group(1)}"
+                        " differ from functions.md"
+                    )
                 break
             if later.startswith("### "):
                 break
@@ -76,7 +83,9 @@ def check_functions(rel: str, text: str, functions: dict[str, str]) -> list[str]
 def self_test() -> int:
     """Check that the function check passes a good page and fails a bad one."""
     functions = {"alpha": "It does a.", "beta": "It does b."}
-    good = "### alpha\n\n**In plain words:** It does a.\n\nNot in this language: `beta`.\n"
+    good = (
+        "### alpha\n\n**In plain words:** It does a.\n\nNot in this language: `beta`.\n"
+    )
     assert check_functions("t.md", good, functions) == []
     missing = "### alpha\n\n**In plain words:** It does a.\n"
     assert len(check_functions("t.md", missing, functions)) == 1
