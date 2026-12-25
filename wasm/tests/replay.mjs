@@ -177,7 +177,7 @@ assert.equal(sht.divergence(wind, wind, 1, 1, 1, 0).length, 6);
 assert.equal(sht.verticalCurl(wind, wind, 1, 1, 1, 0).length, 6);
 assert.equal(sht.vectorAnalysis(wind, wind, 1, 1, 1, 0).curl.length, 6);
 fails(() => sht.wigner3j(1, 1, 1, 2, 0, 0), 'm1');
-fails(() => sht.clebschGordan(1, 0, 1, 0, 5, 0), 'j');
+fails(() => sht.clebschGordan(1, 2, 1, 0, 1, 2), 'm1');
 fails(() => sht.gaunt(1, 1, 1, 5, 0, 0), 'm1');
 fails(() => sht.wigner3jRange(1, 1, 5, 0), 'm1');
 fails(() => sht.wigner3jAll(1, 1, 5, 0), 'm1');
