@@ -115,11 +115,11 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D replay.ads		20261225095827 217d33a5 replay%s
-D ricemath_sht.ads	20261225100902 b4043802 ricemath_sht%s
-D ricemath_sht-float_ops.ads  20261225100902 89012ae6 ricemath_sht.float_ops%s
-D ricemath_sht-float_ops.adb  20261225100902 6299f7d0 ricemath_sht.float_ops%b
-D ricemath_sht-wigner_3j.ads  20261225100903 2cb31a42 ricemath_sht.wigner_3j%s
-D ricemath_sht-wigner_3j.adb  20261225100903 a6f3b2b6 ricemath_sht.wigner_3j%b
+D ricemath_sht.ads	20261225101003 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225101003 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225101003 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-wigner_3j.ads  20261225101004 2cb31a42 ricemath_sht.wigner_3j%s
+D ricemath_sht-wigner_3j.adb  20261225101004 a6f3b2b6 ricemath_sht.wigner_3j%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s

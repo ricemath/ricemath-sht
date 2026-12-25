@@ -1692,11 +1692,12 @@ P (North (0)); New_Line;
 **Example:**
 
 ```ada
-X.Vector_Analysis (North, East, 2, 1, 1.5, 8, G, C, Work, Scr, Status);
+X.Vector_Analysis (Short, Short, 2, 1, 1.5, 8, G, C, Work, Scr, Status);
+Put_Line (Message (Status));
 ```
 
 ```text
-(no output; G and C hold S and T)
+north: length 12, expected 48
 ```
 
 ### `Vector.Divergence`

@@ -267,6 +267,7 @@ package body Vector_Tests is
       Top   : constant := 1;
       N     : constant := 2;
       A     : Vd.Complex_Array := Make (Top, 1, 0);
+      A2    : Vd.Complex_Array := Make (Top, 1, 0);
       U     : Vd.Variance_Array (A'Range) :=
         [others => Vd.Sp.G.Variance_Zero];
       North : Vd.Real_Array (0 .. 47) := [others => 0.0];
@@ -302,7 +303,11 @@ package body Vector_Tests is
       Assert
         (Message (St) = "radius: must be finite and positive", "page error");
       Vd.Divergence (Short, Short, N, Top, 1.5, 8, A, Work, Scr, St);
-      Assert (Name_Of (St) = "north", "page divergence error");
+      Assert
+        (Message (St) = "north: length 12, expected 48", "page divergence error");
+      Assert (Vd.Vector_Work_Len (1, 2) = 104, "page work length");
+      Vd.Vector_Analysis (Short, Short, N, Top, 1.5, 8, A, A2, Work, Scr, St);
+      Assert (Message (St) = "north: length 12, expected 48", "page analysis error");
    end Check_Page_Values;
 
    overriding
