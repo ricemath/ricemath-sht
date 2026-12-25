@@ -103,6 +103,24 @@ Each function also has a float twin with the suffix `_f32` (for example `legendr
 | [`analysis`](#analysis) | `analysis_f32` | Fills the coefficients from the real C<map>. |
 | [`synthesis_u`](#synthesis_u) | `synthesis_u_f32` | Synthesizes the map and gives its standard uncertainty in C<uncertainty>. |
 | [`analysis_u`](#analysis_u) | `analysis_u_f32` | Analyzes the map and gives the complex variance triples of the coefficients in C<variance>. |
+| [`vector_work_len`](#vector_work_len) | `vector_work_len_f32` | Gives the complex work length of the vector functions as a number. |
+| [`gradient_field`](#gradient_field) | `gradient_field_f32` | Fills `north` and `east` with the gradient of a scalar field. |
+| [`vector_analysis`](#vector_analysis) | `vector_analysis_f32` | Fills `gradient` and `curl` with the coefficients of a wind map. `iterations` sets the refinement count. |
+| [`divergence`](#divergence) | `divergence_f32` | Fills `out` with the coefficients of the divergence of a wind map. |
+| [`vertical_curl`](#vertical_curl) | `vertical_curl_f32` | Fills `out` with the coefficients of the vertical curl of a wind map. |
+| [`laplacian`](#laplacian) | `laplacian_f32` | Multiplies each coefficient by the Laplace eigenvalue, in place. |
+| [`inverse_laplacian`](#inverse_laplacian) | `inverse_laplacian_f32` | Divides each coefficient by the Laplace eigenvalue, in place. Degree 0 becomes zero. |
+| [`inverse_laplacian_u`](#inverse_laplacian_u) | `inverse_laplacian_u_f32` | Like `inverse_laplacian`, and fills `uncertainty` with exact variances. |
+| [`gaussian_smooth`](#gaussian_smooth) | `gaussian_smooth_f32` | Smooths the coefficients with a Gaussian of width `sigma` in radians, in place. |
+| [`gaussian_smooth_u`](#gaussian_smooth_u) | `gaussian_smooth_u_f32` | Like `gaussian_smooth`, and fills `uncertainty` with exact variances. |
+| [`wigner_3j`](#wigner_3j) | `wigner_3j_f32` | Gives one Wigner 3j symbol. A forbidden combination gives 0. |
+| [`wigner_3j_range`](#wigner_3j_range) | `wigner_3j_range_f32` | Fills `out` with two sizes: the smallest j3 and the count of j3 values. |
+| [`wigner_3j_all`](#wigner_3j_all) | `wigner_3j_all_f32` | Fills `out` with the symbols for every j3. `first` receives the smallest j3. |
+| [`clebsch_gordan`](#clebsch_gordan) | `clebsch_gordan_f32` | Gives one Clebsch-Gordan coefficient. |
+| [`gaunt`](#gaunt) | `gaunt_f32` | Gives the Gaunt coefficient of three spherical harmonics. |
+| [`mask_coupling`](#mask_coupling) | `mask_coupling_f32` | Fills `out` with the (top+1)**2 mode-coupling matrix of a mask power spectrum `w`, row by row. |
+| [`decouple_u`](#decouple_u) | `decouple_u_f32` | Like `decouple`, and fills `uncertainty` with the standard deviation of the result. |
+| [`apodised_cap_work_len`](#apodised_cap_work_len) | `apodised_cap_work_len_f32` | Gives the work length of `apodised_cap_spectrum` as a number. |
 
 ### `legendre_column`
 
@@ -1048,6 +1066,605 @@ printf "%.6f\n", synthesis_at( \@c, 0, 0.0, 0.5 );
 **Example:** Use the same pattern as the other functions: make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script.
 
 **Method:** The function checks the arguments and calls the C function `rm_sht_analysis_u`. The C library does the math.
+
+### `vector_work_len`
+
+**In plain words:** Gives the complex work length of the vector functions as a number.
+
+**Call:** `my $value = vector_work_len( top, n_side, gradient, curl, top, radius, n_side, north, east, work, scratch );` and `vector_work_len_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `gradient` | array ref | see the C API page | the argument `gradient` | flat re, im pairs |
+| `curl` | array ref | see the C API page | the argument `curl` | flat re, im pairs |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `north` | array ref (filled) | see the C API page | the argument `north` | length set by the function |
+| `east` | array ref (filled) | see the C API page | the argument `east` | length set by the function |
+| `work` | array ref (filled) | see the C API page | the argument `work` | flat re, im pairs; used as input too |
+| `scratch` | array ref (filled) | see the C API page | the argument `scratch` | length set by the function |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_vector_work_len`. The C library does the math.
+
+### `gradient_field`
+
+**In plain words:** Fills `north` and `east` with the gradient of a scalar field.
+
+**Call:** `gradient_field( coefficients, top, radius, n_side, north, east, work, scratch );` and `gradient_field_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref | see the C API page | the argument `coefficients` | flat re, im pairs |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `north` | array ref (filled) | see the C API page | the argument `north` | length set by the function |
+| `east` | array ref (filled) | see the C API page | the argument `east` | length set by the function |
+| `work` | array ref (filled) | see the C API page | the argument `work` | flat re, im pairs; used as input too |
+| `scratch` | array ref (filled) | see the C API page | the argument `scratch` | length set by the function |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_gradient_field`. The C library does the math.
+
+### `vector_analysis`
+
+**In plain words:** Fills `gradient` and `curl` with the coefficients of a wind map. `iterations` sets the refinement count.
+
+**Call:** `vector_analysis( north, east, n_side, top, radius, iterations, gradient, curl, work, scratch );` and `vector_analysis_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | array ref | see the C API page | the argument `north` | real numbers |
+| `east` | array ref | see the C API page | the argument `east` | real numbers |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `iterations` | integer | see the C API page | the argument `iterations` | zero or more |
+| `gradient` | array ref (filled) | see the C API page | the argument `gradient` | flat re, im pairs; used as input too |
+| `curl` | array ref (filled) | see the C API page | the argument `curl` | flat re, im pairs; used as input too |
+| `work` | array ref (filled) | see the C API page | the argument `work` | flat re, im pairs; used as input too |
+| `scratch` | array ref (filled) | see the C API page | the argument `scratch` | length set by the function |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_vector_analysis`. The C library does the math.
+
+### `divergence`
+
+**In plain words:** Fills `out` with the coefficients of the divergence of a wind map.
+
+**Call:** `divergence( north, east, n_side, top, radius, iterations, out, work, scratch );` and `divergence_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | array ref | see the C API page | the argument `north` | real numbers |
+| `east` | array ref | see the C API page | the argument `east` | real numbers |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `iterations` | integer | see the C API page | the argument `iterations` | zero or more |
+| `out` | array ref (filled) | see the C API page | the argument `out` | flat re, im pairs; used as input too |
+| `work` | array ref (filled) | see the C API page | the argument `work` | flat re, im pairs; used as input too |
+| `scratch` | array ref (filled) | see the C API page | the argument `scratch` | length set by the function |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_divergence`. The C library does the math.
+
+### `vertical_curl`
+
+**In plain words:** Fills `out` with the coefficients of the vertical curl of a wind map.
+
+**Call:** `vertical_curl( north, east, n_side, top, radius, iterations, out, work, scratch );` and `vertical_curl_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | array ref | see the C API page | the argument `north` | real numbers |
+| `east` | array ref | see the C API page | the argument `east` | real numbers |
+| `n_side` | integer | see the C API page | the argument `n_side` | zero or more |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `iterations` | integer | see the C API page | the argument `iterations` | zero or more |
+| `out` | array ref (filled) | see the C API page | the argument `out` | flat re, im pairs; used as input too |
+| `work` | array ref (filled) | see the C API page | the argument `work` | flat re, im pairs; used as input too |
+| `scratch` | array ref (filled) | see the C API page | the argument `scratch` | length set by the function |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_vertical_curl`. The C library does the math.
+
+### `laplacian`
+
+**In plain words:** Multiplies each coefficient by the Laplace eigenvalue, in place.
+
+**Call:** `laplacian( coefficients, top, radius, coefficients, std_dev, top, radius, uncertainty );` and `laplacian_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `std_dev` | array ref | see the C API page | the argument `std_dev` | real numbers |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `uncertainty` | array ref (filled) | see the C API page | the argument `uncertainty` | flat re, im, covariance triples |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_laplacian`. The C library does the math.
+
+### `inverse_laplacian`
+
+**In plain words:** Divides each coefficient by the Laplace eigenvalue, in place. Degree 0 becomes zero.
+
+**Call:** `inverse_laplacian( coefficients, top, radius );` and `inverse_laplacian_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_inverse_laplacian`. The C library does the math.
+
+### `inverse_laplacian_u`
+
+**In plain words:** Like `inverse_laplacian`, and fills `uncertainty` with exact variances.
+
+**Call:** `inverse_laplacian_u( coefficients, std_dev, top, radius, uncertainty );` and `inverse_laplacian_u_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `std_dev` | array ref | see the C API page | the argument `std_dev` | real numbers |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `uncertainty` | array ref (filled) | see the C API page | the argument `uncertainty` | flat re, im, covariance triples |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_inverse_laplacian_u`. The C library does the math.
+
+### `gaussian_smooth`
+
+**In plain words:** Smooths the coefficients with a Gaussian of width `sigma` in radians, in place.
+
+**Call:** `gaussian_smooth( coefficients, top, radius, sigma );` and `gaussian_smooth_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `sigma` | number | see the C API page | the argument `sigma` | finite |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_gaussian_smooth`. The C library does the math.
+
+### `gaussian_smooth_u`
+
+**In plain words:** Like `gaussian_smooth`, and fills `uncertainty` with exact variances.
+
+**Call:** `gaussian_smooth_u( coefficients, std_dev, top, radius, sigma, uncertainty );` and `gaussian_smooth_u_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | array ref (filled) | see the C API page | the argument `coefficients` | flat re, im pairs; used as input too |
+| `std_dev` | array ref | see the C API page | the argument `std_dev` | real numbers |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `sigma` | number | see the C API page | the argument `sigma` | finite |
+| `uncertainty` | array ref (filled) | see the C API page | the argument `uncertainty` | flat re, im, covariance triples |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_gaussian_smooth_u`. The C library does the math.
+
+### `wigner_3j`
+
+**In plain words:** Gives one Wigner 3j symbol. A forbidden combination gives 0.
+
+**Call:** `my $value = wigner_3j( j1, j2, j3, m1, m2, m3 );` and `wigner_3j_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | integer | see the C API page | the argument `j1` | zero or more |
+| `j2` | integer | see the C API page | the argument `j2` | zero or more |
+| `j3` | integer | see the C API page | the argument `j3` | zero or more |
+| `m1` | integer | see the C API page | the argument `m1` | whole number, may be negative |
+| `m2` | integer | see the C API page | the argument `m2` | whole number, may be negative |
+| `m3` | integer | see the C API page | the argument `m3` | whole number, may be negative |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_wigner_3j`. The C library does the math.
+
+### `wigner_3j_range`
+
+**In plain words:** Fills `out` with two sizes: the smallest j3 and the count of j3 values.
+
+**Call:** `wigner_3j_range( j1, j2, m1, m2, out );` and `wigner_3j_range_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | integer | see the C API page | the argument `j1` | zero or more |
+| `j2` | integer | see the C API page | the argument `j2` | zero or more |
+| `m1` | integer | see the C API page | the argument `m1` | whole number, may be negative |
+| `m2` | integer | see the C API page | the argument `m2` | whole number, may be negative |
+| `out` | array ref (filled) | see the C API page | the argument `out` | whole numbers |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_wigner_3j_range`. The C library does the math.
+
+### `wigner_3j_all`
+
+**In plain words:** Fills `out` with the symbols for every j3. `first` receives the smallest j3.
+
+**Call:** `wigner_3j_all( j1, j2, m1, m2, out, first );` and `wigner_3j_all_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | integer | see the C API page | the argument `j1` | zero or more |
+| `j2` | integer | see the C API page | the argument `j2` | zero or more |
+| `m1` | integer | see the C API page | the argument `m1` | whole number, may be negative |
+| `m2` | integer | see the C API page | the argument `m2` | whole number, may be negative |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+| `first` | array ref (filled) | see the C API page | the argument `first` | whole numbers |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_wigner_3j_all`. The C library does the math.
+
+### `clebsch_gordan`
+
+**In plain words:** Gives one Clebsch-Gordan coefficient.
+
+**Call:** `my $value = clebsch_gordan( j1, m1, j2, m2, j, m );` and `clebsch_gordan_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | integer | see the C API page | the argument `j1` | zero or more |
+| `m1` | integer | see the C API page | the argument `m1` | whole number, may be negative |
+| `j2` | integer | see the C API page | the argument `j2` | zero or more |
+| `m2` | integer | see the C API page | the argument `m2` | whole number, may be negative |
+| `j` | integer | see the C API page | the argument `j` | zero or more |
+| `m` | integer | see the C API page | the argument `m` | whole number, may be negative |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_clebsch_gordan`. The C library does the math.
+
+### `gaunt`
+
+**In plain words:** Gives the Gaunt coefficient of three spherical harmonics.
+
+**Call:** `my $value = gaunt( l1, l2, l3, m1, m2, m3 );` and `gaunt_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `l1` | integer | see the C API page | the argument `l1` | zero or more |
+| `l2` | integer | see the C API page | the argument `l2` | zero or more |
+| `l3` | integer | see the C API page | the argument `l3` | zero or more |
+| `m1` | integer | see the C API page | the argument `m1` | whole number, may be negative |
+| `m2` | integer | see the C API page | the argument `m2` | whole number, may be negative |
+| `m3` | integer | see the C API page | the argument `m3` | whole number, may be negative |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_gaunt`. The C library does the math.
+
+### `mask_coupling`
+
+**In plain words:** Fills `out` with the (top+1)**2 mode-coupling matrix of a mask power spectrum `w`, row by row.
+
+**Call:** `my $value = mask_coupling( w, top, out, m, top, edges, out, c, edges, out, n, k, n, c, work, out );` and `mask_coupling_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w` | array ref | see the C API page | the argument `w` | real numbers |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+| `m` | array ref | see the C API page | the argument `m` | real numbers |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `edges` | array ref | see the C API page | the argument `edges` | whole numbers, rising |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+| `c` | array ref | see the C API page | the argument `c` | real numbers |
+| `edges` | array ref | see the C API page | the argument `edges` | whole numbers, rising |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+| `n` | integer | see the C API page | the argument `n` | zero or more |
+| `k` | array ref | see the C API page | the argument `k` | real numbers |
+| `n` | integer | see the C API page | the argument `n` | zero or more |
+| `c` | array ref | see the C API page | the argument `c` | real numbers |
+| `work` | array ref (filled) | see the C API page | the argument `work` | double numbers in both precisions |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_mask_coupling`. The C library does the math.
+
+### `decouple_u`
+
+**In plain words:** Like `decouple`, and fills `uncertainty` with the standard deviation of the result.
+
+**Call:** `decouple_u( k, n, c, std_dev, work, out, uncertainty );` and `decouple_u_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | array ref | see the C API page | the argument `k` | real numbers |
+| `n` | integer | see the C API page | the argument `n` | zero or more |
+| `c` | array ref | see the C API page | the argument `c` | real numbers |
+| `std_dev` | array ref | see the C API page | the argument `std_dev` | real numbers |
+| `work` | array ref (filled) | see the C API page | the argument `work` | double numbers in both precisions |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+| `uncertainty` | array ref (filled) | see the C API page | the argument `uncertainty` | length set by the function |
+
+**Result:** The number 1. The output arrays hold the answer.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_decouple_u`. The C library does the math.
+
+### `apodised_cap_work_len`
+
+**In plain words:** Gives the work length of `apodised_cap_spectrum` as a number.
+
+**Call:** `my $value = apodised_cap_work_len( top, radius, width, top, work, out );` and `apodised_cap_work_len_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `radius` | number | see the C API page | the argument `radius` | finite |
+| `width` | number | see the C API page | the argument `width` | finite |
+| `top` | integer | see the C API page | the argument `top` | zero or more |
+| `work` | array ref (filled) | see the C API page | the argument `work` | double numbers in both precisions |
+| `out` | array ref (filled) | see the C API page | the argument `out` | length set by the function |
+
+**Result:** One number: the value that the function returns.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `Math::RiceMath::Sht::Error::Invalid` | A value is not finite or is out of range. | Read the field name in the message and give a valid value. |
+| `Math::RiceMath::Sht::Error::Length` | An array has the wrong length. | Make the array the length that the message shows. |
+| `Math::RiceMath::Sht::Error::Overflow` | A size does not fit. | Use smaller sizes. |
+| Carp error | The call has the wrong number of arguments. | Give exactly the arguments of the table. |
+
+**Example:** Make the arrays with the lengths in the Inputs table, call the function, then read the arrays. See [Quick start](#quick-start) for a complete script that calls `wigner_3j`, `vector_work_len` and `laplacian`.
+
+**Method:** The function checks the arguments and calls the C function `rm_sht_apodised_cap_work_len`. The C library does the math.
 
 ## Errors
 
