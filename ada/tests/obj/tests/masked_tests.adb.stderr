@@ -1,0 +1,1 @@
+masked_tests.adb:235:26: warning: writable actual for "C" overlaps with actual for "Items" [-gnatw.i]

@@ -1,0 +1,979 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U spin_tests%b		spin_tests.adb		bfd2f9c1 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W replay%s		replay.adb		replay.ali
+W ricemath_sht%s	ricemath_sht.adb	ricemath_sht.ali
+W ricemath_sht.float_ops%s  ricemath_sht-float_ops.adb  ricemath_sht-float_ops.ali  ED
+Z ricemath_sht.generic_real%s  ricemath_sht-generic_real.ads  ricemath_sht-generic_real.ali
+W ricemath_sht.spin%s	ricemath_sht-spin.adb	ricemath_sht-spin.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.val_int%s	s-valint.ads		s-valint.ali
+
+U spin_tests%s		spin_tests.ads		3b326125 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20260226150716 478f26d5 ada.calendar%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261225095827 3bbd5446 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D replay.ads		20261225095827 217d33a5 replay%s
+D ricemath_sht.ads	20261225100043 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225100044 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225100044 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-generic_real.ads  20261225100044 700ddfae ricemath_sht.generic_real%s
+D ricemath_sht-spin.ads	20261225100044 5fc6a149 ricemath_sht.spin%s
+D ricemath_sht-spin.adb	20261225100045 13303dac ricemath_sht.spin%b
+D spin_tests.ads	20261225095827 7248e367 spin_tests%s
+D spin_tests.adb	20261225095827 b6641a3c spin_tests%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20260226150716 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valint.ads		20250523110204 8bab724f system.val_int%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-valuns.ads		20250523110204 f7ddb71d system.val_uns%s
+D s-valuei.ads		20250523110204 d9377ca5 system.value_i%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-valueu.ads		20250523110204 a38d32a6 system.value_u%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b spin_tests 7 1 none]
+G c Z s b [name spin_tests 12 13 none]
+G c Z s b [register_tests spin_tests 15 14 none]
+G c Z s s [test_caseDF spin_tests 9 9 none]
+G c Z s s [test_caseIP spin_tests 9 9 none]
+G c Z b b [complexIP spin_tests__sd__g 8 9 21_4_12_4]
+G c Z b b [complex_varianceIP spin_tests__sd__g 15 9 21_4_12_4]
+G c Z b b [polarIP spin_tests__sd__g 24 9 21_4_12_4]
+G c Z b b [spin_column spin_tests__sd 35 14 12_4]
+G c Z b b [spin_value spin_tests__sd 45 14 12_4]
+G c Z b b [equal_area_rings spin_tests__sd 58 14 12_4]
+G c Z b b [spin_scratch_len spin_tests__sd 63 13 12_4]
+G c Z b b [equal_area_pixels spin_tests__sd 67 14 12_4]
+G c Z b b [spin_coefficient_index spin_tests__sd 73 14 12_4]
+G c Z b b [spin_synthesis spin_tests__sd 85 14 12_4]
+G c Z b b [spin_analysis spin_tests__sd 99 14 12_4]
+G c Z b b [spin_analysis_refined spin_tests__sd 111 14 12_4]
+G c Z b b [spin_synthesis_u spin_tests__sd 128 14 12_4]
+G c Z b b [spin_analysis_u spin_tests__sd 143 14 12_4]
+G c Z b b [real_arrayIP spin_tests__sd 23 9 12_4]
+G c Z b b [complex_arrayIP spin_tests__sd 24 9 12_4]
+G c Z b b [variance_arrayIP spin_tests__sd 25 9 12_4]
+G c Z b b [epsilon spin_tests__sd__d 10 13 7_4_12_4]
+G c Z b b [from_f64 spin_tests__sd__d 13 13 7_4_12_4]
+G c Z b b [to_f64 spin_tests__sd__d 16 13 7_4_12_4]
+G c Z b b [infinity spin_tests__sd__d 18 13 7_4_12_4]
+G c Z b b [not_a_number spin_tests__sd__d 20 13 7_4_12_4]
+G c Z b b [is_nan spin_tests__sd__d 22 13 7_4_12_4]
+G c Z b b [is_finite spin_tests__sd__d 25 13 7_4_12_4]
+G c Z b b [round spin_tests__sd__d 28 13 7_4_12_4]
+G c Z b b [sqrt spin_tests__sd__d 30 13 7_4_12_4]
+G c Z b b [cos spin_tests__sd__d 32 13 7_4_12_4]
+G c Z b b [ln spin_tests__sd__d 35 13 7_4_12_4]
+G c Z b b [exp spin_tests__sd__d 37 13 7_4_12_4]
+G c Z b b [sin_cos spin_tests__sd__d 40 14 7_4_12_4]
+G c Z b b [acos spin_tests__sd__d 43 13 7_4_12_4]
+G c Z b b [log_factorial spin_tests__sd__d 46 13 7_4_12_4]
+G c Z b b [atan2 spin_tests__sd__d 49 13 7_4_12_4]
+G c Z b b [hypot spin_tests__sd__d 52 13 7_4_12_4]
+G c Z b b [sqrt spin_tests__sd__d__fn 53 13 7_4_7_4_12_4]
+G c Z b b [log spin_tests__sd__d__fn 76 13 7_4_7_4_12_4]
+G c Z b b [log spin_tests__sd__d__fn 80 13 7_4_7_4_12_4]
+G c Z b b [exp spin_tests__sd__d__fn 84 13 7_4_7_4_12_4]
+G c Z b b [Oexpon spin_tests__sd__d__fn 87 13 7_4_7_4_12_4]
+G c Z b b [sin spin_tests__sd__d__fn 95 13 7_4_7_4_12_4]
+G c Z b b [sin spin_tests__sd__d__fn 100 13 7_4_7_4_12_4]
+G c Z b b [cos spin_tests__sd__d__fn 105 13 7_4_7_4_12_4]
+G c Z b b [cos spin_tests__sd__d__fn 110 13 7_4_7_4_12_4]
+G c Z b b [tan spin_tests__sd__d__fn 115 13 7_4_7_4_12_4]
+G c Z b b [tan spin_tests__sd__d__fn 118 13 7_4_7_4_12_4]
+G c Z b b [cot spin_tests__sd__d__fn 123 13 7_4_7_4_12_4]
+G c Z b b [cot spin_tests__sd__d__fn 126 13 7_4_7_4_12_4]
+G c Z b b [arcsin spin_tests__sd__d__fn 132 13 7_4_7_4_12_4]
+G c Z b b [arcsin spin_tests__sd__d__fn 136 13 7_4_7_4_12_4]
+G c Z b b [arccos spin_tests__sd__d__fn 140 13 7_4_7_4_12_4]
+G c Z b b [arccos spin_tests__sd__d__fn 144 13 7_4_7_4_12_4]
+G c Z b b [arctan spin_tests__sd__d__fn 148 13 7_4_7_4_12_4]
+G c Z b b [arctan spin_tests__sd__d__fn 155 13 7_4_7_4_12_4]
+G c Z b b [arccot spin_tests__sd__d__fn 163 13 7_4_7_4_12_4]
+G c Z b b [arccot spin_tests__sd__d__fn 170 13 7_4_7_4_12_4]
+G c Z b b [sinh spin_tests__sd__d__fn 178 13 7_4_7_4_12_4]
+G c Z b b [cosh spin_tests__sd__d__fn 181 13 7_4_7_4_12_4]
+G c Z b b [tanh spin_tests__sd__d__fn 185 13 7_4_7_4_12_4]
+G c Z b b [coth spin_tests__sd__d__fn 189 13 7_4_7_4_12_4]
+G c Z b b [arcsinh spin_tests__sd__d__fn 193 13 7_4_7_4_12_4]
+G c Z b b [arccosh spin_tests__sd__d__fn 196 13 7_4_7_4_12_4]
+G c Z b b [arctanh spin_tests__sd__d__fn 201 13 7_4_7_4_12_4]
+G c Z b b [arccoth spin_tests__sd__d__fn 205 13 7_4_7_4_12_4]
+G c Z b b [sin spin_tests__sd__d__fn__aux 54 13 45_4_7_4_7_4_12_4]
+G c Z b b [cos spin_tests__sd__d__fn__aux 63 13 45_4_7_4_7_4_12_4]
+G c Z b b [tan spin_tests__sd__d__fn__aux 72 13 45_4_7_4_7_4_12_4]
+G c Z b b [exp spin_tests__sd__d__fn__aux 81 13 45_4_7_4_7_4_12_4]
+G c Z b b [sqrt spin_tests__sd__d__fn__aux 90 13 45_4_7_4_7_4_12_4]
+G c Z b b [log spin_tests__sd__d__fn__aux 99 13 45_4_7_4_7_4_12_4]
+G c Z b b [acos spin_tests__sd__d__fn__aux 108 13 45_4_7_4_7_4_12_4]
+G c Z b b [asin spin_tests__sd__d__fn__aux 117 13 45_4_7_4_7_4_12_4]
+G c Z b b [atan spin_tests__sd__d__fn__aux 126 13 45_4_7_4_7_4_12_4]
+G c Z b b [sinh spin_tests__sd__d__fn__aux 135 13 45_4_7_4_7_4_12_4]
+G c Z b b [cosh spin_tests__sd__d__fn__aux 144 13 45_4_7_4_7_4_12_4]
+G c Z b b [tanh spin_tests__sd__d__fn__aux 153 13 45_4_7_4_7_4_12_4]
+G c Z b b [pow spin_tests__sd__d__fn__aux 162 13 45_4_7_4_7_4_12_4]
+G c Z b b [exp_strict spin_tests__sd__d__fn 65 13 7_4_7_4_12_4]
+G c Z b b [local_atan spin_tests__sd__d__fn 69 13 7_4_7_4_12_4]
+G c Z b b [epsilon spin_tests__sd__r 10 13 8_4_12_4]
+G c Z b b [from_f64 spin_tests__sd__r 13 13 8_4_12_4]
+G c Z b b [to_f64 spin_tests__sd__r 16 13 8_4_12_4]
+G c Z b b [infinity spin_tests__sd__r 18 13 8_4_12_4]
+G c Z b b [not_a_number spin_tests__sd__r 20 13 8_4_12_4]
+G c Z b b [is_nan spin_tests__sd__r 22 13 8_4_12_4]
+G c Z b b [is_finite spin_tests__sd__r 25 13 8_4_12_4]
+G c Z b b [round spin_tests__sd__r 28 13 8_4_12_4]
+G c Z b b [sqrt spin_tests__sd__r 30 13 8_4_12_4]
+G c Z b b [cos spin_tests__sd__r 32 13 8_4_12_4]
+G c Z b b [ln spin_tests__sd__r 35 13 8_4_12_4]
+G c Z b b [exp spin_tests__sd__r 37 13 8_4_12_4]
+G c Z b b [sin_cos spin_tests__sd__r 40 14 8_4_12_4]
+G c Z b b [acos spin_tests__sd__r 43 13 8_4_12_4]
+G c Z b b [log_factorial spin_tests__sd__r 46 13 8_4_12_4]
+G c Z b b [atan2 spin_tests__sd__r 49 13 8_4_12_4]
+G c Z b b [hypot spin_tests__sd__r 52 13 8_4_12_4]
+G c Z b b [sqrt spin_tests__sd__r__fn 53 13 7_4_8_4_12_4]
+G c Z b b [log spin_tests__sd__r__fn 76 13 7_4_8_4_12_4]
+G c Z b b [log spin_tests__sd__r__fn 80 13 7_4_8_4_12_4]
+G c Z b b [exp spin_tests__sd__r__fn 84 13 7_4_8_4_12_4]
+G c Z b b [Oexpon spin_tests__sd__r__fn 87 13 7_4_8_4_12_4]
+G c Z b b [sin spin_tests__sd__r__fn 95 13 7_4_8_4_12_4]
+G c Z b b [sin spin_tests__sd__r__fn 100 13 7_4_8_4_12_4]
+G c Z b b [cos spin_tests__sd__r__fn 105 13 7_4_8_4_12_4]
+G c Z b b [cos spin_tests__sd__r__fn 110 13 7_4_8_4_12_4]
+G c Z b b [tan spin_tests__sd__r__fn 115 13 7_4_8_4_12_4]
+G c Z b b [tan spin_tests__sd__r__fn 118 13 7_4_8_4_12_4]
+G c Z b b [cot spin_tests__sd__r__fn 123 13 7_4_8_4_12_4]
+G c Z b b [cot spin_tests__sd__r__fn 126 13 7_4_8_4_12_4]
+G c Z b b [arcsin spin_tests__sd__r__fn 132 13 7_4_8_4_12_4]
+G c Z b b [arcsin spin_tests__sd__r__fn 136 13 7_4_8_4_12_4]
+G c Z b b [arccos spin_tests__sd__r__fn 140 13 7_4_8_4_12_4]
+G c Z b b [arccos spin_tests__sd__r__fn 144 13 7_4_8_4_12_4]
+G c Z b b [arctan spin_tests__sd__r__fn 148 13 7_4_8_4_12_4]
+G c Z b b [arctan spin_tests__sd__r__fn 155 13 7_4_8_4_12_4]
+G c Z b b [arccot spin_tests__sd__r__fn 163 13 7_4_8_4_12_4]
+G c Z b b [arccot spin_tests__sd__r__fn 170 13 7_4_8_4_12_4]
+G c Z b b [sinh spin_tests__sd__r__fn 178 13 7_4_8_4_12_4]
+G c Z b b [cosh spin_tests__sd__r__fn 181 13 7_4_8_4_12_4]
+G c Z b b [tanh spin_tests__sd__r__fn 185 13 7_4_8_4_12_4]
+G c Z b b [coth spin_tests__sd__r__fn 189 13 7_4_8_4_12_4]
+G c Z b b [arcsinh spin_tests__sd__r__fn 193 13 7_4_8_4_12_4]
+G c Z b b [arccosh spin_tests__sd__r__fn 196 13 7_4_8_4_12_4]
+G c Z b b [arctanh spin_tests__sd__r__fn 201 13 7_4_8_4_12_4]
+G c Z b b [arccoth spin_tests__sd__r__fn 205 13 7_4_8_4_12_4]
+G c Z b b [sin spin_tests__sd__r__fn__aux 54 13 45_4_7_4_8_4_12_4]
+G c Z b b [cos spin_tests__sd__r__fn__aux 63 13 45_4_7_4_8_4_12_4]
+G c Z b b [tan spin_tests__sd__r__fn__aux 72 13 45_4_7_4_8_4_12_4]
+G c Z b b [exp spin_tests__sd__r__fn__aux 81 13 45_4_7_4_8_4_12_4]
+G c Z b b [sqrt spin_tests__sd__r__fn__aux 90 13 45_4_7_4_8_4_12_4]
+G c Z b b [log spin_tests__sd__r__fn__aux 99 13 45_4_7_4_8_4_12_4]
+G c Z b b [acos spin_tests__sd__r__fn__aux 108 13 45_4_7_4_8_4_12_4]
+G c Z b b [asin spin_tests__sd__r__fn__aux 117 13 45_4_7_4_8_4_12_4]
+G c Z b b [atan spin_tests__sd__r__fn__aux 126 13 45_4_7_4_8_4_12_4]
+G c Z b b [sinh spin_tests__sd__r__fn__aux 135 13 45_4_7_4_8_4_12_4]
+G c Z b b [cosh spin_tests__sd__r__fn__aux 144 13 45_4_7_4_8_4_12_4]
+G c Z b b [tanh spin_tests__sd__r__fn__aux 153 13 45_4_7_4_8_4_12_4]
+G c Z b b [pow spin_tests__sd__r__fn__aux 162 13 45_4_7_4_8_4_12_4]
+G c Z b b [exp_strict spin_tests__sd__r__fn 65 13 7_4_8_4_12_4]
+G c Z b b [local_atan spin_tests__sd__r__fn 69 13 7_4_8_4_12_4]
+G c Z b b [f64_arrayIP spin_tests__sd 10 9 12_4]
+G c Z b b [tripleIP spin_tests__sd 12 9 12_4]
+G c Z b b [check_spin spin_tests__sd 29 13 12_4]
+G c Z b b [at_least spin_tests__sd 38 13 12_4]
+G c Z b b [exact spin_tests__sd 47 13 12_4]
+G c Z b b [first_degree spin_tests__sd 55 13 12_4]
+G c Z b b [odd spin_tests__sd 58 13 12_4]
+G c Z b b [walk_start spin_tests__sd 62 14 12_4]
+G c Z b b [walk_next spin_tests__sd 105 13 12_4]
+G c Z b b [walk spin_tests__sd 129 14 12_4]
+G c Z b b [check_point spin_tests__sd 164 13 12_4]
+G c Z b b [ring_infoIP spin_tests__sd 239 9 12_4]
+G c Z b b [ring spin_tests__sd 247 13 12_4]
+G c Z b b [check_side spin_tests__sd 268 13 12_4]
+G c Z b b [block spin_tests__sd 319 13 12_4]
+G c Z b b [used spin_tests__sd 357 13 12_4]
+G c Z b b [column spin_tests__sd 364 14 12_4]
+G c Z b b [start spin_tests__sd 383 13 12_4]
+G c Z b b [phase spin_tests__sd 388 13 12_4]
+G c Z b b [check_shape spin_tests__sd 398 13 12_4]
+G c Z b b [all_finite spin_tests__sd 424 13 12_4]
+G c Z b b [check_dev spin_tests__sd 434 13 12_4]
+G c Z b b [dev spin_tests__sd 452 14 12_4]
+G c Z b b [synth_columns spin_tests__sd 466 14 12_4]
+G c Z b b [synth_pixels spin_tests__sd 497 14 12_4]
+G c Z b b [phase_sum spin_tests__sd 559 14 12_4]
+G c Z b b [variance_columns spin_tests__sd 690 14 12_4]
+G c Z b b [variance_pixels spin_tests__sd 726 14 12_4]
+G c Z b b [phase_variance spin_tests__sd 801 13 12_4]
+G c Z b b [complexIP spin_tests__ss__g 8 9 21_4_13_4]
+G c Z b b [complex_varianceIP spin_tests__ss__g 15 9 21_4_13_4]
+G c Z b b [polarIP spin_tests__ss__g 24 9 21_4_13_4]
+G c Z b b [spin_column spin_tests__ss 35 14 13_4]
+G c Z b b [spin_value spin_tests__ss 45 14 13_4]
+G c Z b b [equal_area_rings spin_tests__ss 58 14 13_4]
+G c Z b b [spin_scratch_len spin_tests__ss 63 13 13_4]
+G c Z b b [equal_area_pixels spin_tests__ss 67 14 13_4]
+G c Z b b [spin_coefficient_index spin_tests__ss 73 14 13_4]
+G c Z b b [spin_synthesis spin_tests__ss 85 14 13_4]
+G c Z b b [spin_analysis spin_tests__ss 99 14 13_4]
+G c Z b b [spin_analysis_refined spin_tests__ss 111 14 13_4]
+G c Z b b [spin_synthesis_u spin_tests__ss 128 14 13_4]
+G c Z b b [spin_analysis_u spin_tests__ss 143 14 13_4]
+G c Z b b [real_arrayIP spin_tests__ss 23 9 13_4]
+G c Z b b [complex_arrayIP spin_tests__ss 24 9 13_4]
+G c Z b b [variance_arrayIP spin_tests__ss 25 9 13_4]
+G c Z b b [epsilon spin_tests__ss__d 10 13 7_4_13_4]
+G c Z b b [from_f64 spin_tests__ss__d 13 13 7_4_13_4]
+G c Z b b [to_f64 spin_tests__ss__d 16 13 7_4_13_4]
+G c Z b b [infinity spin_tests__ss__d 18 13 7_4_13_4]
+G c Z b b [not_a_number spin_tests__ss__d 20 13 7_4_13_4]
+G c Z b b [is_nan spin_tests__ss__d 22 13 7_4_13_4]
+G c Z b b [is_finite spin_tests__ss__d 25 13 7_4_13_4]
+G c Z b b [round spin_tests__ss__d 28 13 7_4_13_4]
+G c Z b b [sqrt spin_tests__ss__d 30 13 7_4_13_4]
+G c Z b b [cos spin_tests__ss__d 32 13 7_4_13_4]
+G c Z b b [ln spin_tests__ss__d 35 13 7_4_13_4]
+G c Z b b [exp spin_tests__ss__d 37 13 7_4_13_4]
+G c Z b b [sin_cos spin_tests__ss__d 40 14 7_4_13_4]
+G c Z b b [acos spin_tests__ss__d 43 13 7_4_13_4]
+G c Z b b [log_factorial spin_tests__ss__d 46 13 7_4_13_4]
+G c Z b b [atan2 spin_tests__ss__d 49 13 7_4_13_4]
+G c Z b b [hypot spin_tests__ss__d 52 13 7_4_13_4]
+G c Z b b [sqrt spin_tests__ss__d__fn 53 13 7_4_7_4_13_4]
+G c Z b b [log spin_tests__ss__d__fn 76 13 7_4_7_4_13_4]
+G c Z b b [log spin_tests__ss__d__fn 80 13 7_4_7_4_13_4]
+G c Z b b [exp spin_tests__ss__d__fn 84 13 7_4_7_4_13_4]
+G c Z b b [Oexpon spin_tests__ss__d__fn 87 13 7_4_7_4_13_4]
+G c Z b b [sin spin_tests__ss__d__fn 95 13 7_4_7_4_13_4]
+G c Z b b [sin spin_tests__ss__d__fn 100 13 7_4_7_4_13_4]
+G c Z b b [cos spin_tests__ss__d__fn 105 13 7_4_7_4_13_4]
+G c Z b b [cos spin_tests__ss__d__fn 110 13 7_4_7_4_13_4]
+G c Z b b [tan spin_tests__ss__d__fn 115 13 7_4_7_4_13_4]
+G c Z b b [tan spin_tests__ss__d__fn 118 13 7_4_7_4_13_4]
+G c Z b b [cot spin_tests__ss__d__fn 123 13 7_4_7_4_13_4]
+G c Z b b [cot spin_tests__ss__d__fn 126 13 7_4_7_4_13_4]
+G c Z b b [arcsin spin_tests__ss__d__fn 132 13 7_4_7_4_13_4]
+G c Z b b [arcsin spin_tests__ss__d__fn 136 13 7_4_7_4_13_4]
+G c Z b b [arccos spin_tests__ss__d__fn 140 13 7_4_7_4_13_4]
+G c Z b b [arccos spin_tests__ss__d__fn 144 13 7_4_7_4_13_4]
+G c Z b b [arctan spin_tests__ss__d__fn 148 13 7_4_7_4_13_4]
+G c Z b b [arctan spin_tests__ss__d__fn 155 13 7_4_7_4_13_4]
+G c Z b b [arccot spin_tests__ss__d__fn 163 13 7_4_7_4_13_4]
+G c Z b b [arccot spin_tests__ss__d__fn 170 13 7_4_7_4_13_4]
+G c Z b b [sinh spin_tests__ss__d__fn 178 13 7_4_7_4_13_4]
+G c Z b b [cosh spin_tests__ss__d__fn 181 13 7_4_7_4_13_4]
+G c Z b b [tanh spin_tests__ss__d__fn 185 13 7_4_7_4_13_4]
+G c Z b b [coth spin_tests__ss__d__fn 189 13 7_4_7_4_13_4]
+G c Z b b [arcsinh spin_tests__ss__d__fn 193 13 7_4_7_4_13_4]
+G c Z b b [arccosh spin_tests__ss__d__fn 196 13 7_4_7_4_13_4]
+G c Z b b [arctanh spin_tests__ss__d__fn 201 13 7_4_7_4_13_4]
+G c Z b b [arccoth spin_tests__ss__d__fn 205 13 7_4_7_4_13_4]
+G c Z b b [sin spin_tests__ss__d__fn__aux 54 13 45_4_7_4_7_4_13_4]
+G c Z b b [cos spin_tests__ss__d__fn__aux 63 13 45_4_7_4_7_4_13_4]
+G c Z b b [tan spin_tests__ss__d__fn__aux 72 13 45_4_7_4_7_4_13_4]
+G c Z b b [exp spin_tests__ss__d__fn__aux 81 13 45_4_7_4_7_4_13_4]
+G c Z b b [sqrt spin_tests__ss__d__fn__aux 90 13 45_4_7_4_7_4_13_4]
+G c Z b b [log spin_tests__ss__d__fn__aux 99 13 45_4_7_4_7_4_13_4]
+G c Z b b [acos spin_tests__ss__d__fn__aux 108 13 45_4_7_4_7_4_13_4]
+G c Z b b [asin spin_tests__ss__d__fn__aux 117 13 45_4_7_4_7_4_13_4]
+G c Z b b [atan spin_tests__ss__d__fn__aux 126 13 45_4_7_4_7_4_13_4]
+G c Z b b [sinh spin_tests__ss__d__fn__aux 135 13 45_4_7_4_7_4_13_4]
+G c Z b b [cosh spin_tests__ss__d__fn__aux 144 13 45_4_7_4_7_4_13_4]
+G c Z b b [tanh spin_tests__ss__d__fn__aux 153 13 45_4_7_4_7_4_13_4]
+G c Z b b [pow spin_tests__ss__d__fn__aux 162 13 45_4_7_4_7_4_13_4]
+G c Z b b [exp_strict spin_tests__ss__d__fn 65 13 7_4_7_4_13_4]
+G c Z b b [local_atan spin_tests__ss__d__fn 69 13 7_4_7_4_13_4]
+G c Z b b [epsilon spin_tests__ss__r 10 13 8_4_13_4]
+G c Z b b [from_f64 spin_tests__ss__r 13 13 8_4_13_4]
+G c Z b b [to_f64 spin_tests__ss__r 16 13 8_4_13_4]
+G c Z b b [infinity spin_tests__ss__r 18 13 8_4_13_4]
+G c Z b b [not_a_number spin_tests__ss__r 20 13 8_4_13_4]
+G c Z b b [is_nan spin_tests__ss__r 22 13 8_4_13_4]
+G c Z b b [is_finite spin_tests__ss__r 25 13 8_4_13_4]
+G c Z b b [round spin_tests__ss__r 28 13 8_4_13_4]
+G c Z b b [sqrt spin_tests__ss__r 30 13 8_4_13_4]
+G c Z b b [cos spin_tests__ss__r 32 13 8_4_13_4]
+G c Z b b [ln spin_tests__ss__r 35 13 8_4_13_4]
+G c Z b b [exp spin_tests__ss__r 37 13 8_4_13_4]
+G c Z b b [sin_cos spin_tests__ss__r 40 14 8_4_13_4]
+G c Z b b [acos spin_tests__ss__r 43 13 8_4_13_4]
+G c Z b b [log_factorial spin_tests__ss__r 46 13 8_4_13_4]
+G c Z b b [atan2 spin_tests__ss__r 49 13 8_4_13_4]
+G c Z b b [hypot spin_tests__ss__r 52 13 8_4_13_4]
+G c Z b b [sqrt spin_tests__ss__r__fn 53 13 7_4_8_4_13_4]
+G c Z b b [log spin_tests__ss__r__fn 76 13 7_4_8_4_13_4]
+G c Z b b [log spin_tests__ss__r__fn 80 13 7_4_8_4_13_4]
+G c Z b b [exp spin_tests__ss__r__fn 84 13 7_4_8_4_13_4]
+G c Z b b [Oexpon spin_tests__ss__r__fn 87 13 7_4_8_4_13_4]
+G c Z b b [sin spin_tests__ss__r__fn 95 13 7_4_8_4_13_4]
+G c Z b b [sin spin_tests__ss__r__fn 100 13 7_4_8_4_13_4]
+G c Z b b [cos spin_tests__ss__r__fn 105 13 7_4_8_4_13_4]
+G c Z b b [cos spin_tests__ss__r__fn 110 13 7_4_8_4_13_4]
+G c Z b b [tan spin_tests__ss__r__fn 115 13 7_4_8_4_13_4]
+G c Z b b [tan spin_tests__ss__r__fn 118 13 7_4_8_4_13_4]
+G c Z b b [cot spin_tests__ss__r__fn 123 13 7_4_8_4_13_4]
+G c Z b b [cot spin_tests__ss__r__fn 126 13 7_4_8_4_13_4]
+G c Z b b [arcsin spin_tests__ss__r__fn 132 13 7_4_8_4_13_4]
+G c Z b b [arcsin spin_tests__ss__r__fn 136 13 7_4_8_4_13_4]
+G c Z b b [arccos spin_tests__ss__r__fn 140 13 7_4_8_4_13_4]
+G c Z b b [arccos spin_tests__ss__r__fn 144 13 7_4_8_4_13_4]
+G c Z b b [arctan spin_tests__ss__r__fn 148 13 7_4_8_4_13_4]
+G c Z b b [arctan spin_tests__ss__r__fn 155 13 7_4_8_4_13_4]
+G c Z b b [arccot spin_tests__ss__r__fn 163 13 7_4_8_4_13_4]
+G c Z b b [arccot spin_tests__ss__r__fn 170 13 7_4_8_4_13_4]
+G c Z b b [sinh spin_tests__ss__r__fn 178 13 7_4_8_4_13_4]
+G c Z b b [cosh spin_tests__ss__r__fn 181 13 7_4_8_4_13_4]
+G c Z b b [tanh spin_tests__ss__r__fn 185 13 7_4_8_4_13_4]
+G c Z b b [coth spin_tests__ss__r__fn 189 13 7_4_8_4_13_4]
+G c Z b b [arcsinh spin_tests__ss__r__fn 193 13 7_4_8_4_13_4]
+G c Z b b [arccosh spin_tests__ss__r__fn 196 13 7_4_8_4_13_4]
+G c Z b b [arctanh spin_tests__ss__r__fn 201 13 7_4_8_4_13_4]
+G c Z b b [arccoth spin_tests__ss__r__fn 205 13 7_4_8_4_13_4]
+G c Z b b [sin spin_tests__ss__r__fn__aux 54 13 45_4_7_4_8_4_13_4]
+G c Z b b [cos spin_tests__ss__r__fn__aux 63 13 45_4_7_4_8_4_13_4]
+G c Z b b [tan spin_tests__ss__r__fn__aux 72 13 45_4_7_4_8_4_13_4]
+G c Z b b [exp spin_tests__ss__r__fn__aux 81 13 45_4_7_4_8_4_13_4]
+G c Z b b [sqrt spin_tests__ss__r__fn__aux 90 13 45_4_7_4_8_4_13_4]
+G c Z b b [log spin_tests__ss__r__fn__aux 99 13 45_4_7_4_8_4_13_4]
+G c Z b b [acos spin_tests__ss__r__fn__aux 108 13 45_4_7_4_8_4_13_4]
+G c Z b b [asin spin_tests__ss__r__fn__aux 117 13 45_4_7_4_8_4_13_4]
+G c Z b b [atan spin_tests__ss__r__fn__aux 126 13 45_4_7_4_8_4_13_4]
+G c Z b b [sinh spin_tests__ss__r__fn__aux 135 13 45_4_7_4_8_4_13_4]
+G c Z b b [cosh spin_tests__ss__r__fn__aux 144 13 45_4_7_4_8_4_13_4]
+G c Z b b [tanh spin_tests__ss__r__fn__aux 153 13 45_4_7_4_8_4_13_4]
+G c Z b b [pow spin_tests__ss__r__fn__aux 162 13 45_4_7_4_8_4_13_4]
+G c Z b b [exp_strict spin_tests__ss__r__fn 65 13 7_4_8_4_13_4]
+G c Z b b [local_atan spin_tests__ss__r__fn 69 13 7_4_8_4_13_4]
+G c Z b b [f64_arrayIP spin_tests__ss 10 9 13_4]
+G c Z b b [tripleIP spin_tests__ss 12 9 13_4]
+G c Z b b [check_spin spin_tests__ss 29 13 13_4]
+G c Z b b [at_least spin_tests__ss 38 13 13_4]
+G c Z b b [exact spin_tests__ss 47 13 13_4]
+G c Z b b [first_degree spin_tests__ss 55 13 13_4]
+G c Z b b [odd spin_tests__ss 58 13 13_4]
+G c Z b b [walk_start spin_tests__ss 62 14 13_4]
+G c Z b b [walk_next spin_tests__ss 105 13 13_4]
+G c Z b b [walk spin_tests__ss 129 14 13_4]
+G c Z b b [check_point spin_tests__ss 164 13 13_4]
+G c Z b b [ring_infoIP spin_tests__ss 239 9 13_4]
+G c Z b b [ring spin_tests__ss 247 13 13_4]
+G c Z b b [check_side spin_tests__ss 268 13 13_4]
+G c Z b b [block spin_tests__ss 319 13 13_4]
+G c Z b b [used spin_tests__ss 357 13 13_4]
+G c Z b b [column spin_tests__ss 364 14 13_4]
+G c Z b b [start spin_tests__ss 383 13 13_4]
+G c Z b b [phase spin_tests__ss 388 13 13_4]
+G c Z b b [check_shape spin_tests__ss 398 13 13_4]
+G c Z b b [all_finite spin_tests__ss 424 13 13_4]
+G c Z b b [check_dev spin_tests__ss 434 13 13_4]
+G c Z b b [dev spin_tests__ss 452 14 13_4]
+G c Z b b [synth_columns spin_tests__ss 466 14 13_4]
+G c Z b b [synth_pixels spin_tests__ss 497 14 13_4]
+G c Z b b [phase_sum spin_tests__ss 559 14 13_4]
+G c Z b b [variance_columns spin_tests__ss 690 14 13_4]
+G c Z b b [variance_pixels spin_tests__ss 726 14 13_4]
+G c Z b b [phase_variance spin_tests__ss 801 13 13_4]
+G c Z b b [epsilon spin_tests__ops 10 13 14_4]
+G c Z b b [from_f64 spin_tests__ops 13 13 14_4]
+G c Z b b [to_f64 spin_tests__ops 16 13 14_4]
+G c Z b b [infinity spin_tests__ops 18 13 14_4]
+G c Z b b [not_a_number spin_tests__ops 20 13 14_4]
+G c Z b b [is_nan spin_tests__ops 22 13 14_4]
+G c Z b b [is_finite spin_tests__ops 25 13 14_4]
+G c Z b b [round spin_tests__ops 28 13 14_4]
+G c Z b b [sqrt spin_tests__ops 30 13 14_4]
+G c Z b b [cos spin_tests__ops 32 13 14_4]
+G c Z b b [ln spin_tests__ops 35 13 14_4]
+G c Z b b [exp spin_tests__ops 37 13 14_4]
+G c Z b b [sin_cos spin_tests__ops 40 14 14_4]
+G c Z b b [acos spin_tests__ops 43 13 14_4]
+G c Z b b [log_factorial spin_tests__ops 46 13 14_4]
+G c Z b b [atan2 spin_tests__ops 49 13 14_4]
+G c Z b b [hypot spin_tests__ops 52 13 14_4]
+G c Z b b [sqrt spin_tests__ops__fn 53 13 7_4_14_4]
+G c Z b b [log spin_tests__ops__fn 76 13 7_4_14_4]
+G c Z b b [log spin_tests__ops__fn 80 13 7_4_14_4]
+G c Z b b [exp spin_tests__ops__fn 84 13 7_4_14_4]
+G c Z b b [Oexpon spin_tests__ops__fn 87 13 7_4_14_4]
+G c Z b b [sin spin_tests__ops__fn 95 13 7_4_14_4]
+G c Z b b [sin spin_tests__ops__fn 100 13 7_4_14_4]
+G c Z b b [cos spin_tests__ops__fn 105 13 7_4_14_4]
+G c Z b b [cos spin_tests__ops__fn 110 13 7_4_14_4]
+G c Z b b [tan spin_tests__ops__fn 115 13 7_4_14_4]
+G c Z b b [tan spin_tests__ops__fn 118 13 7_4_14_4]
+G c Z b b [cot spin_tests__ops__fn 123 13 7_4_14_4]
+G c Z b b [cot spin_tests__ops__fn 126 13 7_4_14_4]
+G c Z b b [arcsin spin_tests__ops__fn 132 13 7_4_14_4]
+G c Z b b [arcsin spin_tests__ops__fn 136 13 7_4_14_4]
+G c Z b b [arccos spin_tests__ops__fn 140 13 7_4_14_4]
+G c Z b b [arccos spin_tests__ops__fn 144 13 7_4_14_4]
+G c Z b b [arctan spin_tests__ops__fn 148 13 7_4_14_4]
+G c Z b b [arctan spin_tests__ops__fn 155 13 7_4_14_4]
+G c Z b b [arccot spin_tests__ops__fn 163 13 7_4_14_4]
+G c Z b b [arccot spin_tests__ops__fn 170 13 7_4_14_4]
+G c Z b b [sinh spin_tests__ops__fn 178 13 7_4_14_4]
+G c Z b b [cosh spin_tests__ops__fn 181 13 7_4_14_4]
+G c Z b b [tanh spin_tests__ops__fn 185 13 7_4_14_4]
+G c Z b b [coth spin_tests__ops__fn 189 13 7_4_14_4]
+G c Z b b [arcsinh spin_tests__ops__fn 193 13 7_4_14_4]
+G c Z b b [arccosh spin_tests__ops__fn 196 13 7_4_14_4]
+G c Z b b [arctanh spin_tests__ops__fn 201 13 7_4_14_4]
+G c Z b b [arccoth spin_tests__ops__fn 205 13 7_4_14_4]
+G c Z b b [sin spin_tests__ops__fn__aux 54 13 45_4_7_4_14_4]
+G c Z b b [cos spin_tests__ops__fn__aux 63 13 45_4_7_4_14_4]
+G c Z b b [tan spin_tests__ops__fn__aux 72 13 45_4_7_4_14_4]
+G c Z b b [exp spin_tests__ops__fn__aux 81 13 45_4_7_4_14_4]
+G c Z b b [sqrt spin_tests__ops__fn__aux 90 13 45_4_7_4_14_4]
+G c Z b b [log spin_tests__ops__fn__aux 99 13 45_4_7_4_14_4]
+G c Z b b [acos spin_tests__ops__fn__aux 108 13 45_4_7_4_14_4]
+G c Z b b [asin spin_tests__ops__fn__aux 117 13 45_4_7_4_14_4]
+G c Z b b [atan spin_tests__ops__fn__aux 126 13 45_4_7_4_14_4]
+G c Z b b [sinh spin_tests__ops__fn__aux 135 13 45_4_7_4_14_4]
+G c Z b b [cosh spin_tests__ops__fn__aux 144 13 45_4_7_4_14_4]
+G c Z b b [tanh spin_tests__ops__fn__aux 153 13 45_4_7_4_14_4]
+G c Z b b [pow spin_tests__ops__fn__aux 162 13 45_4_7_4_14_4]
+G c Z b b [exp_strict spin_tests__ops__fn 65 13 7_4_14_4]
+G c Z b b [local_atan spin_tests__ops__fn 69 13 7_4_14_4]
+G c Z b b [name_of spin_tests 20 13 none]
+G c Z b b [arg spin_tests 26 13 none]
+G c Z b b [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none]
+G c Z b b [replay_double spin_tests 91 14 none]
+G c Z b b [replay_singleR spin_tests__replay_singleGP3109 92 14 none]
+G c Z b b [replay_single spin_tests 92 14 none]
+G c Z b b [check_replay spin_tests 94 14 none]
+G c Z b b [random spin_tests 104 13 none]
+G c Z b b [coefficients spin_tests 110 13 none]
+G c Z b b [check_rings spin_tests 123 14 none]
+G c Z b b [check_column_value spin_tests 159 14 none]
+G c Z b b [check_input_errors spin_tests 187 14 none]
+G c Z b b [check_transforms spin_tests 254 14 none]
+G c Z b b [check_analysis spin_tests 291 14 none]
+G c Z b b [check_examples spin_tests 359 14 none]
+G r i none [b spin_tests 7 1 none] [float_ops ricemath_sht 5 22 none]
+G r i none [b spin_tests 7 1 none] [generic_real ricemath_sht 3 22 none]
+G r i none [b spin_tests 7 1 none] [spin ricemath_sht 17 22 none]
+G r c none [name spin_tests 12 13 none] [format aunit 44 13 none]
+G r c none [register_tests spin_tests 15 14 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [test_caseIP spin_tests 9 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [spin_column spin_tests__sd 35 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_column spin_tests__sd 35 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_value spin_tests__sd 45 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [equal_area_rings spin_tests__sd 58 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [equal_area_rings spin_tests__sd 58 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [equal_area_pixels spin_tests__sd 67 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_coefficient_index spin_tests__sd 73 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis spin_tests__sd 85 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis spin_tests__sd 85 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis spin_tests__sd 99 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_analysis spin_tests__sd 99 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_refined spin_tests__sd 111 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_refined spin_tests__sd 111 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis_u spin_tests__sd 128 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis_u spin_tests__sd 128 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_u spin_tests__sd 143 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_analysis_u spin_tests__sd 143 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_spin spin_tests__sd 29 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [at_least spin_tests__sd 38 13 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [exact spin_tests__sd 47 13 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_point spin_tests__sd 164 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_side spin_tests__sd 268 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_shape spin_tests__sd 398 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_shape spin_tests__sd 398 13 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [all_finite spin_tests__sd 424 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_dev spin_tests__sd 434 13 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_dev spin_tests__sd 434 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_column spin_tests__ss 35 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_column spin_tests__ss 35 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_value spin_tests__ss 45 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [equal_area_rings spin_tests__ss 58 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [equal_area_rings spin_tests__ss 58 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [equal_area_pixels spin_tests__ss 67 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_coefficient_index spin_tests__ss 73 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis spin_tests__ss 85 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis spin_tests__ss 85 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis spin_tests__ss 99 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_analysis spin_tests__ss 99 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_refined spin_tests__ss 111 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_refined spin_tests__ss 111 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis_u spin_tests__ss 128 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_synthesis_u spin_tests__ss 128 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [spin_analysis_u spin_tests__ss 143 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [spin_analysis_u spin_tests__ss 143 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_spin spin_tests__ss 29 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [at_least spin_tests__ss 38 13 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [exact spin_tests__ss 47 13 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_point spin_tests__ss 164 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_side spin_tests__ss 268 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_shape spin_tests__ss 398 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_shape spin_tests__ss 398 13 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [all_finite spin_tests__ss 424 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_dev spin_tests__ss 434 13 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [check_dev spin_tests__ss 434 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [name_of spin_tests 20 13 none] [image ricemath_sht 23 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [rows replay 26 13 none]
+G r s error [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [parse fixture_reader 56 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [scale_of replay 35 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [within replay 40 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [items replay 30 13 none]
+G r c none [replay_doubleR spin_tests__replay_doubleGP3058 91 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [rows replay 26 13 none]
+G r s error [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [parse fixture_reader 56 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [scale_of replay 35 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [within replay 40 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [items replay 30 13 none]
+G r c none [replay_singleR spin_tests__replay_singleGP3109 92 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_replay spin_tests 94 14 none] [rows replay 26 13 none]
+G r s error [check_replay spin_tests 94 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_replay spin_tests 94 14 none] [assert aunit__assertions 48 14 none]
+G r c none [check_replay spin_tests 94 14 none] [parse fixture_reader 56 13 none]
+G r c none [check_replay spin_tests 94 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_replay spin_tests 94 14 none] [scale_of replay 35 13 none]
+G r c none [check_replay spin_tests 94 14 none] [within replay 40 13 none]
+G r c none [check_replay spin_tests 94 14 none] [items replay 30 13 none]
+G r c none [check_replay spin_tests 94 14 none] [length_error ricemath_sht 49 13 none]
+G r s error [check_rings spin_tests 123 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_rings spin_tests 123 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_rings spin_tests 123 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_rings spin_tests 123 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_column_value spin_tests 159 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_column_value spin_tests 159 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_column_value spin_tests 159 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_column_value spin_tests 159 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_input_errors spin_tests 187 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_input_errors spin_tests 187 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_input_errors spin_tests 187 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_input_errors spin_tests 187 14 none] [image ricemath_sht 23 13 none]
+G r c none [check_input_errors spin_tests 187 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_transforms spin_tests 254 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_transforms spin_tests 254 14 none] [assert aunit__assertions 48 14 none]
+G r c none [check_transforms spin_tests 254 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_transforms spin_tests 254 14 none] [length_error ricemath_sht 49 13 none]
+G r s error [check_analysis spin_tests 291 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_analysis spin_tests 291 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_analysis spin_tests 291 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_analysis spin_tests 291 14 none] [assert aunit__assertions 48 14 none]
+G r c none [check_analysis spin_tests 291 14 none] [image ricemath_sht 23 13 none]
+G r s error [check_examples spin_tests 359 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_examples spin_tests 359 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_examples spin_tests 359 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_examples spin_tests 359 14 none] [assert aunit__assertions 48 14 none]
+G r c none [check_examples spin_tests 359 14 none] [image ricemath_sht 23 13 none]
+X 6 a-coinve.ads
+60R9*Vector<9|43R9> 55|71r60[42|10]
+157V13*Element{string} 55|27s17[42|10] 55s48[42|10] 72s39[42|10] 82s49[42|10]
+X 7 a-convec.ads
+91R9*Vector<9|43R9>
+X 12 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[7|119]>
+X 31 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 32 aunit.ads
+34K9*AUnit 48e10 54|1w6 2r6 9r26 12r41 55|1r6 9r8 94r39 123r38 159r45 187r45
+. 254r43 291r41 359r41 407r41 410r14 415r11
+36P9*Message_String(string) 54|12r47 55|407r47
+44V13*Format{36P9} 55|410s20
+X 33 aunit-assertions.ads
+44K15*Assertions 155e21 55|1w12 9r14
+48U14*Assert 55|42s7 51s10 52s10 75s13 77s13 79s16 144s13 148s16 153s13 171s13
+. 175s16 180s7 182s10 207s7 209s7 211s7 213s7 215s7 217s7 219s7 221s7 223s7
+. 225s7 227s7 229s7 231s7 234s7 236s7 238s7 240s7 242s7 245s10 247s10 250s7
+. 269s7 276s10 278s10 279s10 282s10 285s10 331s13 333s13 335s13 339s13 341s13
+. 353s13 377s7 381s7 383s7 385s7 388s7 394s7 398s7 401s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<31|53R9[145]>
+113V13*First_Failure{110R9}
+X 36 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 37 aunit-test_cases.ads
+39K15*Test_Cases 121e21 54|2w12 9r32 55|94r45 123r44 159r51 187r51 254r49
+. 291r47 359r47 415r17
+41H9*Test_Case<36|44R9> 119e14 54|9r43 55|94r56 123r55 159r62 187r62 254r60
+. 291r58 359r58
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 55|415r28
+65U17*Register_Routine 55|417s7 418s7 419s7 421s7 423s7 425s7 427s7
+91U14*Run<36|67p14>
+98U14*Run_Test<36|53p14>
+101V13*Routine_Name{32|36P9}<36|50p13>
+X 42 fixture_reader.ads
+8K9*Fixture_Reader 58e19 55|2w6 48r21 55r16 71r31 82r22
+10K12*Field_Vectors[6|47] 55|71r46
+13R12*Row{6|60R9[10]}
+52f7*Value{long_float} 55|48r57 55r61 82r66
+56V13*Parse{49R9} 55|48s36 55s31 82s37
+X 47 replay.ads
+7K9*Replay 42e11 55|3w6 26r24 37r23 37r45 38r23 38r45 53r13 57r16 72r15 80r19
+. 84r22
+9R9*Fixture_Row 14e14 55|26r31
+10r7*Args{42|13R12} 55|27r12
+12r7*Value{42|13R12} 55|55r42 72r33
+20R9*Rows_Result 22e14 55|37r30 38r30
+20b22*Ok{boolean} 55|42r20 42r32
+21r7*Items{7|91R9[16]} 55|43r23 67r23
+26V13*Rows{20R9} 55|37s52 38s52
+30V13*Items{6|60R9[42|10]} 55|72s22
+35V13*Scale_Of{long_float} 55|57s23 84s29
+40V13*Within{boolean} 55|53s20 80s26
+X 48 ricemath_sht.ads
+4K9*Ricemath_Sht 72e17 55|4r6 5r6 10r8 12r22 13r22 14r23 32r29
+23V13*Image{string} 55|22s32 23s32
+25n24*Ok{25E9} 55|51r28 77r31 171r31 175r34 180r25 276r28 278r28 331r31 333r31
+. 339r31 378r20 381r25 385r25 389r20 395r20 398r25 402r20
+25n28*Invalid_Input{25E9} 55|22r15
+25n43*Length{25E9} 55|23r15
+28R9*Error 45e14 55|20r26 40r14 126r15 163r16 198r16 267r16 296r16 368r18
+28e16*Kind{25E9} 55|21r15 51r21 77r24 171r24 175r27 180r18 276r21 278r21
+. 331r24 333r24 339r24 378r13 381r18 385r18 389r13 395r13 398r18 402r13
+34r13*Name{15R9} 55|22r41
+38r13*Length_Name{15R9} 55|23r41
+X 49 ricemath_sht-float_ops.ads
+5k22*Float_Ops 54e27 55|4w19 14r36
+18V13*Infinity{long_float} 55|203s38[14] 208s33[14] 232s25[14]
+20V13*Not_A_Number{long_float} 55|203s20[14]
+X 51 ricemath_sht-generic_real.ads
+8R9*Complex
+9f7*Re{long_float} 55|116m12[52|21[55|12]] 232m15[52|21[55|12]] 303r53[52|21[55|12]]
+. 306r36[52|21[55|12]] 306r47[52|21[55|12]] 386m13[52|21[55|12]] 390r32[52|21[55|12]]
+. 395r46[52|21[55|12]] 402r48[52|21[55|13]]
+10f7*Im{long_float} 55|117m12[52|21[55|12]] 303r68[52|21[55|12]] 306r64[52|21[55|12]]
+. 306r75[52|21[55|12]] 391r31[52|21[55|12]]
+15R9*Complex_Variance 55|17r18[52|21[55|12]]
+16f7*Re{long_float} 55|285r42[52|21[55|12]] 398r45[52|21[55|12]]
+21r4*Variance_Zero{15R9[52|21[55|12]]} 55|283r44[52|21[55|12]]
+X 52 ricemath_sht-spin.ads
+16F9 Real 55|36r51[32] 39r16[32] 48r15[32]
+17k22*Spin 154e22 55|5w19 12r35 13r35 32r42
+21K12*G[51|3] 55|17r16[12] 283r42[12]
+23A9 Real_Array(16F9[55|32])<integer> 55|73r24[32] 131r29[12] 165r19[12]
+. 166r19[12] 190r19[12] 191r19[12] 194r19[12] 204r28[12] 260r19[12] 265r19[12]
+. 316r26[12] 362r21[12] 366r21[12] 374r21[13]
+24A9*Complex_Array(51|8R9[21[55|12]])<integer> 55|16r16[12] 111r51[12] 113r19[12]
+. 192r28[12] 193r19[12] 197r19[12] 201r19[12] 259r19[12] 261r19[12] 262r19[12]
+. 298r36[12] 314r26[12] 315r26[12] 317r26[12] 318r26[12] 319r26[12] 363r21[12]
+. 364r21[12] 365r21[12] 371r21[13] 372r30[13]
+25A9*Variance_Array(51|15R9[21[55|12]])<integer> 55|195r19[12] 196r19[12]
+. 263r19[12] 264r19[12] 367r21[12]
+35U14*Spin_Column 55|170s16[12] 179s10[12] 206s10[12] 208s10[12] 210s10[12]
+. 212s10[12] 214s10[12] 376s10[12]
+45U14 Spin_Value 55|44s12[32] 173s19[12] 216s10[12]
+58U14 Equal_Area_Rings 55|76s15[32] 138s16[12] 218s10[12] 220s10[12]
+63V13*Spin_Scratch_Len{natural} 55|265s39[12] 269s18[12] 316s46[12]
+67U14*Equal_Area_Pixels 55|139s16[12] 380s10[12] 382s10[12]
+73U14*Spin_Coefficient_Index 55|237s10[12] 239s10[12] 241s10[12] 326s22[12]
+. 384s10[12]
+85U14*Spin_Synthesis 55|222s10[12] 224s10[12] 226s10[12] 228s10[12] 230s10[12]
+. 233s10[12] 275s13[12] 330s16[12] 387s10[12] 400s10[13]
+99U14*Spin_Analysis 55|235s10[12] 332s16[12] 393s10[12]
+111U14*Spin_Analysis_Refined 55|337s16[12] 342s16[12]
+128U14*Spin_Synthesis_U 55|244s13[12] 249s10[12] 277s13[12] 280s13[12] 397s10[12]
+143U14*Spin_Analysis_U 55|246s13[12]
+X 54 spin_tests.ads
+7K9*Spin_Tests 17l5 17e15 55|7b14 430l5 430t15
+9R9*Test_Case<37|41R9> 33|101p14 104p14 107p13 113p13 36|57p14 60p14 37|57p14
+. 60p14 91P14 98P14 101P13 54|9e69 12P13 12r23 15P14 15r41 55|407r23 414r41
+12V13*Name{32|36P9}<36|47p13> 12>19 55|407b13 411l8 411t12
+12r19 T{9R9} 55|407b19 408r28
+15U14*Register_Tests<37|54p14> 15=30 55|414b14 428l8 428t22
+15r30 T{9R9} 55|414b30 417m25 418m25 420m10 422m10 424m10 426m10 427m25
+X 55 spin_tests.adb
+12K12 Sd[52|17] 16r13 17r13 91r47 111r48 113r16 131r26 138r13 139r13 165r16
+. 166r16 170r13 173r16 179r7 190r16 191r16 192r25 193r16 194r16 195r16 196r16
+. 197r16 201r16 204r25 206r7 208r7 210r7 212r7 214r7 216r7 218r7 220r7 222r7
+. 224r7 226r7 228r7 230r7 233r7 235r7 237r7 239r7 241r7 244r10 246r10 249r7
+. 259r16 260r16 261r16 262r16 263r16 264r16 265r16 265r36 269r15 275r10 277r10
+. 280r10 283r39 298r33 314r23 315r23 316r23 316r43 317r23 318r23 319r23 326r19
+. 330r13 332r13 337r13 342r13 362r18 363r18 364r18 365r18 366r18 367r18 376r7
+. 380r7 382r7 384r7 387r7 393r7 397r7
+13K12 Ss[52|17] 92r47 371r18 372r27 374r18 400r7
+14K12 Ops[49|5] 203r16 203r34 208r29 232r21
+20V13 Name_Of{string} 20>22 207s15 209s15 211s15 213s15 215s15 217s15 219s15
+. 221s15 223s15 225s15 227s15 229s15 231s15 234s15 236s15 238s15 240s15 242s15
+. 245s18 247s18 250s15 353s21 383s15
+20r22 E{48|28R9} 21r13 22r39 23r39
+26V13 Arg{string} 26>18 26>44 45s28 46s28 47s28 48s43 51s52 59s15 61s15 63s15
+. 65s15 69s57 85s41
+26r18 Row{47|9R9} 27r8
+26i44 I{positive} 27r26
+32K20 S[52|17] 36r49 39r14 44r10 48r13 73r22 76r13
+33u14 Replay_For 35b14 89l8 89t18 91r35 92r35
+36f7 Eps{long_float} 56r24 83r30
+37r7 Rows{47|20R9} 42r15 43r18
+38r7 Ring{47|20R9} 42r27 67r18
+39*7 V{52|16F9[32]} 49m13 54r28
+40r7 St{48|28R9} 50m13 51r18 76m44 77r21
+43r11 Row{47|9R9} 45r33 46r33 47r33 48r48 51r57 55r38 57r33 59r20 61r20 63r20
+. 65r20
+67r11 Row{47|9R9} 69r62 72r29 84r39 85r46
+69i13 N{natural} 73r50 76r33
+70b13 Valid{boolean} 72m52 72r52 75r21
+71r13 Want{6|60R9[42|10]} 82r44
+73a13 Output{52|23A9[32]} 76m36 76r36 78r22 81r34
+78i17 K{integer} 81r42 82r58
+91U14 Replay_Double[33] 35b14 97s7
+92U14 Replay_Single[33] 35b14 98s7
+94U14 Check_Replay 94b14 94=28 99l8 99t20 417r28
+94c28 T<37|41R9> 95r28
+101M9 U64 104r35 111r36 258r16 313r23
+104V13 Random{long_float} 104b13 104=21 108l8 108t14 116s18 117s18 273s22
+104m21 Seed{101M9} 106m7 106r15 107r26
+110V13 Coefficients{52|24A9[12]} 110b13 111>7 111=22 120l8 120t20 271s15
+. 314s43
+111i7 Top{natural} 113r40 113r52
+111m22 Seed{101M9} 116m26 116r26 117m26 117r26
+113a7 Result{52|24A9[12]} 115m16 115r16 119r14
+115r11 C=115:16{51|8R9[52|21[55|12]]} 116r10 117r10
+123U14 Check_Rings 123b14 123=27 156l8 156t19 418r28
+123c27 T<37|41R9> 124r28
+125a7 Sizes(positive) 129r16
+126r7 St{48|28R9} 138m44 139m45
+127i7 Total{natural} 139m38 144r41
+129i11 N=129:16{positive} 131r55 138r34 139r35 140r31 145r31
+131a13 Rings{52|23A9[12]} 138m37 138r37 141r33 142r31 142r47 146r43 149r24
+132f13 Count{long_float} 141m16 141r25 144r21 147r50 153r33
+133f13 Cumulative{long_float} 146m16 146r30 147r37
+134f13 Upper{long_float} 149r41 151m16
+135f13 Lower{long_float} 147m16 149r49 151r25
+136f13 Mean{long_float} 142m16 142r24 153r26
+140i17 K{integer} 141r44 142r42 142r58
+145i17 K{integer} 146r54 149r35
+159U14 Check_Column_Value 159b14 159=34 184l8 184t26 420r13
+159c34 T<37|41R9> 161r28
+162a7 Orders(integer) 169r19
+163r7 St{48|28R9} 170m48 171r21 174m71 175r24 179m57 180r15
+164f7 V{long_float} 174m68 175r46
+165a7 Col{52|23A9[12]} 170m43 170r43 172r22 175r50
+166a7 Big{52|23A9[12]} 179m52 179r52 181r16
+168i11 Spin{integer} 170r29 174r19 174r52
+169i14 M=169:19{integer} 170r35 174r25 174r45
+172i17 I{integer} 174r60 175r55
+181f11 X=181:16{long_float} 182r18 182r22 182r37
+187U14 Check_Input_Errors 187b14 187=34 251l8 251t26 422r13
+187c34 T<37|41R9> 189r28
+190a7 Out2{52|23A9[12]} 206m34 206r34 208m43 208r43 212m37 212r37 214m37
+. 214r37 218m31 218r31 220m31 220r31
+191a7 Empty{52|23A9[12]} 210m34 210r34
+192a7 A{52|24A9[12]} 197r45 201r45 222r29 224r29 226r29 228r30 230r29 244r34
+. 249r31
+193a7 Map{52|24A9[12]} 222m47 222r47 224m38 224r38 226m38 226r38 228m39 228r39
+. 230m38 230r38 233m40 233r40 235r28 244m50 244r50 246r33 249m48 249r48
+194a7 Work{52|23A9[12]} 222m52 222r52 224m52 224r52 226m43 226r43 228m44
+. 228r44 230m43 230r43 233m45 233r45 235m51 235r51 244m60 244r60 246m60 246r60
+. 249m58 249r58
+195a7 Var{52|25A9[12]} 244m55 244r55 249m53 249r53
+196a7 Var4{52|25A9[12]} 246m54 246r54
+197a7 C{52|24A9[12]} 235m48 235r48 246m51 246r51
+198r7 St{48|28R9} 206m40 207r24 208m49 209r24 210m41 211r24 212m43 213r24
+. 214m43 215r24 216m39 217r24 218m37 219r24 220m37 221r24 222m58 223r24 224m58
+. 225r24 226m58 227r24 228m50 229r24 230m49 231r24 233m51 234r24 235m57 236r24
+. 237m53 238r24 239m50 240r24 241m50 242r24 244m66 245r27 246m66 247r27 249m64
+. 250r24
+199f7 V{long_float} 216m36
+200i7 Index{natural} 237m46 239m43 241m43
+201a7 Bad{52|24A9[12]} 232m7 233r29
+202a7 Devs(long_float) 243r18
+204a7 Triple{52|23A9[12]} 249r34
+243f11 Dev=243:18{long_float} 244r38 246r39
+254U14 Check_Transforms 254b14 254=32 287l8 287t24 424r13
+254c32 T<37|41R9> 255r28
+256N7 Top 259r40 259r52 265r57 271r29 275r38 277r45 281r29
+257N7 N_Side 275r43 277r50 281r34
+258m7 Seed{101M9} 271m34 271r34 273m30 273r30
+259a7 A{52|24A9[12]} 260r40 271m10 275r35 277r37 281r19
+260a7 Dev{52|23A9[12]} 272m19 272r19 277r40
+261a7 Map{52|24A9[12]} 277m58 277r58 279r18 281m42 281r42
+262a7 Plain{52|24A9[12]} 275m51 275r51 279r24
+263a7 Var{52|25A9[12]} 277m63 277r63 285r33
+264a7 Zero{52|25A9[12]} 281m47 281r47 283r27
+265a7 Work{52|23A9[12]} 275m58 275r58 277m68 277r68 281m53 281r53
+266a7 Spins(integer) 270r19
+267r7 St{48|28R9} 275m64 276r18 277m74 278r18 281m59
+270i11 Spin=270:19{integer} 275r29 277r31 281r13
+272f14 D=272:19{long_float} 273r13
+283r22 V=283:27{51|15R9[52|21[55|12]]} 283r35
+285r28 V=285:33{51|15R9[52|21[55|12]]} 285r40
+291U14 Check_Analysis 291b14 291=30 356l8 356t22 426r13
+291c30 T<37|41R9> 292r28
+293N7 N_Side 315r51 315r60 330r46 332r42 338r27 345r16
+294N7 Top 314r57 316r64 326r46 330r41 332r50 338r35 346r16
+295a7 Spins(integer) 311r19
+296r7 St{48|28R9} 326m64 330m65 331r21 332m64 333r21 338m68 339r21 352m16
+. 353r30
+298V16 Error_Of{long_float} 298b16 298>26 298>29 309l11 309t19 334s22 340s24
+298a26 B{52|24A9[12]} 306r30 306r58
+298a29 A{52|24A9[12]} 302r19 303r47 303r62 306r41 306r69
+299f10 Size{long_float} 303m13 303r37 308r25
+300f10 Worst{long_float} 304m13 306r18 308r17
+302i14 K{integer} 303r50 303r65 306r33 306r44 306r61 306r72
+311i11 Spin=311:19{integer} 324r31 330r32 332r31 338r16 343r16
+313m13 Seed{101M9} 314m62 314r62
+314a13 A{52|24A9[12]} 317r41 318r41 327r19 330r38 334r35 340r37
+315a13 Map{52|24A9[12]} 319r41 330m54 330r54 332r37 338r22 344r16
+316a13 Work{52|23A9[12]} 330m59 330r59 332m58 332r58 338m62 338r62 351m16
+. 351r16
+317a13 B{52|24A9[12]} 332m55 332r55 334r32 336r24 338m43 338r43 340r34 348m16
+. 348r16
+318a13 Delta_B{52|24A9[12]} 336m13 338m53 338r53 350m16 350r16
+319a13 Resid{52|24A9[12]} 338m46 338r46 349m16 349r16
+320f13 Plain{long_float} 334m13 335r21 341r31
+321f13 Refined{long_float} 340m13 341r21
+322i13 Index{natural} 326m57 327r22
+324i17 L{integer} 325r26 325r31 326r51
+325i20 M{integer} 326r54
+359U14 Check_Examples 359b14 359=30 404l8 404t22 427r28
+359c30 T<37|41R9> 360r28
+361f7 Pi_Root{long_float} 386r25 395r57
+362a7 Out2{52|23A9[12]} 376m34 376r34 378r37
+363a7 A{52|24A9[12]} 386m7 387r29 397r31
+364a7 Map{52|24A9[12]} 387m38 387r38 390r24 391r23 393r28 397m47 397r47
+365a7 Back{52|24A9[12]} 393m39 393r39 395r37
+366a7 Work{52|23A9[12]} 387m43 387r43 393m45 393r45 397m57 397r57
+367a7 Var{52|25A9[12]} 397m52 397r52 398r37
+368r7 St{48|28R9} 376m40 378r10 380m40 381r15 382m43 383r24 384m50 385r15
+. 387m49 389r10 393m51 395r10 397m63 398r15 400m63 402r10
+369i7 Pixels{natural} 380m32 381r37 382m35
+370i7 Index{natural} 384m43 385r37
+371a7 Single{52|24A9[13]} 400m45 400r45 402r37
+372a7 Single_A{52|24A9[13]} 400r29
+374a7 Single_W{52|23A9[13]} 400m53 400r53
+

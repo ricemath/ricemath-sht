@@ -1,0 +1,733 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U legendre_tests%b	legendre_tests.adb	c1d09153 OO PK
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W replay%s		replay.adb		replay.ali
+W ricemath_sht%s	ricemath_sht.adb	ricemath_sht.ali
+W ricemath_sht.float_ops%s  ricemath_sht-float_ops.adb  ricemath_sht-float_ops.ali  ED
+W ricemath_sht.legendre%s  ricemath_sht-legendre.adb  ricemath_sht-legendre.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.val_int%s	s-valint.ads		s-valint.ali
+
+U legendre_tests%s	legendre_tests.ads	bea5733f EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20260226150716 478f26d5 ada.calendar%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261225095827 3bbd5446 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D legendre_tests.ads	20261225095827 f7dff17d legendre_tests%s
+D legendre_tests.adb	20261225095827 f9bf7a2b legendre_tests%b
+D replay.ads		20261225095827 217d33a5 replay%s
+D ricemath_sht.ads	20261225100043 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225100044 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225100044 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-legendre.ads  20261225100044 eb88bbd6 ricemath_sht.legendre%s
+D ricemath_sht-legendre.adb  20261225100044 8fac3fba ricemath_sht.legendre%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20260226150716 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valint.ads		20250523110204 8bab724f system.val_int%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-valuns.ads		20250523110204 f7ddb71d system.val_uns%s
+D s-valuei.ads		20250523110204 d9377ca5 system.value_i%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-valueu.ads		20250523110204 a38d32a6 system.value_u%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b legendre_tests 7 1 none]
+G c Z s b [name legendre_tests 12 13 none]
+G c Z s b [register_tests legendre_tests 15 14 none]
+G c Z s s [test_caseDF legendre_tests 9 9 none]
+G c Z s s [test_caseIP legendre_tests 9 9 none]
+G c Z b b [column legendre_tests__ld 22 14 12_4]
+G c Z b b [value legendre_tests__ld 33 14 12_4]
+G c Z b b [real_arrayIP legendre_tests__ld 11 9 12_4]
+G c Z b b [epsilon legendre_tests__ld__d 10 13 7_4_12_4]
+G c Z b b [from_f64 legendre_tests__ld__d 13 13 7_4_12_4]
+G c Z b b [to_f64 legendre_tests__ld__d 16 13 7_4_12_4]
+G c Z b b [infinity legendre_tests__ld__d 18 13 7_4_12_4]
+G c Z b b [not_a_number legendre_tests__ld__d 20 13 7_4_12_4]
+G c Z b b [is_nan legendre_tests__ld__d 22 13 7_4_12_4]
+G c Z b b [is_finite legendre_tests__ld__d 25 13 7_4_12_4]
+G c Z b b [round legendre_tests__ld__d 28 13 7_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__d 30 13 7_4_12_4]
+G c Z b b [cos legendre_tests__ld__d 32 13 7_4_12_4]
+G c Z b b [ln legendre_tests__ld__d 35 13 7_4_12_4]
+G c Z b b [exp legendre_tests__ld__d 37 13 7_4_12_4]
+G c Z b b [sin_cos legendre_tests__ld__d 40 14 7_4_12_4]
+G c Z b b [acos legendre_tests__ld__d 43 13 7_4_12_4]
+G c Z b b [log_factorial legendre_tests__ld__d 46 13 7_4_12_4]
+G c Z b b [atan2 legendre_tests__ld__d 49 13 7_4_12_4]
+G c Z b b [hypot legendre_tests__ld__d 52 13 7_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__d__fn 53 13 7_4_7_4_12_4]
+G c Z b b [log legendre_tests__ld__d__fn 76 13 7_4_7_4_12_4]
+G c Z b b [log legendre_tests__ld__d__fn 80 13 7_4_7_4_12_4]
+G c Z b b [exp legendre_tests__ld__d__fn 84 13 7_4_7_4_12_4]
+G c Z b b [Oexpon legendre_tests__ld__d__fn 87 13 7_4_7_4_12_4]
+G c Z b b [sin legendre_tests__ld__d__fn 95 13 7_4_7_4_12_4]
+G c Z b b [sin legendre_tests__ld__d__fn 100 13 7_4_7_4_12_4]
+G c Z b b [cos legendre_tests__ld__d__fn 105 13 7_4_7_4_12_4]
+G c Z b b [cos legendre_tests__ld__d__fn 110 13 7_4_7_4_12_4]
+G c Z b b [tan legendre_tests__ld__d__fn 115 13 7_4_7_4_12_4]
+G c Z b b [tan legendre_tests__ld__d__fn 118 13 7_4_7_4_12_4]
+G c Z b b [cot legendre_tests__ld__d__fn 123 13 7_4_7_4_12_4]
+G c Z b b [cot legendre_tests__ld__d__fn 126 13 7_4_7_4_12_4]
+G c Z b b [arcsin legendre_tests__ld__d__fn 132 13 7_4_7_4_12_4]
+G c Z b b [arcsin legendre_tests__ld__d__fn 136 13 7_4_7_4_12_4]
+G c Z b b [arccos legendre_tests__ld__d__fn 140 13 7_4_7_4_12_4]
+G c Z b b [arccos legendre_tests__ld__d__fn 144 13 7_4_7_4_12_4]
+G c Z b b [arctan legendre_tests__ld__d__fn 148 13 7_4_7_4_12_4]
+G c Z b b [arctan legendre_tests__ld__d__fn 155 13 7_4_7_4_12_4]
+G c Z b b [arccot legendre_tests__ld__d__fn 163 13 7_4_7_4_12_4]
+G c Z b b [arccot legendre_tests__ld__d__fn 170 13 7_4_7_4_12_4]
+G c Z b b [sinh legendre_tests__ld__d__fn 178 13 7_4_7_4_12_4]
+G c Z b b [cosh legendre_tests__ld__d__fn 181 13 7_4_7_4_12_4]
+G c Z b b [tanh legendre_tests__ld__d__fn 185 13 7_4_7_4_12_4]
+G c Z b b [coth legendre_tests__ld__d__fn 189 13 7_4_7_4_12_4]
+G c Z b b [arcsinh legendre_tests__ld__d__fn 193 13 7_4_7_4_12_4]
+G c Z b b [arccosh legendre_tests__ld__d__fn 196 13 7_4_7_4_12_4]
+G c Z b b [arctanh legendre_tests__ld__d__fn 201 13 7_4_7_4_12_4]
+G c Z b b [arccoth legendre_tests__ld__d__fn 205 13 7_4_7_4_12_4]
+G c Z b b [sin legendre_tests__ld__d__fn__aux 54 13 45_4_7_4_7_4_12_4]
+G c Z b b [cos legendre_tests__ld__d__fn__aux 63 13 45_4_7_4_7_4_12_4]
+G c Z b b [tan legendre_tests__ld__d__fn__aux 72 13 45_4_7_4_7_4_12_4]
+G c Z b b [exp legendre_tests__ld__d__fn__aux 81 13 45_4_7_4_7_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__d__fn__aux 90 13 45_4_7_4_7_4_12_4]
+G c Z b b [log legendre_tests__ld__d__fn__aux 99 13 45_4_7_4_7_4_12_4]
+G c Z b b [acos legendre_tests__ld__d__fn__aux 108 13 45_4_7_4_7_4_12_4]
+G c Z b b [asin legendre_tests__ld__d__fn__aux 117 13 45_4_7_4_7_4_12_4]
+G c Z b b [atan legendre_tests__ld__d__fn__aux 126 13 45_4_7_4_7_4_12_4]
+G c Z b b [sinh legendre_tests__ld__d__fn__aux 135 13 45_4_7_4_7_4_12_4]
+G c Z b b [cosh legendre_tests__ld__d__fn__aux 144 13 45_4_7_4_7_4_12_4]
+G c Z b b [tanh legendre_tests__ld__d__fn__aux 153 13 45_4_7_4_7_4_12_4]
+G c Z b b [pow legendre_tests__ld__d__fn__aux 162 13 45_4_7_4_7_4_12_4]
+G c Z b b [exp_strict legendre_tests__ld__d__fn 65 13 7_4_7_4_12_4]
+G c Z b b [local_atan legendre_tests__ld__d__fn 69 13 7_4_7_4_12_4]
+G c Z b b [epsilon legendre_tests__ld__r 10 13 8_4_12_4]
+G c Z b b [from_f64 legendre_tests__ld__r 13 13 8_4_12_4]
+G c Z b b [to_f64 legendre_tests__ld__r 16 13 8_4_12_4]
+G c Z b b [infinity legendre_tests__ld__r 18 13 8_4_12_4]
+G c Z b b [not_a_number legendre_tests__ld__r 20 13 8_4_12_4]
+G c Z b b [is_nan legendre_tests__ld__r 22 13 8_4_12_4]
+G c Z b b [is_finite legendre_tests__ld__r 25 13 8_4_12_4]
+G c Z b b [round legendre_tests__ld__r 28 13 8_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__r 30 13 8_4_12_4]
+G c Z b b [cos legendre_tests__ld__r 32 13 8_4_12_4]
+G c Z b b [ln legendre_tests__ld__r 35 13 8_4_12_4]
+G c Z b b [exp legendre_tests__ld__r 37 13 8_4_12_4]
+G c Z b b [sin_cos legendre_tests__ld__r 40 14 8_4_12_4]
+G c Z b b [acos legendre_tests__ld__r 43 13 8_4_12_4]
+G c Z b b [log_factorial legendre_tests__ld__r 46 13 8_4_12_4]
+G c Z b b [atan2 legendre_tests__ld__r 49 13 8_4_12_4]
+G c Z b b [hypot legendre_tests__ld__r 52 13 8_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__r__fn 53 13 7_4_8_4_12_4]
+G c Z b b [log legendre_tests__ld__r__fn 76 13 7_4_8_4_12_4]
+G c Z b b [log legendre_tests__ld__r__fn 80 13 7_4_8_4_12_4]
+G c Z b b [exp legendre_tests__ld__r__fn 84 13 7_4_8_4_12_4]
+G c Z b b [Oexpon legendre_tests__ld__r__fn 87 13 7_4_8_4_12_4]
+G c Z b b [sin legendre_tests__ld__r__fn 95 13 7_4_8_4_12_4]
+G c Z b b [sin legendre_tests__ld__r__fn 100 13 7_4_8_4_12_4]
+G c Z b b [cos legendre_tests__ld__r__fn 105 13 7_4_8_4_12_4]
+G c Z b b [cos legendre_tests__ld__r__fn 110 13 7_4_8_4_12_4]
+G c Z b b [tan legendre_tests__ld__r__fn 115 13 7_4_8_4_12_4]
+G c Z b b [tan legendre_tests__ld__r__fn 118 13 7_4_8_4_12_4]
+G c Z b b [cot legendre_tests__ld__r__fn 123 13 7_4_8_4_12_4]
+G c Z b b [cot legendre_tests__ld__r__fn 126 13 7_4_8_4_12_4]
+G c Z b b [arcsin legendre_tests__ld__r__fn 132 13 7_4_8_4_12_4]
+G c Z b b [arcsin legendre_tests__ld__r__fn 136 13 7_4_8_4_12_4]
+G c Z b b [arccos legendre_tests__ld__r__fn 140 13 7_4_8_4_12_4]
+G c Z b b [arccos legendre_tests__ld__r__fn 144 13 7_4_8_4_12_4]
+G c Z b b [arctan legendre_tests__ld__r__fn 148 13 7_4_8_4_12_4]
+G c Z b b [arctan legendre_tests__ld__r__fn 155 13 7_4_8_4_12_4]
+G c Z b b [arccot legendre_tests__ld__r__fn 163 13 7_4_8_4_12_4]
+G c Z b b [arccot legendre_tests__ld__r__fn 170 13 7_4_8_4_12_4]
+G c Z b b [sinh legendre_tests__ld__r__fn 178 13 7_4_8_4_12_4]
+G c Z b b [cosh legendre_tests__ld__r__fn 181 13 7_4_8_4_12_4]
+G c Z b b [tanh legendre_tests__ld__r__fn 185 13 7_4_8_4_12_4]
+G c Z b b [coth legendre_tests__ld__r__fn 189 13 7_4_8_4_12_4]
+G c Z b b [arcsinh legendre_tests__ld__r__fn 193 13 7_4_8_4_12_4]
+G c Z b b [arccosh legendre_tests__ld__r__fn 196 13 7_4_8_4_12_4]
+G c Z b b [arctanh legendre_tests__ld__r__fn 201 13 7_4_8_4_12_4]
+G c Z b b [arccoth legendre_tests__ld__r__fn 205 13 7_4_8_4_12_4]
+G c Z b b [sin legendre_tests__ld__r__fn__aux 54 13 45_4_7_4_8_4_12_4]
+G c Z b b [cos legendre_tests__ld__r__fn__aux 63 13 45_4_7_4_8_4_12_4]
+G c Z b b [tan legendre_tests__ld__r__fn__aux 72 13 45_4_7_4_8_4_12_4]
+G c Z b b [exp legendre_tests__ld__r__fn__aux 81 13 45_4_7_4_8_4_12_4]
+G c Z b b [sqrt legendre_tests__ld__r__fn__aux 90 13 45_4_7_4_8_4_12_4]
+G c Z b b [log legendre_tests__ld__r__fn__aux 99 13 45_4_7_4_8_4_12_4]
+G c Z b b [acos legendre_tests__ld__r__fn__aux 108 13 45_4_7_4_8_4_12_4]
+G c Z b b [asin legendre_tests__ld__r__fn__aux 117 13 45_4_7_4_8_4_12_4]
+G c Z b b [atan legendre_tests__ld__r__fn__aux 126 13 45_4_7_4_8_4_12_4]
+G c Z b b [sinh legendre_tests__ld__r__fn__aux 135 13 45_4_7_4_8_4_12_4]
+G c Z b b [cosh legendre_tests__ld__r__fn__aux 144 13 45_4_7_4_8_4_12_4]
+G c Z b b [tanh legendre_tests__ld__r__fn__aux 153 13 45_4_7_4_8_4_12_4]
+G c Z b b [pow legendre_tests__ld__r__fn__aux 162 13 45_4_7_4_8_4_12_4]
+G c Z b b [exp_strict legendre_tests__ld__r__fn 65 13 7_4_8_4_12_4]
+G c Z b b [local_atan legendre_tests__ld__r__fn 69 13 7_4_8_4_12_4]
+G c Z b b [unscale legendre_tests__ld 20 13 12_4]
+G c Z b b [start_factor legendre_tests__ld 38 13 12_4]
+G c Z b b [coefficients legendre_tests__ld 45 14 12_4]
+G c Z b b [advance legendre_tests__ld 57 14 12_4]
+G c Z b b [walk legendre_tests__ld 73 14 12_4]
+G c Z b b [cosine_bad legendre_tests__ld 113 13 12_4]
+G c Z b b [check legendre_tests__ld 117 13 12_4]
+G c Z b b [column legendre_tests__ls 22 14 13_4]
+G c Z b b [value legendre_tests__ls 33 14 13_4]
+G c Z b b [real_arrayIP legendre_tests__ls 11 9 13_4]
+G c Z b b [epsilon legendre_tests__ls__d 10 13 7_4_13_4]
+G c Z b b [from_f64 legendre_tests__ls__d 13 13 7_4_13_4]
+G c Z b b [to_f64 legendre_tests__ls__d 16 13 7_4_13_4]
+G c Z b b [infinity legendre_tests__ls__d 18 13 7_4_13_4]
+G c Z b b [not_a_number legendre_tests__ls__d 20 13 7_4_13_4]
+G c Z b b [is_nan legendre_tests__ls__d 22 13 7_4_13_4]
+G c Z b b [is_finite legendre_tests__ls__d 25 13 7_4_13_4]
+G c Z b b [round legendre_tests__ls__d 28 13 7_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__d 30 13 7_4_13_4]
+G c Z b b [cos legendre_tests__ls__d 32 13 7_4_13_4]
+G c Z b b [ln legendre_tests__ls__d 35 13 7_4_13_4]
+G c Z b b [exp legendre_tests__ls__d 37 13 7_4_13_4]
+G c Z b b [sin_cos legendre_tests__ls__d 40 14 7_4_13_4]
+G c Z b b [acos legendre_tests__ls__d 43 13 7_4_13_4]
+G c Z b b [log_factorial legendre_tests__ls__d 46 13 7_4_13_4]
+G c Z b b [atan2 legendre_tests__ls__d 49 13 7_4_13_4]
+G c Z b b [hypot legendre_tests__ls__d 52 13 7_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__d__fn 53 13 7_4_7_4_13_4]
+G c Z b b [log legendre_tests__ls__d__fn 76 13 7_4_7_4_13_4]
+G c Z b b [log legendre_tests__ls__d__fn 80 13 7_4_7_4_13_4]
+G c Z b b [exp legendre_tests__ls__d__fn 84 13 7_4_7_4_13_4]
+G c Z b b [Oexpon legendre_tests__ls__d__fn 87 13 7_4_7_4_13_4]
+G c Z b b [sin legendre_tests__ls__d__fn 95 13 7_4_7_4_13_4]
+G c Z b b [sin legendre_tests__ls__d__fn 100 13 7_4_7_4_13_4]
+G c Z b b [cos legendre_tests__ls__d__fn 105 13 7_4_7_4_13_4]
+G c Z b b [cos legendre_tests__ls__d__fn 110 13 7_4_7_4_13_4]
+G c Z b b [tan legendre_tests__ls__d__fn 115 13 7_4_7_4_13_4]
+G c Z b b [tan legendre_tests__ls__d__fn 118 13 7_4_7_4_13_4]
+G c Z b b [cot legendre_tests__ls__d__fn 123 13 7_4_7_4_13_4]
+G c Z b b [cot legendre_tests__ls__d__fn 126 13 7_4_7_4_13_4]
+G c Z b b [arcsin legendre_tests__ls__d__fn 132 13 7_4_7_4_13_4]
+G c Z b b [arcsin legendre_tests__ls__d__fn 136 13 7_4_7_4_13_4]
+G c Z b b [arccos legendre_tests__ls__d__fn 140 13 7_4_7_4_13_4]
+G c Z b b [arccos legendre_tests__ls__d__fn 144 13 7_4_7_4_13_4]
+G c Z b b [arctan legendre_tests__ls__d__fn 148 13 7_4_7_4_13_4]
+G c Z b b [arctan legendre_tests__ls__d__fn 155 13 7_4_7_4_13_4]
+G c Z b b [arccot legendre_tests__ls__d__fn 163 13 7_4_7_4_13_4]
+G c Z b b [arccot legendre_tests__ls__d__fn 170 13 7_4_7_4_13_4]
+G c Z b b [sinh legendre_tests__ls__d__fn 178 13 7_4_7_4_13_4]
+G c Z b b [cosh legendre_tests__ls__d__fn 181 13 7_4_7_4_13_4]
+G c Z b b [tanh legendre_tests__ls__d__fn 185 13 7_4_7_4_13_4]
+G c Z b b [coth legendre_tests__ls__d__fn 189 13 7_4_7_4_13_4]
+G c Z b b [arcsinh legendre_tests__ls__d__fn 193 13 7_4_7_4_13_4]
+G c Z b b [arccosh legendre_tests__ls__d__fn 196 13 7_4_7_4_13_4]
+G c Z b b [arctanh legendre_tests__ls__d__fn 201 13 7_4_7_4_13_4]
+G c Z b b [arccoth legendre_tests__ls__d__fn 205 13 7_4_7_4_13_4]
+G c Z b b [sin legendre_tests__ls__d__fn__aux 54 13 45_4_7_4_7_4_13_4]
+G c Z b b [cos legendre_tests__ls__d__fn__aux 63 13 45_4_7_4_7_4_13_4]
+G c Z b b [tan legendre_tests__ls__d__fn__aux 72 13 45_4_7_4_7_4_13_4]
+G c Z b b [exp legendre_tests__ls__d__fn__aux 81 13 45_4_7_4_7_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__d__fn__aux 90 13 45_4_7_4_7_4_13_4]
+G c Z b b [log legendre_tests__ls__d__fn__aux 99 13 45_4_7_4_7_4_13_4]
+G c Z b b [acos legendre_tests__ls__d__fn__aux 108 13 45_4_7_4_7_4_13_4]
+G c Z b b [asin legendre_tests__ls__d__fn__aux 117 13 45_4_7_4_7_4_13_4]
+G c Z b b [atan legendre_tests__ls__d__fn__aux 126 13 45_4_7_4_7_4_13_4]
+G c Z b b [sinh legendre_tests__ls__d__fn__aux 135 13 45_4_7_4_7_4_13_4]
+G c Z b b [cosh legendre_tests__ls__d__fn__aux 144 13 45_4_7_4_7_4_13_4]
+G c Z b b [tanh legendre_tests__ls__d__fn__aux 153 13 45_4_7_4_7_4_13_4]
+G c Z b b [pow legendre_tests__ls__d__fn__aux 162 13 45_4_7_4_7_4_13_4]
+G c Z b b [exp_strict legendre_tests__ls__d__fn 65 13 7_4_7_4_13_4]
+G c Z b b [local_atan legendre_tests__ls__d__fn 69 13 7_4_7_4_13_4]
+G c Z b b [epsilon legendre_tests__ls__r 10 13 8_4_13_4]
+G c Z b b [from_f64 legendre_tests__ls__r 13 13 8_4_13_4]
+G c Z b b [to_f64 legendre_tests__ls__r 16 13 8_4_13_4]
+G c Z b b [infinity legendre_tests__ls__r 18 13 8_4_13_4]
+G c Z b b [not_a_number legendre_tests__ls__r 20 13 8_4_13_4]
+G c Z b b [is_nan legendre_tests__ls__r 22 13 8_4_13_4]
+G c Z b b [is_finite legendre_tests__ls__r 25 13 8_4_13_4]
+G c Z b b [round legendre_tests__ls__r 28 13 8_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__r 30 13 8_4_13_4]
+G c Z b b [cos legendre_tests__ls__r 32 13 8_4_13_4]
+G c Z b b [ln legendre_tests__ls__r 35 13 8_4_13_4]
+G c Z b b [exp legendre_tests__ls__r 37 13 8_4_13_4]
+G c Z b b [sin_cos legendre_tests__ls__r 40 14 8_4_13_4]
+G c Z b b [acos legendre_tests__ls__r 43 13 8_4_13_4]
+G c Z b b [log_factorial legendre_tests__ls__r 46 13 8_4_13_4]
+G c Z b b [atan2 legendre_tests__ls__r 49 13 8_4_13_4]
+G c Z b b [hypot legendre_tests__ls__r 52 13 8_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__r__fn 53 13 7_4_8_4_13_4]
+G c Z b b [log legendre_tests__ls__r__fn 76 13 7_4_8_4_13_4]
+G c Z b b [log legendre_tests__ls__r__fn 80 13 7_4_8_4_13_4]
+G c Z b b [exp legendre_tests__ls__r__fn 84 13 7_4_8_4_13_4]
+G c Z b b [Oexpon legendre_tests__ls__r__fn 87 13 7_4_8_4_13_4]
+G c Z b b [sin legendre_tests__ls__r__fn 95 13 7_4_8_4_13_4]
+G c Z b b [sin legendre_tests__ls__r__fn 100 13 7_4_8_4_13_4]
+G c Z b b [cos legendre_tests__ls__r__fn 105 13 7_4_8_4_13_4]
+G c Z b b [cos legendre_tests__ls__r__fn 110 13 7_4_8_4_13_4]
+G c Z b b [tan legendre_tests__ls__r__fn 115 13 7_4_8_4_13_4]
+G c Z b b [tan legendre_tests__ls__r__fn 118 13 7_4_8_4_13_4]
+G c Z b b [cot legendre_tests__ls__r__fn 123 13 7_4_8_4_13_4]
+G c Z b b [cot legendre_tests__ls__r__fn 126 13 7_4_8_4_13_4]
+G c Z b b [arcsin legendre_tests__ls__r__fn 132 13 7_4_8_4_13_4]
+G c Z b b [arcsin legendre_tests__ls__r__fn 136 13 7_4_8_4_13_4]
+G c Z b b [arccos legendre_tests__ls__r__fn 140 13 7_4_8_4_13_4]
+G c Z b b [arccos legendre_tests__ls__r__fn 144 13 7_4_8_4_13_4]
+G c Z b b [arctan legendre_tests__ls__r__fn 148 13 7_4_8_4_13_4]
+G c Z b b [arctan legendre_tests__ls__r__fn 155 13 7_4_8_4_13_4]
+G c Z b b [arccot legendre_tests__ls__r__fn 163 13 7_4_8_4_13_4]
+G c Z b b [arccot legendre_tests__ls__r__fn 170 13 7_4_8_4_13_4]
+G c Z b b [sinh legendre_tests__ls__r__fn 178 13 7_4_8_4_13_4]
+G c Z b b [cosh legendre_tests__ls__r__fn 181 13 7_4_8_4_13_4]
+G c Z b b [tanh legendre_tests__ls__r__fn 185 13 7_4_8_4_13_4]
+G c Z b b [coth legendre_tests__ls__r__fn 189 13 7_4_8_4_13_4]
+G c Z b b [arcsinh legendre_tests__ls__r__fn 193 13 7_4_8_4_13_4]
+G c Z b b [arccosh legendre_tests__ls__r__fn 196 13 7_4_8_4_13_4]
+G c Z b b [arctanh legendre_tests__ls__r__fn 201 13 7_4_8_4_13_4]
+G c Z b b [arccoth legendre_tests__ls__r__fn 205 13 7_4_8_4_13_4]
+G c Z b b [sin legendre_tests__ls__r__fn__aux 54 13 45_4_7_4_8_4_13_4]
+G c Z b b [cos legendre_tests__ls__r__fn__aux 63 13 45_4_7_4_8_4_13_4]
+G c Z b b [tan legendre_tests__ls__r__fn__aux 72 13 45_4_7_4_8_4_13_4]
+G c Z b b [exp legendre_tests__ls__r__fn__aux 81 13 45_4_7_4_8_4_13_4]
+G c Z b b [sqrt legendre_tests__ls__r__fn__aux 90 13 45_4_7_4_8_4_13_4]
+G c Z b b [log legendre_tests__ls__r__fn__aux 99 13 45_4_7_4_8_4_13_4]
+G c Z b b [acos legendre_tests__ls__r__fn__aux 108 13 45_4_7_4_8_4_13_4]
+G c Z b b [asin legendre_tests__ls__r__fn__aux 117 13 45_4_7_4_8_4_13_4]
+G c Z b b [atan legendre_tests__ls__r__fn__aux 126 13 45_4_7_4_8_4_13_4]
+G c Z b b [sinh legendre_tests__ls__r__fn__aux 135 13 45_4_7_4_8_4_13_4]
+G c Z b b [cosh legendre_tests__ls__r__fn__aux 144 13 45_4_7_4_8_4_13_4]
+G c Z b b [tanh legendre_tests__ls__r__fn__aux 153 13 45_4_7_4_8_4_13_4]
+G c Z b b [pow legendre_tests__ls__r__fn__aux 162 13 45_4_7_4_8_4_13_4]
+G c Z b b [exp_strict legendre_tests__ls__r__fn 65 13 7_4_8_4_13_4]
+G c Z b b [local_atan legendre_tests__ls__r__fn 69 13 7_4_8_4_13_4]
+G c Z b b [unscale legendre_tests__ls 20 13 13_4]
+G c Z b b [start_factor legendre_tests__ls 38 13 13_4]
+G c Z b b [coefficients legendre_tests__ls 45 14 13_4]
+G c Z b b [advance legendre_tests__ls 57 14 13_4]
+G c Z b b [walk legendre_tests__ls 73 14 13_4]
+G c Z b b [cosine_bad legendre_tests__ls 113 13 13_4]
+G c Z b b [check legendre_tests__ls 117 13 13_4]
+G c Z b b [epsilon legendre_tests__ops 10 13 14_4]
+G c Z b b [from_f64 legendre_tests__ops 13 13 14_4]
+G c Z b b [to_f64 legendre_tests__ops 16 13 14_4]
+G c Z b b [infinity legendre_tests__ops 18 13 14_4]
+G c Z b b [not_a_number legendre_tests__ops 20 13 14_4]
+G c Z b b [is_nan legendre_tests__ops 22 13 14_4]
+G c Z b b [is_finite legendre_tests__ops 25 13 14_4]
+G c Z b b [round legendre_tests__ops 28 13 14_4]
+G c Z b b [sqrt legendre_tests__ops 30 13 14_4]
+G c Z b b [cos legendre_tests__ops 32 13 14_4]
+G c Z b b [ln legendre_tests__ops 35 13 14_4]
+G c Z b b [exp legendre_tests__ops 37 13 14_4]
+G c Z b b [sin_cos legendre_tests__ops 40 14 14_4]
+G c Z b b [acos legendre_tests__ops 43 13 14_4]
+G c Z b b [log_factorial legendre_tests__ops 46 13 14_4]
+G c Z b b [atan2 legendre_tests__ops 49 13 14_4]
+G c Z b b [hypot legendre_tests__ops 52 13 14_4]
+G c Z b b [sqrt legendre_tests__ops__fn 53 13 7_4_14_4]
+G c Z b b [log legendre_tests__ops__fn 76 13 7_4_14_4]
+G c Z b b [log legendre_tests__ops__fn 80 13 7_4_14_4]
+G c Z b b [exp legendre_tests__ops__fn 84 13 7_4_14_4]
+G c Z b b [Oexpon legendre_tests__ops__fn 87 13 7_4_14_4]
+G c Z b b [sin legendre_tests__ops__fn 95 13 7_4_14_4]
+G c Z b b [sin legendre_tests__ops__fn 100 13 7_4_14_4]
+G c Z b b [cos legendre_tests__ops__fn 105 13 7_4_14_4]
+G c Z b b [cos legendre_tests__ops__fn 110 13 7_4_14_4]
+G c Z b b [tan legendre_tests__ops__fn 115 13 7_4_14_4]
+G c Z b b [tan legendre_tests__ops__fn 118 13 7_4_14_4]
+G c Z b b [cot legendre_tests__ops__fn 123 13 7_4_14_4]
+G c Z b b [cot legendre_tests__ops__fn 126 13 7_4_14_4]
+G c Z b b [arcsin legendre_tests__ops__fn 132 13 7_4_14_4]
+G c Z b b [arcsin legendre_tests__ops__fn 136 13 7_4_14_4]
+G c Z b b [arccos legendre_tests__ops__fn 140 13 7_4_14_4]
+G c Z b b [arccos legendre_tests__ops__fn 144 13 7_4_14_4]
+G c Z b b [arctan legendre_tests__ops__fn 148 13 7_4_14_4]
+G c Z b b [arctan legendre_tests__ops__fn 155 13 7_4_14_4]
+G c Z b b [arccot legendre_tests__ops__fn 163 13 7_4_14_4]
+G c Z b b [arccot legendre_tests__ops__fn 170 13 7_4_14_4]
+G c Z b b [sinh legendre_tests__ops__fn 178 13 7_4_14_4]
+G c Z b b [cosh legendre_tests__ops__fn 181 13 7_4_14_4]
+G c Z b b [tanh legendre_tests__ops__fn 185 13 7_4_14_4]
+G c Z b b [coth legendre_tests__ops__fn 189 13 7_4_14_4]
+G c Z b b [arcsinh legendre_tests__ops__fn 193 13 7_4_14_4]
+G c Z b b [arccosh legendre_tests__ops__fn 196 13 7_4_14_4]
+G c Z b b [arctanh legendre_tests__ops__fn 201 13 7_4_14_4]
+G c Z b b [arccoth legendre_tests__ops__fn 205 13 7_4_14_4]
+G c Z b b [sin legendre_tests__ops__fn__aux 54 13 45_4_7_4_14_4]
+G c Z b b [cos legendre_tests__ops__fn__aux 63 13 45_4_7_4_14_4]
+G c Z b b [tan legendre_tests__ops__fn__aux 72 13 45_4_7_4_14_4]
+G c Z b b [exp legendre_tests__ops__fn__aux 81 13 45_4_7_4_14_4]
+G c Z b b [sqrt legendre_tests__ops__fn__aux 90 13 45_4_7_4_14_4]
+G c Z b b [log legendre_tests__ops__fn__aux 99 13 45_4_7_4_14_4]
+G c Z b b [acos legendre_tests__ops__fn__aux 108 13 45_4_7_4_14_4]
+G c Z b b [asin legendre_tests__ops__fn__aux 117 13 45_4_7_4_14_4]
+G c Z b b [atan legendre_tests__ops__fn__aux 126 13 45_4_7_4_14_4]
+G c Z b b [sinh legendre_tests__ops__fn__aux 135 13 45_4_7_4_14_4]
+G c Z b b [cosh legendre_tests__ops__fn__aux 144 13 45_4_7_4_14_4]
+G c Z b b [tanh legendre_tests__ops__fn__aux 153 13 45_4_7_4_14_4]
+G c Z b b [pow legendre_tests__ops__fn__aux 162 13 45_4_7_4_14_4]
+G c Z b b [exp_strict legendre_tests__ops__fn 65 13 7_4_14_4]
+G c Z b b [local_atan legendre_tests__ops__fn 69 13 7_4_14_4]
+G c Z b b [arg legendre_tests 16 13 none]
+G c Z b b [name_of legendre_tests 20 13 none]
+G c Z b b [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none]
+G c Z b b [replay_double legendre_tests 89 14 none]
+G c Z b b [replay_singleR legendre_tests__replay_singleGP3683 90 14 none]
+G c Z b b [replay_single legendre_tests 90 14 none]
+G c Z b b [check_replay legendre_tests 92 14 none]
+G c Z b b [check_last_item legendre_tests 100 14 none]
+G c Z b b [check_addition legendre_tests 125 14 none]
+G c Z b b [check_below_range legendre_tests 156 14 none]
+G c Z b b [check_input_rules legendre_tests 170 14 none]
+G r i none [b legendre_tests 7 1 none] [float_ops ricemath_sht 5 22 none]
+G r i none [b legendre_tests 7 1 none] [legendre ricemath_sht 7 22 none]
+G r c none [name legendre_tests 12 13 none] [format aunit 44 13 none]
+G r c none [register_tests legendre_tests 15 14 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [test_caseIP legendre_tests 9 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [column legendre_tests__ld 22 14 12_4] [length_error ricemath_sht 49 13 none]
+G r c none [column legendre_tests__ld 22 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [value legendre_tests__ld 33 14 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check legendre_tests__ld 117 13 12_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [column legendre_tests__ls 22 14 13_4] [length_error ricemath_sht 49 13 none]
+G r c none [column legendre_tests__ls 22 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [value legendre_tests__ls 33 14 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check legendre_tests__ls 117 13 13_4] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [name_of legendre_tests 20 13 none] [image ricemath_sht 23 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [rows replay 26 13 none]
+G r s error [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [parse fixture_reader 56 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [items replay 30 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [scale_of replay 35 13 none]
+G r c none [replay_doubleR legendre_tests__replay_doubleGP3632 89 14 none] [within replay 40 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [rows replay 26 13 none]
+G r s error [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [parse fixture_reader 56 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [items replay 30 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [scale_of replay 35 13 none]
+G r c none [replay_singleR legendre_tests__replay_singleGP3683 90 14 none] [within replay 40 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [rows replay 26 13 none]
+G r s error [check_replay legendre_tests 92 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_replay legendre_tests 92 14 none] [assert aunit__assertions 48 14 none]
+G r c none [check_replay legendre_tests 92 14 none] [parse fixture_reader 56 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [items replay 30 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [scale_of replay 35 13 none]
+G r c none [check_replay legendre_tests 92 14 none] [within replay 40 13 none]
+G r s error [check_last_item legendre_tests 100 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_last_item legendre_tests 100 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_last_item legendre_tests 100 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_last_item legendre_tests 100 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_addition legendre_tests 125 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_addition legendre_tests 125 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_addition legendre_tests 125 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_below_range legendre_tests 156 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_below_range legendre_tests 156 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_below_range legendre_tests 156 14 none] [assert aunit__assertions 48 14 none]
+G r s error [check_input_rules legendre_tests 170 14 none] [errorIP ricemath_sht 28 9 none]
+G r c none [check_input_rules legendre_tests 170 14 none] [length_error ricemath_sht 49 13 none]
+G r c none [check_input_rules legendre_tests 170 14 none] [invalid_input_error ricemath_sht 47 13 none]
+G r c none [check_input_rules legendre_tests 170 14 none] [image ricemath_sht 23 13 none]
+G r c none [check_input_rules legendre_tests 170 14 none] [assert aunit__assertions 48 14 none]
+X 4 a-contai.ads
+22I9*Count_Type<integer>
+X 6 a-coinve.ads
+60R9*Vector<9|43R9> 48|51r63[42|10]
+112V13*Length{4|22I9} 48|54s49[42|10]
+157V13*Element{string} 48|17s17[42|10] 52s39[42|10] 61s49[42|10] 76s47[42|10]
+X 7 a-convec.ads
+91R9*Vector<9|43R9>
+175V13*Length{4|22I9} 48|41s35[49|16] 42s35[49|16]
+X 12 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[6|84]>
+X 31 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 32 aunit.ads
+34K9*AUnit 48e10 47|1w6 2r6 9r26 12r41 48|1r6 9r8 92r39 100r42 125r41 156r44
+. 170r44 204r41 207r14 212r11
+36P9*Message_String(string) 47|12r47 48|204r47
+44V13*Format{36P9} 48|207s20
+X 33 aunit-assertions.ads
+44K15*Assertions 155e21 48|1w12 9r14
+48U14*Assert 48|40s7 41s7 42s7 54s13 56s13 58s16 81s13 82s13 116s13 118s13
+. 119s13 138s13 147s16 162s7 164s7 166s7 181s7 183s7 185s7 187s7 189s7 191s7
+. 193s7 195s7 197s7 199s7 200s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<31|53R9[145]>
+113V13*First_Failure{110R9}
+X 36 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 37 aunit-test_cases.ads
+39K15*Test_Cases 121e21 47|2w12 9r32 48|92r45 100r48 125r47 156r50 170r50
+. 212r17
+41H9*Test_Case<36|44R9> 119e14 47|9r43 48|92r56 100r59 125r58 156r61 170r61
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 48|212r28
+65U17*Register_Routine 48|214s7 215s7 217s7 219s7 221s7
+91U14*Run<36|67p14>
+98U14*Run_Test<36|53p14>
+101V13*Routine_Name{32|36P9}<36|50p13>
+X 42 fixture_reader.ads
+8K9*Fixture_Reader 58e19 48|2w6 48r23 51r34 61r22 73r23 76r15
+10K12*Field_Vectors[6|47] 48|51r49
+13R12*Row{6|60R9[10]}
+52f7*Value{long_float} 48|48r59 61r66 73r59 76r60
+56V13*Parse{49R9} 48|48s38 61s37 73s38 76s30
+X 47 legendre_tests.ads
+7K9*Legendre_Tests 17l5 17e19 48|7b14 225l5 225t19
+9R9*Test_Case<37|41R9> 33|101p14 104p14 107p13 113p13 36|57p14 60p14 37|57p14
+. 60p14 91P14 98P14 101P13 47|9e69 12P13 12r23 15P14 15r41 48|204r23 211r41
+12V13*Name{32|36P9}<36|47p13> 12>19 48|204b13 208l8 208t12
+12r19 T{9R9} 48|204b19 205r28
+15U14*Register_Tests<37|54p14> 15=30 48|211b14 223l8 223t22
+15r30 T{9R9} 48|211b30 214m25 216m10 218m10 220m10 222m10
+X 48 legendre_tests.adb
+12K12 Ld[53|7] 89r47 112r21 115r13 117r13 137r13 144r19 161r7 163r7 165r7
+. 172r16 175r15 176r15 180r7 182r7 184r7 186r7 188r7 190r7 192r7 194r7 196r7
+. 198r7
+13K12 Ls[53|7] 90r47
+14K12 Ops[51|5] 162r37 173r38 174r38
+16V13 Arg{string} 16>18 16>44 45s60 46s60 48s45 70s57 71s57 73s45
+16r18 Row{49|9R9} 17r8
+16i44 I{positive} 17r26
+20V13 Name_Of{string} 20>22 181s15 183s15 185s15 187s15 189s15 191s15 193s15
+. 195s15 197s15 199s15
+20r22 E{50|28R9} 21r13 22r39 23r39
+29K20 S[53|7] 33r50 37r44 47r34 48r15 49r25 55r13 72r31 73r15 74r22 80r13
+30u14 Replay_For 32b14 87l8 87t18 89r35 90r35
+33f7 Eps{long_float} 37r13 62r32 78r41
+34r7 Cols{49|20R9} 40r15 41r24 43r18
+35r7 Vals{49|20R9} 40r27 42r24 68r18
+36f7 Floor{long_float} 78r70
+38r7 St{50|28R9} 55m40 56r21 80m41 81r21
+43r11 Row{49|9R9} 45r65 46r65 48r50 52r29 63r39
+45i13 M{natural} 49r50 54r65 55r23 64r45
+46i13 Top{natural} 49r44 54r59
+47*13 X{53|6F9[29]} 55r26
+49a13 Out_Items{53|11A9[29]} 55m29 55r29 57r22 60r34
+50b13 Good{boolean} 52m52 52r52 54r21
+51r13 Want{6|60R9[42|10]} 54r44 61r44
+57i17 I{integer} 60r45 61r58 64r65
+68r11 Row{49|9R9} 70r62 71r62 73r50 76r37 78r64
+70i13 M{natural} 80r22 84r41
+71i13 Degree{natural} 80r25 84r61
+72*13 X{53|6F9[29]} 80r33
+74*13 Got{53|6F9[29]} 80m36 83r33
+75f13 Want{long_float} 83r40
+77f13 Limit{long_float} 83r49
+89U14 Replay_Double[30] 32b14 95s7
+90U14 Replay_Single[30] 32b14 96s7
+92U14 Check_Replay 92b14 92=28 97l8 97t20 214r28
+92c28 T<37|41R9> 93r28
+100U14 Check_Last_Item 100b14 100=31 122l8 122t23 216r13
+100c31 T<37|41R9> 101r28
+102R12 Case_Row 105e17 106r42
+103i10 M{natural} 112r54 115r26 117r25
+103i13 Degree{natural} 112r43 117r30
+104f10 X{long_float} 115r31 117r40
+106a7 Cases(102R12) 110r16
+108r7 St{50|28R9} 115m41 116r21 117m46 118r21
+110r11 C=110:16{102R12} 112r41 112r52 115r24 115r29 117r23 117r28 117r38
+112a13 Items{53|11A9[12]} 115m34 115r34 119r21 119r28
+113f13 V{long_float} 117m43 119r42
+125U14 Check_Addition 125b14 125=30 153l8 153t22 218r13
+125c30 T<37|41R9> 126r28
+127f7 Four_Pi{long_float} 141r71
+128a7 Degrees(natural) 135r16
+130a7 Points(long_float) 136r19
+132r7 St{50|28R9} 137m35 138r21 144m41
+133f7 V{long_float} 137m32 140r37 144m38 145r38
+135i11 L=135:16{natural} 137r26 141r62 143r30 144r32 149r55
+136f14 X=136:19{long_float} 137r29 144r35
+140f16 Sum{long_float} 145m19 145r26 148r24
+141f16 Want{long_float} 148r30 148r49
+143i20 M{integer} 144r29
+156U14 Check_Below_Range 156b14 156=33 167l8 167t25 220r13
+156c33 T<37|41R9> 157r28
+158r7 St{50|28R9} 161m37 162r15 163m38 164r15 165m31 166r15
+159f7 V{long_float} 161m34 162r52 163m35 164r37 165m28 166r37
+170U14 Check_Input_Rules 170b14 170=33 201l8 201t25 222r13
+170c33 T<37|41R9> 171r28
+173f7 Nan{long_float} 182r21 196r23
+174f7 Inf{long_float} 184r21
+175a7 Items{53|11A9[12]} 180m26 180r26 182m26 182r26 184m26 184r26 188m37
+. 188r37 190m30 190r30 200r15
+176a7 Empty{53|11A9[12]} 186m26 186r26
+177r7 St{50|28R9} 180m33 181r24 182m33 183r24 184m33 185r24 186m33 187r24
+. 187r45 188m44 189r24 190m37 191r24 192m31 193r24 194m42 195r24 196m31 197r24
+. 198m35 199r24
+178f7 V{long_float} 192m28 194m39 196m28 198m32
+X 49 replay.ads
+7K9*Replay 48|3w6 16r24 34r24 34r46 35r24 35r46 52r15 59r19 63r22 78r47 49|42e11
+9R9*Fixture_Row 48|16r31 49|14e14
+10r7*Args{42|13R12} 48|17r12
+12r7*Value{42|13R12} 48|52r33 76r41
+20R9*Rows_Result 48|34r31 35r31 49|22e14
+20b22*Ok{boolean} 48|40r20 40r32
+21r7*Items{7|91R9[16]} 48|41r29 42r29 43r23 68r23
+26V13*Rows{20R9} 48|34s53 35s53
+30V13*Items{6|60R9[42|10]} 48|52s22
+35V13*Scale_Of{long_float} 48|63s29 78s54
+40V13*Within{boolean} 48|59s26
+X 50 ricemath_sht.ads
+4K9*Ricemath_Sht 48|4r6 5r6 10r8 12r22 13r22 14r23 29r29 50|72e17
+23V13*Image{string} 48|22s32 23s32
+25n24*Ok{25E9} 48|56r31 81r31 116r31 118r31 138r31 162r25 164r25 166r25
+25n28*Invalid_Input{25E9} 48|22r15
+25n43*Length{25E9} 48|23r15 187r55
+28R9*Error 48|20r26 38r15 108r15 132r17 158r12 177r15 50|45e14
+28e16*Kind{25E9} 48|21r15 56r24 81r24 116r24 118r24 138r24 162r18 164r18
+. 166r18 187r48
+34r13*Name{15R9} 48|22r41
+38r13*Length_Name{15R9} 48|23r41
+X 51 ricemath_sht-float_ops.ads
+5k22*Float_Ops 48|4w19 14r36 51|54e27
+18V13*Infinity{long_float} 48|174s42[14]
+20V13*Not_A_Number{long_float} 48|173s42[14]
+25V13*Is_Finite{boolean} 48|162s41[14]
+X 53 ricemath_sht-legendre.ads
+6F9 Real 48|33r52[29] 37r46[29] 47r36[29] 48r17[29] 72r33[29] 73r17[29] 74r24[29]
+7k22*Legendre 48|5w19 12r35 13r35 29r42 53|40e26
+11A9 Real_Array(6F9[48|29])<integer> 48|49r27[29] 112r24[12] 172r19[12] 175r18[12]
+. 176r18[12]
+22U14 Column 48|55s15[29] 115s16[12] 180s10[12] 182s10[12] 184s10[12] 186s10[12]
+. 188s10[12] 190s10[12]
+33U14 Value 48|80s15[29] 117s16[12] 137s16[12] 144s22[12] 161s10[12] 163s10[12]
+. 165s10[12] 192s10[12] 194s10[12] 196s10[12] 198s10[12]
+
