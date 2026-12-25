@@ -131,4 +131,4 @@ class BibliographyCheck(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main(defaultTest="BibliographyCheck")
+    unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(BibliographyCheck))
