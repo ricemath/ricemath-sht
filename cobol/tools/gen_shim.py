@@ -17,7 +17,7 @@ STRUCT = re.compile(
     r"int32_t (rm_sht_\w+)\(\w+ args, rm_sht_detail \*detail\);",
     re.DOTALL,
 )
-SCALAR = {"size_t": "size_t", "int32_t": "int32_t", "double": "double", "float": "float"}
+SCALAR = {"size_t": "size_t", "ptrdiff_t": "ptrdiff_t", "int32_t": "int32_t", "double": "double", "float": "float"}
 
 
 def build(header):

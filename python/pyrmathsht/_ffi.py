@@ -62,6 +62,7 @@ ELEMENT: dict[str, Any] = {
 SCALAR: dict[str, Any] = {
     "z": ct.c_size_t,
     "i": ct.c_int32,
+    "n": ct.c_ssize_t,
     "d": ct.c_double,
     "g": CGrid,
     "c": CComplex,
@@ -79,12 +80,15 @@ BUFFERS: dict[str, Any] = {
 }
 
 
-def integer(value: int, name: str, *, signed: bool = False) -> int:
+def integer(value: int, name: str, *, signed: bool = False, wide: bool = False) -> int:
     """Check integer range before ctypes can truncate it."""
     if not isinstance(value, int):
         msg = "invalid"
         raise ShtError(msg, name, "must be an integer")
-    low, high = (-(2**31), 2**31 - 1) if signed else (0, 2 ** (8 * ct.sizeof(ct.c_size_t)) - 1)
+    bits = 8 * ct.sizeof(ct.c_size_t) - 1
+    low, high = (-(2**31), 2**31 - 1) if signed else (0, 2 ** (bits + 1) - 1)
+    if wide:
+        low, high = -(2**bits), 2**bits - 1
     if not low <= value <= high:
         msg = "overflow"
         raise ShtOverflowError(msg, name, "the value does not fit")
@@ -187,6 +191,41 @@ SPECS = {
     ),
     "polar": "c:value v:variance op:out",
     "grid_scratch_len": "g:grid z:top os:out",
+    "vector_work_len": "z:top z:n_side os:out",
+    "vector_synthesis": (
+        "ic:gradient ic:curl z:top d:radius z:n_side or:north or:east oc:work or:scratch"
+    ),
+    "gradient_field": (
+        "ic:coefficients z:top d:radius z:n_side or:north or:east oc:work or:scratch"
+    ),
+    "vector_analysis": (
+        "ir:north ir:east z:n_side z:top d:radius z:iterations oc:gradient oc:curl "
+        "oc:work or:scratch"
+    ),
+    "divergence": "ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch",
+    "vertical_curl": (
+        "ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch"
+    ),
+    "laplacian": "oc:coefficients z:top d:radius",
+    "inverse_laplacian": "oc:coefficients z:top d:radius",
+    "gaussian_smooth": "oc:coefficients z:top d:radius d:sigma",
+    "laplacian_u": "oc:coefficients ir:std_dev z:top d:radius ov:uncertainty",
+    "inverse_laplacian_u": "oc:coefficients ir:std_dev z:top d:radius ov:uncertainty",
+    "gaussian_smooth_u": "oc:coefficients ir:std_dev z:top d:radius d:sigma ov:uncertainty",
+    "wigner_3j": "z:j1 z:j2 z:j3 n:m1 n:m2 n:m3 or:out",
+    "wigner_3j_range": "z:j1 z:j2 n:m1 n:m2 os:out",
+    "wigner_3j_all": "z:j1 z:j2 n:m1 n:m2 or:out os:first",
+    "clebsch_gordan": "z:j1 n:m1 z:j2 n:m2 z:j n:m or:out",
+    "gaunt": "z:l1 z:l2 z:l3 n:m1 n:m2 n:m3 or:out",
+    "mask_coupling": "ir:w z:top or:out",
+    "bin_matrix": "ir:m z:top is:edges or:out",
+    "bin_spectrum": "ir:c is:edges or:out",
+    "decouple_work_len": "z:n os:out",
+    "decouple": "ir:k z:n ir:c or:work or:out",
+    "decouple_u": "ir:k z:n ir:c ir:std_dev or:work or:out or:uncertainty",
+    "apodised_cap": "d:theta d:radius d:width or:out",
+    "apodised_cap_work_len": "z:top os:out",
+    "apodised_cap_spectrum": "d:radius d:width z:top or:work or:out",
 }
 ARGUMENTS = {
     name: type(
@@ -212,8 +251,8 @@ def call(function: str, **fields: object) -> dict[str, Any]:
         kind, name = part.split(":")
         value = cast("Any", fields[name])
         if len(kind) == 1:
-            if kind in ("z", "i"):
-                value = integer(value, name, signed=kind == "i")
+            if kind in ("z", "i", "n"):
+                value = integer(value, name, signed=kind == "i", wide=kind == "n")
             elif kind == "g":
                 value = _grid(value)
             else:
@@ -232,7 +271,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
             buffer = (element * value)()
         buffers[name] = buffer
         setattr(args, name, BUFFERS[kind[1]](buffer, len(buffer)))
-        if kind[0] == "o" and name not in ("scratch", "residual", "delta"):
+        if kind[0] == "o" and name not in ("scratch", "residual", "delta", "work"):
             outputs[name] = kind[1]
     detail = Detail()
     library = _library()

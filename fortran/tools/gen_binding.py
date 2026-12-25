@@ -15,6 +15,7 @@ OUT = ROOT / "fortran/src/ricemath_sht.f90"
 SIMPLE = {
     "size_t": "integer(c_size_t)",
     "int32_t": "integer(c_int32_t)",
+    "ptrdiff_t": "integer(c_intptr_t)",
     "double": "real(c_double)",
     "float": "real(c_float)",
     "rm_sht_grid": "type(rm_sht_grid)",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the vector, Wigner and mask functions to the C library, C#, Java and Python (26 functions, with a `float` form where it exists).
 - Add the Fortran user page fortran/README.md and a checker for the user pages, tools/check_pages.py.
 - Run the wasm tests in the gate, fix the length of complex inputs in the JavaScript binding and add a user page for JavaScript.
 - Add the power spectrum of a masked scalar field: mask coupling matrix, binning, solve with exact uncertainty, and an apodised cap mask (Rust).

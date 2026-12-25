@@ -302,6 +302,303 @@ int32_t rmc_grid_scratch_len(int32_t grid_kind, size_t grid_count, size_t grid_l
     return rm_sht_grid_scratch_len(a, (rm_sht_detail *)0);
 }
 
+int32_t rmc_vector_work_len(size_t top, size_t n_side, void *out, size_t out_len)
+{
+    rm_sht_vector_work_len_args a;
+    a.top = top;
+    a.n_side = n_side;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_vector_work_len(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vector_synthesis(const void *gradient, size_t gradient_len, const void *curl, size_t curl_len, size_t top, double radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vector_synthesis_args a;
+    a.gradient.ptr = (void *)gradient; a.gradient.len = gradient_len;
+    a.curl.ptr = (void *)curl; a.curl.len = curl_len;
+    a.top = top;
+    a.radius = radius;
+    a.n_side = n_side;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vector_synthesis(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gradient_field(const void *coefficients, size_t coefficients_len, size_t top, double radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_gradient_field_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    a.n_side = n_side;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_gradient_field(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vector_analysis(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *gradient, size_t gradient_len, void *curl, size_t curl_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vector_analysis_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.gradient.ptr = (void *)gradient; a.gradient.len = gradient_len;
+    a.curl.ptr = (void *)curl; a.curl.len = curl_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vector_analysis(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_divergence(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_divergence_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_divergence(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vertical_curl(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vertical_curl_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vertical_curl(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_laplacian(void *coefficients, size_t coefficients_len, size_t top, double radius)
+{
+    rm_sht_laplacian_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    return rm_sht_laplacian(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_inverse_laplacian(void *coefficients, size_t coefficients_len, size_t top, double radius)
+{
+    rm_sht_inverse_laplacian_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    return rm_sht_inverse_laplacian(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaussian_smooth(void *coefficients, size_t coefficients_len, size_t top, double radius, double sigma)
+{
+    rm_sht_gaussian_smooth_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    a.sigma = sigma;
+    return rm_sht_gaussian_smooth(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_laplacian_u(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_laplacian_u_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_laplacian_u(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_inverse_laplacian_u(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_inverse_laplacian_u_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_inverse_laplacian_u(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaussian_smooth_u(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, double sigma, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_gaussian_smooth_u_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.sigma = sigma;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_gaussian_smooth_u(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j(size_t j1, size_t j2, size_t j3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len)
+{
+    rm_sht_wigner_3j_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.j3 = j3;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.m3 = m3;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_wigner_3j(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j_range(size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len)
+{
+    rm_sht_wigner_3j_range_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_wigner_3j_range(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j_all(size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len, void *first, size_t first_len)
+{
+    rm_sht_wigner_3j_all_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.first.ptr = (void *)first; a.first.len = first_len;
+    return rm_sht_wigner_3j_all(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_clebsch_gordan(size_t j1, ptrdiff_t m1, size_t j2, ptrdiff_t m2, size_t j, ptrdiff_t m, void *out, size_t out_len)
+{
+    rm_sht_clebsch_gordan_args a;
+    a.j1 = j1;
+    a.m1 = m1;
+    a.j2 = j2;
+    a.m2 = m2;
+    a.j = j;
+    a.m = m;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_clebsch_gordan(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaunt(size_t l1, size_t l2, size_t l3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len)
+{
+    rm_sht_gaunt_args a;
+    a.l1 = l1;
+    a.l2 = l2;
+    a.l3 = l3;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.m3 = m3;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_gaunt(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_mask_coupling(const void *w, size_t w_len, size_t top, void *out, size_t out_len)
+{
+    rm_sht_mask_coupling_args a;
+    a.w.ptr = (void *)w; a.w.len = w_len;
+    a.top = top;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_mask_coupling(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_bin_matrix(const void *m, size_t m_len, size_t top, const void *edges, size_t edges_len, void *out, size_t out_len)
+{
+    rm_sht_bin_matrix_args a;
+    a.m.ptr = (void *)m; a.m.len = m_len;
+    a.top = top;
+    a.edges.ptr = (void *)edges; a.edges.len = edges_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_bin_matrix(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_bin_spectrum(const void *c, size_t c_len, const void *edges, size_t edges_len, void *out, size_t out_len)
+{
+    rm_sht_bin_spectrum_args a;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.edges.ptr = (void *)edges; a.edges.len = edges_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_bin_spectrum(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple_work_len(size_t n, void *out, size_t out_len)
+{
+    rm_sht_decouple_work_len_args a;
+    a.n = n;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_decouple_work_len(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple(const void *k, size_t k_len, size_t n, const void *c, size_t c_len, void *work, size_t work_len, void *out, size_t out_len)
+{
+    rm_sht_decouple_args a;
+    a.k.ptr = (void *)k; a.k.len = k_len;
+    a.n = n;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_decouple(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple_u(const void *k, size_t k_len, size_t n, const void *c, size_t c_len, const void *std_dev, size_t std_dev_len, void *work, size_t work_len, void *out, size_t out_len, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_decouple_u_args a;
+    a.k.ptr = (void *)k; a.k.len = k_len;
+    a.n = n;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_decouple_u(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap(double theta, double radius, double width, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_args a;
+    a.theta = theta;
+    a.radius = radius;
+    a.width = width;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap_work_len(size_t top, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_work_len_args a;
+    a.top = top;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap_work_len(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap_spectrum(double radius, double width, size_t top, void *work, size_t work_len, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_spectrum_args a;
+    a.radius = radius;
+    a.width = width;
+    a.top = top;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap_spectrum(a, (rm_sht_detail *)0);
+}
+
 int32_t rmc_gauss_legendre_rings_f32(void *cosines, size_t cosines_len, void *weights, size_t weights_len)
 {
     rm_sht_gauss_legendre_rings_f32_args a;
@@ -601,5 +898,302 @@ int32_t rmc_grid_scratch_len_f32(int32_t grid_kind, size_t grid_count, size_t gr
     a.top = top;
     a.out.ptr = (void *)out; a.out.len = out_len;
     return rm_sht_grid_scratch_len_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vector_work_len_f32(size_t top, size_t n_side, void *out, size_t out_len)
+{
+    rm_sht_vector_work_len_f32_args a;
+    a.top = top;
+    a.n_side = n_side;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_vector_work_len_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vector_synthesis_f32(const void *gradient, size_t gradient_len, const void *curl, size_t curl_len, size_t top, float radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vector_synthesis_f32_args a;
+    a.gradient.ptr = (void *)gradient; a.gradient.len = gradient_len;
+    a.curl.ptr = (void *)curl; a.curl.len = curl_len;
+    a.top = top;
+    a.radius = radius;
+    a.n_side = n_side;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vector_synthesis_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gradient_field_f32(const void *coefficients, size_t coefficients_len, size_t top, float radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_gradient_field_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    a.n_side = n_side;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_gradient_field_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vector_analysis_f32(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, float radius, size_t iterations, void *gradient, size_t gradient_len, void *curl, size_t curl_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vector_analysis_f32_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.gradient.ptr = (void *)gradient; a.gradient.len = gradient_len;
+    a.curl.ptr = (void *)curl; a.curl.len = curl_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vector_analysis_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_divergence_f32(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, float radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_divergence_f32_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_divergence_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_vertical_curl_f32(const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, float radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len)
+{
+    rm_sht_vertical_curl_f32_args a;
+    a.north.ptr = (void *)north; a.north.len = north_len;
+    a.east.ptr = (void *)east; a.east.len = east_len;
+    a.n_side = n_side;
+    a.top = top;
+    a.radius = radius;
+    a.iterations = iterations;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.scratch.ptr = (void *)scratch; a.scratch.len = scratch_len;
+    return rm_sht_vertical_curl_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_laplacian_f32(void *coefficients, size_t coefficients_len, size_t top, float radius)
+{
+    rm_sht_laplacian_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    return rm_sht_laplacian_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_inverse_laplacian_f32(void *coefficients, size_t coefficients_len, size_t top, float radius)
+{
+    rm_sht_inverse_laplacian_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    return rm_sht_inverse_laplacian_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaussian_smooth_f32(void *coefficients, size_t coefficients_len, size_t top, float radius, float sigma)
+{
+    rm_sht_gaussian_smooth_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.top = top;
+    a.radius = radius;
+    a.sigma = sigma;
+    return rm_sht_gaussian_smooth_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_laplacian_u_f32(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, float radius, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_laplacian_u_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_laplacian_u_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_inverse_laplacian_u_f32(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, float radius, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_inverse_laplacian_u_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_inverse_laplacian_u_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaussian_smooth_u_f32(void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, float radius, float sigma, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_gaussian_smooth_u_f32_args a;
+    a.coefficients.ptr = (void *)coefficients; a.coefficients.len = coefficients_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.top = top;
+    a.radius = radius;
+    a.sigma = sigma;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_gaussian_smooth_u_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j_f32(size_t j1, size_t j2, size_t j3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len)
+{
+    rm_sht_wigner_3j_f32_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.j3 = j3;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.m3 = m3;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_wigner_3j_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j_range_f32(size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len)
+{
+    rm_sht_wigner_3j_range_f32_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_wigner_3j_range_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_wigner_3j_all_f32(size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len, void *first, size_t first_len)
+{
+    rm_sht_wigner_3j_all_f32_args a;
+    a.j1 = j1;
+    a.j2 = j2;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.first.ptr = (void *)first; a.first.len = first_len;
+    return rm_sht_wigner_3j_all_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_clebsch_gordan_f32(size_t j1, ptrdiff_t m1, size_t j2, ptrdiff_t m2, size_t j, ptrdiff_t m, void *out, size_t out_len)
+{
+    rm_sht_clebsch_gordan_f32_args a;
+    a.j1 = j1;
+    a.m1 = m1;
+    a.j2 = j2;
+    a.m2 = m2;
+    a.j = j;
+    a.m = m;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_clebsch_gordan_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_gaunt_f32(size_t l1, size_t l2, size_t l3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len)
+{
+    rm_sht_gaunt_f32_args a;
+    a.l1 = l1;
+    a.l2 = l2;
+    a.l3 = l3;
+    a.m1 = m1;
+    a.m2 = m2;
+    a.m3 = m3;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_gaunt_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_mask_coupling_f32(const void *w, size_t w_len, size_t top, void *out, size_t out_len)
+{
+    rm_sht_mask_coupling_f32_args a;
+    a.w.ptr = (void *)w; a.w.len = w_len;
+    a.top = top;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_mask_coupling_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_bin_matrix_f32(const void *m, size_t m_len, size_t top, const void *edges, size_t edges_len, void *out, size_t out_len)
+{
+    rm_sht_bin_matrix_f32_args a;
+    a.m.ptr = (void *)m; a.m.len = m_len;
+    a.top = top;
+    a.edges.ptr = (void *)edges; a.edges.len = edges_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_bin_matrix_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_bin_spectrum_f32(const void *c, size_t c_len, const void *edges, size_t edges_len, void *out, size_t out_len)
+{
+    rm_sht_bin_spectrum_f32_args a;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.edges.ptr = (void *)edges; a.edges.len = edges_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_bin_spectrum_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple_work_len_f32(size_t n, void *out, size_t out_len)
+{
+    rm_sht_decouple_work_len_f32_args a;
+    a.n = n;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_decouple_work_len_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple_f32(const void *k, size_t k_len, size_t n, const void *c, size_t c_len, void *work, size_t work_len, void *out, size_t out_len)
+{
+    rm_sht_decouple_f32_args a;
+    a.k.ptr = (void *)k; a.k.len = k_len;
+    a.n = n;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_decouple_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_decouple_u_f32(const void *k, size_t k_len, size_t n, const void *c, size_t c_len, const void *std_dev, size_t std_dev_len, void *work, size_t work_len, void *out, size_t out_len, void *uncertainty, size_t uncertainty_len)
+{
+    rm_sht_decouple_u_f32_args a;
+    a.k.ptr = (void *)k; a.k.len = k_len;
+    a.n = n;
+    a.c.ptr = (void *)c; a.c.len = c_len;
+    a.std_dev.ptr = (void *)std_dev; a.std_dev.len = std_dev_len;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    a.uncertainty.ptr = (void *)uncertainty; a.uncertainty.len = uncertainty_len;
+    return rm_sht_decouple_u_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap_f32(float theta, float radius, float width, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_f32_args a;
+    a.theta = theta;
+    a.radius = radius;
+    a.width = width;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap_work_len_f32(size_t top, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_work_len_f32_args a;
+    a.top = top;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap_work_len_f32(a, (rm_sht_detail *)0);
+}
+
+int32_t rmc_apodised_cap_spectrum_f32(float radius, float width, size_t top, void *work, size_t work_len, void *out, size_t out_len)
+{
+    rm_sht_apodised_cap_spectrum_f32_args a;
+    a.radius = radius;
+    a.width = width;
+    a.top = top;
+    a.work.ptr = (void *)work; a.work.len = work_len;
+    a.out.ptr = (void *)out; a.out.len = out_len;
+    return rm_sht_apodised_cap_spectrum_f32(a, (rm_sht_detail *)0);
 }
 

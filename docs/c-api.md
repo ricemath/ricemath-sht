@@ -272,6 +272,168 @@ Returns the required real-transform scratch length in real elements.
 
 Fields: `grid`, `top`, `out`.
 
+
+## Vector, Wigner and mask functions
+
+These exports follow the same rules as above. Each has an _f32 export.
+The work buffers named `work` hold `double` values in both precisions.
+
+### rm_sht_vector_work_len
+
+Returns the complex work length of the vector functions.
+
+Fields: `top`, `n_side`, `out`.
+
+### rm_sht_vector_synthesis
+
+Writes the north and east parts of a wind map from gradient and curl coefficients. Units follow `radius`.
+
+Fields: `gradient`, `curl`, `top`, `radius`, `n_side`, `north`, `east`, `work`, `scratch`.
+
+### rm_sht_gradient_field
+
+Writes the north and east parts of the gradient of a scalar field.
+
+Fields: `coefficients`, `top`, `radius`, `n_side`, `north`, `east`, `work`, `scratch`.
+
+### rm_sht_vector_analysis
+
+Writes gradient and curl coefficients from a wind map. `iterations` sets the refinement count.
+
+Fields: `north`, `east`, `n_side`, `top`, `radius`, `iterations`, `gradient`, `curl`, `work`, `scratch`.
+
+### rm_sht_divergence
+
+Writes the coefficients of the divergence of a wind map.
+
+Fields: `north`, `east`, `n_side`, `top`, `radius`, `iterations`, `out`, `work`, `scratch`.
+
+### rm_sht_vertical_curl
+
+Writes the coefficients of the vertical curl of a wind map.
+
+Fields: `north`, `east`, `n_side`, `top`, `radius`, `iterations`, `out`, `work`, `scratch`.
+
+### rm_sht_laplacian
+
+Multiplies each coefficient by the Laplace eigenvalue, in place.
+
+Fields: `coefficients`, `top`, `radius`.
+
+### rm_sht_inverse_laplacian
+
+Divides each coefficient by the Laplace eigenvalue, in place. Degree 0 becomes zero.
+
+Fields: `coefficients`, `top`, `radius`.
+
+### rm_sht_gaussian_smooth
+
+Smooths the coefficients with a Gaussian of width `sigma` in radians, in place.
+
+Fields: `coefficients`, `top`, `radius`, `sigma`.
+
+### rm_sht_laplacian_u
+
+Like rm_sht_laplacian, with exact variances.
+
+Fields: `coefficients`, `std_dev`, `top`, `radius`, `uncertainty`.
+
+### rm_sht_inverse_laplacian_u
+
+Like rm_sht_inverse_laplacian, with exact variances.
+
+Fields: `coefficients`, `std_dev`, `top`, `radius`, `uncertainty`.
+
+### rm_sht_gaussian_smooth_u
+
+Like rm_sht_gaussian_smooth, with exact variances.
+
+Fields: `coefficients`, `std_dev`, `top`, `radius`, `sigma`, `uncertainty`.
+
+### rm_sht_wigner_3j
+
+Returns one Wigner 3j symbol. A forbidden combination gives 0.
+
+Fields: `j1`, `j2`, `j3`, `m1`, `m2`, `m3`, `out`.
+
+### rm_sht_wigner_3j_range
+
+Returns the smallest j3 and the count of j3 values. `out` has 2 elements.
+
+Fields: `j1`, `j2`, `m1`, `m2`, `out`.
+
+### rm_sht_wigner_3j_all
+
+Writes the symbols for every j3. `first` receives the smallest j3.
+
+Fields: `j1`, `j2`, `m1`, `m2`, `out`, `first`.
+
+### rm_sht_clebsch_gordan
+
+Returns one Clebsch-Gordan coefficient.
+
+Fields: `j1`, `m1`, `j2`, `m2`, `j`, `m`, `out`.
+
+### rm_sht_gaunt
+
+Returns the Gaunt coefficient of three spherical harmonics.
+
+Fields: `l1`, `l2`, `l3`, `m1`, `m2`, `m3`, `out`.
+
+### rm_sht_mask_coupling
+
+Writes the mode-coupling matrix of a mask power spectrum `w`, row by row.
+
+Fields: `w`, `top`, `out`.
+
+### rm_sht_bin_matrix
+
+Bins a coupling matrix by the degree edges.
+
+Fields: `m`, `top`, `edges`, `out`.
+
+### rm_sht_bin_spectrum
+
+Averages a spectrum over the degree edges.
+
+Fields: `c`, `edges`, `out`.
+
+### rm_sht_decouple_work_len
+
+Returns the double-precision work length of rm_sht_decouple.
+
+Fields: `n`, `out`.
+
+### rm_sht_decouple
+
+Solves the binned coupling matrix for the sky spectrum. A matrix that cannot be solved gives an input error naming `k`.
+
+Fields: `k`, `n`, `c`, `work`, `out`.
+
+### rm_sht_decouple_u
+
+Like rm_sht_decouple, with the exact standard deviation of the result.
+
+Fields: `k`, `n`, `c`, `std_dev`, `work`, `out`, `uncertainty`.
+
+### rm_sht_apodised_cap
+
+Returns the value of the apodised cap mask at the colatitude `theta`.
+
+Fields: `theta`, `radius`, `width`, `out`.
+
+### rm_sht_apodised_cap_work_len
+
+Returns the double-precision work length of rm_sht_apodised_cap_spectrum.
+
+Fields: `top`, `out`.
+
+### rm_sht_apodised_cap_spectrum
+
+Writes the power spectrum of an apodised cap mask.
+
+Fields: `radius`, `width`, `top`, `work`, `out`.
+
 ## Uncertainty
 
 Each measured-sample operation has an explicit _u function.

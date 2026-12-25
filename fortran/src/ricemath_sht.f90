@@ -226,6 +226,199 @@ module ricemath_sht
     integer(c_size_t) :: top
     type(rm_sht_slice) :: out
   end type rm_sht_grid_scratch_len_args
+  type, bind(C) :: rm_sht_vector_work_len_args
+    integer(c_size_t) :: top
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: out
+  end type rm_sht_vector_work_len_args
+  type, bind(C) :: rm_sht_vector_synthesis_args
+    type(rm_sht_slice) :: gradient
+    type(rm_sht_slice) :: curl
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vector_synthesis_args
+  type, bind(C) :: rm_sht_gradient_field_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_gradient_field_args
+  type, bind(C) :: rm_sht_vector_analysis_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: gradient
+    type(rm_sht_slice) :: curl
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vector_analysis_args
+  type, bind(C) :: rm_sht_divergence_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_divergence_args
+  type, bind(C) :: rm_sht_vertical_curl_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vertical_curl_args
+  type, bind(C) :: rm_sht_laplacian_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+  end type rm_sht_laplacian_args
+  type, bind(C) :: rm_sht_inverse_laplacian_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+  end type rm_sht_inverse_laplacian_args
+  type, bind(C) :: rm_sht_gaussian_smooth_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    real(c_double) :: sigma
+  end type rm_sht_gaussian_smooth_args
+  type, bind(C) :: rm_sht_laplacian_u_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_laplacian_u_args
+  type, bind(C) :: rm_sht_inverse_laplacian_u_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_inverse_laplacian_u_args
+  type, bind(C) :: rm_sht_gaussian_smooth_u_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_double) :: radius
+    real(c_double) :: sigma
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_gaussian_smooth_u_args
+  type, bind(C) :: rm_sht_wigner_3j_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_size_t) :: j3
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    integer(c_intptr_t) :: m3
+    type(rm_sht_slice) :: out
+  end type rm_sht_wigner_3j_args
+  type, bind(C) :: rm_sht_wigner_3j_range_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    type(rm_sht_slice) :: out
+  end type rm_sht_wigner_3j_range_args
+  type, bind(C) :: rm_sht_wigner_3j_all_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: first
+  end type rm_sht_wigner_3j_all_args
+  type, bind(C) :: rm_sht_clebsch_gordan_args
+    integer(c_size_t) :: j1
+    integer(c_intptr_t) :: m1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m2
+    integer(c_size_t) :: j
+    integer(c_intptr_t) :: m
+    type(rm_sht_slice) :: out
+  end type rm_sht_clebsch_gordan_args
+  type, bind(C) :: rm_sht_gaunt_args
+    integer(c_size_t) :: l1
+    integer(c_size_t) :: l2
+    integer(c_size_t) :: l3
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    integer(c_intptr_t) :: m3
+    type(rm_sht_slice) :: out
+  end type rm_sht_gaunt_args
+  type, bind(C) :: rm_sht_mask_coupling_args
+    type(rm_sht_slice) :: w
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: out
+  end type rm_sht_mask_coupling_args
+  type, bind(C) :: rm_sht_bin_matrix_args
+    type(rm_sht_slice) :: m
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: edges
+    type(rm_sht_slice) :: out
+  end type rm_sht_bin_matrix_args
+  type, bind(C) :: rm_sht_bin_spectrum_args
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: edges
+    type(rm_sht_slice) :: out
+  end type rm_sht_bin_spectrum_args
+  type, bind(C) :: rm_sht_decouple_work_len_args
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: out
+  end type rm_sht_decouple_work_len_args
+  type, bind(C) :: rm_sht_decouple_args
+    type(rm_sht_slice) :: k
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+  end type rm_sht_decouple_args
+  type, bind(C) :: rm_sht_decouple_u_args
+    type(rm_sht_slice) :: k
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: std_dev
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_decouple_u_args
+  type, bind(C) :: rm_sht_apodised_cap_args
+    real(c_double) :: theta
+    real(c_double) :: radius
+    real(c_double) :: width
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_args
+  type, bind(C) :: rm_sht_apodised_cap_work_len_args
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_work_len_args
+  type, bind(C) :: rm_sht_apodised_cap_spectrum_args
+    real(c_double) :: radius
+    real(c_double) :: width
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_spectrum_args
   type, bind(C) :: rm_sht_gauss_legendre_rings_f32_args
     type(rm_sht_slice) :: cosines
     type(rm_sht_slice) :: weights
@@ -415,6 +608,199 @@ module ricemath_sht
     integer(c_size_t) :: top
     type(rm_sht_slice) :: out
   end type rm_sht_grid_scratch_len_f32_args
+  type, bind(C) :: rm_sht_vector_work_len_f32_args
+    integer(c_size_t) :: top
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: out
+  end type rm_sht_vector_work_len_f32_args
+  type, bind(C) :: rm_sht_vector_synthesis_f32_args
+    type(rm_sht_slice) :: gradient
+    type(rm_sht_slice) :: curl
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vector_synthesis_f32_args
+  type, bind(C) :: rm_sht_gradient_field_f32_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    integer(c_size_t) :: n_side
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_gradient_field_f32_args
+  type, bind(C) :: rm_sht_vector_analysis_f32_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: gradient
+    type(rm_sht_slice) :: curl
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vector_analysis_f32_args
+  type, bind(C) :: rm_sht_divergence_f32_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_divergence_f32_args
+  type, bind(C) :: rm_sht_vertical_curl_f32_args
+    type(rm_sht_slice) :: north
+    type(rm_sht_slice) :: east
+    integer(c_size_t) :: n_side
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    integer(c_size_t) :: iterations
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: scratch
+  end type rm_sht_vertical_curl_f32_args
+  type, bind(C) :: rm_sht_laplacian_f32_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+  end type rm_sht_laplacian_f32_args
+  type, bind(C) :: rm_sht_inverse_laplacian_f32_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+  end type rm_sht_inverse_laplacian_f32_args
+  type, bind(C) :: rm_sht_gaussian_smooth_f32_args
+    type(rm_sht_slice) :: coefficients
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    real(c_float) :: sigma
+  end type rm_sht_gaussian_smooth_f32_args
+  type, bind(C) :: rm_sht_laplacian_u_f32_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_laplacian_u_f32_args
+  type, bind(C) :: rm_sht_inverse_laplacian_u_f32_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_inverse_laplacian_u_f32_args
+  type, bind(C) :: rm_sht_gaussian_smooth_u_f32_args
+    type(rm_sht_slice) :: coefficients
+    type(rm_sht_slice) :: std_dev
+    integer(c_size_t) :: top
+    real(c_float) :: radius
+    real(c_float) :: sigma
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_gaussian_smooth_u_f32_args
+  type, bind(C) :: rm_sht_wigner_3j_f32_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_size_t) :: j3
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    integer(c_intptr_t) :: m3
+    type(rm_sht_slice) :: out
+  end type rm_sht_wigner_3j_f32_args
+  type, bind(C) :: rm_sht_wigner_3j_range_f32_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    type(rm_sht_slice) :: out
+  end type rm_sht_wigner_3j_range_f32_args
+  type, bind(C) :: rm_sht_wigner_3j_all_f32_args
+    integer(c_size_t) :: j1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: first
+  end type rm_sht_wigner_3j_all_f32_args
+  type, bind(C) :: rm_sht_clebsch_gordan_f32_args
+    integer(c_size_t) :: j1
+    integer(c_intptr_t) :: m1
+    integer(c_size_t) :: j2
+    integer(c_intptr_t) :: m2
+    integer(c_size_t) :: j
+    integer(c_intptr_t) :: m
+    type(rm_sht_slice) :: out
+  end type rm_sht_clebsch_gordan_f32_args
+  type, bind(C) :: rm_sht_gaunt_f32_args
+    integer(c_size_t) :: l1
+    integer(c_size_t) :: l2
+    integer(c_size_t) :: l3
+    integer(c_intptr_t) :: m1
+    integer(c_intptr_t) :: m2
+    integer(c_intptr_t) :: m3
+    type(rm_sht_slice) :: out
+  end type rm_sht_gaunt_f32_args
+  type, bind(C) :: rm_sht_mask_coupling_f32_args
+    type(rm_sht_slice) :: w
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: out
+  end type rm_sht_mask_coupling_f32_args
+  type, bind(C) :: rm_sht_bin_matrix_f32_args
+    type(rm_sht_slice) :: m
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: edges
+    type(rm_sht_slice) :: out
+  end type rm_sht_bin_matrix_f32_args
+  type, bind(C) :: rm_sht_bin_spectrum_f32_args
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: edges
+    type(rm_sht_slice) :: out
+  end type rm_sht_bin_spectrum_f32_args
+  type, bind(C) :: rm_sht_decouple_work_len_f32_args
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: out
+  end type rm_sht_decouple_work_len_f32_args
+  type, bind(C) :: rm_sht_decouple_f32_args
+    type(rm_sht_slice) :: k
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+  end type rm_sht_decouple_f32_args
+  type, bind(C) :: rm_sht_decouple_u_f32_args
+    type(rm_sht_slice) :: k
+    integer(c_size_t) :: n
+    type(rm_sht_slice) :: c
+    type(rm_sht_slice) :: std_dev
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+    type(rm_sht_slice) :: uncertainty
+  end type rm_sht_decouple_u_f32_args
+  type, bind(C) :: rm_sht_apodised_cap_f32_args
+    real(c_float) :: theta
+    real(c_float) :: radius
+    real(c_float) :: width
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_f32_args
+  type, bind(C) :: rm_sht_apodised_cap_work_len_f32_args
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_work_len_f32_args
+  type, bind(C) :: rm_sht_apodised_cap_spectrum_f32_args
+    real(c_float) :: radius
+    real(c_float) :: width
+    integer(c_size_t) :: top
+    type(rm_sht_slice) :: work
+    type(rm_sht_slice) :: out
+  end type rm_sht_apodised_cap_spectrum_f32_args
 
   interface
     function rm_sht_gauss_legendre_rings(args, detail) bind(C, name="rm_sht_gauss_legendre_rings") result(r)
@@ -585,6 +971,162 @@ module ricemath_sht
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function rm_sht_grid_scratch_len
+    function rm_sht_vector_work_len(args, detail) bind(C, name="rm_sht_vector_work_len") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_work_len_args
+      type(rm_sht_vector_work_len_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_work_len
+    function rm_sht_vector_synthesis(args, detail) bind(C, name="rm_sht_vector_synthesis") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_synthesis_args
+      type(rm_sht_vector_synthesis_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_synthesis
+    function rm_sht_gradient_field(args, detail) bind(C, name="rm_sht_gradient_field") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gradient_field_args
+      type(rm_sht_gradient_field_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gradient_field
+    function rm_sht_vector_analysis(args, detail) bind(C, name="rm_sht_vector_analysis") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_analysis_args
+      type(rm_sht_vector_analysis_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_analysis
+    function rm_sht_divergence(args, detail) bind(C, name="rm_sht_divergence") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_divergence_args
+      type(rm_sht_divergence_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_divergence
+    function rm_sht_vertical_curl(args, detail) bind(C, name="rm_sht_vertical_curl") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vertical_curl_args
+      type(rm_sht_vertical_curl_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vertical_curl
+    function rm_sht_laplacian(args, detail) bind(C, name="rm_sht_laplacian") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_laplacian_args
+      type(rm_sht_laplacian_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_laplacian
+    function rm_sht_inverse_laplacian(args, detail) bind(C, name="rm_sht_inverse_laplacian") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_inverse_laplacian_args
+      type(rm_sht_inverse_laplacian_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_inverse_laplacian
+    function rm_sht_gaussian_smooth(args, detail) bind(C, name="rm_sht_gaussian_smooth") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaussian_smooth_args
+      type(rm_sht_gaussian_smooth_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaussian_smooth
+    function rm_sht_laplacian_u(args, detail) bind(C, name="rm_sht_laplacian_u") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_laplacian_u_args
+      type(rm_sht_laplacian_u_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_laplacian_u
+    function rm_sht_inverse_laplacian_u(args, detail) bind(C, name="rm_sht_inverse_laplacian_u") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_inverse_laplacian_u_args
+      type(rm_sht_inverse_laplacian_u_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_inverse_laplacian_u
+    function rm_sht_gaussian_smooth_u(args, detail) bind(C, name="rm_sht_gaussian_smooth_u") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaussian_smooth_u_args
+      type(rm_sht_gaussian_smooth_u_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaussian_smooth_u
+    function rm_sht_wigner_3j(args, detail) bind(C, name="rm_sht_wigner_3j") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_args
+      type(rm_sht_wigner_3j_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j
+    function rm_sht_wigner_3j_range(args, detail) bind(C, name="rm_sht_wigner_3j_range") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_range_args
+      type(rm_sht_wigner_3j_range_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j_range
+    function rm_sht_wigner_3j_all(args, detail) bind(C, name="rm_sht_wigner_3j_all") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_all_args
+      type(rm_sht_wigner_3j_all_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j_all
+    function rm_sht_clebsch_gordan(args, detail) bind(C, name="rm_sht_clebsch_gordan") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_clebsch_gordan_args
+      type(rm_sht_clebsch_gordan_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_clebsch_gordan
+    function rm_sht_gaunt(args, detail) bind(C, name="rm_sht_gaunt") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaunt_args
+      type(rm_sht_gaunt_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaunt
+    function rm_sht_mask_coupling(args, detail) bind(C, name="rm_sht_mask_coupling") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_mask_coupling_args
+      type(rm_sht_mask_coupling_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_mask_coupling
+    function rm_sht_bin_matrix(args, detail) bind(C, name="rm_sht_bin_matrix") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_bin_matrix_args
+      type(rm_sht_bin_matrix_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_bin_matrix
+    function rm_sht_bin_spectrum(args, detail) bind(C, name="rm_sht_bin_spectrum") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_bin_spectrum_args
+      type(rm_sht_bin_spectrum_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_bin_spectrum
+    function rm_sht_decouple_work_len(args, detail) bind(C, name="rm_sht_decouple_work_len") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_work_len_args
+      type(rm_sht_decouple_work_len_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple_work_len
+    function rm_sht_decouple(args, detail) bind(C, name="rm_sht_decouple") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_args
+      type(rm_sht_decouple_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple
+    function rm_sht_decouple_u(args, detail) bind(C, name="rm_sht_decouple_u") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_u_args
+      type(rm_sht_decouple_u_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple_u
+    function rm_sht_apodised_cap(args, detail) bind(C, name="rm_sht_apodised_cap") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_args
+      type(rm_sht_apodised_cap_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap
+    function rm_sht_apodised_cap_work_len(args, detail) bind(C, name="rm_sht_apodised_cap_work_len") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_work_len_args
+      type(rm_sht_apodised_cap_work_len_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap_work_len
+    function rm_sht_apodised_cap_spectrum(args, detail) bind(C, name="rm_sht_apodised_cap_spectrum") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_spectrum_args
+      type(rm_sht_apodised_cap_spectrum_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap_spectrum
     function rm_sht_gauss_legendre_rings_f32(args, detail) bind(C, name="rm_sht_gauss_legendre_rings_f32") result(r)
       import :: c_int32_t, c_ptr, rm_sht_gauss_legendre_rings_f32_args
       type(rm_sht_gauss_legendre_rings_f32_args), value :: args
@@ -753,6 +1295,162 @@ module ricemath_sht
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function rm_sht_grid_scratch_len_f32
+    function rm_sht_vector_work_len_f32(args, detail) bind(C, name="rm_sht_vector_work_len_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_work_len_f32_args
+      type(rm_sht_vector_work_len_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_work_len_f32
+    function rm_sht_vector_synthesis_f32(args, detail) bind(C, name="rm_sht_vector_synthesis_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_synthesis_f32_args
+      type(rm_sht_vector_synthesis_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_synthesis_f32
+    function rm_sht_gradient_field_f32(args, detail) bind(C, name="rm_sht_gradient_field_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gradient_field_f32_args
+      type(rm_sht_gradient_field_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gradient_field_f32
+    function rm_sht_vector_analysis_f32(args, detail) bind(C, name="rm_sht_vector_analysis_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vector_analysis_f32_args
+      type(rm_sht_vector_analysis_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vector_analysis_f32
+    function rm_sht_divergence_f32(args, detail) bind(C, name="rm_sht_divergence_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_divergence_f32_args
+      type(rm_sht_divergence_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_divergence_f32
+    function rm_sht_vertical_curl_f32(args, detail) bind(C, name="rm_sht_vertical_curl_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_vertical_curl_f32_args
+      type(rm_sht_vertical_curl_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_vertical_curl_f32
+    function rm_sht_laplacian_f32(args, detail) bind(C, name="rm_sht_laplacian_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_laplacian_f32_args
+      type(rm_sht_laplacian_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_laplacian_f32
+    function rm_sht_inverse_laplacian_f32(args, detail) bind(C, name="rm_sht_inverse_laplacian_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_inverse_laplacian_f32_args
+      type(rm_sht_inverse_laplacian_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_inverse_laplacian_f32
+    function rm_sht_gaussian_smooth_f32(args, detail) bind(C, name="rm_sht_gaussian_smooth_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaussian_smooth_f32_args
+      type(rm_sht_gaussian_smooth_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaussian_smooth_f32
+    function rm_sht_laplacian_u_f32(args, detail) bind(C, name="rm_sht_laplacian_u_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_laplacian_u_f32_args
+      type(rm_sht_laplacian_u_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_laplacian_u_f32
+    function rm_sht_inverse_laplacian_u_f32(args, detail) bind(C, name="rm_sht_inverse_laplacian_u_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_inverse_laplacian_u_f32_args
+      type(rm_sht_inverse_laplacian_u_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_inverse_laplacian_u_f32
+    function rm_sht_gaussian_smooth_u_f32(args, detail) bind(C, name="rm_sht_gaussian_smooth_u_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaussian_smooth_u_f32_args
+      type(rm_sht_gaussian_smooth_u_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaussian_smooth_u_f32
+    function rm_sht_wigner_3j_f32(args, detail) bind(C, name="rm_sht_wigner_3j_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_f32_args
+      type(rm_sht_wigner_3j_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j_f32
+    function rm_sht_wigner_3j_range_f32(args, detail) bind(C, name="rm_sht_wigner_3j_range_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_range_f32_args
+      type(rm_sht_wigner_3j_range_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j_range_f32
+    function rm_sht_wigner_3j_all_f32(args, detail) bind(C, name="rm_sht_wigner_3j_all_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_wigner_3j_all_f32_args
+      type(rm_sht_wigner_3j_all_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_wigner_3j_all_f32
+    function rm_sht_clebsch_gordan_f32(args, detail) bind(C, name="rm_sht_clebsch_gordan_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_clebsch_gordan_f32_args
+      type(rm_sht_clebsch_gordan_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_clebsch_gordan_f32
+    function rm_sht_gaunt_f32(args, detail) bind(C, name="rm_sht_gaunt_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_gaunt_f32_args
+      type(rm_sht_gaunt_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_gaunt_f32
+    function rm_sht_mask_coupling_f32(args, detail) bind(C, name="rm_sht_mask_coupling_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_mask_coupling_f32_args
+      type(rm_sht_mask_coupling_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_mask_coupling_f32
+    function rm_sht_bin_matrix_f32(args, detail) bind(C, name="rm_sht_bin_matrix_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_bin_matrix_f32_args
+      type(rm_sht_bin_matrix_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_bin_matrix_f32
+    function rm_sht_bin_spectrum_f32(args, detail) bind(C, name="rm_sht_bin_spectrum_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_bin_spectrum_f32_args
+      type(rm_sht_bin_spectrum_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_bin_spectrum_f32
+    function rm_sht_decouple_work_len_f32(args, detail) bind(C, name="rm_sht_decouple_work_len_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_work_len_f32_args
+      type(rm_sht_decouple_work_len_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple_work_len_f32
+    function rm_sht_decouple_f32(args, detail) bind(C, name="rm_sht_decouple_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_f32_args
+      type(rm_sht_decouple_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple_f32
+    function rm_sht_decouple_u_f32(args, detail) bind(C, name="rm_sht_decouple_u_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_decouple_u_f32_args
+      type(rm_sht_decouple_u_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_decouple_u_f32
+    function rm_sht_apodised_cap_f32(args, detail) bind(C, name="rm_sht_apodised_cap_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_f32_args
+      type(rm_sht_apodised_cap_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap_f32
+    function rm_sht_apodised_cap_work_len_f32(args, detail) bind(C, name="rm_sht_apodised_cap_work_len_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_work_len_f32_args
+      type(rm_sht_apodised_cap_work_len_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap_work_len_f32
+    function rm_sht_apodised_cap_spectrum_f32(args, detail) bind(C, name="rm_sht_apodised_cap_spectrum_f32") result(r)
+      import :: c_int32_t, c_ptr, rm_sht_apodised_cap_spectrum_f32_args
+      type(rm_sht_apodised_cap_spectrum_f32_args), value :: args
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function rm_sht_apodised_cap_spectrum_f32
   end interface
 
   public :: sht_analysis, &

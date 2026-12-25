@@ -1675,6 +1675,8 @@ static SEXP call_grid_scratch_len_f32(SEXP args) {
     UNPROTECT(3);
     return result;
 }
+#include "bridge_extra.h"
+
 static const R_CallMethodDef methods[] = {
     {"sht_gauss_legendre_rings", (DL_FUNC)&call_gauss_legendre_rings, 1},
     {"sht_legendre_column", (DL_FUNC)&call_legendre_column, 1},
@@ -1732,6 +1734,7 @@ static const R_CallMethodDef methods[] = {
     {"sht_spin_analysis_u_f32", (DL_FUNC)&call_spin_analysis_u_f32, 1},
     {"sht_polar_f32", (DL_FUNC)&call_polar_f32, 1},
     {"sht_grid_scratch_len_f32", (DL_FUNC)&call_grid_scratch_len_f32, 1},
+#include "bridge_extra_methods.h"
     {NULL, NULL, 0}
 };
 void R_init_ricemathsht(DllInfo *dll) {

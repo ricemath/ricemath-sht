@@ -86,3 +86,21 @@ public readonly record struct PolarResult(double Amplitude, double AmplitudeStdD
 
 /// <summary>The amplitude and phase of a complex value in single precision.</summary>
 public readonly record struct PolarResult32(float Amplitude, float AmplitudeStdDev, float Phase, float PhaseStdDev);
+
+/// <summary>The north and east parts of a wind map.</summary>
+public readonly record struct Wind(double[] North, double[] East);
+
+/// <summary>The north and east parts of a wind map, in single precision.</summary>
+public readonly record struct Wind32(float[] North, float[] East);
+
+/// <summary>The gradient and curl coefficients of a wind map.</summary>
+public readonly record struct VectorCoefficients(double[] Gradient, double[] Curl);
+
+/// <summary>The gradient and curl coefficients of a wind map, in single precision.</summary>
+public readonly record struct VectorCoefficients32(float[] Gradient, float[] Curl);
+
+/// <summary>The Wigner 3j symbols of a family and its smallest third degree.</summary>
+public readonly record struct Wigner3jFamily(int First, double[] Values);
+
+/// <summary>The Wigner 3j symbols of a family and its smallest third degree, in single precision.</summary>
+public readonly record struct Wigner3jFamily32(int First, float[] Values);

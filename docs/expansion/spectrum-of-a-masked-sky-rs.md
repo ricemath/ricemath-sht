@@ -35,3 +35,4 @@ Errors: `InvalidInput` naming `top`, `w`, `edges`, `n`, `k`, `std_dev`, `theta`,
 - Bin weights other than the plain mean, and a mask from a map (use `analysis` and `power_spectrum` to get `W`).
 - A spectrum that varies inside a bin: the binned solve assumes it is constant, and a steep spectrum in wide bins gives a bias.
 - Other languages (`capi/`, `python/`, ...): later tasks. PLAN.md has no "later" list, so no item was removed there; the new row is in its function list.
+- Other languages: C, C#, Java and Python have these functions now. Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet.

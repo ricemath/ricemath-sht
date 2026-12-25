@@ -28,6 +28,32 @@
       *   rmc_spin_analysis_u
       *   rmc_polar
       *   rmc_grid_scratch_len
+      *   rmc_vector_work_len
+      *   rmc_vector_synthesis
+      *   rmc_gradient_field
+      *   rmc_vector_analysis
+      *   rmc_divergence
+      *   rmc_vertical_curl
+      *   rmc_laplacian
+      *   rmc_inverse_laplacian
+      *   rmc_gaussian_smooth
+      *   rmc_laplacian_u
+      *   rmc_inverse_laplacian_u
+      *   rmc_gaussian_smooth_u
+      *   rmc_wigner_3j
+      *   rmc_wigner_3j_range
+      *   rmc_wigner_3j_all
+      *   rmc_clebsch_gordan
+      *   rmc_gaunt
+      *   rmc_mask_coupling
+      *   rmc_bin_matrix
+      *   rmc_bin_spectrum
+      *   rmc_decouple_work_len
+      *   rmc_decouple
+      *   rmc_decouple_u
+      *   rmc_apodised_cap
+      *   rmc_apodised_cap_work_len
+      *   rmc_apodised_cap_spectrum
       *   rmc_gauss_legendre_rings_f32
       *   rmc_legendre_column_f32
       *   rmc_legendre_value_f32
@@ -56,3 +82,29 @@
       *   rmc_spin_analysis_u_f32
       *   rmc_polar_f32
       *   rmc_grid_scratch_len_f32
+      *   rmc_vector_work_len_f32
+      *   rmc_vector_synthesis_f32
+      *   rmc_gradient_field_f32
+      *   rmc_vector_analysis_f32
+      *   rmc_divergence_f32
+      *   rmc_vertical_curl_f32
+      *   rmc_laplacian_f32
+      *   rmc_inverse_laplacian_f32
+      *   rmc_gaussian_smooth_f32
+      *   rmc_laplacian_u_f32
+      *   rmc_inverse_laplacian_u_f32
+      *   rmc_gaussian_smooth_u_f32
+      *   rmc_wigner_3j_f32
+      *   rmc_wigner_3j_range_f32
+      *   rmc_wigner_3j_all_f32
+      *   rmc_clebsch_gordan_f32
+      *   rmc_gaunt_f32
+      *   rmc_mask_coupling_f32
+      *   rmc_bin_matrix_f32
+      *   rmc_bin_spectrum_f32
+      *   rmc_decouple_work_len_f32
+      *   rmc_decouple_f32
+      *   rmc_decouple_u_f32
+      *   rmc_apodised_cap_f32
+      *   rmc_apodised_cap_work_len_f32
+      *   rmc_apodised_cap_spectrum_f32

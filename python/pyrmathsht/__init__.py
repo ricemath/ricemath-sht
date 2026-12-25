@@ -484,6 +484,367 @@ def spin_analysis_u(
     return spin_analysis(spin, map, n_side, top, std_dev)
 
 
+_MAX_VECTOR_DEGREE = 1023
+
+
+def vector_work_len(top: int, n_side: int) -> int:
+    """Return the number of complex work slots of the vector functions.
+
+    >>> vector_work_len(1, 1)
+    32
+    """
+    return call("vector_work_len", top=top, n_side=n_side, out=1)["out"][0]
+
+
+def _vector_fields(top: int, n_side: int) -> dict[str, object]:
+    bounded(top, "top", _MAX_SPIN_DEGREE)
+    bounded(n_side, "n_side", _MAX_SPIN_DEGREE)
+    return {
+        "work": vector_work_len(top, n_side),
+        "scratch": spin_scratch_len(top),
+    }
+
+
+def vector_synthesis(
+    gradient: Sequence[complex],
+    curl: Sequence[complex],
+    top: int,
+    radius: float,
+    n_side: int,
+) -> list[list[float]]:
+    """Return [north, east] wind parts on the equal-area pixels, in field units per radius unit.
+
+    Radius is the sphere radius. Invalid inputs raise ShtError.
+    >>> north, east = vector_synthesis([0j] * 3, [0j] * 3, 1, 1.0, 1)
+    >>> len(north), len(east)
+    (12, 12)
+    """
+    f = _vector_fields(top, n_side)
+    r = call(
+        "vector_synthesis",
+        gradient=gradient,
+        curl=curl,
+        top=top,
+        radius=radius,
+        n_side=n_side,
+        north=12 * n_side * n_side,
+        east=12 * n_side * n_side,
+        **f,
+    )
+    return [r["north"], r["east"]]
+
+
+def gradient_field(
+    coefficients: Sequence[complex], top: int, radius: float, n_side: int
+) -> list[list[float]]:
+    """Return [north, east] of the gradient of a scalar field. Invalid inputs raise ShtError.
+
+    >>> gradient_field([0j] * 3, 1, 1.0, 1)[0][0]
+    0.0
+    """
+    f = _vector_fields(top, n_side)
+    r = call(
+        "gradient_field",
+        coefficients=coefficients,
+        top=top,
+        radius=radius,
+        n_side=n_side,
+        north=12 * n_side * n_side,
+        east=12 * n_side * n_side,
+        **f,
+    )
+    return [r["north"], r["east"]]
+
+
+def vector_analysis(
+    north: Sequence[float],
+    east: Sequence[float],
+    n_side: int,
+    top: int,
+    radius: float,
+    iterations: int = 0,
+) -> list[list[complex]]:
+    """Return [gradient, curl] coefficients of a wind map. Plain call first, refinement after.
+
+    Invalid inputs raise ShtError.
+    >>> vector_analysis([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0][0]
+    0j
+    """
+    f = _vector_fields(top, n_side)
+    n = (top + 1) * (top + 2) // 2
+    r = call(
+        "vector_analysis",
+        north=north,
+        east=east,
+        n_side=n_side,
+        top=top,
+        radius=radius,
+        iterations=iterations,
+        gradient=n,
+        curl=n,
+        **f,
+    )
+    return [r["gradient"], r["curl"]]
+
+
+def _scalar_of_wind(
+    name: str,
+    north: Sequence[float],
+    east: Sequence[float],
+    n_side: int,
+    top: int,
+    radius: float,
+    iterations: int,
+) -> list[complex]:
+    f = _vector_fields(top, n_side)
+    return call(
+        name,
+        north=north,
+        east=east,
+        n_side=n_side,
+        top=top,
+        radius=radius,
+        iterations=iterations,
+        out=(top + 1) * (top + 2) // 2,
+        **f,
+    )["out"]
+
+
+def divergence(
+    north: Sequence[float],
+    east: Sequence[float],
+    n_side: int,
+    top: int,
+    radius: float,
+    iterations: int = 0,
+) -> list[complex]:
+    """Return the coefficients of the divergence of a wind map. Invalid inputs raise ShtError.
+
+    >>> abs(divergence([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0])
+    0.0
+    """
+    return _scalar_of_wind("divergence", north, east, n_side, top, radius, iterations)
+
+
+def vertical_curl(
+    north: Sequence[float],
+    east: Sequence[float],
+    n_side: int,
+    top: int,
+    radius: float,
+    iterations: int = 0,
+) -> list[complex]:
+    """Return the coefficients of the vertical curl of a wind map. Invalid inputs raise ShtError.
+
+    >>> abs(vertical_curl([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0])
+    0.0
+    """
+    return _scalar_of_wind("vertical_curl", north, east, n_side, top, radius, iterations)
+
+
+def _diagonal(
+    name: str,
+    coefficients: Sequence[complex],
+    top: int,
+    radius: float,
+    std_dev: StdDev | None,
+    extra: dict[str, float],
+) -> Result:
+    bounded(top, "top", _MAX_SPIN_DEGREE)
+    fields = {
+        "coefficients": len(coefficients),
+        "coefficients_init": coefficients,
+        "top": top,
+        "radius": radius,
+        **extra,
+    }
+    if std_dev is None:
+        return call(name, **fields)["coefficients"]
+    r = call(name + "_u", **fields, std_dev=_std(std_dev), uncertainty=len(coefficients))
+    return [r["coefficients"], r["uncertainty"]]
+
+
+def laplacian(
+    coefficients: Sequence[complex], top: int, radius: float, std_dev: StdDev | None = None
+) -> Result:
+    """Return the Laplacian of a field, or [coefficients, variance triples] with std_dev.
+
+    Each coefficient is multiplied by -l(l+1)/radius^2. The input list is unchanged.
+    >>> abs(laplacian([0j, 1 + 0j, 0j], 1, 1.0)[1] + 2) < 1e-12
+    True
+    """
+    return _diagonal("laplacian", coefficients, top, radius, std_dev, {})
+
+
+def inverse_laplacian(
+    coefficients: Sequence[complex], top: int, radius: float, std_dev: StdDev | None = None
+) -> Result:
+    """Return the inverse Laplacian; degree 0 becomes zero. With std_dev the variances follow.
+
+    >>> inverse_laplacian([1 + 0j, 2 + 0j, 0j], 1, 1.0)[0]
+    0j
+    """
+    return _diagonal("inverse_laplacian", coefficients, top, radius, std_dev, {})
+
+
+def gaussian_smooth(
+    coefficients: Sequence[complex],
+    top: int,
+    radius: float,
+    sigma: float,
+    std_dev: StdDev | None = None,
+) -> Result:
+    """Return the field smoothed by a Gaussian of angular width sigma, in radians.
+
+    >>> gaussian_smooth([1 + 0j, 0j, 0j], 1, 1.0, 0.0)[0]
+    (1+0j)
+    """
+    return _diagonal("gaussian_smooth", coefficients, top, radius, std_dev, {"sigma": sigma})
+
+
+def wigner_3j(j1: int, j2: int, j3: int, m1: int, m2: int, m3: int) -> float:
+    """Return one Wigner 3j symbol. Forbidden combinations give 0; degrees may reach 2046.
+
+    Invalid inputs raise ShtError.
+    >>> round(wigner_3j(1, 1, 0, 0, 0, 0), 12)
+    -0.57735026919
+    """
+    out = call("wigner_3j", j1=j1, j2=j2, j3=j3, m1=m1, m2=m2, m3=m3, out=1)
+    return out["out"][0]
+
+
+def wigner_3j_range(j1: int, j2: int, m1: int, m2: int) -> tuple[int, int]:
+    """Return (smallest j3, number of j3 values) of the family.
+
+    >>> wigner_3j_range(1, 1, 0, 0)
+    (0, 3)
+    """
+    low, count = call("wigner_3j_range", j1=j1, j2=j2, m1=m1, m2=m2, out=2)["out"]
+    return int(low), int(count)
+
+
+def wigner_3j_all(j1: int, j2: int, m1: int, m2: int) -> tuple[int, list[float]]:
+    """Return (smallest j3, symbols for every j3) with m3 = -m1 - m2.
+
+    >>> wigner_3j_all(1, 1, 0, 0)[0]
+    0
+    """
+    _, count = wigner_3j_range(j1, j2, m1, m2)
+    r = call("wigner_3j_all", j1=j1, j2=j2, m1=m1, m2=m2, out=count, first=1)
+    return int(r["first"][0]), r["out"]
+
+
+def clebsch_gordan(j1: int, m1: int, j2: int, m2: int, j: int, m: int) -> float:
+    """Return one Clebsch-Gordan coefficient. Invalid inputs raise ShtError.
+
+    >>> round(clebsch_gordan(1, 0, 1, 0, 0, 0), 12)
+    -0.57735026919
+    """
+    out = call("clebsch_gordan", j1=j1, m1=m1, j2=j2, m2=m2, j=j, m=m, out=1)
+    return out["out"][0]
+
+
+def gaunt(l1: int, l2: int, l3: int, m1: int, m2: int, m3: int) -> float:
+    """Return the integral of three spherical harmonics. Odd l1+l2+l3 gives 0.
+
+    >>> round(gaunt(0, 0, 0, 0, 0, 0), 12)
+    0.282094791774
+    """
+    out = call("gaunt", l1=l1, l2=l2, l3=l3, m1=m1, m2=m2, m3=m3, out=1)
+    return out["out"][0]
+
+
+def mask_coupling(w: Sequence[float], top: int) -> list[float]:
+    """Return the (top+1)^2 coupling matrix, row l1 and column l2, of a mask spectrum w.
+
+    Top is at most 1023. Invalid inputs raise ShtError.
+    >>> mask_coupling([1.0, 0.0], 1)[0]
+    0.07957747154594767
+    """
+    bounded(top, "top", 1023)
+    return call("mask_coupling", w=w, top=top, out=(top + 1) ** 2)["out"]
+
+
+def bin_matrix(m: Sequence[float], top: int, edges: Sequence[int]) -> list[float]:
+    """Return the binned matrix, one row and column for each bin between edges.
+
+    >>> bin_matrix([1.0, 0.0, 0.0, 1.0], 1, [0, 1, 2])
+    [1.0, 0.0, 0.0, 1.0]
+    """
+    bounded(top, "top", 1023)
+    n = max(len(edges) - 1, 0)
+    return call("bin_matrix", m=m, top=top, edges=edges, out=n * n)["out"]
+
+
+def bin_spectrum(c: Sequence[float], edges: Sequence[int]) -> list[float]:
+    """Return the mean of c in each bin between edges.
+
+    >>> bin_spectrum([1.0, 3.0], [0, 2])
+    [2.0]
+    """
+    return call("bin_spectrum", c=c, edges=edges, out=max(len(edges) - 1, 0))["out"]
+
+
+def decouple_work_len(n: int) -> int:
+    """Return the number of f64 work slots of decouple.
+
+    >>> decouple_work_len(3)
+    18
+    """
+    return call("decouple_work_len", n=n, out=1)["out"][0]
+
+
+def decouple(
+    k: Sequence[float], n: int, c: Sequence[float], std_dev: StdDev | None = None
+) -> Result:
+    """Return the sky spectrum from binned matrix k and measured spectrum c.
+
+    With std_dev the result is [spectrum, standard deviations]. A matrix that cannot be solved
+    raises ShtError naming k; use wider bins.
+    >>> decouple([2.0, 0.0, 0.0, 4.0], 2, [2.0, 4.0])
+    [1.0, 1.0]
+    """
+    bounded(n, "n", 1023)
+    work = decouple_work_len(n)
+    if std_dev is None:
+        return call("decouple", k=k, n=n, c=c, work=work, out=n)["out"]
+    r = call(
+        "decouple_u", k=k, n=n, c=c, std_dev=_std(std_dev), work=work, out=n, uncertainty=n
+    )
+    return [r["out"], r["uncertainty"]]
+
+
+def apodised_cap(theta: float, radius: float, width: float) -> float:
+    """Return the cap mask at colatitude theta. Radius and width are in radians.
+
+    >>> apodised_cap(0.0, 1.0, 0.2)
+    1.0
+    """
+    return call("apodised_cap", theta=theta, radius=radius, width=width, out=1)["out"][0]
+
+
+def apodised_cap_work_len(top: int) -> int:
+    """Return the number of f64 work slots of apodised_cap_spectrum.
+
+    >>> apodised_cap_work_len(0)
+    66
+    """
+    return call("apodised_cap_work_len", top=top, out=1)["out"][0]
+
+
+def apodised_cap_spectrum(radius: float, width: float, top: int) -> list[float]:
+    """Return the power spectrum W(l), l = 0 through top (at most 2046), of a cap mask.
+
+    >>> len(apodised_cap_spectrum(1.0, 0.2, 2))
+    3
+    """
+    bounded(top, "top", 2046)
+    work = apodised_cap_work_len(top)
+    return call(
+        "apodised_cap_spectrum", radius=radius, width=width, top=top, work=work, out=top + 1
+    )["out"]
+
+
 __all__ = [
     "MAX_DEGREE",
     "Grid",
@@ -491,13 +852,28 @@ __all__ = [
     "ShtOverflowError",
     "analysis",
     "analysis_u",
+    "apodised_cap",
+    "apodised_cap_spectrum",
+    "apodised_cap_work_len",
+    "bin_matrix",
+    "bin_spectrum",
+    "clebsch_gordan",
     "coefficient_index",
+    "decouple",
+    "decouple_work_len",
+    "divergence",
     "equal_area_pixels",
     "equal_area_rings",
+    "gaunt",
     "gauss_legendre_rings",
+    "gaussian_smooth",
+    "gradient_field",
     "grid_scratch_len",
+    "inverse_laplacian",
+    "laplacian",
     "legendre_column",
     "legendre_value",
+    "mask_coupling",
     "polar",
     "power_spectrum",
     "power_spectrum_u",
@@ -516,5 +892,12 @@ __all__ = [
     "synthesis",
     "synthesis_at",
     "synthesis_u",
+    "vector_analysis",
+    "vector_synthesis",
+    "vector_work_len",
+    "vertical_curl",
+    "wigner_3j",
+    "wigner_3j_all",
+    "wigner_3j_range",
     "wigner_d",
 ]

@@ -411,6 +411,110 @@ It turns a complex number and its uncertainty into a size and an angle, each wit
 
 A `float` form takes `float` arguments and returns the `float` types.
 
+### `vectorSynthesis(double[] gradient, double[] curl, int top, double radius, int nSide)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Wind`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `gradientField(double[] coefficients, int top, double radius, int nSide)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Wind`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `vectorAnalysis(double[] north, double[] east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `VectorCoefficients`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `divergence(double[] north, double[] east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `verticalCurl(double[] north, double[] east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `laplacian(double[] coefficients, int top, double radius)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `laplacianU(double[] coefficients, double[] stdDev, int top, double radius)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Uncertain`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `inverseLaplacian(double[] coefficients, int top, double radius)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `inverseLaplacianU(double[] coefficients, double[] stdDev, int top, double radius)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Uncertain`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `gaussianSmooth(double[] coefficients, int top, double radius, double sigma)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `gaussianSmoothU(double[] coefficients, double[] stdDev, int top, double radius, double sigma)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Uncertain`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `wigner3j(int j1, int j2, int j3, int m1, int m2, int m3)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `wigner3jRange(int j1, int j2, int m1, int m2)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `int[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `wigner3jAll(int j1, int j2, int m1, int m2)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Wigner3jFamily`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `clebschGordan(int j1, int m1, int j2, int m2, int j, int m)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `gaunt(int l1, int l2, int l3, int m1, int m2, int m3)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `maskCoupling(double[] w, int top)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `binMatrix(double[] m, int top, int[] edges)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `binSpectrum(double[] c, int[] edges)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `decoupleWorkLen(int n)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `long`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `decouple(double[] k, int n, double[] c)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `decoupleU(double[] k, int n, double[] c, double[] stdDev)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `Uncertain`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `apodisedCap(double theta, double radius, double width)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `apodisedCapWorkLen(int top)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `long`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `apodisedCapSpectrum(double radius, double width, int top)`
+
+**Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
+
+### `vectorWorkLen(int top, int nSide)`
+
+**Inputs:** the top degree and the pixel side count. **Result:** `long`, the number of complex work items. The `float` form is `vectorWorkLenF32`.
+
 ## Release notes
 
 - 0.1.0: first Java binding. It covers every function of the C library in `double` and `float`.

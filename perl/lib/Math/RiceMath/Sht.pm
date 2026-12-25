@@ -166,6 +166,178 @@ my @TABLE = (
             [ scratch      => 'or' ],
         ],
     ],
+    [ vector_work_len => [ [ top => 'size' ], [ n_side => 'size' ], [ out => 'hs' ], ], ],
+    [   vector_synthesis => [
+            [ gradient => 'ic' ],
+            [ curl     => 'ic' ],
+            [ top      => 'size' ],
+            [ radius   => 'real' ],
+            [ n_side   => 'size' ],
+            [ north    => 'or' ],
+            [ east     => 'or' ],
+            [ work     => 'oc' ],
+            [ scratch  => 'or' ],
+        ],
+    ],
+    [   gradient_field => [
+            [ coefficients => 'ic' ],
+            [ top          => 'size' ],
+            [ radius       => 'real' ],
+            [ n_side       => 'size' ],
+            [ north        => 'or' ],
+            [ east         => 'or' ],
+            [ work         => 'oc' ],
+            [ scratch      => 'or' ],
+        ],
+    ],
+    [   vector_analysis => [
+            [ north      => 'ir' ],
+            [ east       => 'ir' ],
+            [ n_side     => 'size' ],
+            [ top        => 'size' ],
+            [ radius     => 'real' ],
+            [ iterations => 'size' ],
+            [ gradient   => 'oc' ],
+            [ curl       => 'oc' ],
+            [ work       => 'oc' ],
+            [ scratch    => 'or' ],
+        ],
+    ],
+    [   divergence => [
+            [ north      => 'ir' ],
+            [ east       => 'ir' ],
+            [ n_side     => 'size' ],
+            [ top        => 'size' ],
+            [ radius     => 'real' ],
+            [ iterations => 'size' ],
+            [ out        => 'oc' ],
+            [ work       => 'oc' ],
+            [ scratch    => 'or' ],
+        ],
+    ],
+    [   vertical_curl => [
+            [ north      => 'ir' ],
+            [ east       => 'ir' ],
+            [ n_side     => 'size' ],
+            [ top        => 'size' ],
+            [ radius     => 'real' ],
+            [ iterations => 'size' ],
+            [ out        => 'oc' ],
+            [ work       => 'oc' ],
+            [ scratch    => 'or' ],
+        ],
+    ],
+    [ laplacian => [ [ coefficients => 'oc' ], [ top => 'size' ], [ radius => 'real' ], ], ],
+    [   laplacian_u => [
+            [ coefficients => 'oc' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ radius       => 'real' ],
+            [ uncertainty  => 'ocv' ],
+        ],
+    ],
+    [   inverse_laplacian => [ [ coefficients => 'oc' ], [ top => 'size' ], [ radius => 'real' ], ],
+    ],
+    [   inverse_laplacian_u => [
+            [ coefficients => 'oc' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ radius       => 'real' ],
+            [ uncertainty  => 'ocv' ],
+        ],
+    ],
+    [   gaussian_smooth => [
+            [ coefficients => 'oc' ],
+            [ top          => 'size' ],
+            [ radius       => 'real' ],
+            [ sigma        => 'real' ],
+        ],
+    ],
+    [   gaussian_smooth_u => [
+            [ coefficients => 'oc' ],
+            [ std_dev      => 'ir' ],
+            [ top          => 'size' ],
+            [ radius       => 'real' ],
+            [ sigma        => 'real' ],
+            [ uncertainty  => 'ocv' ],
+        ],
+    ],
+    [   wigner_3j => [
+            [ j1  => 'size' ],
+            [ j2  => 'size' ],
+            [ j3  => 'size' ],
+            [ m1  => 'ssize' ],
+            [ m2  => 'ssize' ],
+            [ m3  => 'ssize' ],
+            [ out => 'hr' ],
+        ],
+    ],
+    [   wigner_3j_range => [
+            [ j1  => 'size' ],
+            [ j2  => 'size' ],
+            [ m1  => 'ssize' ],
+            [ m2  => 'ssize' ],
+            [ out => 'os' ],
+        ],
+    ],
+    [   wigner_3j_all => [
+            [ j1    => 'size' ],
+            [ j2    => 'size' ],
+            [ m1    => 'ssize' ],
+            [ m2    => 'ssize' ],
+            [ out   => 'or' ],
+            [ first => 'os' ],
+        ],
+    ],
+    [   clebsch_gordan => [
+            [ j1  => 'size' ],
+            [ m1  => 'ssize' ],
+            [ j2  => 'size' ],
+            [ m2  => 'ssize' ],
+            [ j   => 'size' ],
+            [ m   => 'ssize' ],
+            [ out => 'hr' ],
+        ],
+    ],
+    [   gaunt => [
+            [ l1  => 'size' ],
+            [ l2  => 'size' ],
+            [ l3  => 'size' ],
+            [ m1  => 'ssize' ],
+            [ m2  => 'ssize' ],
+            [ m3  => 'ssize' ],
+            [ out => 'hr' ],
+        ],
+    ],
+    [ mask_coupling => [ [ w => 'ir' ], [ top => 'size' ], [ out => 'or' ], ], ],
+    [ bin_matrix    => [ [ m => 'ir' ], [ top => 'size' ], [ edges => 'is' ], [ out => 'or' ], ], ],
+    [ bin_spectrum  => [ [ c => 'ir' ], [ edges => 'is' ], [ out => 'or' ], ], ],
+    [ decouple_work_len => [ [ n => 'size' ], [ out => 'hs' ], ], ],
+    [   decouple =>
+            [ [ k => 'ir' ], [ n => 'size' ], [ c => 'ir' ], [ work => 'ow' ], [ out => 'or' ], ],
+    ],
+    [   decouple_u => [
+            [ k           => 'ir' ],
+            [ n           => 'size' ],
+            [ c           => 'ir' ],
+            [ std_dev     => 'ir' ],
+            [ work        => 'ow' ],
+            [ out         => 'or' ],
+            [ uncertainty => 'or' ],
+        ],
+    ],
+    [   apodised_cap =>
+            [ [ theta => 'real' ], [ radius => 'real' ], [ width => 'real' ], [ out => 'hr' ], ],
+    ],
+    [ apodised_cap_work_len => [ [ top => 'size' ], [ out => 'hs' ], ], ],
+    [   apodised_cap_spectrum => [
+            [ radius => 'real' ],
+            [ width  => 'real' ],
+            [ top    => 'size' ],
+            [ work   => 'ow' ],
+            [ out    => 'or' ],
+        ],
+    ],
 );
 
 our @EXPORT_OK;
@@ -482,6 +654,214 @@ Analyzes the map and gives the complex variance triples of the coefficients in C
 =head2 analysis_u_f32( map, std_dev, grid, top, coefficients, variance, scratch )
 
 The float twin of C<analysis_u>.
+
+=head2 vector_work_len( top, n_side )
+
+Gives the complex work length of the vector functions as a number.
+
+=head2 vector_work_len_f32( top, n_side )
+
+The float twin of C<vector_work_len>.
+
+=head2 vector_synthesis( gradient, curl, top, radius, n_side, north, east, work, scratch )
+
+Fills C<north> and C<east> with the wind map of the gradient and curl coefficients. C<radius> is the sphere radius in any length unit. C<work> and C<scratch> are caller buffers.
+
+=head2 vector_synthesis_f32( gradient, curl, top, radius, n_side, north, east, work, scratch )
+
+The float twin of C<vector_synthesis>.
+
+=head2 gradient_field( coefficients, top, radius, n_side, north, east, work, scratch )
+
+Fills C<north> and C<east> with the gradient of a scalar field.
+
+=head2 gradient_field_f32( coefficients, top, radius, n_side, north, east, work, scratch )
+
+The float twin of C<gradient_field>.
+
+=head2 vector_analysis( north, east, n_side, top, radius, iterations, gradient, curl, work, scratch )
+
+Fills C<gradient> and C<curl> with the coefficients of a wind map. C<iterations> sets the refinement count.
+
+=head2 vector_analysis_f32( north, east, n_side, top, radius, iterations, gradient, curl, work, scratch )
+
+The float twin of C<vector_analysis>.
+
+=head2 divergence( north, east, n_side, top, radius, iterations, out, work, scratch )
+
+Fills C<out> with the coefficients of the divergence of a wind map.
+
+=head2 divergence_f32( north, east, n_side, top, radius, iterations, out, work, scratch )
+
+The float twin of C<divergence>.
+
+=head2 vertical_curl( north, east, n_side, top, radius, iterations, out, work, scratch )
+
+Fills C<out> with the coefficients of the vertical curl of a wind map.
+
+=head2 vertical_curl_f32( north, east, n_side, top, radius, iterations, out, work, scratch )
+
+The float twin of C<vertical_curl>.
+
+=head2 laplacian( coefficients, top, radius )
+
+Multiplies each coefficient by the Laplace eigenvalue, in place.
+
+=head2 laplacian_f32( coefficients, top, radius )
+
+The float twin of C<laplacian>.
+
+=head2 laplacian_u( coefficients, std_dev, top, radius, uncertainty )
+
+Like C<laplacian>, and fills C<uncertainty> with exact variances.
+
+=head2 laplacian_u_f32( coefficients, std_dev, top, radius, uncertainty )
+
+The float twin of C<laplacian_u>.
+
+=head2 inverse_laplacian( coefficients, top, radius )
+
+Divides each coefficient by the Laplace eigenvalue, in place. Degree 0 becomes zero.
+
+=head2 inverse_laplacian_f32( coefficients, top, radius )
+
+The float twin of C<inverse_laplacian>.
+
+=head2 inverse_laplacian_u( coefficients, std_dev, top, radius, uncertainty )
+
+Like C<inverse_laplacian>, and fills C<uncertainty> with exact variances.
+
+=head2 inverse_laplacian_u_f32( coefficients, std_dev, top, radius, uncertainty )
+
+The float twin of C<inverse_laplacian_u>.
+
+=head2 gaussian_smooth( coefficients, top, radius, sigma )
+
+Smooths the coefficients with a Gaussian of width C<sigma> in radians, in place.
+
+=head2 gaussian_smooth_f32( coefficients, top, radius, sigma )
+
+The float twin of C<gaussian_smooth>.
+
+=head2 gaussian_smooth_u( coefficients, std_dev, top, radius, sigma, uncertainty )
+
+Like C<gaussian_smooth>, and fills C<uncertainty> with exact variances.
+
+=head2 gaussian_smooth_u_f32( coefficients, std_dev, top, radius, sigma, uncertainty )
+
+The float twin of C<gaussian_smooth_u>.
+
+=head2 wigner_3j( j1, j2, j3, m1, m2, m3 )
+
+Gives one Wigner 3j symbol. A forbidden combination gives 0.
+
+=head2 wigner_3j_f32( j1, j2, j3, m1, m2, m3 )
+
+The float twin of C<wigner_3j>.
+
+=head2 wigner_3j_range( j1, j2, m1, m2, out )
+
+Fills C<out> with two sizes: the smallest j3 and the count of j3 values.
+
+=head2 wigner_3j_range_f32( j1, j2, m1, m2, out )
+
+The float twin of C<wigner_3j_range>.
+
+=head2 wigner_3j_all( j1, j2, m1, m2, out, first )
+
+Fills C<out> with the symbols for every j3. C<first> receives the smallest j3.
+
+=head2 wigner_3j_all_f32( j1, j2, m1, m2, out, first )
+
+The float twin of C<wigner_3j_all>.
+
+=head2 clebsch_gordan( j1, m1, j2, m2, j, m )
+
+Gives one Clebsch-Gordan coefficient.
+
+=head2 clebsch_gordan_f32( j1, m1, j2, m2, j, m )
+
+The float twin of C<clebsch_gordan>.
+
+=head2 gaunt( l1, l2, l3, m1, m2, m3 )
+
+Gives the Gaunt coefficient of three spherical harmonics.
+
+=head2 gaunt_f32( l1, l2, l3, m1, m2, m3 )
+
+The float twin of C<gaunt>.
+
+=head2 mask_coupling( w, top, out )
+
+Fills C<out> with the (top+1)**2 mode-coupling matrix of a mask power spectrum C<w>, row by row.
+
+=head2 mask_coupling_f32( w, top, out )
+
+The float twin of C<mask_coupling>.
+
+=head2 bin_matrix( m, top, edges, out )
+
+Bins a coupling matrix by the degree C<edges>.
+
+=head2 bin_matrix_f32( m, top, edges, out )
+
+The float twin of C<bin_matrix>.
+
+=head2 bin_spectrum( c, edges, out )
+
+Averages a spectrum over the degree C<edges>.
+
+=head2 bin_spectrum_f32( c, edges, out )
+
+The float twin of C<bin_spectrum>.
+
+=head2 decouple_work_len( n )
+
+Gives the work length of C<decouple> as a number.
+
+=head2 decouple_work_len_f32( n )
+
+The float twin of C<decouple_work_len>.
+
+=head2 decouple( k, n, c, work, out )
+
+Solves the binned coupling matrix for the sky spectrum. A matrix that cannot be solved throws an input error naming C<k>.
+
+=head2 decouple_f32( k, n, c, work, out )
+
+The float twin of C<decouple>.
+
+=head2 decouple_u( k, n, c, std_dev, work, out, uncertainty )
+
+Like C<decouple>, and fills C<uncertainty> with the standard deviation of the result.
+
+=head2 decouple_u_f32( k, n, c, std_dev, work, out, uncertainty )
+
+The float twin of C<decouple_u>.
+
+=head2 apodised_cap( theta, radius, width )
+
+Gives the value of the apodised cap mask at the colatitude C<theta>.
+
+=head2 apodised_cap_f32( theta, radius, width )
+
+The float twin of C<apodised_cap>.
+
+=head2 apodised_cap_work_len( top )
+
+Gives the work length of C<apodised_cap_spectrum> as a number.
+
+=head2 apodised_cap_work_len_f32( top )
+
+The float twin of C<apodised_cap_work_len>.
+
+=head2 apodised_cap_spectrum( radius, width, top, work, out )
+
+Fills C<out> with the power spectrum of an apodised cap mask.
+
+=head2 apodised_cap_spectrum_f32( radius, width, top, work, out )
+
+The float twin of C<apodised_cap_spectrum>.
 
 =head1 ERRORS
 
