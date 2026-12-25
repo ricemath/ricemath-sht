@@ -28,7 +28,7 @@ export class ShtError extends Error {
 /** @type {Record<string, [number, number]>} */
 const SCALAR = { z: [4, 4], i: [4, 4], d: [8, 8], g: [12, 4], c: [16, 8], v: [24, 8] };
 /** @type {Record<string, number>} */
-const ELEMENT = { r: 8, c: 16, v: 24, s: 4, p: 32 };
+const ELEMENT = { r: 8, c: 16, v: 24, s: 4, p: 32, u: 4, w: 8 };
 
 /** @type {Record<string, [number, string]>} */
 const SPECS = {
@@ -69,6 +69,27 @@ const SPECS = {
   ],
   polar: [26, 'c:value v:variance op:out'],
   grid_scratch_len: [27, 'g:grid z:top os:out'],
+  gradient_field: [28, 'ic:coefficients z:top d:radius z:n_side or:north or:east oc:work or:scratch'],
+  divergence: [29, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch'],
+  vertical_curl: [30, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch'],
+  laplacian: [31, 'oc:coefficients z:top d:radius'],
+  inverse_laplacian: [32, 'oc:coefficients z:top d:radius'],
+  gaussian_smooth: [33, 'oc:coefficients z:top d:radius d:sigma'],
+  laplacian_u: [34, 'oc:coefficients ir:std_dev z:top d:radius ov:uncertainty'],
+  inverse_laplacian_u: [35, 'oc:coefficients ir:std_dev z:top d:radius ov:uncertainty'],
+  gaussian_smooth_u: [36, 'oc:coefficients ir:std_dev z:top d:radius d:sigma ov:uncertainty'],
+  wigner_3j: [37, 'z:j1 z:j2 z:j3 i:m1 i:m2 i:m3 or:out'],
+  wigner_3j_range: [38, 'z:j1 z:j2 i:m1 i:m2 ou:out'],
+  wigner_3j_all: [39, 'z:j1 z:j2 i:m1 i:m2 or:out os:first'],
+  clebsch_gordan: [40, 'z:j1 i:m1 z:j2 i:m2 z:j i:m or:out'],
+  gaunt: [41, 'z:l1 z:l2 z:l3 i:m1 i:m2 i:m3 or:out'],
+  mask_coupling: [42, 'ir:w z:top or:out'],
+  bin_matrix: [43, 'ir:m z:top iu:edges or:out'],
+  bin_spectrum: [44, 'ir:c iu:edges or:out'],
+  decouple: [45, 'ir:k z:n ir:c ow:work or:out'],
+  decouple_u: [46, 'ir:k z:n ir:c ir:std_dev ow:work or:out or:uncertainty'],
+  apodised_cap: [47, 'd:theta d:radius d:width or:out'],
+  apodised_cap_spectrum: [48, 'd:radius d:width z:top ow:work or:out'],
 };
 
 /**
@@ -204,6 +225,18 @@ function toFloats(value, name) {
 }
 
 /**
+ * @param {unknown} value
+ * @param {string} name
+ * @returns {Uint32Array}
+ */
+function toUsizeList(value, name) {
+  if (!Array.isArray(value) && !ArrayBuffer.isView(value)) {
+    throw new ShtError('invalid', name, 'must be an array of non-negative integers');
+  }
+  return Uint32Array.from(/** @type {ArrayLike<number>} */ (value), (v) => toUsize(v, name));
+}
+
+/**
  * Runs one function. Inputs are values by field name; outputs are lengths by field name.
  * @param {string} fn
  * @param {Record<string, unknown>} fields
@@ -240,7 +273,7 @@ function run(fn, fields) {
     const argsSize = Math.ceil(offset / 8) * 8;
     const args = take(argsSize);
     const detail = take(DETAIL_SIZE);
-    /** @type {Array<[string, number, number]>} */
+    /** @type {Array<[string, number, number, string]>} */
     const outputs = [];
     for (const [kind, name, at] of plan) {
       const given = fields[name];
@@ -265,6 +298,15 @@ function run(fn, fields) {
         }
         values.forEach((v, n) => view.setFloat64(args + at + 8 * n, v, true));
       } else if (kind[0] === 'i') {
+        if (kind === 'iu') {
+          const list32 = toUsizeList(given, name);
+          const p32 = take(list32.length * 4);
+          new Uint32Array(x.memory.buffer, p32, list32.length).set(list32);
+          const v32 = new DataView(x.memory.buffer);
+          v32.setUint32(args + at, p32, true);
+          v32.setUint32(args + at + 4, list32.length, true);
+          continue;
+        }
         const values = toFloats(given, name);
         const ptr = take(values.length * 8);
         new Float64Array(x.memory.buffer, ptr, values.length).set(values);
@@ -284,7 +326,7 @@ function run(fn, fields) {
         const view = new DataView(x.memory.buffer);
         view.setUint32(args + at, ptr, true);
         view.setUint32(args + at + 4, count, true);
-        outputs.push([name, ptr, (count * element) / 8]);
+        outputs.push([name, ptr, count, kind]);
         // An output may carry input values (rotate): see `inout` below.
         const start = fields[`${name}:init`];
         if (start !== undefined) {
@@ -316,9 +358,12 @@ function run(fn, fields) {
         result[name] = new DataView(x.memory.buffer).getUint32(ptr, true);
       }
     }
-    for (const [name, ptr, length] of outputs) {
-      const isSize = list.some(([kind, n]) => n === name && kind === 'os');
-      if (!isSize) {
+    for (const [name, ptr, count, kind] of outputs) {
+      const isSize = kind === 'os';
+      if (kind === 'ou') {
+        result[name] = Float64Array.from(new Uint32Array(x.memory.buffer, ptr, count));
+      } else if (!isSize && kind !== 'ow') {
+        const length = (count * /** @type {number} */ (ELEMENT[kind[1] ?? 'r'])) / 8;
         result[name] = new Float64Array(x.memory.buffer, ptr, length).slice();
       }
     }
