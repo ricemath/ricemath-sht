@@ -102,8 +102,8 @@ impl Grid {
     ///
     /// # References
     ///
-    /// - method in docs/methods/transform.md#gridscratch_len.
-    /// - complete.
+    /// - Method in `docs/methods/transform.md#gridscratch_len`.
+    /// - Complete.
     pub fn scratch_len(self, top: usize) -> Result<usize, Error> {
         let (r, n) = self.dimensions(top)?;
         Ok(2 * r
@@ -139,8 +139,8 @@ impl Grid {
 ///
 /// # References
 ///
-/// - method in docs/methods/transform.md#coefficient_index.
-/// - complete.
+/// - Method in `docs/methods/transform.md#coefficient_index`.
+/// - Complete.
 pub fn coefficient_index(top: usize, l: usize, m: usize) -> Result<usize, Error> {
     count(top)?;
     if l > top {
@@ -190,11 +190,9 @@ fn coefficients_valid<T: Float>(a: &[Complex<T>], top: usize) -> Result<(), Erro
 ///
 /// # References
 ///
-/// - method in docs/methods/transform.md#synthesis_at.
-/// - Schaeffer 2013 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Schaeffer 2013 is named but not read.
+/// - Method in `docs/methods/transform.md#synthesis_at`.
+/// - Schaeffer 2013 (algorithm; not read; locator missing).
+/// - Incomplete: Schaeffer 2013 is named but not read.
 pub fn synthesis_at<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -274,14 +272,10 @@ fn validate<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/transform.md#synthesis.
-/// - Driscoll 1994 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - Schaeffer 2013 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
+/// - Method in `docs/methods/transform.md#synthesis`.
+/// - Driscoll 1994 (algorithm; not read; locator missing).
+/// - Schaeffer 2013 (algorithm; not read; locator missing).
+/// - Incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
 pub fn synthesis<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -370,14 +364,10 @@ pub fn synthesis<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/transform.md#analysis.
-/// - Driscoll 1994 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - Schaeffer 2013 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
+/// - Method in `docs/methods/transform.md#analysis`.
+/// - Driscoll 1994 (algorithm; not read; locator missing).
+/// - Schaeffer 2013 (algorithm; not read; locator missing).
+/// - Incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
 pub fn analysis<T: Float>(
     map: &[T],
     grid: Grid,
@@ -487,8 +477,8 @@ fn deviation<T: Float>(std_dev: &[T], i: usize) -> T {
 ///
 /// # References
 ///
-/// - same method as `synthesis`.
-/// - incomplete: same method as synthesis, which is open.
+/// - Same method as `synthesis`.
+/// - Incomplete: same method as synthesis, which is open.
 pub fn synthesis_u<T: Float>(
     coefficients: &[Complex<T>],
     std_dev: &[T],
@@ -580,8 +570,8 @@ pub fn synthesis_u<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `analysis`.
-/// - incomplete: same method as analysis, which is open.
+/// - Same method as `analysis`.
+/// - Incomplete: same method as analysis, which is open.
 pub fn analysis_u<T: Float>(
     map: &[T],
     std_dev: &[T],

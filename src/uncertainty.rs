@@ -66,8 +66,8 @@ pub struct Polar<T> {
 ///
 /// # References
 ///
-/// - method in docs/methods/uncertainty.md#polar.
-/// - complete.
+/// - Method in `docs/methods/uncertainty.md#polar`.
+/// - Complete.
 pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Result<Polar<T>, Error> {
     let ComplexVariance { re, im, covariance } = variance;
     if !(value.re.is_finite() && value.im.is_finite()) {

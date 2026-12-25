@@ -89,12 +89,9 @@ fn deviation<T: Float>(s: &[T], i: usize) -> f64 {
 ///
 /// # References
 ///
-/// - method in docs/methods/rotation.md#wigner_d.
-/// - Goldberg 1967 (formula.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Goldberg 1967 is named but not read.
-/// - the recurrence is not derived.
+/// - Method in `docs/methods/rotation.md#wigner_d`.
+/// - Goldberg 1967 (formula; not read; locator missing).
+/// - Incomplete: Goldberg 1967 is named but not read; the recurrence is not derived.
 pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error> {
     degree(l, "l", 1024)?;
     if !beta.is_finite() {
@@ -279,12 +276,9 @@ fn rotation_valid<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/rotation.md#rotate.
-/// - Goldberg 1967 (formula.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Goldberg 1967 is named but not read.
-/// - the rotation law is not derived.
+/// - Method in `docs/methods/rotation.md#rotate`.
+/// - Goldberg 1967 (formula; not read; locator missing).
+/// - Incomplete: Goldberg 1967 is named but not read; the rotation law is not derived.
 pub fn rotate<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -353,8 +347,8 @@ pub fn rotate<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `rotate`.
-/// - incomplete: same method as rotate, which is open.
+/// - Same method as `rotate`.
+/// - Incomplete: same method as rotate, which is open.
 pub fn rotate_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -423,8 +417,8 @@ pub fn rotate_u<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/rotation.md#power_spectrum.
-/// - complete.
+/// - Method in `docs/methods/rotation.md#power_spectrum`.
+/// - Complete.
 pub fn power_spectrum<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -474,8 +468,8 @@ pub fn power_spectrum<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `power_spectrum`.
-/// - complete.
+/// - Same method as `power_spectrum`.
+/// - Complete.
 pub fn power_spectrum_u<T: Float>(
     coefficients: &[Complex<T>],
     std_dev: &[T],

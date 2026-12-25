@@ -68,9 +68,8 @@ fn num(v: usize) -> f64 {
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#mask_coupling.
-/// - incomplete: formula stated in the module doc.
-/// - the full derivation and a read source are missing.
+/// - Method in `docs/methods/masked.md#mask_coupling`.
+/// - Incomplete: formula stated in the module doc; the full derivation and a read source are missing.
 pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(), Error> {
     if top > TOP_MAX {
         return Err(bad("top", "must be at most 1023"));
@@ -150,8 +149,8 @@ fn pair(p: &[usize]) -> (usize, usize) {
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#bin_matrix.
-/// - complete.
+/// - Method in `docs/methods/masked.md#bin_matrix`.
+/// - Complete.
 pub fn bin_matrix<T: Float>(
     m: &[T],
     top: usize,
@@ -201,8 +200,8 @@ pub fn bin_matrix<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#bin_spectrum.
-/// - complete.
+/// - Method in `docs/methods/masked.md#bin_spectrum`.
+/// - Complete.
 pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error> {
     let nb = edges_valid(edges, c.len())?;
     length("out", out.len(), nb)?;
@@ -218,8 +217,8 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#decouple_work_len.
-/// - complete.
+/// - Method in `docs/methods/masked.md#decouple_work_len`.
+/// - Complete.
 #[must_use]
 pub const fn decouple_work_len(n: usize) -> usize {
     2 * n * n
@@ -346,9 +345,8 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#decouple.
-/// - incomplete: Gauss-Jordan solve.
-/// - no source is named in the code.
+/// - Method in `docs/methods/masked.md#decouple`.
+/// - Incomplete: Gauss-Jordan solve; no source is named in the code.
 pub fn decouple<T: Float>(
     k: &[T],
     n: usize,
@@ -394,8 +392,8 @@ pub fn decouple<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `decouple`.
-/// - incomplete: same method as decouple, which is open.
+/// - Same method as `decouple`.
+/// - Incomplete: same method as decouple, which is open.
 pub fn decouple_u<T: Float>(
     k: &[T],
     n: usize,
@@ -464,8 +462,8 @@ fn cap_value(theta: f64, r: f64, w: f64) -> f64 {
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#apodised_cap.
-/// - complete.
+/// - Method in `docs/methods/masked.md#apodised_cap`.
+/// - Complete.
 pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error> {
     let t = theta.to_f64();
     if !theta.is_finite() || !(0.0..=PI).contains(&t) {
@@ -479,8 +477,8 @@ pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#apodised_cap_work_len.
-/// - complete.
+/// - Method in `docs/methods/masked.md#apodised_cap_work_len`.
+/// - Complete.
 #[must_use]
 pub const fn apodised_cap_work_len(top: usize) -> usize {
     2 * (2 * top + 32) + 2 * (top + 1)
@@ -510,9 +508,8 @@ pub const fn apodised_cap_work_len(top: usize) -> usize {
 ///
 /// # References
 ///
-/// - method in docs/methods/masked.md#apodised_cap_spectrum.
-/// - incomplete: quadrature on the two pieces of the mask.
-/// - no source is named in the code.
+/// - Method in `docs/methods/masked.md#apodised_cap_spectrum`.
+/// - Incomplete: quadrature on the two pieces of the mask; no source is named in the code.
 pub fn apodised_cap_spectrum<T: Float>(
     radius: T,
     width: T,

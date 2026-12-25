@@ -51,6 +51,8 @@ def public_functions(root: Path) -> dict[str, tuple[str, int]]:
     found = {}
     for rel in MODULES:
         owner = None
+        if not (root / rel).is_file():
+            continue
         lines = (root / rel).read_text(encoding="utf-8").splitlines()
         for number, line in enumerate(lines):
             if line.startswith("#[cfg(test)]"):
@@ -197,8 +199,8 @@ def entry_for_any(simple: str, functions: dict) -> dict | None:
     return None
 
 
-def summary(name: str, functions: dict, works: dict, gaps: dict, root: Path) -> str:
-    """One plain line about the sources and the status of a function."""
+def summary_parts(name: str, functions: dict, works: dict, gaps: dict, root: Path) -> list[str]:
+    """The plain facts about the sources and the status of a function."""
     entry = entry_for(name, functions) or {}
     parts = []
     if entry.get("kind") == "same-as":
@@ -215,14 +217,20 @@ def summary(name: str, functions: dict, works: dict, gaps: dict, root: Path) -> 
         parts.append(f"incomplete: {gaps[name]}")
     elif entry and is_complete(name, functions, works, root):
         parts.append("complete")
-    return "; ".join(parts) if parts else "no entry yet"
+    return parts or ["no entry yet"]
+
+
+def summary(name: str, functions: dict, works: dict, gaps: dict, root: Path) -> str:
+    """One plain line about the sources and the status of a function."""
+    return "; ".join(summary_parts(name, functions, works, gaps, root))
 
 
 def rustdoc_block(name: str, functions: dict, works: dict, gaps: dict, root: Path) -> list[str]:
     """The `# References` lines of a function."""
-    text = summary(name, functions, works, gaps, root)
     lines = ["/// # References", "///"]
-    lines += [f"/// - {item}." for item in text.split("; ")]
+    for item in summary_parts(name, functions, works, gaps, root):
+        item = re.sub(r"(docs/methods/\S+?)(?=$| )", r"`\1`", item)
+        lines.append(f"/// - {item[0].upper() + item[1:]}.")
     return lines
 
 
@@ -346,17 +354,20 @@ def expected_files(root: Path) -> dict[Path, str]:
              root / "docs/pages/bibliography.md": page_text(works, functions, gaps, root)}
     for rel in MODULES:
         path = root / rel
+        if not path.is_file():
+            continue
         files[path] = with_rustdoc(path.read_text("utf-8"), rel, code, functions, works, gaps, root)
     page = root / "docs/pages/functions.md"
     if page.is_file():
         files[page] = with_sources(page.read_text("utf-8"), functions, works, gaps, root)
     readme = root / "README.md"
-    text = readme.read_text("utf-8")
-    line = counts_line(works, functions, gaps, root)
-    if MARK_OPEN in text:
-        text = re.sub(re.escape(MARK_OPEN) + ".*?" + re.escape(MARK_CLOSE), lambda _: line, text,
-                      flags=re.S)
-    files[readme] = text
+    if readme.is_file():
+        text = readme.read_text("utf-8")
+        line = counts_line(works, functions, gaps, root)
+        if MARK_OPEN in text:
+            text = re.sub(re.escape(MARK_OPEN) + ".*?" + re.escape(MARK_CLOSE), lambda _: line,
+                          text, flags=re.S)
+        files[readme] = text
     return files
 
 
@@ -371,6 +382,7 @@ def run(root: Path, write: bool) -> list[str]:
         current = path.read_text("utf-8") if path.is_file() else None
         if current != text:
             if write:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             else:
                 errors.append(f"{path.relative_to(root)}: differs from what `--write` gives;"

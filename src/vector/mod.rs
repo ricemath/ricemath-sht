@@ -115,8 +115,8 @@ fn check_scalar<T: Float>(c: &[Complex<T>], top: usize, name: &'static str) -> R
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#vector_work_len.
-/// - complete.
+/// - Method in `docs/methods/vector.md#vector_work_len`.
+/// - Complete.
 #[must_use]
 pub const fn vector_work_len(top: usize, n_side: usize) -> usize {
     2 * (12 * n_side * n_side + (top + 1) * (top + 1))
@@ -136,8 +136,8 @@ impl<'a, T> VectorBuffers<'a, T> {
     ///
     /// # References
     ///
-    /// - method in docs/methods/vector.md#vectorbuffersnew.
-    /// - complete.
+    /// - Method in `docs/methods/vector.md#vectorbuffersnew`.
+    /// - Complete.
     #[must_use]
     pub const fn new(work: &'a mut [Complex<T>], scratch: &'a mut [T]) -> Self {
         Self { work, scratch }
@@ -158,8 +158,8 @@ impl<'a, T> Wind<'a, T> {
     ///
     /// # References
     ///
-    /// - method in docs/methods/vector.md#windnew.
-    /// - complete.
+    /// - Method in `docs/methods/vector.md#windnew`.
+    /// - Complete.
     #[must_use]
     pub const fn new(north: &'a [T], east: &'a [T]) -> Self {
         Self { north, east }
@@ -284,9 +284,8 @@ fn synthesize<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#vector_synthesis.
-/// - incomplete: calculus of the sphere stated in the module doc.
-/// - no source was read and the identities are not derived.
+/// - Method in `docs/methods/vector.md#vector_synthesis`.
+/// - Incomplete: calculus of the sphere stated in the module doc; no source was read and the identities are not derived.
 pub fn vector_synthesis<T: Float>(
     gradient: &[Complex<T>],
     curl: &[Complex<T>],
@@ -338,8 +337,8 @@ pub fn vector_synthesis<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `vector_synthesis`.
-/// - incomplete: same method as vector_synthesis, which is open.
+/// - Same method as `vector_synthesis`.
+/// - Incomplete: same method as vector_synthesis, which is open.
 pub fn gradient_field<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -475,9 +474,8 @@ fn decompose<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#vector_analysis.
-/// - incomplete: calculus of the sphere stated in the module doc.
-/// - no source was read and the identities are not derived.
+/// - Method in `docs/methods/vector.md#vector_analysis`.
+/// - Incomplete: calculus of the sphere stated in the module doc; no source was read and the identities are not derived.
 pub fn vector_analysis<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -524,9 +522,8 @@ pub fn vector_analysis<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#divergence.
-/// - incomplete: identities stated in the module doc.
-/// - no source was read and they are not derived.
+/// - Method in `docs/methods/vector.md#divergence`.
+/// - Incomplete: identities stated in the module doc; no source was read and they are not derived.
 pub fn divergence<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -573,9 +570,8 @@ pub fn divergence<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#vertical_curl.
-/// - incomplete: identities stated in the module doc.
-/// - no source was read and they are not derived.
+/// - Method in `docs/methods/vector.md#vertical_curl`.
+/// - Incomplete: identities stated in the module doc; no source was read and they are not derived.
 pub fn vertical_curl<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -699,8 +695,8 @@ fn diagonal<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#laplacian.
-/// - complete.
+/// - Method in `docs/methods/vector.md#laplacian`.
+/// - Complete.
 pub fn laplacian<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -738,8 +734,8 @@ pub fn laplacian<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#inverse_laplacian.
-/// - complete.
+/// - Method in `docs/methods/vector.md#inverse_laplacian`.
+/// - Complete.
 pub fn inverse_laplacian<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -778,8 +774,8 @@ pub fn inverse_laplacian<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/vector.md#gaussian_smooth.
-/// - complete.
+/// - Method in `docs/methods/vector.md#gaussian_smooth`.
+/// - Complete.
 pub fn gaussian_smooth<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -826,8 +822,8 @@ pub fn gaussian_smooth<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `laplacian`.
-/// - complete.
+/// - Same method as `laplacian`.
+/// - Complete.
 pub fn laplacian_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -870,8 +866,8 @@ pub fn laplacian_u<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `inverse_laplacian`.
-/// - complete.
+/// - Same method as `inverse_laplacian`.
+/// - Complete.
 pub fn inverse_laplacian_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -913,8 +909,8 @@ pub fn inverse_laplacian_u<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `gaussian_smooth`.
-/// - complete.
+/// - Same method as `gaussian_smooth`.
+/// - Complete.
 pub fn gaussian_smooth_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],

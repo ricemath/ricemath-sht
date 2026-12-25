@@ -180,8 +180,8 @@ fn first_degree(spin: i32, m: i32) -> usize {
 ///
 /// # References
 ///
-/// - same method as `spin_value`.
-/// - incomplete: same method as spin_value, which is open.
+/// - Same method as `spin_value`.
+/// - Incomplete: same method as spin_value, which is open.
 pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Result<(), Error> {
     check_point(spin, m, theta.to_f64())?;
     length("out", out.len(), 1)?;
@@ -221,12 +221,9 @@ pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Resu
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_value.
-/// - Goldberg 1967 (formula.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Goldberg 1967 is named but not read.
-/// - the function is not derived.
+/// - Method in `docs/methods/spin.md#spin_value`.
+/// - Goldberg 1967 (formula; not read; locator missing).
+/// - Incomplete: Goldberg 1967 is named but not read; the function is not derived.
 pub fn spin_value<T: Float>(spin: i32, m: i32, degree: usize, theta: T) -> Result<T, Error> {
     check_point(spin, m, theta.to_f64())?;
     let l0 = first_degree(spin, m);
@@ -285,11 +282,9 @@ fn ring(n: usize, i: usize) -> (f64, usize, f64) {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#equal_area_rings.
-/// - Gorski 2005 (constants.
-/// - not read.
-/// - locator missing).
-/// - incomplete: Gorski et al. 2005 is named but not read.
+/// - Method in `docs/methods/spin.md#equal_area_rings`.
+/// - Gorski 2005 (constants; not read; locator missing).
+/// - Incomplete: Gorski et al. 2005 is named but not read.
 pub fn equal_area_rings<T: Float>(n_side: usize, out: &mut [T]) -> Result<(), Error> {
     check_side(n_side)?;
     exact("out", out.len(), 3 * (4 * n_side - 1))?;
@@ -321,8 +316,8 @@ fn check_side(n_side: usize) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_scratch_len.
-/// - complete.
+/// - Method in `docs/methods/spin.md#spin_scratch_len`.
+/// - Complete.
 #[must_use]
 pub const fn spin_scratch_len(top: usize) -> usize {
     5 * top + 3
@@ -351,11 +346,9 @@ pub const fn spin_scratch_len(top: usize) -> usize {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#equal_area_pixels.
-/// - Gorski 2005 (see-also.
-/// - not read.
-/// - locator missing).
-/// - complete.
+/// - Method in `docs/methods/spin.md#equal_area_pixels`.
+/// - Gorski 2005 (see-also; not read; locator missing).
+/// - Complete.
 pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
     check_side(n_side)?;
     Ok(12 * n_side * n_side)
@@ -386,8 +379,8 @@ pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_coefficient_index.
-/// - complete.
+/// - Method in `docs/methods/spin.md#spin_coefficient_index`.
+/// - Complete.
 pub fn spin_coefficient_index(top: usize, l: usize, m: i32) -> Result<usize, Error> {
     if top > LIMIT {
         return Err(invalid("top", "exceeds supported degree"));
@@ -521,10 +514,8 @@ fn dev<T: Float>(std_dev: &[T], i: usize) -> (f64, f64) {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_synthesis.
-/// - incomplete: sum over the harmonics.
-/// - no source is named.
-/// - the grid is from a paper that was not read.
+/// - Method in `docs/methods/spin.md#spin_synthesis`.
+/// - Incomplete: sum over the harmonics; no source is named; the grid is from a paper that was not read.
 pub fn spin_synthesis<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -607,9 +598,8 @@ pub fn spin_synthesis<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_analysis.
-/// - incomplete: equal-weight sum.
-/// - no source is named in the code.
+/// - Method in `docs/methods/spin.md#spin_analysis`.
+/// - Incomplete: equal-weight sum; no source is named in the code.
 pub fn spin_analysis<T: Float>(
     spin: i32,
     map: &[Complex<T>],
@@ -697,9 +687,8 @@ pub struct RefineBuffers<'a, T> {
 ///
 /// # References
 ///
-/// - method in docs/methods/spin.md#spin_analysis_refined.
-/// - incomplete: iteration on spin_analysis.
-/// - no source is named in the code.
+/// - Method in `docs/methods/spin.md#spin_analysis_refined`.
+/// - Incomplete: iteration on spin_analysis; no source is named in the code.
 pub fn spin_analysis_refined<T: Float>(
     spin: i32,
     map: &[Complex<T>],
@@ -778,8 +767,8 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
 ///
 /// # References
 ///
-/// - same method as `spin_synthesis`.
-/// - incomplete: same method as spin_synthesis, which is open.
+/// - Same method as `spin_synthesis`.
+/// - Incomplete: same method as spin_synthesis, which is open.
 pub fn spin_synthesis_u<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -874,8 +863,8 @@ pub fn spin_synthesis_u<T: Float>(
 ///
 /// # References
 ///
-/// - same method as `spin_analysis`.
-/// - incomplete: same method as spin_analysis, which is open.
+/// - Same method as `spin_analysis`.
+/// - Incomplete: same method as spin_analysis, which is open.
 pub fn spin_analysis_u<T: Float>(
     spin: i32,
     map: &[Complex<T>],

@@ -338,9 +338,8 @@ fn symbol(j: [usize; 3], m: [isize; 3]) -> f64 {
 ///
 /// # References
 ///
-/// - method in docs/methods/wigner3j.md#wigner_3j.
-/// - incomplete: recurrence derived in no document.
-/// - the module doc says no paper was read.
+/// - Method in `docs/methods/wigner3j.md#wigner_3j`.
+/// - Incomplete: recurrence derived in no document; the module doc says no paper was read.
 pub fn wigner_3j<T: Float>(
     j1: usize,
     j2: usize,
@@ -375,8 +374,8 @@ pub fn wigner_3j<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/wigner3j.md#wigner_3j_range.
-/// - complete.
+/// - Method in `docs/methods/wigner3j.md#wigner_3j_range`.
+/// - Complete.
 pub fn wigner_3j_range(
     j1: usize,
     j2: usize,
@@ -417,8 +416,8 @@ pub fn wigner_3j_range(
 ///
 /// # References
 ///
-/// - same method as `wigner_3j`.
-/// - incomplete: same method as wigner_3j, which is open.
+/// - Same method as `wigner_3j`.
+/// - Incomplete: same method as wigner_3j, which is open.
 pub fn wigner_3j_all<T: Float>(
     j1: usize,
     j2: usize,
@@ -467,9 +466,8 @@ pub fn wigner_3j_all<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/wigner3j.md#clebsch_gordan.
-/// - incomplete: textbook relation to the 3j symbol.
-/// - no source was read.
+/// - Method in `docs/methods/wigner3j.md#clebsch_gordan`.
+/// - Incomplete: textbook relation to the 3j symbol; no source was read.
 pub fn clebsch_gordan<T: Float>(
     j1: usize,
     m1: isize,
@@ -524,9 +522,8 @@ pub fn clebsch_gordan<T: Float>(
 ///
 /// # References
 ///
-/// - method in docs/methods/wigner3j.md#gaunt.
-/// - incomplete: textbook relation to the 3j symbol.
-/// - no source was read.
+/// - Method in `docs/methods/wigner3j.md#gaunt`.
+/// - Incomplete: textbook relation to the 3j symbol; no source was read.
 pub fn gaunt<T: Float>(
     l1: usize,
     l2: usize,

@@ -39,12 +39,9 @@ use crate::{Error, Float, Rings, gauss_legendre_rings};
 ///
 /// # References
 ///
-/// - method in docs/methods/rings.md#ring_weights.
-/// - Driscoll 1994 (algorithm.
-/// - not read.
-/// - locator missing).
-/// - incomplete: quadrature weights.
-/// - Driscoll and Healy 1994 is named but not read.
+/// - Method in `docs/methods/rings.md#ring_weights`.
+/// - Driscoll 1994 (algorithm; not read; locator missing).
+/// - Incomplete: quadrature weights; Driscoll and Healy 1994 is named but not read.
 pub fn ring_weights<T: Float>(
     rings: Rings,
     cosines: &mut [T],
