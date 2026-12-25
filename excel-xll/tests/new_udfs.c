@@ -112,14 +112,6 @@ static double snap_cell(const snapshot *s, size_t row, size_t column)
     return s->cells[(row * (size_t)s->columns) + column];
 }
 
-static double result_cell(const XLOPER12 *r, size_t row, size_t column, size_t columns)
-{
-    if (r == NULL || r->xltype != xltypeMulti || (size_t)r->val.array.columns != columns) {
-        return HUGE_VAL;
-    }
-    return r->val.array.lparray[(row * columns) + column].val.num;
-}
-
 /* Reads the next data row of a fixture: four fields. Returns 0 at the end. */
 static int next_row(FILE *file, char **field)
 {
