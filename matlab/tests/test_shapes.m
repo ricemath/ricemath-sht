@@ -246,17 +246,12 @@ end
 %! % The generator skips only the documented functions and every bound name has a wrapper.
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! skipped = cellfun(@(l) strtok(l, "\t"), strsplit(strtrim(text), "\n"), 'UniformOutput', false);
-%! doc = fileread(fullfile(fileparts(fileparts(which('test_shapes'))), '..', 'docs', 'matlab.md'));
-%! assert(numel(skipped), 22);
-%! for k = 1:numel(skipped)
-%!   assert(~isempty(strfind(doc, ['`' skipped{k} '`'])), 'undocumented skip %s', skipped{k});
-%! end
+%! assert(isempty(strtrim(text)), 'a function of the C header has no wrapper');
 %! [status, text] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! names = strsplit(strtrim(text), "\n");
-%! assert(numel(names), 32);
+%! assert(numel(names), 54);
 %! known = ricemath_sht_mex('functions');
-%! assert(numel(known), 32);
+%! assert(numel(known), 54);
 %! for k = 1:numel(names)
 %!   wrapper = fullfile('matlab', 'generated', '+ricemath', '+sht', [names{k} '.m']);
 %!   assert(exist(wrapper, 'file'), 2);
