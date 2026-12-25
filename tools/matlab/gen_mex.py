@@ -30,7 +30,13 @@ LICENSE = ROOT / "LICENSE-MIT"
 OUT = ROOT / "matlab/generated"
 PKG = "+ricemath/+sht"
 
-SCALARS = {"size_t": "usize", "int32_t": "i32", "double": "real", "float": "real"}
+SCALARS = {
+    "size_t": "usize",
+    "ptrdiff_t": "isize",
+    "int32_t": "i32",
+    "double": "real",
+    "float": "real",
+}
 ARG_MACRO = {"real": "RM_ARG_REAL", "usize": "RM_ARG_USIZE", "i32": "RM_ARG_I32"}
 RESULT_TYPES = ("rm_sht_output_real", "rm_sht_output_size", "rm_sht_output_polar")
 UNITS = {
@@ -50,6 +56,8 @@ GRID_MAP = "rm_len_mul(grid_count, grid_longitudes)"
 # Length rule of docs/c-api.md for each caller buffer, as a C expression over the inputs.
 # "extra" lists the length inputs that the C header does not have; "inplace" names the
 # buffers that are both input and result; "scratch" is the work buffer length.
+VPIX = "rm_len_pixels(n_side)"
+VINTERNAL = {"work": "rm_len_vector_work(top, n_side)", "scratch": SPIN_SCRATCH}
 BUFFERED: dict[str, dict[str, Any]] = {
     "gauss_legendre_rings": {
         "extra": [("count", "usize")],
@@ -105,10 +113,57 @@ BUFFERED: dict[str, dict[str, Any]] = {
         "len": {"coefficients": "rm_len_sq1(top)", "variance": "rm_len_sq1(top)"},
         "scratch": SPIN_SCRATCH,
     },
+    "vector_synthesis": {
+        "len": {"north": VPIX, "east": VPIX},
+        "internal": VINTERNAL,
+    },
+    "gradient_field": {"len": {"north": VPIX, "east": VPIX}, "internal": VINTERNAL},
+    "vector_analysis": {
+        "len": {"gradient": "rm_len_sq1(top)", "curl": "rm_len_sq1(top)"},
+        "internal": VINTERNAL,
+    },
+    "divergence": {"len": {"out": "rm_len_sq1(top)"}, "internal": VINTERNAL},
+    "vertical_curl": {"len": {"out": "rm_len_sq1(top)"}, "internal": VINTERNAL},
+    "laplacian": {"inplace": ["coefficients"], "len": {}},
+    "inverse_laplacian": {"inplace": ["coefficients"], "len": {}},
+    "gaussian_smooth": {"inplace": ["coefficients"], "len": {}},
+    "laplacian_u": {
+        "inplace": ["coefficients"],
+        "len": {"uncertainty": "coefficients_len"},
+    },
+    "inverse_laplacian_u": {
+        "inplace": ["coefficients"],
+        "len": {"uncertainty": "coefficients_len"},
+    },
+    "gaussian_smooth_u": {
+        "inplace": ["coefficients"],
+        "len": {"uncertainty": "coefficients_len"},
+    },
+    "wigner_3j": {"len": {"out": "1U"}},
+    "wigner_3j_range": {"len": {"out": "2U"}},
+    "wigner_3j_all": {"len": {"out": "rm_len_w3j(j1, j2, m1, m2)", "first": "1U"}},
+    "clebsch_gordan": {"len": {"out": "1U"}},
+    "gaunt": {"len": {"out": "1U"}},
+    "mask_coupling": {"len": {"out": "rm_len_sq1(top)"}},
+    "bin_matrix": {"len": {"out": "rm_len_sq(rm_len_bins(edges_len))"}},
+    "bin_spectrum": {"len": {"out": "rm_len_bins(edges_len)"}},
+    "decouple": {
+        "len": {"out": "rm_len_of(n)"},
+        "internal": {"work": "rm_len_decouple_work(n)"},
+    },
+    "decouple_u": {
+        "len": {"out": "rm_len_of(n)", "uncertainty": "rm_len_of(n)"},
+        "internal": {"work": "rm_len_decouple_work(n)"},
+    },
+    "apodised_cap_spectrum": {
+        "len": {"out": "rm_len_add(top, 1U)"},
+        "internal": {"work": "rm_len_cap_work(top)"},
+    },
 }
-SLICE_IN = {"rm_sht_input_real": "vec", "rm_sht_input_complex": "cvec"}
+SLICE_IN = {"rm_sht_input_real": "vec", "rm_sht_input_complex": "cvec", "rm_sht_input_size": "svec"}
 BUFFER_OUT = {
     "rm_sht_output_real": "real",
+    "rm_sht_output_size": "size",
     "rm_sht_output_complex": "complex",
     "rm_sht_output_complexvariance": "triple",
 }
@@ -196,8 +251,12 @@ def buffered_info(name: str, fields: list, small: dict, docs: dict) -> dict:
             inputs.append((fname, SCALARS[ctype]))
         elif base in SLICE_IN:
             inputs.append((fname, SLICE_IN[base]))
-        elif base in BUFFER_OUT and fname == "scratch":
+        elif fname in spec.get("internal", {}) or (
+            base in BUFFER_OUT and fname == "scratch"
+        ):
             continue
+        elif base == "rm_sht_output_wide":
+            sys.exit(f"gen_mex: {name} field {fname} needs an internal length")
         elif base in BUFFER_OUT:
             if fname in spec.get("inplace", []):
                 inputs.append((fname, "cvec"))
@@ -230,6 +289,15 @@ def buffered_inputs(info: dict, *, f32: bool) -> list[str]:
             lines.append(f"    const size_t {fname} = rm_usize_arg({at});")
         elif kind == "i32":
             lines.append(f"    const int32_t {fname} = rm_i32_arg({at});")
+        elif kind == "isize":
+            lines.append(f"    const ptrdiff_t {fname} = rm_isize_arg({at});")
+        elif kind == "svec":
+            lines.extend(
+                (
+                    f"    size_t {fname}_len = 0U;",
+                    f"    const size_t *const {fname} = rm_in_size({at}, &{fname}_len);",
+                )
+            )
         elif kind == "real":
             value = cast("double", f"rm_real_arg({at})", f32=f32)
             lines.append(f"    const {flt} {fname} = {value};")
@@ -256,8 +324,23 @@ def buffered_outputs(info: dict, *, f32: bool) -> list[str]:
         "real": flt,
         "complex": f"rm_sht_complex{sfx}",
         "triple": f"rm_sht_complexvariance{sfx}",
+        "size": "size_t",
     }
     lines = []
+    for ctype, fname in info["fields"]:
+        if fname in spec.get("internal", {}):
+            base = strip32(ctype)
+            elt = {
+                "rm_sht_output_real": flt,
+                "rm_sht_output_complex": f"rm_sht_complex{sfx}",
+                "rm_sht_output_wide": "double",
+            }[base]
+            lines.extend(
+                (
+                    f"    const size_t {fname}_len = {spec['internal'][fname]};",
+                    f"    {elt} *const {fname} = rm_alloc({fname}_len, sizeof({elt}));",
+                )
+            )
     for fname, kind in info["outputs"]:
         if fname in spec.get("inplace", []):
             continue
@@ -306,7 +389,12 @@ def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
         "        raise_status(status, &detail);",
         "    }",
     ]
-    maker = {"real": "rm_out_real", "complex": "rm_out_complex", "triple": "rm_out_triples"}
+    maker = {
+        "real": "rm_out_real",
+        "complex": "rm_out_complex",
+        "triple": "rm_out_triples",
+        "size": "rm_out_size",
+    }
     for k, (fname, kind) in enumerate(info["outputs"]):
         lines += [
             f"    if (want > {k}U) {{",
@@ -517,6 +605,8 @@ def buffered_wrapper_text(info: dict) -> str:
         "real": "real scalar",
         "usize": "nonnegative integer scalar",
         "i32": "integer scalar",
+        "isize": "integer scalar (may be negative)",
+        "svec": "vector of nonnegative integers (may be empty)",
         "vec": "real vector (may be empty)",
         "cvec": "complex vector (may be empty)",
     }
@@ -530,6 +620,7 @@ def buffered_wrapper_text(info: dict) -> str:
     ]
     kinds = {
         "real": "column vector",
+        "size": "column vector of counts",
         "complex": "complex column vector",
         "triple": "n-by-3 array of variance of re, variance of im and covariance",
     }

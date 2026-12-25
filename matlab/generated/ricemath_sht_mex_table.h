@@ -1311,6 +1311,1060 @@ static void rm_bcall_spin_analysis_u_f32(const mxArray *const *a, mxArray **r, s
     }
 }
 
+static void rm_bcall_vector_synthesis(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t gradient_len = 0U;
+    const rm_sht_complex *const gradient = rm_in_complex(a[0], "gradient", false, &gradient_len);
+    size_t curl_len = 0U;
+    const rm_sht_complex *const curl = rm_in_complex(a[1], "curl", false, &curl_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const double radius = rm_real_arg(a[3], "radius");
+    const size_t n_side = rm_usize_arg(a[4], "n_side");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    double *const scratch = rm_alloc(scratch_len, sizeof(double));
+    const size_t north_len = rm_len_pixels(n_side);
+    double *const north = rm_alloc(north_len, sizeof(double));
+    const size_t east_len = rm_len_pixels(n_side);
+    double *const east = rm_alloc(east_len, sizeof(double));
+    const rm_sht_vector_synthesis_args args = { { gradient, gradient_len }, { curl, curl_len }, top, radius, n_side, { north, north_len }, { east, east_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vector_synthesis(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(north, north_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(east, east_len, false);
+    }
+}
+
+static void rm_bcall_vector_synthesis_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t gradient_len = 0U;
+    const rm_sht_complex_f32 *const gradient = rm_in_complex(a[0], "gradient", true, &gradient_len);
+    size_t curl_len = 0U;
+    const rm_sht_complex_f32 *const curl = rm_in_complex(a[1], "curl", true, &curl_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const float radius = (float)rm_real_arg(a[3], "radius");
+    const size_t n_side = rm_usize_arg(a[4], "n_side");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    float *const scratch = rm_alloc(scratch_len, sizeof(float));
+    const size_t north_len = rm_len_pixels(n_side);
+    float *const north = rm_alloc(north_len, sizeof(float));
+    const size_t east_len = rm_len_pixels(n_side);
+    float *const east = rm_alloc(east_len, sizeof(float));
+    const rm_sht_vector_synthesis_f32_args args = { { gradient, gradient_len }, { curl, curl_len }, top, radius, n_side, { north, north_len }, { east, east_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vector_synthesis_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(north, north_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(east, east_len, true);
+    }
+}
+
+static void rm_bcall_gradient_field(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    const rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const double radius = rm_real_arg(a[2], "radius");
+    const size_t n_side = rm_usize_arg(a[3], "n_side");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    double *const scratch = rm_alloc(scratch_len, sizeof(double));
+    const size_t north_len = rm_len_pixels(n_side);
+    double *const north = rm_alloc(north_len, sizeof(double));
+    const size_t east_len = rm_len_pixels(n_side);
+    double *const east = rm_alloc(east_len, sizeof(double));
+    const rm_sht_gradient_field_args args = { { coefficients, coefficients_len }, top, radius, n_side, { north, north_len }, { east, east_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gradient_field(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(north, north_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(east, east_len, false);
+    }
+}
+
+static void rm_bcall_gradient_field_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    const rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const float radius = (float)rm_real_arg(a[2], "radius");
+    const size_t n_side = rm_usize_arg(a[3], "n_side");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    float *const scratch = rm_alloc(scratch_len, sizeof(float));
+    const size_t north_len = rm_len_pixels(n_side);
+    float *const north = rm_alloc(north_len, sizeof(float));
+    const size_t east_len = rm_len_pixels(n_side);
+    float *const east = rm_alloc(east_len, sizeof(float));
+    const rm_sht_gradient_field_f32_args args = { { coefficients, coefficients_len }, top, radius, n_side, { north, north_len }, { east, east_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gradient_field_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(north, north_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(east, east_len, true);
+    }
+}
+
+static void rm_bcall_vector_analysis(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const double *const north = rm_in_real(a[0], "north", false, &north_len);
+    size_t east_len = 0U;
+    const double *const east = rm_in_real(a[1], "east", false, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const double radius = rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    double *const scratch = rm_alloc(scratch_len, sizeof(double));
+    const size_t gradient_len = rm_len_sq1(top);
+    rm_sht_complex *const gradient = rm_alloc(gradient_len, sizeof(rm_sht_complex));
+    const size_t curl_len = rm_len_sq1(top);
+    rm_sht_complex *const curl = rm_alloc(curl_len, sizeof(rm_sht_complex));
+    const rm_sht_vector_analysis_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { gradient, gradient_len }, { curl, curl_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vector_analysis(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(gradient, gradient_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_complex(curl, curl_len, false);
+    }
+}
+
+static void rm_bcall_vector_analysis_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const float *const north = rm_in_real(a[0], "north", true, &north_len);
+    size_t east_len = 0U;
+    const float *const east = rm_in_real(a[1], "east", true, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const float radius = (float)rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    float *const scratch = rm_alloc(scratch_len, sizeof(float));
+    const size_t gradient_len = rm_len_sq1(top);
+    rm_sht_complex_f32 *const gradient = rm_alloc(gradient_len, sizeof(rm_sht_complex_f32));
+    const size_t curl_len = rm_len_sq1(top);
+    rm_sht_complex_f32 *const curl = rm_alloc(curl_len, sizeof(rm_sht_complex_f32));
+    const rm_sht_vector_analysis_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { gradient, gradient_len }, { curl, curl_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vector_analysis_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(gradient, gradient_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_complex(curl, curl_len, true);
+    }
+}
+
+static void rm_bcall_divergence(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const double *const north = rm_in_real(a[0], "north", false, &north_len);
+    size_t east_len = 0U;
+    const double *const east = rm_in_real(a[1], "east", false, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const double radius = rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    double *const scratch = rm_alloc(scratch_len, sizeof(double));
+    const size_t out_len = rm_len_sq1(top);
+    rm_sht_complex *const out = rm_alloc(out_len, sizeof(rm_sht_complex));
+    const rm_sht_divergence_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_divergence(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(out, out_len, false);
+    }
+}
+
+static void rm_bcall_divergence_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const float *const north = rm_in_real(a[0], "north", true, &north_len);
+    size_t east_len = 0U;
+    const float *const east = rm_in_real(a[1], "east", true, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const float radius = (float)rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    float *const scratch = rm_alloc(scratch_len, sizeof(float));
+    const size_t out_len = rm_len_sq1(top);
+    rm_sht_complex_f32 *const out = rm_alloc(out_len, sizeof(rm_sht_complex_f32));
+    const rm_sht_divergence_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_divergence_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(out, out_len, true);
+    }
+}
+
+static void rm_bcall_vertical_curl(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const double *const north = rm_in_real(a[0], "north", false, &north_len);
+    size_t east_len = 0U;
+    const double *const east = rm_in_real(a[1], "east", false, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const double radius = rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    double *const scratch = rm_alloc(scratch_len, sizeof(double));
+    const size_t out_len = rm_len_sq1(top);
+    rm_sht_complex *const out = rm_alloc(out_len, sizeof(rm_sht_complex));
+    const rm_sht_vertical_curl_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vertical_curl(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(out, out_len, false);
+    }
+}
+
+static void rm_bcall_vertical_curl_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t north_len = 0U;
+    const float *const north = rm_in_real(a[0], "north", true, &north_len);
+    size_t east_len = 0U;
+    const float *const east = rm_in_real(a[1], "east", true, &east_len);
+    const size_t n_side = rm_usize_arg(a[2], "n_side");
+    const size_t top = rm_usize_arg(a[3], "top");
+    const float radius = (float)rm_real_arg(a[4], "radius");
+    const size_t iterations = rm_usize_arg(a[5], "iterations");
+    const size_t work_len = rm_len_vector_work(top, n_side);
+    rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
+    const size_t scratch_len = rm_len_spin_scratch(top);
+    float *const scratch = rm_alloc(scratch_len, sizeof(float));
+    const size_t out_len = rm_len_sq1(top);
+    rm_sht_complex_f32 *const out = rm_alloc(out_len, sizeof(rm_sht_complex_f32));
+    const rm_sht_vertical_curl_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_vertical_curl_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(out, out_len, true);
+    }
+}
+
+static void rm_bcall_laplacian(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const double radius = rm_real_arg(a[2], "radius");
+    const rm_sht_laplacian_args args = { { coefficients, coefficients_len }, top, radius };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_laplacian(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+}
+
+static void rm_bcall_laplacian_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const float radius = (float)rm_real_arg(a[2], "radius");
+    const rm_sht_laplacian_f32_args args = { { coefficients, coefficients_len }, top, radius };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_laplacian_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+}
+
+static void rm_bcall_inverse_laplacian(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const double radius = rm_real_arg(a[2], "radius");
+    const rm_sht_inverse_laplacian_args args = { { coefficients, coefficients_len }, top, radius };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_inverse_laplacian(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+}
+
+static void rm_bcall_inverse_laplacian_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const float radius = (float)rm_real_arg(a[2], "radius");
+    const rm_sht_inverse_laplacian_f32_args args = { { coefficients, coefficients_len }, top, radius };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_inverse_laplacian_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+}
+
+static void rm_bcall_gaussian_smooth(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const double radius = rm_real_arg(a[2], "radius");
+    const double sigma = rm_real_arg(a[3], "sigma");
+    const rm_sht_gaussian_smooth_args args = { { coefficients, coefficients_len }, top, radius, sigma };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaussian_smooth(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+}
+
+static void rm_bcall_gaussian_smooth_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const float radius = (float)rm_real_arg(a[2], "radius");
+    const float sigma = (float)rm_real_arg(a[3], "sigma");
+    const rm_sht_gaussian_smooth_f32_args args = { { coefficients, coefficients_len }, top, radius, sigma };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaussian_smooth_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+}
+
+static void rm_bcall_laplacian_u(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const double *const std_dev = rm_in_real(a[1], "std_dev", false, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const double radius = rm_real_arg(a[3], "radius");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance));
+    const rm_sht_laplacian_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_laplacian_u(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, false);
+    }
+}
+
+static void rm_bcall_laplacian_u_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const float *const std_dev = rm_in_real(a[1], "std_dev", true, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const float radius = (float)rm_real_arg(a[3], "radius");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance_f32 *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance_f32));
+    const rm_sht_laplacian_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_laplacian_u_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, true);
+    }
+}
+
+static void rm_bcall_inverse_laplacian_u(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const double *const std_dev = rm_in_real(a[1], "std_dev", false, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const double radius = rm_real_arg(a[3], "radius");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance));
+    const rm_sht_inverse_laplacian_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_inverse_laplacian_u(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, false);
+    }
+}
+
+static void rm_bcall_inverse_laplacian_u_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const float *const std_dev = rm_in_real(a[1], "std_dev", true, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const float radius = (float)rm_real_arg(a[3], "radius");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance_f32 *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance_f32));
+    const rm_sht_inverse_laplacian_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_inverse_laplacian_u_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, true);
+    }
+}
+
+static void rm_bcall_gaussian_smooth_u(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex *const coefficients = rm_in_complex(a[0], "coefficients", false, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const double *const std_dev = rm_in_real(a[1], "std_dev", false, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const double radius = rm_real_arg(a[3], "radius");
+    const double sigma = rm_real_arg(a[4], "sigma");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance));
+    const rm_sht_gaussian_smooth_u_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, sigma, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaussian_smooth_u(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, false);
+    }
+}
+
+static void rm_bcall_gaussian_smooth_u_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t coefficients_len = 0U;
+    rm_sht_complex_f32 *const coefficients = rm_in_complex(a[0], "coefficients", true, &coefficients_len);
+    size_t std_dev_len = 0U;
+    const float *const std_dev = rm_in_real(a[1], "std_dev", true, &std_dev_len);
+    const size_t top = rm_usize_arg(a[2], "top");
+    const float radius = (float)rm_real_arg(a[3], "radius");
+    const float sigma = (float)rm_real_arg(a[4], "sigma");
+    const size_t uncertainty_len = coefficients_len;
+    rm_sht_complexvariance_f32 *const uncertainty = rm_alloc(uncertainty_len, sizeof(rm_sht_complexvariance_f32));
+    const rm_sht_gaussian_smooth_u_f32_args args = { { coefficients, coefficients_len }, { std_dev, std_dev_len }, top, radius, sigma, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaussian_smooth_u_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_complex(coefficients, coefficients_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_triples(uncertainty, uncertainty_len, true);
+    }
+}
+
+static void rm_bcall_wigner_3j(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const size_t j3 = rm_usize_arg(a[2], "j3");
+    const ptrdiff_t m1 = rm_isize_arg(a[3], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[4], "m2");
+    const ptrdiff_t m3 = rm_isize_arg(a[5], "m3");
+    const size_t out_len = 1U;
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_wigner_3j_args args = { j1, j2, j3, m1, m2, m3, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_wigner_3j_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const size_t j3 = rm_usize_arg(a[2], "j3");
+    const ptrdiff_t m1 = rm_isize_arg(a[3], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[4], "m2");
+    const ptrdiff_t m3 = rm_isize_arg(a[5], "m3");
+    const size_t out_len = 1U;
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_wigner_3j_f32_args args = { j1, j2, j3, m1, m2, m3, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_wigner_3j_range(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const ptrdiff_t m1 = rm_isize_arg(a[2], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t out_len = 2U;
+    size_t *const out = rm_alloc(out_len, sizeof(size_t));
+    const rm_sht_wigner_3j_range_args args = { j1, j2, m1, m2, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j_range(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_size(out, out_len, false);
+    }
+}
+
+static void rm_bcall_wigner_3j_range_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const ptrdiff_t m1 = rm_isize_arg(a[2], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t out_len = 2U;
+    size_t *const out = rm_alloc(out_len, sizeof(size_t));
+    const rm_sht_wigner_3j_range_f32_args args = { j1, j2, m1, m2, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j_range_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_size(out, out_len, true);
+    }
+}
+
+static void rm_bcall_wigner_3j_all(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const ptrdiff_t m1 = rm_isize_arg(a[2], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t out_len = rm_len_w3j(j1, j2, m1, m2);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const size_t first_len = 1U;
+    size_t *const first = rm_alloc(first_len, sizeof(size_t));
+    const rm_sht_wigner_3j_all_args args = { j1, j2, m1, m2, { out, out_len }, { first, first_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j_all(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_size(first, first_len, false);
+    }
+}
+
+static void rm_bcall_wigner_3j_all_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const size_t j2 = rm_usize_arg(a[1], "j2");
+    const ptrdiff_t m1 = rm_isize_arg(a[2], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t out_len = rm_len_w3j(j1, j2, m1, m2);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const size_t first_len = 1U;
+    size_t *const first = rm_alloc(first_len, sizeof(size_t));
+    const rm_sht_wigner_3j_all_f32_args args = { j1, j2, m1, m2, { out, out_len }, { first, first_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_wigner_3j_all_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_size(first, first_len, true);
+    }
+}
+
+static void rm_bcall_clebsch_gordan(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const ptrdiff_t m1 = rm_isize_arg(a[1], "m1");
+    const size_t j2 = rm_usize_arg(a[2], "j2");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t j = rm_usize_arg(a[4], "j");
+    const ptrdiff_t m = rm_isize_arg(a[5], "m");
+    const size_t out_len = 1U;
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_clebsch_gordan_args args = { j1, m1, j2, m2, j, m, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_clebsch_gordan(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_clebsch_gordan_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t j1 = rm_usize_arg(a[0], "j1");
+    const ptrdiff_t m1 = rm_isize_arg(a[1], "m1");
+    const size_t j2 = rm_usize_arg(a[2], "j2");
+    const ptrdiff_t m2 = rm_isize_arg(a[3], "m2");
+    const size_t j = rm_usize_arg(a[4], "j");
+    const ptrdiff_t m = rm_isize_arg(a[5], "m");
+    const size_t out_len = 1U;
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_clebsch_gordan_f32_args args = { j1, m1, j2, m2, j, m, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_clebsch_gordan_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_gaunt(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t l1 = rm_usize_arg(a[0], "l1");
+    const size_t l2 = rm_usize_arg(a[1], "l2");
+    const size_t l3 = rm_usize_arg(a[2], "l3");
+    const ptrdiff_t m1 = rm_isize_arg(a[3], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[4], "m2");
+    const ptrdiff_t m3 = rm_isize_arg(a[5], "m3");
+    const size_t out_len = 1U;
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_gaunt_args args = { l1, l2, l3, m1, m2, m3, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaunt(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_gaunt_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const size_t l1 = rm_usize_arg(a[0], "l1");
+    const size_t l2 = rm_usize_arg(a[1], "l2");
+    const size_t l3 = rm_usize_arg(a[2], "l3");
+    const ptrdiff_t m1 = rm_isize_arg(a[3], "m1");
+    const ptrdiff_t m2 = rm_isize_arg(a[4], "m2");
+    const ptrdiff_t m3 = rm_isize_arg(a[5], "m3");
+    const size_t out_len = 1U;
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_gaunt_f32_args args = { l1, l2, l3, m1, m2, m3, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_gaunt_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_mask_coupling(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t w_len = 0U;
+    const double *const w = rm_in_real(a[0], "w", false, &w_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const size_t out_len = rm_len_sq1(top);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_mask_coupling_args args = { { w, w_len }, top, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_mask_coupling(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_mask_coupling_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t w_len = 0U;
+    const float *const w = rm_in_real(a[0], "w", true, &w_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    const size_t out_len = rm_len_sq1(top);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_mask_coupling_f32_args args = { { w, w_len }, top, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_mask_coupling_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_bin_matrix(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t m_len = 0U;
+    const double *const m = rm_in_real(a[0], "m", false, &m_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    size_t edges_len = 0U;
+    const size_t *const edges = rm_in_size(a[2], "edges", &edges_len);
+    const size_t out_len = rm_len_sq(rm_len_bins(edges_len));
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_bin_matrix_args args = { { m, m_len }, top, { edges, edges_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_bin_matrix(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_bin_matrix_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t m_len = 0U;
+    const float *const m = rm_in_real(a[0], "m", true, &m_len);
+    const size_t top = rm_usize_arg(a[1], "top");
+    size_t edges_len = 0U;
+    const size_t *const edges = rm_in_size(a[2], "edges", &edges_len);
+    const size_t out_len = rm_len_sq(rm_len_bins(edges_len));
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_bin_matrix_f32_args args = { { m, m_len }, top, { edges, edges_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_bin_matrix_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_bin_spectrum(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t c_len = 0U;
+    const double *const c = rm_in_real(a[0], "c", false, &c_len);
+    size_t edges_len = 0U;
+    const size_t *const edges = rm_in_size(a[1], "edges", &edges_len);
+    const size_t out_len = rm_len_bins(edges_len);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_bin_spectrum_args args = { { c, c_len }, { edges, edges_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_bin_spectrum(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_bin_spectrum_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t c_len = 0U;
+    const float *const c = rm_in_real(a[0], "c", true, &c_len);
+    size_t edges_len = 0U;
+    const size_t *const edges = rm_in_size(a[1], "edges", &edges_len);
+    const size_t out_len = rm_len_bins(edges_len);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_bin_spectrum_f32_args args = { { c, c_len }, { edges, edges_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_bin_spectrum_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_decouple(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t k_len = 0U;
+    const double *const k = rm_in_real(a[0], "k", false, &k_len);
+    const size_t n = rm_usize_arg(a[1], "n");
+    size_t c_len = 0U;
+    const double *const c = rm_in_real(a[2], "c", false, &c_len);
+    const size_t work_len = rm_len_decouple_work(n);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_of(n);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_decouple_args args = { { k, k_len }, n, { c, c_len }, { work_*ptr, work_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_decouple(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_decouple_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t k_len = 0U;
+    const float *const k = rm_in_real(a[0], "k", true, &k_len);
+    const size_t n = rm_usize_arg(a[1], "n");
+    size_t c_len = 0U;
+    const float *const c = rm_in_real(a[2], "c", true, &c_len);
+    const size_t work_len = rm_len_decouple_work(n);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_of(n);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_decouple_f32_args args = { { k, k_len }, n, { c, c_len }, { work_*ptr, work_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_decouple_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
+static void rm_bcall_decouple_u(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t k_len = 0U;
+    const double *const k = rm_in_real(a[0], "k", false, &k_len);
+    const size_t n = rm_usize_arg(a[1], "n");
+    size_t c_len = 0U;
+    const double *const c = rm_in_real(a[2], "c", false, &c_len);
+    size_t std_dev_len = 0U;
+    const double *const std_dev = rm_in_real(a[3], "std_dev", false, &std_dev_len);
+    const size_t work_len = rm_len_decouple_work(n);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_of(n);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const size_t uncertainty_len = rm_len_of(n);
+    double *const uncertainty = rm_alloc(uncertainty_len, sizeof(double));
+    const rm_sht_decouple_u_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work_*ptr, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_decouple_u(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(uncertainty, uncertainty_len, false);
+    }
+}
+
+static void rm_bcall_decouple_u_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    size_t k_len = 0U;
+    const float *const k = rm_in_real(a[0], "k", true, &k_len);
+    const size_t n = rm_usize_arg(a[1], "n");
+    size_t c_len = 0U;
+    const float *const c = rm_in_real(a[2], "c", true, &c_len);
+    size_t std_dev_len = 0U;
+    const float *const std_dev = rm_in_real(a[3], "std_dev", true, &std_dev_len);
+    const size_t work_len = rm_len_decouple_work(n);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_of(n);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const size_t uncertainty_len = rm_len_of(n);
+    float *const uncertainty = rm_alloc(uncertainty_len, sizeof(float));
+    const rm_sht_decouple_u_f32_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work_*ptr, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_decouple_u_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+    if (want > 1U) {
+        r[1] = rm_out_real(uncertainty, uncertainty_len, true);
+    }
+}
+
+static void rm_bcall_apodised_cap_spectrum(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const double radius = rm_real_arg(a[0], "radius");
+    const double width = rm_real_arg(a[1], "width");
+    const size_t top = rm_usize_arg(a[2], "top");
+    const size_t work_len = rm_len_cap_work(top);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_add(top, 1U);
+    double *const out = rm_alloc(out_len, sizeof(double));
+    const rm_sht_apodised_cap_spectrum_args args = { radius, width, top, { work_*ptr, work_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_apodised_cap_spectrum(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, false);
+    }
+}
+
+static void rm_bcall_apodised_cap_spectrum_f32(const mxArray *const *a, mxArray **r, size_t want)
+{
+    const float radius = (float)rm_real_arg(a[0], "radius");
+    const float width = (float)rm_real_arg(a[1], "width");
+    const size_t top = rm_usize_arg(a[2], "top");
+    const size_t work_len = rm_len_cap_work(top);
+    double *const work = rm_alloc(work_len, sizeof(double));
+    const size_t out_len = rm_len_add(top, 1U);
+    float *const out = rm_alloc(out_len, sizeof(float));
+    const rm_sht_apodised_cap_spectrum_f32_args args = { radius, width, top, { work_*ptr, work_len }, { out, out_len } };
+    rm_sht_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    const int32_t status = rm_sht_apodised_cap_spectrum_f32(args, &detail);
+    if (status != RM_SHT_OK) {
+        raise_status(status, &detail);
+    }
+    if (want > 0U) {
+        r[0] = rm_out_real(out, out_len, true);
+    }
+}
+
 static const rm_bentry rm_btable[] = {
     { "gauss_legendre_rings", 1U, 2U, rm_bcall_gauss_legendre_rings, rm_bcall_gauss_legendre_rings_f32 },
     { "legendre_column", 3U, 1U, rm_bcall_legendre_column, rm_bcall_legendre_column_f32 },
@@ -1332,7 +2386,29 @@ static const rm_bentry rm_btable[] = {
     { "spin_analysis_refined", 5U, 3U, rm_bcall_spin_analysis_refined, rm_bcall_spin_analysis_refined_f32 },
     { "spin_synthesis_u", 5U, 2U, rm_bcall_spin_synthesis_u, rm_bcall_spin_synthesis_u_f32 },
     { "spin_analysis_u", 5U, 2U, rm_bcall_spin_analysis_u, rm_bcall_spin_analysis_u_f32 },
+    { "vector_synthesis", 5U, 2U, rm_bcall_vector_synthesis, rm_bcall_vector_synthesis_f32 },
+    { "gradient_field", 4U, 2U, rm_bcall_gradient_field, rm_bcall_gradient_field_f32 },
+    { "vector_analysis", 6U, 2U, rm_bcall_vector_analysis, rm_bcall_vector_analysis_f32 },
+    { "divergence", 6U, 1U, rm_bcall_divergence, rm_bcall_divergence_f32 },
+    { "vertical_curl", 6U, 1U, rm_bcall_vertical_curl, rm_bcall_vertical_curl_f32 },
+    { "laplacian", 3U, 1U, rm_bcall_laplacian, rm_bcall_laplacian_f32 },
+    { "inverse_laplacian", 3U, 1U, rm_bcall_inverse_laplacian, rm_bcall_inverse_laplacian_f32 },
+    { "gaussian_smooth", 4U, 1U, rm_bcall_gaussian_smooth, rm_bcall_gaussian_smooth_f32 },
+    { "laplacian_u", 4U, 2U, rm_bcall_laplacian_u, rm_bcall_laplacian_u_f32 },
+    { "inverse_laplacian_u", 4U, 2U, rm_bcall_inverse_laplacian_u, rm_bcall_inverse_laplacian_u_f32 },
+    { "gaussian_smooth_u", 5U, 2U, rm_bcall_gaussian_smooth_u, rm_bcall_gaussian_smooth_u_f32 },
+    { "wigner_3j", 6U, 1U, rm_bcall_wigner_3j, rm_bcall_wigner_3j_f32 },
+    { "wigner_3j_range", 4U, 1U, rm_bcall_wigner_3j_range, rm_bcall_wigner_3j_range_f32 },
+    { "wigner_3j_all", 4U, 2U, rm_bcall_wigner_3j_all, rm_bcall_wigner_3j_all_f32 },
+    { "clebsch_gordan", 6U, 1U, rm_bcall_clebsch_gordan, rm_bcall_clebsch_gordan_f32 },
+    { "gaunt", 6U, 1U, rm_bcall_gaunt, rm_bcall_gaunt_f32 },
+    { "mask_coupling", 2U, 1U, rm_bcall_mask_coupling, rm_bcall_mask_coupling_f32 },
+    { "bin_matrix", 3U, 1U, rm_bcall_bin_matrix, rm_bcall_bin_matrix_f32 },
+    { "bin_spectrum", 2U, 1U, rm_bcall_bin_spectrum, rm_bcall_bin_spectrum_f32 },
+    { "decouple", 3U, 1U, rm_bcall_decouple, rm_bcall_decouple_f32 },
+    { "decouple_u", 4U, 2U, rm_bcall_decouple_u, rm_bcall_decouple_u_f32 },
+    { "apodised_cap_spectrum", 3U, 1U, rm_bcall_apodised_cap_spectrum, rm_bcall_apodised_cap_spectrum_f32 },
 };
-#define RM_BTABLE_COUNT 20U
+#define RM_BTABLE_COUNT 42U
 #define RM_BMAX_OUT 3U
 #endif
