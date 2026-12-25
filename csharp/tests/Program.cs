@@ -30,6 +30,7 @@ public static class Program
         {
             ("coverage", Coverage),
             ("replay", () => Replay(out _)),
+            ("wigner and mask replay", WignerAndMask),
             ("single precision and round trip", PrecisionAndRoundTrip),
             ("errors", Errors),
             ("loader message", LoaderMessage),
@@ -90,7 +91,7 @@ public static class Program
             }
         }
 
-        Check(count == 56, "the header lists 56 functions, found " + count);
+        Check(count == 108, "the header lists 108 functions, found " + count);
         Check(missing.Count == 0, "no method or reason for: " + string.Join(", ", missing));
     }
 
@@ -140,6 +141,89 @@ public static class Program
             default:
                 throw new InvalidOperationException("unknown fixture function " + name);
         }
+    }
+
+    private static IEnumerable<string[]> FileRows(string path, string name) =>
+        File.ReadAllLines(path)
+            .Where(l => !l.StartsWith('#') && l.StartsWith(name + "\t", StringComparison.Ordinal))
+            .Select(l => l.Split('\t'));
+
+    private static int[] Ints(string text) => text.Split(';').Select(I).ToArray();
+
+    private static void Near(double got, double want, double tolerance, string what) =>
+        Check(Math.Abs(got - want) <= tolerance, $"{what}: {got} vs {want}");
+
+    private static void WignerAndMask()
+    {
+        const string w = "tests/fixtures/wigner.tsv";
+        const string m = "tests/fixtures/masked.tsv";
+        foreach (string[] r in FileRows(w, "w3j_big"))
+        {
+            int[] a = Ints(r[1]);
+            Near(Sht.Wigner3j(a[0], a[1], a[2], a[3], a[4], a[5]), D(r[3]), 1e-14, "w3j " + r[1]);
+        }
+
+        foreach (string[] r in FileRows(w, "cg"))
+        {
+            int[] a = Ints(r[1]);
+            Near(Sht.ClebschGordan(a[0], a[1], a[2], a[3], a[4], a[5]), D(r[3]), 1e-14, "cg " + r[1]);
+            Near(Sht.ClebschGordanF32(a[0], a[1], a[2], a[3], a[4], a[5]), D(r[3]), 1e-5, "cg32 " + r[1]);
+        }
+
+        foreach (string[] r in FileRows(w, "gaunt"))
+        {
+            int[] a = Ints(r[1]);
+            Near(Sht.Gaunt(a[0], a[1], a[2], a[3], a[4], a[5]), D(r[3]), 1e-14, "gaunt " + r[1]);
+        }
+
+        foreach (string[] r in FileRows(w, "w3j_all"))
+        {
+            int[] a = Ints(r[1]);
+            var family = Sht.Wigner3jAll(a[0], a[1], a[2], a[3]);
+            double[] want = Numbers(r[3]);
+            Check(family.Values.Length == want.Length, "family length");
+            Check(family.First == Sht.Wigner3jRange(a[0], a[1], a[2], a[3]).Low, "family first");
+            for (int i = 0; i < want.Length; i++)
+            {
+                Near(family.Values[i], want[i], 1e-14, "family " + r[1]);
+            }
+        }
+
+        foreach (string[] r in FileRows(m, "mask_m"))
+        {
+            string[] a = r[1].Split(';');
+            double[] got = Sht.MaskCoupling(Numbers(a[1]), I(a[0]));
+            double[] want = Numbers(r[3]);
+            for (int i = 0; i < want.Length; i++)
+            {
+                Near(got[i], want[i], 1e-12, "mask_m");
+            }
+        }
+
+        foreach (string[] r in FileRows(m, "mask_solve"))
+        {
+            string[] a = r[1].Split(';');
+            double[] got = Sht.Decouple(Numbers(a[1]), I(a[0]), Numbers(a[2]));
+            double[] want = Numbers(r[3]);
+            for (int i = 0; i < want.Length; i++)
+            {
+                Near(got[i], want[i], 1e-13, "mask_solve");
+            }
+        }
+
+        string argument = string.Empty;
+        try
+        {
+            Sht.Gaunt(2000, 1, 1, 0, 0, 0);
+        }
+        catch (ShtException e)
+        {
+            argument = e.Argument;
+        }
+
+        Check(argument == "l1", "invalid gaunt names l1, got " + argument);
+        var wind = Sht.VectorSynthesis(new double[6], new double[6], 1, 1.0, 1);
+        Check(wind.North.Length == 12 && wind.East.Length == 12, "vector synthesis size");
     }
 
     private static List<string[]> Rows()

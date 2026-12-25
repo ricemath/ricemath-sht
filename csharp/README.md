@@ -248,6 +248,112 @@ Each function below has a `double` form. The `float` form is described in the ru
 
 **Inputs:** the real and imaginary parts, and three variance values (real, imaginary, covariance). **Result:** `PolarResult`: the amplitude, its standard uncertainty, the phase in radians from `-pi` to `pi`, and its standard uncertainty in radians.
 
+### `VectorWorkLen(int top, int nSide)`
+
+**Inputs:** the top degree and `nSide`. **Result:** `int`: the number of complex work items. The `float` form is `VectorWorkLenF32`.
+
+### `VectorSynthesis(ReadOnlySpan<double> gradient, ReadOnlySpan<double> curl, int top, double radius, int nSide)`
+
+**Inputs:** gradient and curl coefficients (interleaved real and imaginary), the top degree, the sphere radius, `nSide`. **Result:** `Wind`: north and east parts on the equal-area pixels, in field units divided by the radius unit.
+
+### `GradientField(ReadOnlySpan<double> coefficients, int top, double radius, int nSide)`
+
+**Inputs:** scalar coefficients, top degree, radius, `nSide`. **Result:** `Wind`: the north and east parts of the gradient.
+
+### `VectorAnalysis(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** the wind map, `nSide`, top degree, radius, and the refinement count (0 for the plain call). **Result:** `VectorCoefficients`: gradient and curl coefficients.
+
+### `Divergence(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** as `VectorAnalysis`. **Result:** The coefficients of the divergence.
+
+### `VerticalCurl(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)`
+
+**Inputs:** as `VectorAnalysis`. **Result:** The coefficients of the vertical curl.
+
+### `Laplacian(ReadOnlySpan<double> coefficients, int top, double radius)`
+
+**Inputs:** coefficients, top degree, radius. **Result:** A copy with each coefficient times `-l(l+1)/radius^2`.
+
+### `InverseLaplacian(ReadOnlySpan<double> coefficients, int top, double radius)`
+
+**Inputs:** as `Laplacian`. **Result:** A copy divided by the eigenvalue. Degree 0 becomes zero.
+
+### `GaussianSmooth(ReadOnlySpan<double> coefficients, int top, double radius, double sigma)`
+
+**Inputs:** as `Laplacian`, and the Gaussian width `sigma` in radians. **Result:** The smoothed copy.
+
+### `LaplacianU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius)`
+
+**Inputs:** as `Laplacian`, and the standard deviation of the coefficients. **Result:** `Uncertain`: the coefficients and their variance array.
+
+### `InverseLaplacianU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius)`
+
+**Inputs:** as `LaplacianU`. **Result:** `Uncertain`.
+
+### `GaussianSmoothU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius, double sigma)`
+
+**Inputs:** as `GaussianSmooth`, and the standard deviation. **Result:** `Uncertain`.
+
+### `Wigner3j(int j1, int j2, int j3, int m1, int m2, int m3)`
+
+**Inputs:** degrees and orders. `j1` and `j2` are at most 1023. **Result:** One symbol (0 for a forbidden combination). The `float` form is `Wigner3jF32`.
+
+### `Wigner3jRange(int j1, int j2, int m1, int m2)`
+
+**Inputs:** as `Wigner3j`, without `j3`. **Result:** The smallest `j3` and the count of `j3` values. The `float` form is `Wigner3jRangeF32`.
+
+### `Wigner3jAll(int j1, int j2, int m1, int m2)`
+
+**Inputs:** as `Wigner3jRange`. **Result:** `Wigner3jFamily`: the smallest `j3` and every symbol. The `float` form is `Wigner3jAllF32`.
+
+### `ClebschGordan(int j1, int m1, int j2, int m2, int j, int m)`
+
+**Inputs:** degrees and orders. **Result:** One coefficient. The `float` form is `ClebschGordanF32`.
+
+### `Gaunt(int l1, int l2, int l3, int m1, int m2, int m3)`
+
+**Inputs:** degrees and orders. **Result:** The integral of three spherical harmonics. The `float` form is `GauntF32`.
+
+### `MaskCoupling(ReadOnlySpan<double> w, int top)`
+
+**Inputs:** the mask spectrum `W(l)`, top degree (at most 1023). **Result:** The `(top+1)^2` coupling matrix, row by row.
+
+### `BinMatrix(ReadOnlySpan<double> m, int top, ReadOnlySpan<int> edges)`
+
+**Inputs:** a coupling matrix, top degree, ascending bin edges. **Result:** The binned matrix, one row and column for each bin.
+
+### `BinSpectrum(ReadOnlySpan<double> c, ReadOnlySpan<int> edges)`
+
+**Inputs:** a spectrum and bin edges. **Result:** The mean in each bin.
+
+### `DecoupleWorkLen(int n)`
+
+**Inputs:** the number of bins. **Result:** `int`: double work items. The `float` form is `DecoupleWorkLenF32`.
+
+### `Decouple(ReadOnlySpan<double> k, int n, ReadOnlySpan<double> c)`
+
+**Inputs:** a binned matrix `k` (`n` by `n`), `n`, a measured binned spectrum `c`. **Result:** The sky spectrum. A matrix that cannot be solved gives an error that names `k`: use wider bins.
+
+### `DecoupleU(ReadOnlySpan<double> k, int n, ReadOnlySpan<double> c, ReadOnlySpan<double> stdDev)`
+
+**Inputs:** as `Decouple`, and the standard deviation of `c`. **Result:** `Uncertain`: the spectrum and its standard deviation.
+
+### `ApodisedCap(double theta, double radius, double width)`
+
+**Inputs:** colatitude, cap radius and edge width, in radians. **Result:** The mask value.
+
+### `ApodisedCapWorkLen(int top)`
+
+**Inputs:** the top degree. **Result:** `int`: double work items. The `float` form is `ApodisedCapWorkLenF32`.
+
+### `ApodisedCapSpectrum(double radius, double width, int top)`
+
+**Inputs:** cap radius and width in radians, top degree (at most 2046). **Result:** The power spectrum `W(l)` for degrees 0 to `top`.
+
+The vector, Wigner and mask functions also exist for `float`, with the same names (a suffix `F32` where the inputs are integers). A wrong argument raises `ShtException` with the argument name.
+
 ## Release notes
 
 - 0.1.0: first C# binding. It covers every function of the C library in `double` and `float`.
