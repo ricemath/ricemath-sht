@@ -1,5 +1,9 @@
 //! The reference rows of the Wigner and mask fixtures, replayed through the C exports.
-#![allow(clippy::indexing_slicing, clippy::unwrap_used, clippy::undocumented_unsafe_blocks)]
+#![allow(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    clippy::undocumented_unsafe_blocks
+)]
 use ricemath_sht_capi::f32_api as single;
 use ricemath_sht_capi::f64_api::*;
 use ricemath_sht_capi::{Detail, Input, Output};
