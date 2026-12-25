@@ -1,0 +1,48 @@
+# One table for each work. `checked` says where the publication data were checked; it does not say that the work was read.
+[goldberg1967]
+kind = "paper"
+authors = ["Goldberg, J. N.", "Macfarlane, A. J.", "Newman, E. T.", "Rohrlich, F.", "et al."]
+title = "Spin-s Spherical Harmonics and ð"
+year = 1967
+container = "Journal of Mathematical Physics"
+volume = "8"
+issue = "11"
+pages = "2155-2161"
+doi = "10.1063/1.1705135"
+checked = "Crossref register, 2026-12-25"
+
+[gorski2005]
+kind = "paper"
+authors = ["Gorski, K. M.", "Hivon, E.", "Banday, A. J.", "Wandelt, B. D.", "et al."]
+title = "HEALPix: A Framework for High-Resolution Discretization and Fast Analysis of Data Distributed on the Sphere"
+year = 2005
+container = "The Astrophysical Journal"
+volume = "622"
+issue = "2"
+pages = "759-771"
+doi = "10.1086/427976"
+checked = "Crossref register, 2026-12-25"
+
+[driscoll1994]
+kind = "paper"
+authors = ["Driscoll, J. R.", "Healy, D. M."]
+title = "Computing Fourier Transforms and Convolutions on the 2-Sphere"
+year = 1994
+container = "Advances in Applied Mathematics"
+volume = "15"
+issue = "2"
+pages = "202-250"
+doi = "10.1006/aama.1994.1008"
+checked = "Crossref register, 2026-12-25"
+
+[schaeffer2013]
+kind = "paper"
+authors = ["Schaeffer, N."]
+title = "Efficient spherical harmonic transforms aimed at pseudospectral numerical simulations"
+year = 2013
+container = "Geochemistry, Geophysics, Geosystems"
+volume = "14"
+issue = "3"
+pages = "751-758"
+doi = "10.1002/ggge.20071"
+checked = "Crossref register, 2026-12-25"
