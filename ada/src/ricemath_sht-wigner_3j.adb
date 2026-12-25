@@ -55,20 +55,17 @@ is
       Q : constant Long_Float := J * J;
    begin
       return
-        D.Sqrt
-          (Long_Float'Max ((Q - C.D2) * (C.S2 - Q) * (Q - C.M3sq), 0.0));
+        D.Sqrt (Long_Float'Max ((Q - C.D2) * (C.S2 - Q) * (Q - C.M3sq), 0.0));
    end E;
 
    function F (C : Coupling; J : Long_Float) return Long_Float
    is ((2.0 * J + 1.0) * (J * (J + 1.0) * C.Dm - C.A * C.M3));
 
    function Up (C : Coupling; J, Cur, Prev : Long_Float) return Long_Float
-   is (-(F (C, J) * Cur + (J + 1.0) * E (C, J) * Prev)
-       / (J * E (C, J + 1.0)));
+   is (-(F (C, J) * Cur + (J + 1.0) * E (C, J) * Prev) / (J * E (C, J + 1.0)));
 
    function Down (C : Coupling; J, Cur, Next : Long_Float) return Long_Float
-   is (-(F (C, J) * Cur + J * E (C, J + 1.0) * Next)
-       / ((J + 1.0) * E (C, J)));
+   is (-(F (C, J) * Cur + J * E (C, J + 1.0) * Next) / ((J + 1.0) * E (C, J)));
 
    function Oscillates (C : Coupling; J : Long_Float) return Boolean is
       Fj : constant Long_Float := F (C, J);
@@ -211,12 +208,12 @@ is
       Jmin   : out Natural;
       Count  : out Natural)
    is
-      C   : constant Coupling := Make (J1, J2, M1, M2);
-      Top : constant Natural := J1 + J2;
-      N   : Natural;
-      A, B : Integer := 0;
+      C     : constant Coupling := Make (J1, J2, M1, M2);
+      Top   : constant Natural := J1 + J2;
+      N     : Natural;
+      A, B  : Integer := 0;
       Found : Boolean := False;
-      Kc  : Integer;
+      Kc    : Integer;
    begin
       Jmin := C.Jmin;
       if C.Jmin > Top then
@@ -308,11 +305,10 @@ is
    is (M1 + M2 + M3 /= 0 or else J3 < abs (J1 - J2) or else J3 > J1 + J2);
 
    --  The symbol for valid, allowed arguments.
-   function Symbol
-     (J1, J2, J3 : Natural; M1, M2 : Integer) return Long_Float
+   function Symbol (J1, J2, J3 : Natural; M1, M2 : Integer) return Long_Float
    is
-      Buf          : Buffer := [others => 0.0];
-      Jmin, Count  : Natural;
+      Buf         : Buffer := [others => 0.0];
+      Jmin, Count : Natural;
    begin
       Fill (J1, J2, M1, M2, Buf, Jmin, Count);
       if J3 < Jmin then
@@ -333,7 +329,9 @@ is
          return;
       end if;
       if Forbidden (J1, J2, J3, M1, M2, M3)
-        or else (M1 = 0 and then M2 = 0 and then M3 = 0
+        or else (M1 = 0
+                 and then M2 = 0
+                 and then M3 = 0
                  and then (J1 + J2 + J3) mod 2 = 1)
       then
          return;
@@ -365,9 +363,9 @@ is
       J3_Min : out Natural;
       Status : out Error)
    is
-      Count       : Natural;
-      Buf         : Buffer := [others => 0.0];
-      Jm, Dummy   : Natural;
+      Count     : Natural;
+      Buf       : Buffer := [others => 0.0];
+      Jm, Dummy : Natural;
    begin
       Wigner_3J_Range (J1, J2, M1, M2, J3_Min, Count, Status);
       if Status.Kind /= Ok then
@@ -384,12 +382,12 @@ is
    end Wigner_3J_All;
 
    procedure Clebsch_Gordan
-     (J1 : Natural;
-      M1 : Integer;
-      J2 : Natural;
-      M2 : Integer;
-      J  : Natural;
-      M  : Integer;
+     (J1     : Natural;
+      M1     : Integer;
+      J2     : Natural;
+      M2     : Integer;
+      J      : Natural;
+      M      : Integer;
       Value  : out Real;
       Status : out Error)
    is
@@ -416,7 +414,8 @@ is
       Phase := (if (J1 + J2 + abs M) mod 2 = 1 then -1.0 else 1.0);
       Value :=
         Real
-          (Phase * D.Sqrt (2.0 * Long_Float (J) + 1.0)
+          (Phase
+           * D.Sqrt (2.0 * Long_Float (J) + 1.0)
            * Symbol (J1, J2, J, M1, M2));
    end Clebsch_Gordan;
 
@@ -438,11 +437,12 @@ is
       end if;
       Root :=
         D.Sqrt
-          (Long_Float (2 * L1 + 1) * Long_Float (2 * L2 + 1)
-           * Long_Float (2 * L3 + 1) / (4.0 * Pi));
+          (Long_Float (2 * L1 + 1)
+           * Long_Float (2 * L2 + 1)
+           * Long_Float (2 * L3 + 1)
+           / (4.0 * Pi));
       Value :=
-        Real
-          (Root * Symbol (L1, L2, L3, 0, 0) * Symbol (L1, L2, L3, M1, M2));
+        Real (Root * Symbol (L1, L2, L3, 0, 0) * Symbol (L1, L2, L3, M1, M2));
    end Gaunt;
 
 end Ricemath_Sht.Wigner_3J;

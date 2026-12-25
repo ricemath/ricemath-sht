@@ -42,12 +42,12 @@ is
    --  (-1)^(j1-j2+m) sqrt(2j+1) (j1 j2 j; m1 m2 -m).
    --  Errors: Invalid_Input naming j1, j2, j, m1, m2 or m.
    procedure Clebsch_Gordan
-     (J1 : Natural;
-      M1 : Integer;
-      J2 : Natural;
-      M2 : Integer;
-      J  : Natural;
-      M  : Integer;
+     (J1     : Natural;
+      M1     : Integer;
+      J2     : Natural;
+      M2     : Integer;
+      J      : Natural;
+      M      : Integer;
       Value  : out Real;
       Status : out Error);
 
