@@ -1449,9 +1449,9 @@ static void rm_bcall_vector_analysis(const mxArray *const *a, mxArray **r, size_
     rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const size_t gradient_len = rm_len_sq1(top);
+    const size_t gradient_len = rm_len_tri(top);
     rm_sht_complex *const gradient = rm_alloc(gradient_len, sizeof(rm_sht_complex));
-    const size_t curl_len = rm_len_sq1(top);
+    const size_t curl_len = rm_len_tri(top);
     rm_sht_complex *const curl = rm_alloc(curl_len, sizeof(rm_sht_complex));
     const rm_sht_vector_analysis_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { gradient, gradient_len }, { curl, curl_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
@@ -1482,9 +1482,9 @@ static void rm_bcall_vector_analysis_f32(const mxArray *const *a, mxArray **r, s
     rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const size_t gradient_len = rm_len_sq1(top);
+    const size_t gradient_len = rm_len_tri(top);
     rm_sht_complex_f32 *const gradient = rm_alloc(gradient_len, sizeof(rm_sht_complex_f32));
-    const size_t curl_len = rm_len_sq1(top);
+    const size_t curl_len = rm_len_tri(top);
     rm_sht_complex_f32 *const curl = rm_alloc(curl_len, sizeof(rm_sht_complex_f32));
     const rm_sht_vector_analysis_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { gradient, gradient_len }, { curl, curl_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
@@ -1515,7 +1515,7 @@ static void rm_bcall_divergence(const mxArray *const *a, mxArray **r, size_t wan
     rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const size_t out_len = rm_len_sq1(top);
+    const size_t out_len = rm_len_tri(top);
     rm_sht_complex *const out = rm_alloc(out_len, sizeof(rm_sht_complex));
     const rm_sht_divergence_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
@@ -1543,7 +1543,7 @@ static void rm_bcall_divergence_f32(const mxArray *const *a, mxArray **r, size_t
     rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const size_t out_len = rm_len_sq1(top);
+    const size_t out_len = rm_len_tri(top);
     rm_sht_complex_f32 *const out = rm_alloc(out_len, sizeof(rm_sht_complex_f32));
     const rm_sht_divergence_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
@@ -1571,7 +1571,7 @@ static void rm_bcall_vertical_curl(const mxArray *const *a, mxArray **r, size_t 
     rm_sht_complex *const work = rm_alloc(work_len, sizeof(rm_sht_complex));
     const size_t scratch_len = rm_len_spin_scratch(top);
     double *const scratch = rm_alloc(scratch_len, sizeof(double));
-    const size_t out_len = rm_len_sq1(top);
+    const size_t out_len = rm_len_tri(top);
     rm_sht_complex *const out = rm_alloc(out_len, sizeof(rm_sht_complex));
     const rm_sht_vertical_curl_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;
@@ -1599,7 +1599,7 @@ static void rm_bcall_vertical_curl_f32(const mxArray *const *a, mxArray **r, siz
     rm_sht_complex_f32 *const work = rm_alloc(work_len, sizeof(rm_sht_complex_f32));
     const size_t scratch_len = rm_len_spin_scratch(top);
     float *const scratch = rm_alloc(scratch_len, sizeof(float));
-    const size_t out_len = rm_len_sq1(top);
+    const size_t out_len = rm_len_tri(top);
     rm_sht_complex_f32 *const out = rm_alloc(out_len, sizeof(rm_sht_complex_f32));
     const rm_sht_vertical_curl_f32_args args = { { north, north_len }, { east, east_len }, n_side, top, radius, iterations, { out, out_len }, { work, work_len }, { scratch, scratch_len } };
     rm_sht_detail detail;

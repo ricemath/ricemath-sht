@@ -1307,11 +1307,11 @@ static int cap_length(size_t top, size_t *work)
         if (load_real(north, g_in, &nn) != 0 || load_real(east, g_std, &ne) != 0) {        \
             return result_error(xlerrValue);                                               \
         }                                                                                  \
-        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 126U, &t) ||        \
+        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 179U, &t) ||        \
             !to_size(iterations, &iter) || vector_lengths(t, side, &work, &scratch) != 0) { \
             return result_error(xlerrNum);                                                 \
         }                                                                                  \
-        modes = (t + 1U) * (t + 1U);                                                       \
+        modes = ((t + 1U) * (t + 2U)) / 2U;                                                       \
         XLL_INIT_DETAIL(detail);                                                           \
         rm_sht_##name##_args args = {{g_in, nn}, {g_std, ne}, side, t, radius, iter,       \
                                      {g_c1, modes}, {g_c2, work}, {g_scratch, scratch}};   \
@@ -1338,11 +1338,11 @@ static int cap_length(size_t top, size_t *work)
         if (load_real(north, g_in, &nn) != 0 || load_real(east, g_std, &ne) != 0) {        \
             return result_error(xlerrValue);                                               \
         }                                                                                  \
-        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 126U, &t) ||        \
+        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 179U, &t) ||        \
             !to_size(iterations, &iter) || vector_lengths(t, side, &work, &scratch) != 0) { \
             return result_error(xlerrNum);                                                 \
         }                                                                                  \
-        modes = (t + 1U) * (t + 1U);                                                       \
+        modes = ((t + 1U) * (t + 2U)) / 2U;                                                       \
         XLL_INIT_DETAIL(detail);                                                           \
         rm_sht_##name##_args args = {{g_in, nn}, {g_std, ne}, side, t, radius, iter,       \
                                      {g_c1, modes}, {g_c3, modes}, {g_c2, work},           \
