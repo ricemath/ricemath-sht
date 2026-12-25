@@ -1994,3 +1994,5 @@ The test `Check_Example` keeps the code and the output of the Quick start equal 
 https://justanyone.com
 
 <!-- user-page -->
+
+Not in this language: `synthesis`, `analysis`, `synthesis_u`, `analysis_u`, `synthesis_at` and `coefficient_index` of the real field. Use the `Spin` forms. See `docs/language-coverage.md`.

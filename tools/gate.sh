@@ -14,6 +14,8 @@ step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 python3 -I tools/check_pages.py
 python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --self-test
 
 step "spec files cover every public function (standard-library check)"
 python3 -I tools/check_specs.py
