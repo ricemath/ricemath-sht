@@ -22,6 +22,28 @@
 \alias{spin_analysis}
 \alias{spin_analysis_refined}
 \alias{polar}
+\alias{vector_work_len}
+\alias{vector_synthesis}
+\alias{gradient_field}
+\alias{vector_analysis}
+\alias{divergence}
+\alias{vertical_curl}
+\alias{laplacian}
+\alias{inverse_laplacian}
+\alias{gaussian_smooth}
+\alias{wigner_3j}
+\alias{wigner_3j_range}
+\alias{wigner_3j_all}
+\alias{clebsch_gordan}
+\alias{gaunt}
+\alias{mask_coupling}
+\alias{bin_matrix}
+\alias{bin_spectrum}
+\alias{decouple_work_len}
+\alias{decouple}
+\alias{apodised_cap}
+\alias{apodised_cap_work_len}
+\alias{apodised_cap_spectrum}
 \alias{ricemathsht}
 \title{Spherical harmonic transforms}
 \description{Transforms maps on a sphere, rotates coefficients and propagates uncertainties.}
