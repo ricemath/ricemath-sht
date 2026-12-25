@@ -271,7 +271,7 @@ package body Vector_Tests is
         [others => Vd.Sp.G.Variance_Zero];
       North : Vd.Real_Array (0 .. 47) := [others => 0.0];
       East  : Vd.Real_Array (0 .. 47) := [others => 0.0];
-      Short : Vd.Real_Array (0 .. 11) := [others => 0.0];
+      Short : constant Vd.Real_Array (0 .. 11) := [others => 0.0];
       Work  : Vd.Complex_Array (0 .. Vd.Vector_Work_Len (Top, N) - 1) :=
         [others => (Re => 0.0, Im => 0.0)];
       Scr   : Vd.Real_Array (0 .. Vd.Sp.Spin_Scratch_Len (Top) - 1) :=
@@ -294,7 +294,7 @@ package body Vector_Tests is
       Assert (abs (U (1).Re - 1.0) < 5.0e-11, "page inverse_u");
       A := Make (Top, 1, 0);
       Vd.Gaussian_Smooth_U (A, [0.5], Top, 1.0, 1.0, U, St);
-      Assert (abs (U (1).Re - 0.0338) < 5.0e-5, "page smooth_u");
+      Assert (abs (U (1).Re - 0.0338338208) < 5.0e-11, "page smooth_u");
       A := Make (Top, 1, 0);
       Vd.Gradient_Field (A, Top, 1.5, N, North, East, Work, Scr, St);
       Assert (abs (North (0) - 0.1301808516) < 5.0e-11, "page gradient");

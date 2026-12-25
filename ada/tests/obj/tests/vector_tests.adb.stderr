@@ -1,1 +1,0 @@
-vector_tests.adb:274:07: warning: "Short" is not modified, could be declared constant [-gnatwk]
