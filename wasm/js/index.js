@@ -725,6 +725,261 @@ export function polar(value, variance) {
   };
 }
 
+/** @param {number} top @param {number} nSide */
+const vectorWork = (top, nSide) => mul(2, mul(12, mul(nSide, nSide)) + squareOf(top));
+
+/**
+ * Tangent field of a scalar potential (gradient) on the equal-area grid.
+ * @param {ArrayLike<number>} coefficients Interleaved re, im; order first, m from 0.
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} nSide
+ * @returns {{north: Float64Array, east: Float64Array}}
+ */
+export function gradientField(coefficients, top, radius, nSide) {
+  const pixels = mul(12, mul(size(nSide, 'n_side'), nSide));
+  const r = run('gradient_field', {
+    coefficients, top, radius, n_side: nSide, north: pixels, east: pixels,
+    work: vectorWork(size(top, 'top'), nSide), scratch: spinScratchLen(top),
+  });
+  return { north: /** @type {Float64Array} */ (r.north), east: /** @type {Float64Array} */ (r.east) };
+}
+
+/**
+ * @param {'divergence' | 'vertical_curl'} fn
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+function windScalar(fn, north, east, nSide, top, radius, iterations) {
+  const n = triangle(size(top, 'top'));
+  const r = run(fn, {
+    north, east, n_side: nSide, top, radius, iterations, out: n,
+    work: vectorWork(top, size(nSide, 'n_side')), scratch: spinScratchLen(top),
+  });
+  return /** @type {Float64Array} */ (r.out);
+}
+
+/**
+ * Spherical harmonic coefficients of the divergence of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+export function divergence(north, east, nSide, top, radius, iterations) {
+  return windScalar('divergence', north, east, nSide, top, radius, iterations);
+}
+
+/**
+ * Spherical harmonic coefficients of the vertical curl of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+export function verticalCurl(north, east, nSide, top, radius, iterations) {
+  return windScalar('vertical_curl', north, east, nSide, top, radius, iterations);
+}
+
+/**
+ * @param {string} fn
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {Record<string, unknown>} extra
+ * @param {Options | undefined} options
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+function diagonal(fn, coefficients, top, extra, options) {
+  const n = triangle(size(top, 'top'));
+  const std = stdDevOf(options);
+  const base = { 'coefficients:init': real(coefficients), coefficients: n, top, ...extra };
+  if (std === null) {
+    return /** @type {Float64Array} */ (run(fn, base).coefficients);
+  }
+  const r = run(`${fn}_u`, { ...base, std_dev: std, uncertainty: n });
+  return { coefficients: /** @type {Float64Array} */ (r.coefficients), uncertainty: /** @type {Float64Array} */ (r.uncertainty) };
+}
+
+/**
+ * Applies the Laplace-Beltrami operator. Returns a new array. With `stdDev` it returns
+ * `{coefficients, uncertainty}`.
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function laplacian(coefficients, top, radius, options) {
+  return diagonal('laplacian', coefficients, top, { radius }, options);
+}
+
+/**
+ * Inverts the Laplace-Beltrami operator (degree 0 becomes zero).
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function inverseLaplacian(coefficients, top, radius, options) {
+  return diagonal('inverse_laplacian', coefficients, top, { radius }, options);
+}
+
+/**
+ * Smooths coefficients with a Gaussian of width `sigma` (radians) on a sphere of `radius`.
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} sigma
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function gaussianSmooth(coefficients, top, radius, sigma, options) {
+  return diagonal('gaussian_smooth', coefficients, top, { radius, sigma }, options);
+}
+
+/**
+ * Wigner 3j symbol (j1 j2 j3; m1 m2 m3).
+ * @param {number} j1 @param {number} j2 @param {number} j3
+ * @param {number} m1 @param {number} m2 @param {number} m3
+ * @returns {number}
+ */
+export function wigner3j(j1, j2, j3, m1, m2, m3) {
+  return /** @type {Float64Array} */ (run('wigner_3j', { j1, j2, j3, m1, m2, m3, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Smallest allowed j3 and the number of allowed j3 of one family.
+ * @param {number} j1 @param {number} j2 @param {number} m1 @param {number} m2
+ * @returns {{first: number, count: number}}
+ */
+export function wigner3jRange(j1, j2, m1, m2) {
+  const out = /** @type {Float64Array} */ (run('wigner_3j_range', { j1, j2, m1, m2, out: 2 }).out);
+  return { first: out[0] ?? NaN, count: out[1] ?? NaN };
+}
+
+/**
+ * Every Wigner 3j symbol (j1 j2 j3; m1 m2 -m1-m2) of one family, for j3 from `first`.
+ * @param {number} j1 @param {number} j2 @param {number} m1 @param {number} m2
+ * @returns {{first: number, values: Float64Array}}
+ */
+export function wigner3jAll(j1, j2, m1, m2) {
+  const { count } = wigner3jRange(j1, j2, m1, m2);
+  const r = run('wigner_3j_all', { j1, j2, m1, m2, out: count, first: 1 });
+  return { first: /** @type {number} */ (r.first), values: /** @type {Float64Array} */ (r.out) };
+}
+
+/**
+ * Clebsch-Gordan coefficient <j1 m1 j2 m2 | j m>.
+ * @param {number} j1 @param {number} m1 @param {number} j2 @param {number} m2
+ * @param {number} j @param {number} m
+ * @returns {number}
+ */
+export function clebschGordan(j1, m1, j2, m2, j, m) {
+  return /** @type {Float64Array} */ (run('clebsch_gordan', { j1, m1, j2, m2, j, m, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Gaunt coefficient of three spherical harmonics.
+ * @param {number} l1 @param {number} l2 @param {number} l3
+ * @param {number} m1 @param {number} m2 @param {number} m3
+ * @returns {number}
+ */
+export function gaunt(l1, l2, l3, m1, m2, m3) {
+  return /** @type {Float64Array} */ (run('gaunt', { l1, l2, l3, m1, m2, m3, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Mode-coupling matrix, (top+1) x (top+1), row first, of a mask power spectrum `w`.
+ * @param {ArrayLike<number>} w
+ * @param {number} top
+ * @returns {Float64Array}
+ */
+export function maskCoupling(w, top) {
+  return /** @type {Float64Array} */ (run('mask_coupling', { w, top, out: squareOf(size(top, 'top')) }).out);
+}
+
+/**
+ * @param {unknown} edges
+ * @returns {number}
+ */
+function bins(edges) {
+  return Math.max(0, (/** @type {ArrayLike<number>} */ (edges)?.length ?? 0) - 1);
+}
+
+/**
+ * Bins a coupling matrix `m` ((top+1) x (top+1)) with bin `edges`.
+ * @param {ArrayLike<number>} m
+ * @param {number} top
+ * @param {ArrayLike<number>} edges
+ * @returns {Float64Array}
+ */
+export function binMatrix(m, top, edges) {
+  const nb = bins(edges);
+  return /** @type {Float64Array} */ (run('bin_matrix', { m, top, edges, out: mul(nb, nb) }).out);
+}
+
+/**
+ * Averages a spectrum `c` in the bins given by `edges`.
+ * @param {ArrayLike<number>} c
+ * @param {ArrayLike<number>} edges
+ * @returns {Float64Array}
+ */
+export function binSpectrum(c, edges) {
+  return /** @type {Float64Array} */ (run('bin_spectrum', { c, edges, out: bins(edges) }).out);
+}
+
+/**
+ * Solves the binned coupling `k` (n x n) for the spectrum `c`. With `stdDev` it returns
+ * `{spectrum, uncertainty}`.
+ * @param {ArrayLike<number>} k
+ * @param {number} n
+ * @param {ArrayLike<number>} c
+ * @param {Options} [options]
+ * @returns {Float64Array | {spectrum: Float64Array, uncertainty: Float64Array}}
+ */
+export function decouple(k, n, c, options) {
+  const count = size(n, 'n');
+  const work = mul(2, mul(count, count));
+  const std = stdDevOf(options);
+  if (std === null) {
+    return /** @type {Float64Array} */ (run('decouple', { k, n, c, work, out: count }).out);
+  }
+  const r = run('decouple_u', { k, n, c, std_dev: std, work, out: count, uncertainty: count });
+  return { spectrum: /** @type {Float64Array} */ (r.out), uncertainty: /** @type {Float64Array} */ (r.uncertainty) };
+}
+
+/**
+ * Value of an apodised cap mask at polar angle `theta`.
+ * @param {number} theta @param {number} radius @param {number} width
+ * @returns {number}
+ */
+export function apodisedCap(theta, radius, width) {
+  return /** @type {Float64Array} */ (run('apodised_cap', { theta, radius, width, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Power spectrum of an apodised cap mask, degrees 0 .. top.
+ * @param {number} radius @param {number} width @param {number} top
+ * @returns {Float64Array}
+ */
+export function apodisedCapSpectrum(radius, width, top) {
+  const t = size(top, 'top');
+  const work = mul(2, mul(2, t) + 32) + mul(2, t + 1);
+  return /** @type {Float64Array} */ (run('apodised_cap_spectrum', { radius, width, top, work, out: t + 1 }).out);
+}
+
 /**
  * Size in bytes of the WebAssembly memory. It does not grow when calls give back their memory.
  * @returns {number}
