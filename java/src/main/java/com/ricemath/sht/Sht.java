@@ -1087,4 +1087,1011 @@ public final class Sht {
      */
     public record PolarResult32(float amplitude, float amplitudeStdDev, float phase, float phaseStdDev) {
     }
+
+    private static long[] edges(int[] edges) {
+        long[] e = new long[edges.length];
+        for (int i = 0; i < e.length; i++) {
+            if (edges[i] < 0) {
+                throw new ShtException(ErrorKind.INVALID, "edges", "out of range");
+            }
+            e[i] = edges[i];
+        }
+        return e;
+    }
+
+    /**
+     * The north and east parts of a wind map.
+     *
+     * @param north the north part
+     * @param east the east part
+     */
+    public record Wind(double[] north, double[] east) {
+    }
+
+    /**
+     * The north and east parts of a wind map, single precision.
+     *
+     * @param north the north part
+     * @param east the east part
+     */
+    public record Wind32(float[] north, float[] east) {
+    }
+
+    /**
+     * The gradient and curl coefficients of a wind map.
+     *
+     * @param gradient the gradient coefficients
+     * @param curl the curl coefficients
+     */
+    public record VectorCoefficients(double[] gradient, double[] curl) {
+    }
+
+    /**
+     * The gradient and curl coefficients of a wind map, single precision.
+     *
+     * @param gradient the gradient coefficients
+     * @param curl the curl coefficients
+     */
+    public record VectorCoefficients32(float[] gradient, float[] curl) {
+    }
+
+    /**
+     * The Wigner 3j symbols of a family.
+     *
+     * @param first the smallest third degree
+     * @param values the symbols
+     */
+    public record Wigner3jFamily(int first, double[] values) {
+    }
+
+    /**
+     * The Wigner 3j symbols of a family, single precision.
+     *
+     * @param first the smallest third degree
+     * @param values the symbols
+     */
+    public record Wigner3jFamily32(int first, float[] values) {
+    }
+
+    /**
+     * Return the number of complex work items of the vector functions.
+     *
+     * @param top the top degree
+     * @param nSide the pixel side count
+     * @return the number of complex work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long vectorWorkLen(int top, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        long[] o = new long[1];
+        Native.call("vector_work_len", (long) top, (long) nSide, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the north and east parts of a wind map from gradient and curl coefficients.
+     *
+     * @param gradient the gradient coefficients, interleaved real and imaginary
+     * @param curl the curl coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param nSide the pixel side count
+     * @return the north and east parts
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wind vectorSynthesis(double[] gradient, double[] curl, int top, double radius, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        double[] work = new double[2 * items(vectorWorkLen(top, nSide), "work")];
+        double[] scratch = new double[items(spinScratchLen(top), "scratch")];
+        int n = pixels(nSide);
+        double[] north = new double[n];
+        double[] east = new double[n];
+        Native.call("vector_synthesis", Native.in(gradient, 2), Native.in(curl, 2), (long) top, radius, (long) nSide,
+            Native.out(north, 1), Native.out(east, 1), Native.out(work, 2), Native.out(scratch, 1));
+        return new Wind(north, east);
+    }
+
+    /**
+     * Return the north and east parts of the gradient of a scalar field.
+     *
+     * @param coefficients the scalar coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param nSide the pixel side count
+     * @return the north and east parts
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wind gradientField(double[] coefficients, int top, double radius, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        double[] work = new double[2 * items(vectorWorkLen(top, nSide), "work")];
+        double[] scratch = new double[items(spinScratchLen(top), "scratch")];
+        int n = pixels(nSide);
+        double[] north = new double[n];
+        double[] east = new double[n];
+        Native.call("gradient_field", Native.in(coefficients, 2), (long) top, radius, (long) nSide,
+            Native.out(north, 1), Native.out(east, 1), Native.out(work, 2), Native.out(scratch, 1));
+        return new Wind(north, east);
+    }
+
+    /**
+     * Return the gradient and curl coefficients of a wind map.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the gradient and curl coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static VectorCoefficients vectorAnalysis(double[] north, double[] east, int nSide, int top, double radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        double[] work = new double[2 * items(vectorWorkLen(top, nSide), "work")];
+        double[] scratch = new double[items(spinScratchLen(top), "scratch")];
+        int n = 2 * triangle(top);
+        double[] gradient = new double[n];
+        double[] curl = new double[n];
+        Native.call("vector_analysis", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(gradient, 2), Native.out(curl, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return new VectorCoefficients(gradient, curl);
+    }
+
+    /**
+     * Return the coefficients of the divergence of a wind map.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the coefficients of the divergence
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] divergence(double[] north, double[] east, int nSide, int top, double radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        double[] work = new double[2 * items(vectorWorkLen(top, nSide), "work")];
+        double[] scratch = new double[items(spinScratchLen(top), "scratch")];
+        double[] o = new double[2 * triangle(top)];
+        Native.call("divergence", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(o, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return o;
+    }
+
+    /**
+     * Return the coefficients of the vertical curl of a wind map.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the coefficients of the vertical curl
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] verticalCurl(double[] north, double[] east, int nSide, int top, double radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        double[] work = new double[2 * items(vectorWorkLen(top, nSide), "work")];
+        double[] scratch = new double[items(spinScratchLen(top), "scratch")];
+        double[] o = new double[2 * triangle(top)];
+        Native.call("vertical_curl", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(o, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return o;
+    }
+
+    /**
+     * Return the Laplacian.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] laplacian(double[] coefficients, int top, double radius) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        Native.call("laplacian", Native.out(c, 2), (long) top, radius);
+        return c;
+    }
+
+    /**
+     * Return the Laplacian and its exact variances.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain laplacianU(double[] coefficients, double[] stdDev, int top, double radius) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        double[] u = new double[3 * (c.length / 2)];
+        Native.call("laplacian_u", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, Native.out(u, 3));
+        return new Uncertain(c, u);
+    }
+
+    /**
+     * Return the inverse Laplacian, with degree 0 set to zero.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] inverseLaplacian(double[] coefficients, int top, double radius) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        Native.call("inverse_laplacian", Native.out(c, 2), (long) top, radius);
+        return c;
+    }
+
+    /**
+     * Return the inverse Laplacian, with degree 0 set to zero and its exact variances.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain inverseLaplacianU(double[] coefficients, double[] stdDev, int top, double radius) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        double[] u = new double[3 * (c.length / 2)];
+        Native.call("inverse_laplacian_u", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, Native.out(u, 3));
+        return new Uncertain(c, u);
+    }
+
+    /**
+     * Return the field smoothed by a Gaussian.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param sigma the Gaussian width in radians
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] gaussianSmooth(double[] coefficients, int top, double radius, double sigma) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        Native.call("gaussian_smooth", Native.out(c, 2), (long) top, radius, sigma);
+        return c;
+    }
+
+    /**
+     * Return the field smoothed by a Gaussian and its exact variances.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param sigma the Gaussian width in radians
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain gaussianSmoothU(double[] coefficients, double[] stdDev, int top, double radius, double sigma) {
+        bounded(top, "top", MAX_SPIN);
+        double[] c = coefficients.clone();
+        double[] u = new double[3 * (c.length / 2)];
+        Native.call("gaussian_smooth_u", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, sigma, Native.out(u, 3));
+        return new Uncertain(c, u);
+    }
+
+    /**
+     * Return one Wigner 3j symbol. A forbidden combination gives 0.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param j3 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @param m3 an order
+     * @return the symbol
+     * @throws ShtException when the library rejects an input
+     */
+    public static double wigner3j(int j1, int j2, int j3, int m1, int m2, int m3) {
+        double[] o = new double[1];
+        Native.call("wigner_3j", (long) j1, (long) j2, (long) j3, (long) m1, (long) m2, (long) m3, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the smallest third degree and the number of third degrees of a family.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @return the smallest j3 and the count
+     * @throws ShtException when the library rejects an input
+     */
+    public static int[] wigner3jRange(int j1, int j2, int m1, int m2) {
+        long[] o = new long[2];
+        Native.call("wigner_3j_range", (long) j1, (long) j2, (long) m1, (long) m2, Native.size(o));
+        return new int[] {(int) o[0], (int) o[1]};
+    }
+
+    /**
+     * Return the symbols of every third degree, with the smallest one.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @return the smallest j3 and the symbols
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wigner3jFamily wigner3jAll(int j1, int j2, int m1, int m2) {
+        int count = wigner3jRange(j1, j2, m1, m2)[1];
+        double[] o = new double[count];
+        long[] first = new long[1];
+        Native.call("wigner_3j_all", (long) j1, (long) j2, (long) m1, (long) m2, Native.out(o, 1), Native.size(first));
+        return new Wigner3jFamily((int) first[0], o);
+    }
+
+    /**
+     * Return one Clebsch-Gordan coefficient.
+     *
+     * @param j1 a degree
+     * @param m1 an order
+     * @param j2 a degree
+     * @param m2 an order
+     * @param j a degree
+     * @param m an order
+     * @return the coefficient
+     * @throws ShtException when the library rejects an input
+     */
+    public static double clebschGordan(int j1, int m1, int j2, int m2, int j, int m) {
+        double[] o = new double[1];
+        Native.call("clebsch_gordan", (long) j1, (long) m1, (long) j2, (long) m2, (long) j, (long) m, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the integral of three spherical harmonics.
+     *
+     * @param l1 a degree
+     * @param l2 a degree
+     * @param l3 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @param m3 an order
+     * @return the coefficient
+     * @throws ShtException when the library rejects an input
+     */
+    public static double gaunt(int l1, int l2, int l3, int m1, int m2, int m3) {
+        double[] o = new double[1];
+        Native.call("gaunt", (long) l1, (long) l2, (long) l3, (long) m1, (long) m2, (long) m3, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the coupling matrix of a mask spectrum, row by row.
+     *
+     * @param w the mask power spectrum
+     * @param top the top degree, at most 1023
+     * @return the (top + 1) squared matrix values
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] maskCoupling(double[] w, int top) {
+        bounded(top, "top", 1023);
+        double[] o = new double[(top + 1) * (top + 1)];
+        Native.call("mask_coupling", Native.in(w, 1), (long) top, Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the coupling matrix averaged over the degree bins.
+     *
+     * @param m the coupling matrix
+     * @param top the top degree
+     * @param edges the ascending bin edges
+     * @return one row and column for each bin
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] binMatrix(double[] m, int top, int[] edges) {
+        bounded(top, "top", 1023);
+        long[] e = edges(edges);
+        int n = Math.max(e.length - 1, 0);
+        double[] o = new double[n * n];
+        Native.call("bin_matrix", Native.in(m, 1), (long) top, new Native.Slice(e, 1, false), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the mean of a spectrum in each degree bin.
+     *
+     * @param c the spectrum
+     * @param edges the ascending bin edges
+     * @return one value for each bin
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] binSpectrum(double[] c, int[] edges) {
+        long[] e = edges(edges);
+        double[] o = new double[Math.max(e.length - 1, 0)];
+        Native.call("bin_spectrum", Native.in(c, 1), new Native.Slice(e, 1, false), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the number of double work items of decouple.
+     *
+     * @param n the number of bins
+     * @return the number of work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long decoupleWorkLen(int n) {
+        bounded(n, "n", 1023);
+        long[] o = new long[1];
+        Native.call("decouple_work_len", (long) n, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the sky spectrum from a binned coupling matrix and a measured spectrum.
+     *
+     * @param k the binned coupling matrix, n by n
+     * @param n the number of bins
+     * @param c the measured binned spectrum
+     * @return the sky spectrum
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] decouple(double[] k, int n, double[] c) {
+        bounded(n, "n", 1023);
+        double[] work = new double[2 * n * n];
+        double[] o = new double[n];
+        Native.call("decouple", Native.in(k, 1), (long) n, Native.in(c, 1), Native.out(work, 1), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the sky spectrum and its exact standard deviation.
+     *
+     * @param k the binned coupling matrix, n by n
+     * @param n the number of bins
+     * @param c the measured binned spectrum
+     * @param stdDev the standard deviation of the measured spectrum
+     * @return the spectrum and its standard deviation
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain decoupleU(double[] k, int n, double[] c, double[] stdDev) {
+        bounded(n, "n", 1023);
+        double[] work = new double[2 * n * n];
+        double[] o = new double[n];
+        double[] u = new double[n];
+        Native.call("decouple_u", Native.in(k, 1), (long) n, Native.in(c, 1), Native.in(stdDev, 1), Native.out(work, 1),
+            Native.out(o, 1), Native.out(u, 1));
+        return new Uncertain(o, u);
+    }
+
+    /**
+     * Return the apodised cap mask at one colatitude.
+     *
+     * @param theta the colatitude in radians
+     * @param radius the cap radius in radians
+     * @param width the edge width in radians
+     * @return the mask value
+     * @throws ShtException when the library rejects an input
+     */
+    public static double apodisedCap(double theta, double radius, double width) {
+        double[] o = new double[1];
+        Native.call("apodised_cap", theta, radius, width, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the number of double work items of apodisedCapSpectrum.
+     *
+     * @param top the top degree
+     * @return the number of work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long apodisedCapWorkLen(int top) {
+        bounded(top, "top", 2046);
+        long[] o = new long[1];
+        Native.call("apodised_cap_work_len", (long) top, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the power spectrum of an apodised cap mask for degrees 0 through top.
+     *
+     * @param radius the cap radius in radians
+     * @param width the edge width in radians
+     * @param top the top degree, at most 2046
+     * @return top + 1 values
+     * @throws ShtException when the library rejects an input
+     */
+    public static double[] apodisedCapSpectrum(double radius, double width, int top) {
+        bounded(top, "top", 2046);
+        double[] work = new double[items(apodisedCapWorkLen(top), "work")];
+        double[] o = new double[top + 1];
+        Native.call("apodised_cap_spectrum", radius, width, (long) top, Native.out(work, 1), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the number of complex work items of the vector functions. This form uses float.
+     *
+     * @param top the top degree
+     * @param nSide the pixel side count
+     * @return the number of complex work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long vectorWorkLenF32(int top, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        long[] o = new long[1];
+        Native.call("vector_work_len_f32", (long) top, (long) nSide, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the north and east parts of a wind map from gradient and curl coefficients. This form uses float.
+     *
+     * @param gradient the gradient coefficients, interleaved real and imaginary
+     * @param curl the curl coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param nSide the pixel side count
+     * @return the north and east parts
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wind32 vectorSynthesis(float[] gradient, float[] curl, int top, float radius, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        float[] work = new float[2 * items(vectorWorkLenF32(top, nSide), "work")];
+        float[] scratch = new float[items(spinScratchLen(top), "scratch")];
+        int n = pixels(nSide);
+        float[] north = new float[n];
+        float[] east = new float[n];
+        Native.call("vector_synthesis_f32", Native.in(gradient, 2), Native.in(curl, 2), (long) top, radius, (long) nSide,
+            Native.out(north, 1), Native.out(east, 1), Native.out(work, 2), Native.out(scratch, 1));
+        return new Wind32(north, east);
+    }
+
+    /**
+     * Return the north and east parts of the gradient of a scalar field. This form uses float.
+     *
+     * @param coefficients the scalar coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param nSide the pixel side count
+     * @return the north and east parts
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wind32 gradientField(float[] coefficients, int top, float radius, int nSide) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        float[] work = new float[2 * items(vectorWorkLenF32(top, nSide), "work")];
+        float[] scratch = new float[items(spinScratchLen(top), "scratch")];
+        int n = pixels(nSide);
+        float[] north = new float[n];
+        float[] east = new float[n];
+        Native.call("gradient_field_f32", Native.in(coefficients, 2), (long) top, radius, (long) nSide,
+            Native.out(north, 1), Native.out(east, 1), Native.out(work, 2), Native.out(scratch, 1));
+        return new Wind32(north, east);
+    }
+
+    /**
+     * Return the gradient and curl coefficients of a wind map. This form uses float.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the gradient and curl coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static VectorCoefficients32 vectorAnalysis(float[] north, float[] east, int nSide, int top, float radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        float[] work = new float[2 * items(vectorWorkLenF32(top, nSide), "work")];
+        float[] scratch = new float[items(spinScratchLen(top), "scratch")];
+        int n = 2 * triangle(top);
+        float[] gradient = new float[n];
+        float[] curl = new float[n];
+        Native.call("vector_analysis_f32", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(gradient, 2), Native.out(curl, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return new VectorCoefficients32(gradient, curl);
+    }
+
+    /**
+     * Return the coefficients of the divergence of a wind map. This form uses float.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the coefficients of the divergence
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] divergence(float[] north, float[] east, int nSide, int top, float radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        float[] work = new float[2 * items(vectorWorkLenF32(top, nSide), "work")];
+        float[] scratch = new float[items(spinScratchLen(top), "scratch")];
+        float[] o = new float[2 * triangle(top)];
+        Native.call("divergence_f32", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(o, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return o;
+    }
+
+    /**
+     * Return the coefficients of the vertical curl of a wind map. This form uses float.
+     *
+     * @param north the north part of the wind map
+     * @param east the east part of the wind map
+     * @param nSide the pixel side count
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param iterations the refinement count; 0 is the plain call
+     * @return the coefficients of the vertical curl
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] verticalCurl(float[] north, float[] east, int nSide, int top, float radius, int iterations) {
+        bounded(top, "top", MAX_SPIN);
+        bounded(nSide, "n_side", MAX_SPIN);
+        float[] work = new float[2 * items(vectorWorkLenF32(top, nSide), "work")];
+        float[] scratch = new float[items(spinScratchLen(top), "scratch")];
+        float[] o = new float[2 * triangle(top)];
+        Native.call("vertical_curl_f32", Native.in(north, 1), Native.in(east, 1), (long) nSide, (long) top, radius, (long) iterations,
+            Native.out(o, 2), Native.out(work, 2), Native.out(scratch, 1));
+        return o;
+    }
+
+    /**
+     * Return the Laplacian. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] laplacian(float[] coefficients, int top, float radius) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        Native.call("laplacian_f32", Native.out(c, 2), (long) top, radius);
+        return c;
+    }
+
+    /**
+     * Return the Laplacian and its exact variances. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain32 laplacianU(float[] coefficients, float[] stdDev, int top, float radius) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        float[] u = new float[3 * (c.length / 2)];
+        Native.call("laplacian_u_f32", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, Native.out(u, 3));
+        return new Uncertain32(c, u);
+    }
+
+    /**
+     * Return the inverse Laplacian, with degree 0 set to zero. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] inverseLaplacian(float[] coefficients, int top, float radius) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        Native.call("inverse_laplacian_f32", Native.out(c, 2), (long) top, radius);
+        return c;
+    }
+
+    /**
+     * Return the inverse Laplacian, with degree 0 set to zero and its exact variances. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain32 inverseLaplacianU(float[] coefficients, float[] stdDev, int top, float radius) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        float[] u = new float[3 * (c.length / 2)];
+        Native.call("inverse_laplacian_u_f32", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, Native.out(u, 3));
+        return new Uncertain32(c, u);
+    }
+
+    /**
+     * Return the field smoothed by a Gaussian. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param sigma the Gaussian width in radians
+     * @return the new coefficients
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] gaussianSmooth(float[] coefficients, int top, float radius, float sigma) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        Native.call("gaussian_smooth_f32", Native.out(c, 2), (long) top, radius, sigma);
+        return c;
+    }
+
+    /**
+     * Return the field smoothed by a Gaussian and its exact variances. This form uses float.
+     *
+     * @param coefficients the coefficients, interleaved real and imaginary
+     * @param stdDev one standard deviation for all values, or one for each value
+     * @param top the top degree
+     * @param radius the sphere radius
+     * @param sigma the Gaussian width in radians
+     * @return the coefficients and their variance triples
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain32 gaussianSmoothU(float[] coefficients, float[] stdDev, int top, float radius, float sigma) {
+        bounded(top, "top", MAX_SPIN);
+        float[] c = coefficients.clone();
+        float[] u = new float[3 * (c.length / 2)];
+        Native.call("gaussian_smooth_u_f32", Native.out(c, 2), Native.in(stdDev, 1), (long) top, radius, sigma, Native.out(u, 3));
+        return new Uncertain32(c, u);
+    }
+
+    /**
+     * Return one Wigner 3j symbol. A forbidden combination gives 0. This form uses float.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param j3 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @param m3 an order
+     * @return the symbol
+     * @throws ShtException when the library rejects an input
+     */
+    public static float wigner3jF32(int j1, int j2, int j3, int m1, int m2, int m3) {
+        float[] o = new float[1];
+        Native.call("wigner_3j_f32", (long) j1, (long) j2, (long) j3, (long) m1, (long) m2, (long) m3, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the smallest third degree and the number of third degrees of a family. This form uses float.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @return the smallest j3 and the count
+     * @throws ShtException when the library rejects an input
+     */
+    public static int[] wigner3jRangeF32(int j1, int j2, int m1, int m2) {
+        long[] o = new long[2];
+        Native.call("wigner_3j_range_f32", (long) j1, (long) j2, (long) m1, (long) m2, Native.size(o));
+        return new int[] {(int) o[0], (int) o[1]};
+    }
+
+    /**
+     * Return the symbols of every third degree, with the smallest one. This form uses float.
+     *
+     * @param j1 a degree
+     * @param j2 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @return the smallest j3 and the symbols
+     * @throws ShtException when the library rejects an input
+     */
+    public static Wigner3jFamily32 wigner3jAllF32(int j1, int j2, int m1, int m2) {
+        int count = wigner3jRangeF32(j1, j2, m1, m2)[1];
+        float[] o = new float[count];
+        long[] first = new long[1];
+        Native.call("wigner_3j_all_f32", (long) j1, (long) j2, (long) m1, (long) m2, Native.out(o, 1), Native.size(first));
+        return new Wigner3jFamily32((int) first[0], o);
+    }
+
+    /**
+     * Return one Clebsch-Gordan coefficient. This form uses float.
+     *
+     * @param j1 a degree
+     * @param m1 an order
+     * @param j2 a degree
+     * @param m2 an order
+     * @param j a degree
+     * @param m an order
+     * @return the coefficient
+     * @throws ShtException when the library rejects an input
+     */
+    public static float clebschGordanF32(int j1, int m1, int j2, int m2, int j, int m) {
+        float[] o = new float[1];
+        Native.call("clebsch_gordan_f32", (long) j1, (long) m1, (long) j2, (long) m2, (long) j, (long) m, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the integral of three spherical harmonics. This form uses float.
+     *
+     * @param l1 a degree
+     * @param l2 a degree
+     * @param l3 a degree
+     * @param m1 an order
+     * @param m2 an order
+     * @param m3 an order
+     * @return the coefficient
+     * @throws ShtException when the library rejects an input
+     */
+    public static float gauntF32(int l1, int l2, int l3, int m1, int m2, int m3) {
+        float[] o = new float[1];
+        Native.call("gaunt_f32", (long) l1, (long) l2, (long) l3, (long) m1, (long) m2, (long) m3, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the coupling matrix of a mask spectrum, row by row. This form uses float.
+     *
+     * @param w the mask power spectrum
+     * @param top the top degree, at most 1023
+     * @return the (top + 1) squared matrix values
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] maskCoupling(float[] w, int top) {
+        bounded(top, "top", 1023);
+        float[] o = new float[(top + 1) * (top + 1)];
+        Native.call("mask_coupling_f32", Native.in(w, 1), (long) top, Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the coupling matrix averaged over the degree bins. This form uses float.
+     *
+     * @param m the coupling matrix
+     * @param top the top degree
+     * @param edges the ascending bin edges
+     * @return one row and column for each bin
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] binMatrix(float[] m, int top, int[] edges) {
+        bounded(top, "top", 1023);
+        long[] e = edges(edges);
+        int n = Math.max(e.length - 1, 0);
+        float[] o = new float[n * n];
+        Native.call("bin_matrix_f32", Native.in(m, 1), (long) top, new Native.Slice(e, 1, false), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the mean of a spectrum in each degree bin. This form uses float.
+     *
+     * @param c the spectrum
+     * @param edges the ascending bin edges
+     * @return one value for each bin
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] binSpectrum(float[] c, int[] edges) {
+        long[] e = edges(edges);
+        float[] o = new float[Math.max(e.length - 1, 0)];
+        Native.call("bin_spectrum_f32", Native.in(c, 1), new Native.Slice(e, 1, false), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the number of double work items of decouple. This form uses float.
+     *
+     * @param n the number of bins
+     * @return the number of work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long decoupleWorkLenF32(int n) {
+        bounded(n, "n", 1023);
+        long[] o = new long[1];
+        Native.call("decouple_work_len_f32", (long) n, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the sky spectrum from a binned coupling matrix and a measured spectrum. This form uses float.
+     *
+     * @param k the binned coupling matrix, n by n
+     * @param n the number of bins
+     * @param c the measured binned spectrum
+     * @return the sky spectrum
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] decouple(float[] k, int n, float[] c) {
+        bounded(n, "n", 1023);
+        double[] work = new double[2 * n * n];
+        float[] o = new float[n];
+        Native.call("decouple_f32", Native.in(k, 1), (long) n, Native.in(c, 1), Native.out(work, 1), Native.out(o, 1));
+        return o;
+    }
+
+    /**
+     * Return the sky spectrum and its exact standard deviation. This form uses float.
+     *
+     * @param k the binned coupling matrix, n by n
+     * @param n the number of bins
+     * @param c the measured binned spectrum
+     * @param stdDev the standard deviation of the measured spectrum
+     * @return the spectrum and its standard deviation
+     * @throws ShtException when the library rejects an input
+     */
+    public static Uncertain32 decoupleU(float[] k, int n, float[] c, float[] stdDev) {
+        bounded(n, "n", 1023);
+        double[] work = new double[2 * n * n];
+        float[] o = new float[n];
+        float[] u = new float[n];
+        Native.call("decouple_u_f32", Native.in(k, 1), (long) n, Native.in(c, 1), Native.in(stdDev, 1), Native.out(work, 1),
+            Native.out(o, 1), Native.out(u, 1));
+        return new Uncertain32(o, u);
+    }
+
+    /**
+     * Return the apodised cap mask at one colatitude. This form uses float.
+     *
+     * @param theta the colatitude in radians
+     * @param radius the cap radius in radians
+     * @param width the edge width in radians
+     * @return the mask value
+     * @throws ShtException when the library rejects an input
+     */
+    public static float apodisedCap(float theta, float radius, float width) {
+        float[] o = new float[1];
+        Native.call("apodised_cap_f32", theta, radius, width, Native.out(o, 1));
+        return o[0];
+    }
+
+    /**
+     * Return the number of double work items of apodisedCapSpectrum. This form uses float.
+     *
+     * @param top the top degree
+     * @return the number of work items
+     * @throws ShtException when the library rejects an input
+     */
+    public static long apodisedCapWorkLenF32(int top) {
+        bounded(top, "top", 2046);
+        long[] o = new long[1];
+        Native.call("apodised_cap_work_len_f32", (long) top, Native.size(o));
+        return o[0];
+    }
+
+    /**
+     * Return the power spectrum of an apodised cap mask for degrees 0 through top. This form uses float.
+     *
+     * @param radius the cap radius in radians
+     * @param width the edge width in radians
+     * @param top the top degree, at most 2046
+     * @return top + 1 values
+     * @throws ShtException when the library rejects an input
+     */
+    public static float[] apodisedCapSpectrum(float radius, float width, int top) {
+        bounded(top, "top", 2046);
+        double[] work = new double[items(apodisedCapWorkLenF32(top), "work")];
+        float[] o = new float[top + 1];
+        Native.call("apodised_cap_spectrum_f32", radius, width, (long) top, Native.out(work, 1), Native.out(o, 1));
+        return o;
+    }
 }
