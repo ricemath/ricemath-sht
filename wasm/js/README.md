@@ -10,14 +10,19 @@ works in Node.js and in a browser. It has types for TypeScript.
 
 ## Install
 
-```text
-npm install @ricemath/sht
-```
-
-To build from the repository, you need Rust with the target `wasm32-unknown-unknown`:
+Until then, build it from the source. You need Rust with the target `wasm32-unknown-unknown`.
+In a copy of this repository, run:
 
 ```text
 bash wasm/build-npm.sh
+```
+
+The script builds `ricemath-sht-wasm` and writes `wasm/js/ricemath_sht.wasm`. The folder `wasm/js` is the package.
+
+When the package is on npm, this command installs it:
+
+```text
+npm install @ricemath/sht
 ```
 
 ## Example

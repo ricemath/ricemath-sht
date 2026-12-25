@@ -8,7 +8,13 @@ and carries the uncertainty of your samples through each step. It has the packag
 `com.ricemath.sht`. It calls the ricemath-sht C library with the Java Foreign Function
 and Memory API. It has no JNI code and no other Java package.
 
+## Install from the source
+
+Until then, build it from the source. See "Install from the repository" below: build the C library with `cargo build --release -p ricemath-sht-capi`, compile with `javac --release 22`, make a jar with `jar --create`, and name the C library in the system property `ricemath.sht.lib`.
+
 ## Install from Maven Central
+
+When the package is on Maven Central, this command installs it:
 
 Add one dependency. The jar holds the C library for each platform, so you install no C library.
 
@@ -49,6 +55,12 @@ javac --release 22 -d classes $(find java/src/main/java -name '*.java')
 ```
 
 Run your program with native access allowed. Name the library file in a system property:
+
+To make a jar of the classes, run:
+
+```sh
+jar --create --file ricemath-sht.jar -C classes .
+```
 
 ```sh
 java --enable-native-access=ALL-UNNAMED \
