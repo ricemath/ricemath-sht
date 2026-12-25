@@ -580,7 +580,7 @@ package ada_main is
    pragma Export (C, u00269, "replayB");
    u00270 : constant Version_32 := 16#8b3b2e10#;
    pragma Export (C, u00270, "replayS");
-   u00271 : constant Version_32 := 16#61df6ff6#;
+   u00271 : constant Version_32 := 16#4832cb05#;
    pragma Export (C, u00271, "masked_testsB");
    u00272 : constant Version_32 := 16#6a7d087b#;
    pragma Export (C, u00272, "masked_testsS");

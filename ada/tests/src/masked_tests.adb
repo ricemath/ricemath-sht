@@ -219,6 +219,7 @@ package body Masked_Tests is
       Work  : Md.Work_Array (0 .. 1) := [others => 0.0];
       None  : Md.Work_Array (1 .. 0);
       Empty : Md.Real_Array (1 .. 0);
+      Void  : Md.Real_Array (1 .. 0);
       V     : Long_Float;
       St    : Error;
    begin
@@ -232,7 +233,7 @@ package body Masked_Tests is
       Assert (Name_Of (St) = "edges", "edges");
       Md.Bin_Spectrum ([1.0, 2.0], [0, 3], One, St);
       Assert (Name_Of (St) = "edges", "edges of spectrum");
-      Md.Decouple (K, 0, Empty, None, Empty, St);
+      Md.Decouple (K, 0, Empty, None, Void, St);
       Assert (Name_Of (St) = "n", "n");
       Md.Decouple_U (K, 1, [1.0], [-1.0], Work, One, Other, St);
       Assert (Name_Of (St) = "std_dev", "std_dev");
