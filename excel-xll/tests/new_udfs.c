@@ -54,7 +54,10 @@ static size_t parse_numbers(const char *text, double *out, size_t capacity)
         if (end == text) {
             return 0U;
         }
-        text = *end == ',' ? end + 1 : end;
+        if (*end != ',') {
+            break;
+        }
+        text = end + 1;
     }
     return count;
 }
@@ -133,6 +136,7 @@ static int next_row(FILE *file, char **field)
                 *at++ = '\0';
             }
         }
+        field[3][strcspn(field[3], "\t")] = '\0';
         return 1;
     }
     return 0;
@@ -188,7 +192,6 @@ static void replay_wigner(HMODULE xll, const char *dir)
             const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
             const snapshot *r = take(0U, all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
             const snapshot *c = take(1U, range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
-            if ((size_t)r->rows != want) { (void)printf("dbg all type %d rows %d cols %d want %lu args %g %g %g %g\n", r->type, r->rows, r->columns, (unsigned long)want, g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]); }
             check(r->type == (int32_t)xltypeMulti && (size_t)r->rows == want && r->columns == 2, "wigner_3j_all: rows");
             check(c->type == (int32_t)xltypeMulti && snap_cell(c, 0U, 1U) == (double)want, "wigner_3j_range: count");
             for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows; i++) {
@@ -246,7 +249,6 @@ static void replay_masked(HMODULE xll, const char *dir)
             const size_t n = parse_semicolons(at, g_nargs, 3U);
             r = n == 3U ? spectrum(g_nargs[0], g_nargs[1], g_nargs[2]) : NULL;
             check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows == want, "apodised_cap_spectrum rows");
-            if (r != NULL && r->xltype != xltypeMulti) { (void)printf("dbg type %u err %d n %lu\n", r->xltype, r->val.err, (unsigned long)n); }
             for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows; i++) {
                 new_near(result_cell(r, i, 0U, 1U), g_nwant[i], 1e-10, "apodised_cap_spectrum");
             }
@@ -353,7 +355,7 @@ static void replay_vector(HMODULE xll, const char *dir)
         }
     }
     (void)fclose(file);
-    check(rows == 22U, "new UDFs: vector.tsv rows replayed");
+    check(rows == 27U, "new UDFs: vector.tsv rows replayed");
 }
 
 static int first_is_error(const XLOPER12 *r, int32_t code)
@@ -494,7 +496,10 @@ static void test_new_shapes(HMODULE xll)
     with_u = take(1U, smooth_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 0.3, 3.0));
     check(with_u->columns == 5 && same_bits(snap_cell(with_u, 2U, 0U), snap_cell(plain, 2U, 0U)) &&
               snap_cell(with_u, 2U, 4U) == 0.0, "gaussian_smooth_u zero deviation");
+    with_u = take(1U, laplacian_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0));
+    (void)printf("dbg lu type %d err %g rows %d cols %d\n", with_u->type, with_u->cells[0], with_u->rows, with_u->columns);
     r = divergence(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
+    (void)printf("dbg div type %u err %d\n", r->xltype, r->val.err);
     check(r != NULL && r->xltype == xltypeMulti && r->val.array.columns == 2 && r->val.array.rows == 3, "divergence shape");
     r = curl(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
     check(r != NULL && r->xltype == xltypeMulti && r->val.array.columns == 2 && r->val.array.rows == 3, "vertical_curl shape");
