@@ -84,6 +84,8 @@ def identifiers(lang: str, base: pathlib.Path) -> set[str]:
         text = path.read_text(encoding="utf-8", errors="replace")
         if lang == "cobol":
             text = text.replace("-", "_")
+        if lang == "ada":
+            text = re.sub(r"--[^\n]*", "", text)
         toks = re.findall(r"[A-Za-z][A-Za-z0-9_]*", text)
         # Ada: a child package name joins the procedure name (Legendre.Column).
         pkg = path.stem.split("-", 1)[1] if lang == "ada" and "-" in path.stem else ""
@@ -163,16 +165,21 @@ def run(base: pathlib.Path) -> tuple[list[str], list[str]]:
             found = any(v & idents for v in vs[:1]) or (
                 not uncertain(f) and len(vs) > 1 and bool(vs[1] & idents) and f.endswith(("_f32", "_u", "_batch", "_detail"))
             )
-            key = next((k for k in ((lang, f), (lang, "*_f32") if f.endswith("_f32") else None) if k and k in table), None)
+            plain = f[: -len("_f32")] if f.endswith("_f32") else f
+            # An entry for the 64-bit form also covers its `_f32` form.
+            cands = [(lang, f), (lang, plain)] + ([(lang, "*_f32")] if plain != f else [])
+            key = next((k for k in cands if k in table), None)
             if found:
                 have += 1
-                if key and key[1] == f:
+                if key and key[1] != "*_f32":
                     errors.append(f"{lang}: exception for {f} is not necessary: the function is there")
                     used.add(key)
                 elif key:
                     pass
             elif key:
                 used.add(key)
+                if key[1] == plain and plain != f:
+                    used.add((lang, f))
                 have += 1
             else:
                 errors.append(f"{lang}: function {f} is absent")
