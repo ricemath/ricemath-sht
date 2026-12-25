@@ -5,20 +5,25 @@
 //! address of an error detail record. The struct has the layout of the C API on wasm32.
 use ricemath_sht_capi::Detail;
 use ricemath_sht_capi::f64_api::{
-    rm_sht_analysis, rm_sht_analysis_u, rm_sht_coefficient_index, rm_sht_equal_area_pixels,
-    rm_sht_equal_area_rings, rm_sht_gauss_legendre_rings, rm_sht_grid_scratch_len,
-    rm_sht_legendre_column, rm_sht_legendre_value, rm_sht_polar, rm_sht_power_spectrum,
-    rm_sht_power_spectrum_u, rm_sht_ring_weights, rm_sht_rotate, rm_sht_rotate_u,
-    rm_sht_spin_analysis, rm_sht_spin_analysis_refined, rm_sht_spin_analysis_u,
+    rm_sht_analysis, rm_sht_analysis_u, rm_sht_apodised_cap, rm_sht_apodised_cap_spectrum,
+    rm_sht_bin_matrix, rm_sht_bin_spectrum, rm_sht_clebsch_gordan, rm_sht_coefficient_index,
+    rm_sht_decouple, rm_sht_decouple_u, rm_sht_divergence, rm_sht_equal_area_pixels,
+    rm_sht_equal_area_rings, rm_sht_gaunt, rm_sht_gauss_legendre_rings, rm_sht_gaussian_smooth,
+    rm_sht_gaussian_smooth_u, rm_sht_gradient_field, rm_sht_grid_scratch_len,
+    rm_sht_inverse_laplacian, rm_sht_inverse_laplacian_u, rm_sht_laplacian, rm_sht_laplacian_u,
+    rm_sht_legendre_column, rm_sht_legendre_value, rm_sht_mask_coupling, rm_sht_polar,
+    rm_sht_power_spectrum, rm_sht_power_spectrum_u, rm_sht_ring_weights, rm_sht_rotate,
+    rm_sht_rotate_u, rm_sht_spin_analysis, rm_sht_spin_analysis_refined, rm_sht_spin_analysis_u,
     rm_sht_spin_coefficient_index, rm_sht_spin_column, rm_sht_spin_scratch_len,
     rm_sht_spin_synthesis, rm_sht_spin_synthesis_u, rm_sht_spin_value, rm_sht_synthesis,
-    rm_sht_synthesis_at, rm_sht_synthesis_u, rm_sht_wigner_d,
+    rm_sht_synthesis_at, rm_sht_synthesis_u, rm_sht_vertical_curl, rm_sht_wigner_3j,
+    rm_sht_wigner_3j_all, rm_sht_wigner_3j_range, rm_sht_wigner_d,
 };
 extern crate alloc;
 use alloc::alloc::{Layout, alloc_zeroed, dealloc};
 
 /// Number of function numbers that `rm_sht_call` accepts.
-pub const FUNCTION_COUNT: u32 = 28;
+pub const FUNCTION_COUNT: u32 = 49;
 
 /// Size in bytes of the error detail record.
 pub const DETAIL_SIZE: usize = size_of::<Detail>();
@@ -124,6 +129,37 @@ pub unsafe extern "C" fn rm_sht_call(id: u32, args: usize, detail: usize) -> i32
         25 => call!(rm_sht_spin_analysis_u, SpinAnalysisUArgs, args, detail),
         26 => call!(rm_sht_polar, PolarArgs, args, detail),
         27 => call!(rm_sht_grid_scratch_len, GridScratchLenArgs, args, detail),
+        28 => call!(rm_sht_gradient_field, GradientFieldArgs, args, detail),
+        29 => call!(rm_sht_divergence, DivergenceArgs, args, detail),
+        30 => call!(rm_sht_vertical_curl, VerticalCurlArgs, args, detail),
+        31 => call!(rm_sht_laplacian, LaplacianArgs, args, detail),
+        32 => call!(rm_sht_inverse_laplacian, InverseLaplacianArgs, args, detail),
+        33 => call!(rm_sht_gaussian_smooth, GaussianSmoothArgs, args, detail),
+        34 => call!(rm_sht_laplacian_u, LaplacianUArgs, args, detail),
+        35 => call!(
+            rm_sht_inverse_laplacian_u,
+            InverseLaplacianUArgs,
+            args,
+            detail
+        ),
+        36 => call!(rm_sht_gaussian_smooth_u, GaussianSmoothUArgs, args, detail),
+        37 => call!(rm_sht_wigner_3j, Wigner3jArgs, args, detail),
+        38 => call!(rm_sht_wigner_3j_range, Wigner3jRangeArgs, args, detail),
+        39 => call!(rm_sht_wigner_3j_all, Wigner3jAllArgs, args, detail),
+        40 => call!(rm_sht_clebsch_gordan, ClebschGordanArgs, args, detail),
+        41 => call!(rm_sht_gaunt, GauntArgs, args, detail),
+        42 => call!(rm_sht_mask_coupling, MaskCouplingArgs, args, detail),
+        43 => call!(rm_sht_bin_matrix, BinMatrixArgs, args, detail),
+        44 => call!(rm_sht_bin_spectrum, BinSpectrumArgs, args, detail),
+        45 => call!(rm_sht_decouple, DecoupleArgs, args, detail),
+        46 => call!(rm_sht_decouple_u, DecoupleUArgs, args, detail),
+        47 => call!(rm_sht_apodised_cap, ApodisedCapArgs, args, detail),
+        48 => call!(
+            rm_sht_apodised_cap_spectrum,
+            ApodisedCapSpectrumArgs,
+            args,
+            detail
+        ),
         _ => 1,
     }
 }
