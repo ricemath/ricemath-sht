@@ -2,3 +2,4 @@
 src/float.rs 1
 excel-xll/tests/harness.c 2
 examples/validation_report.rs 2
+go/vector.go 5
