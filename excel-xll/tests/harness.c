@@ -1,6 +1,7 @@
 /* Console harness for the XLL. It plays the part of Excel: it exports MdCallBack12,
  * loads the XLL, calls xlAutoOpen and the UDFs, and compares with the C library.
  * Usage: harness.exe <xll> <fixture_results.tsv> <fixture dir> */
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -267,6 +268,7 @@ static void test_udfs(HMODULE xll)
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is a part of this harness
 #include "docs.c"   // NOLINT(bugprone-suspicious-include): the document check is a part of this harness
+#include "new_udfs.c" // NOLINT(bugprone-suspicious-include): the tests of the new UDFs are a part of this harness
 
 /* Every C export of ricemath_sht.h in scope (f64, no call-back) needs a UDF row. */
 #define EXPORT_LIST(E)                                                                    \
@@ -566,6 +568,7 @@ int main(int argc, char **argv)
         test_uncertainty(xll);
         test_replay(xll, argv[2]);
         test_docs(xll);
+        test_new_udfs(xll, argv[3]);
     }
     test_results_file(argv[2]);
     (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);
