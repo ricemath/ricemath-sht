@@ -20,13 +20,26 @@ pub(crate) struct Check(Vec<Region>);
 
 impl Check {
     pub(crate) fn new<D>(detail: *mut D) -> Result<Self, Fault> {
-        Ok(Self(vec![region(detail, usize::from(!detail.is_null()), "detail", true)?]))
+        Ok(Self(vec![region(
+            detail,
+            usize::from(!detail.is_null()),
+            "detail",
+            true,
+        )?]))
     }
-    pub(crate) fn read<T>(&mut self, p: crate::Input<T>, name: &'static str) -> Result<crate::Input<T>, Fault> {
+    pub(crate) fn read<T>(
+        &mut self,
+        p: crate::Input<T>,
+        name: &'static str,
+    ) -> Result<crate::Input<T>, Fault> {
         self.0.push(region(p.ptr, p.len, name, false)?);
         Ok(p)
     }
-    pub(crate) fn write<T>(&mut self, p: crate::Output<T>, name: &'static str) -> Result<crate::Output<T>, Fault> {
+    pub(crate) fn write<T>(
+        &mut self,
+        p: crate::Output<T>,
+        name: &'static str,
+    ) -> Result<crate::Output<T>, Fault> {
         self.0.push(region(p.ptr, p.len, name, true)?);
         Ok(p)
     }
@@ -36,7 +49,7 @@ impl Check {
 }
 
 macro_rules! extra {
-    ($module:ident, $real:ty, 
+    ($module:ident, $real:ty,
         $rm_sht_vector_work_len:ident,
         $rm_sht_vector_synthesis:ident,
         $rm_sht_gradient_field:ident,

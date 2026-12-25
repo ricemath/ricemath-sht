@@ -45,7 +45,7 @@ fn inp<T>(v: &[T]) -> Input<T> {
 
 fn gaunt_c(a: &[isize]) -> f64 {
     let mut o = [0.0_f64];
-    let args = RmShtGauntArgs {
+    let args = GauntArgs {
         l1: deg(a[0]),
         l2: deg(a[1]),
         l3: deg(a[2]),
@@ -115,7 +115,10 @@ fn families_match_the_reference() {
             out: out(&mut range),
         };
         // SAFETY: The buffer is live and holds two values.
-        assert_eq!(unsafe { rm_sht_wigner_3j_range(r, core::ptr::null_mut()) }, 0);
+        assert_eq!(
+            unsafe { rm_sht_wigner_3j_range(r, core::ptr::null_mut()) },
+            0
+        );
         assert_eq!(range[1], want.len());
         let mut family = vec![0.0_f64; range[1]];
         let mut first = [0_usize];
@@ -130,7 +133,12 @@ fn families_match_the_reference() {
         // SAFETY: The buffers are live and disjoint.
         assert_eq!(unsafe { rm_sht_wigner_3j_all(f, core::ptr::null_mut()) }, 0);
         assert_eq!(first[0], range[0]);
-        assert!(family.iter().zip(&want).all(|(g, w)| (g - w).abs() <= 1e-14));
+        assert!(
+            family
+                .iter()
+                .zip(&want)
+                .all(|(g, w)| (g - w).abs() <= 1e-14)
+        );
     }
 }
 
@@ -147,7 +155,10 @@ fn mask_rows_match_the_reference() {
             out: out(&mut m),
         };
         // SAFETY: The buffers are live and disjoint.
-        assert_eq!(unsafe { rm_sht_mask_coupling(args, core::ptr::null_mut()) }, 0);
+        assert_eq!(
+            unsafe { rm_sht_mask_coupling(args, core::ptr::null_mut()) },
+            0
+        );
         assert!(m.iter().zip(&want).all(|(g, x)| (g - x).abs() <= 1e-12));
     }
     for (a, v) in rows(MASKED, "mask_solve") {
@@ -186,10 +197,20 @@ fn invalid_inputs_give_a_status_and_a_name() {
     assert_eq!(&detail.argument[..2], b"l1");
     assert!((o[0] - 7.0).abs() < f64::EPSILON);
     let mut two = [0.0_f64; 2];
-    let args = GauntArgs { out: out(&mut two), ..args };
+    let args = GauntArgs {
+        l1: 1,
+        out: out(&mut two),
+        ..args
+    };
     // SAFETY: The buffers are live; the detail is writable.
     assert_eq!(unsafe { rm_sht_gaunt(args, &raw mut detail) }, 2);
-    let args = GauntArgs { out: Output { ptr: core::ptr::null_mut(), len: 1 }, ..args };
+    let args = GauntArgs {
+        out: Output {
+            ptr: core::ptr::null_mut(),
+            len: 1,
+        },
+        ..args
+    };
     // SAFETY: A null buffer with a length is the case under test; no data is read.
     assert_eq!(unsafe { rm_sht_gaunt(args, core::ptr::null_mut()) }, 4);
 }
