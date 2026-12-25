@@ -3,6 +3,8 @@
 import contextlib
 import io
 import re
+import runpy
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,8 +21,11 @@ class ReadmeTests(unittest.TestCase):
         self.assertGreaterEqual(len(pairs), 5)
         for code, shown in pairs:
             buffer = io.StringIO()
-            with contextlib.redirect_stdout(buffer):
-                exec(code, {})  # noqa: S102 - the page is part of this repository
+            with tempfile.TemporaryDirectory() as folder:
+                script = Path(folder) / "example.py"
+                script.write_text(code, encoding="utf-8")
+                with contextlib.redirect_stdout(buffer):
+                    runpy.run_path(str(script))
             self.assertEqual(buffer.getvalue(), shown, code)
 
 

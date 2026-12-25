@@ -317,6 +317,90 @@ It turns a complex number and its uncertainty into a size and an angle, each wit
 
 `value` is one complex number; `variance` is a numeric triple. Returns amplitude, its standard deviation, phase in radians, and its standard deviation in radians.
 
+### synthesis_u
+
+```r
+synthesis(coefficients, top, grid, std_dev = sd)
+```
+
+**In plain words:** It builds the map like `synthesis` and also gives the uncertainty of each map value. You need it when your coefficients have known errors.
+
+**Inputs:** The inputs of `synthesis`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `synthesis` with its variances, as the section of `synthesis` says. R has no function with the name `synthesis_u`: give `std_dev` to `synthesis`.
+
+**It fails when:** `synthesis` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+### analysis_u
+
+```r
+analysis(map, grid, top, std_dev = sd)
+```
+
+**In plain words:** It finds the coefficients like `analysis` and also gives the uncertainty of each one. You need it when your map values have known errors.
+
+**Inputs:** The inputs of `analysis`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `analysis` with its variances, as the section of `analysis` says. R has no function with the name `analysis_u`: give `std_dev` to `analysis`.
+
+**It fails when:** `analysis` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+### rotate_u
+
+```r
+rotate(coefficients, top, alpha, beta, gamma, std_dev = sd)
+```
+
+**In plain words:** It rotates like `rotate` and also gives the uncertainty of each rotated coefficient. You need it when your coefficients have errors.
+
+**Inputs:** The inputs of `rotate`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `rotate` with its variances, as the section of `rotate` says. R has no function with the name `rotate_u`: give `std_dev` to `rotate`.
+
+**It fails when:** `rotate` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+### power_spectrum_u
+
+```r
+power_spectrum(coefficients, top, std_dev = sd)
+```
+
+**In plain words:** It finds the power spectrum like `power_spectrum`, and also gives its uncertainty and the bias that noise adds. You need it when you measure a sky with noise.
+
+**Inputs:** The inputs of `power_spectrum`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `power_spectrum` with its variances, as the section of `power_spectrum` says. R has no function with the name `power_spectrum_u`: give `std_dev` to `power_spectrum`.
+
+**It fails when:** `power_spectrum` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+### spin_synthesis_u
+
+```r
+spin_synthesis(spin, coefficients, top, n_side, std_dev = sd)
+```
+
+**In plain words:** It builds the spin map like `spin_synthesis` and also gives the variance of each pixel. You need it when your coefficients have errors.
+
+**Inputs:** The inputs of `spin_synthesis`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `spin_synthesis` with its variances, as the section of `spin_synthesis` says. R has no function with the name `spin_synthesis_u`: give `std_dev` to `spin_synthesis`.
+
+**It fails when:** `spin_synthesis` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+### spin_analysis_u
+
+```r
+spin_analysis(spin, map, n_side, top, std_dev = sd)
+```
+
+**In plain words:** It finds the spin coefficients like `spin_analysis` and also gives the variance of each one. You need it when the pixels of your map have errors.
+
+**Inputs:** The inputs of `spin_analysis`, and `std_dev`: one non-negative standard uncertainty for all inputs, or one for each real input part.
+
+**Result:** The result of `spin_analysis` with its variances, as the section of `spin_analysis` says. R has no function with the name `spin_analysis_u`: give `std_dev` to `spin_analysis`.
+
+**It fails when:** `spin_analysis` fails, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
 ## Vector, Wigner and mask functions
 
 These functions have the same names as in Rust. Each section gives the call, the inputs, the result and the errors.
