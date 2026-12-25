@@ -34,19 +34,11 @@ package body Masked_Tests is
       return Item;
    end Values;
 
-   function Single (Item : Md.Real_Array) return Ms.Real_Array is
-      Result : Ms.Real_Array (Item'Range);
-   begin
-      for I in Item'Range loop
-         Result (I) := Float (Item (I));
-      end loop;
-      return Result;
-   end Single;
-
    function Cap_Spectrum
      (Radius, Width : Long_Float; Top : Natural) return Md.Real_Array
    is
-      Work   : Md.Work_Array (0 .. Md.Apodised_Cap_Work_Len (Top) - 1) :=
+      Work   : constant Md.Work_Array
+        (0 .. Md.Apodised_Cap_Work_Len (Top) - 1) :=
         [others => 0.0];
       Result : Md.Real_Array (0 .. Top) := [others => 0.0];
       St     : Error;
@@ -220,8 +212,9 @@ package body Masked_Tests is
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       M     : Md.Real_Array (0 .. 3) := [others => 0.0];
-      K     : Md.Real_Array (0 .. 0) := [0.0];
+      K     : constant Md.Real_Array (0 .. 0) := [0.0];
       One   : Md.Real_Array (0 .. 0) := [0.0];
+      Other : Md.Real_Array (0 .. 0) := [0.0];
       Two   : Md.Real_Array (0 .. 1) := [others => 0.0];
       Work  : Md.Work_Array (0 .. 1) := [others => 0.0];
       None  : Md.Work_Array (1 .. 0);
@@ -240,7 +233,7 @@ package body Masked_Tests is
       Assert (Name_Of (St) = "edges", "edges of spectrum");
       Md.Decouple (K, 0, Two, None, One, St);
       Assert (Name_Of (St) = "n", "n");
-      Md.Decouple_U (K, 1, [1.0], [-1.0], Work, One, One, St);
+      Md.Decouple_U (K, 1, [1.0], [-1.0], Work, One, Other, St);
       Assert (Name_Of (St) = "std_dev", "std_dev");
       Md.Decouple (K, 1, [1.0], Work, One, St);
       Assert (Name_Of (St) = "k", "singular k");
