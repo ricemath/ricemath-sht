@@ -739,7 +739,7 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 ## Power spectrum of a masked field
 
-**Languages:** Rust and Go have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). Ada does not have them yet. WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). The Ada names are in the package `Masked` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
 
 A mask is a map of weights that is 0 where there is no data. The spectrum of the masked field mixes degrees. These functions build the mixing matrix of a mask, bin it and undo it. They cover scalar fields only. The mask spectrum `W(l)` is `(|a_l0|^2 + 2 sum_(m>0) |a_lm|^2) / (2 l + 1)` for the orthonormal coefficients of the mask, the same as [`power_spectrum`](#power_spectrum). A mask equal to 1 has `W(0) = 4 pi`. The expected spectrum of the masked field is `sum over l2 of M(l1, l2) C(l2)` with `M(l1, l2) = (2 l2 + 1) / (4 pi) sum over l3 of (2 l3 + 1) W(l3) (l1 l2 l3; 0 0 0)^2`.
 

@@ -38,4 +38,4 @@ Errors: `InvalidInput` naming `top`, `w`, `edges`, `n`, `k`, `std_dev`, `theta`,
 
 ## Languages now
 
-Rust and Go (`go/`, native port, tested with the same reference files) have these functions. Ada does not have them yet. WebAssembly and the Excel add-in cannot offer them: they call the C library, which has no export for them.
+Rust, Go (`go/`) and Ada (`ada/`, package `Masked`, native ports, tested with the same reference files) have these functions. WebAssembly and the Excel add-in cannot offer them: they call the C library, which has no export for them.
