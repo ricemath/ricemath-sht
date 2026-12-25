@@ -389,7 +389,7 @@ pub fn legendre_column<T: Float>(m: usize, cosine: T, out: &mut [T]) -> Result<(
 /// # References
 ///
 /// - Same method as `legendre_column`.
-/// - Incomplete: same method as legendre_column, which is open.
+/// - Incomplete: same method as `legendre_column`, which is open.
 pub fn legendre_value<T: Float>(m: usize, degree: usize, x: T) -> Result<T, Error> {
     if degree < m {
         return Err(Error::InvalidInput {

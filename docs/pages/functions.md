@@ -203,7 +203,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives one value of the latitude part of one wave pattern. You need it when you want one degree, not a whole column.
 
-**Sources:** `legendre_value`: same method as `legendre_column`; incomplete: same method as legendre_column, which is open.
+**Sources:** `legendre_value`: same method as `legendre_column`; incomplete: same method as `legendre_column`, which is open.
 
 **Inputs:** `m`: the order, at most 16384. `degree`: from `m` to 16384. `x`: the cosine of the colatitude, finite and in [-1, 1].
 
@@ -295,7 +295,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds the map like `synthesis` and also gives the uncertainty of each map value. You need it when your coefficients have known errors.
 
-**Sources:** `synthesis_u`: same method as `synthesis`; incomplete: same method as synthesis, which is open.
+**Sources:** `synthesis_u`: same method as `synthesis`; incomplete: same method as `synthesis`, which is open.
 
 **Inputs:** The inputs of [`synthesis`](#synthesis), and `std_dev`: one non-negative value for all parts, or `2 * (top+1)*(top+2)/2` values that give the real and the imaginary part of each coefficient in turn. `uncertainty`: an output slice with the length of the map.
 
@@ -313,7 +313,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It finds the coefficients like `analysis` and also gives the uncertainty of each one. You need it when your map values have known errors.
 
-**Sources:** `analysis_u`: same method as `analysis`; incomplete: same method as analysis, which is open.
+**Sources:** `analysis_u`: same method as `analysis`; incomplete: same method as `analysis`, which is open.
 
 **Inputs:** The inputs of [`analysis`](#analysis), and `std_dev`: one non-negative value for all samples, or one value for each map sample. `variance`: an output slice of `ComplexVariance` with `(top+1)*(top+2)/2` items.
 
@@ -369,7 +369,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It rotates like `rotate` and also gives the uncertainty of each rotated coefficient. You need it when your coefficients have errors.
 
-**Sources:** `rotate_u`: same method as `rotate`; incomplete: same method as rotate, which is open.
+**Sources:** `rotate_u`: same method as `rotate`; incomplete: same method as `rotate`, which is open.
 
 **Inputs:** The inputs of [`rotate`](#rotate), and `std_dev`: one non-negative value, or interleaved real and imaginary values for all coefficients. `uncertainty`: an output slice of `ComplexVariance` with one item for each coefficient.
 
@@ -443,7 +443,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives the spin-weighted patterns of one order for many degrees at once. You need it to build a transform of your own for fields with spin.
 
-**Sources:** `spin_column`: same method as `spin_value`; incomplete: same method as spin_value, which is open.
+**Sources:** `spin_column`: same method as `spin_value`; incomplete: same method as `spin_value`, which is open.
 
 **Inputs:** `spin`: from -2 to 2. `m`: the order, with `|m|` at most 4096. `theta`: the colatitude in radians, finite. `out`: an output slice, not empty, that does not reach a degree above 4096.
 
@@ -587,7 +587,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds the spin map like `spin_synthesis` and also gives the variance of each pixel. You need it when your coefficients have errors.
 
-**Sources:** `spin_synthesis_u`: same method as `spin_synthesis`; incomplete: same method as spin_synthesis, which is open.
+**Sources:** `spin_synthesis_u`: same method as `spin_synthesis`; incomplete: same method as `spin_synthesis`, which is open.
 
 **Inputs:** The inputs of [`spin_synthesis`](#spin_synthesis), and `std_dev`: one non-negative value, or `2 * (top+1)^2` values (real and imaginary for each coefficient in turn). `variance`: an output slice of `ComplexVariance` with the length of the map.
 
@@ -605,7 +605,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It finds the spin coefficients like `spin_analysis` and also gives the variance of each one. You need it when the pixels of your map have errors.
 
-**Sources:** `spin_analysis_u`: same method as `spin_analysis`; incomplete: same method as spin_analysis, which is open.
+**Sources:** `spin_analysis_u`: same method as `spin_analysis`; incomplete: same method as `spin_analysis`, which is open.
 
 **Inputs:** The inputs of [`spin_analysis`](#spin_analysis), and `std_dev`: one non-negative value, or `2 * 12 * n_side^2` values (real and imaginary for each pixel in turn). `variance`: an output slice of `ComplexVariance` with the length of the coefficients.
 
@@ -657,7 +657,7 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** Same as `vector_synthesis` with no curl part: the gradient of a scalar field `S`, in units of `S` per length.
 
-**Sources:** `gradient_field`: same method as `vector_synthesis`; incomplete: same method as vector_synthesis, which is open.
+**Sources:** `gradient_field`: same method as `vector_synthesis`; incomplete: same method as `vector_synthesis`, which is open.
 
 **Inputs:** `coefficients`, `top`, `radius`, `n_side`, `north`, `east`, `buffers`.
 
@@ -787,7 +787,7 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 **In plain words:** It fills the symbols of all allowed third degrees in one call. It is the fast way to get many values.
 
-**Sources:** `wigner_3j_all`: same method as `wigner_3j`; incomplete: same method as wigner_3j, which is open.
+**Sources:** `wigner_3j_all`: same method as `wigner_3j`; incomplete: same method as `wigner_3j`, which is open.
 
 **Inputs:** `j1`, `j2`, `m1`, `m2` as above. `out`: a slice with exactly `count` items.
 
@@ -899,7 +899,7 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It does the same as `decouple` and also gives the uncertainty of each result.
 
-**Sources:** `decouple_u`: same method as `decouple`; incomplete: same method as decouple, which is open.
+**Sources:** `decouple_u`: same method as `decouple`; incomplete: same method as `decouple`, which is open.
 
 **Inputs:** As `decouple`, plus `std_dev`: one standard uncertainty for each `c` value (finite, not negative, independent), and `uncertainty`: `n` values.
 

@@ -478,7 +478,7 @@ fn deviation<T: Float>(std_dev: &[T], i: usize) -> T {
 /// # References
 ///
 /// - Same method as `synthesis`.
-/// - Incomplete: same method as synthesis, which is open.
+/// - Incomplete: same method as `synthesis`, which is open.
 pub fn synthesis_u<T: Float>(
     coefficients: &[Complex<T>],
     std_dev: &[T],
@@ -571,7 +571,7 @@ pub fn synthesis_u<T: Float>(
 /// # References
 ///
 /// - Same method as `analysis`.
-/// - Incomplete: same method as analysis, which is open.
+/// - Incomplete: same method as `analysis`, which is open.
 pub fn analysis_u<T: Float>(
     map: &[T],
     std_dev: &[T],

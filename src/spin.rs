@@ -181,7 +181,7 @@ fn first_degree(spin: i32, m: i32) -> usize {
 /// # References
 ///
 /// - Same method as `spin_value`.
-/// - Incomplete: same method as spin_value, which is open.
+/// - Incomplete: same method as `spin_value`, which is open.
 pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Result<(), Error> {
     check_point(spin, m, theta.to_f64())?;
     length("out", out.len(), 1)?;
@@ -768,7 +768,7 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
 /// # References
 ///
 /// - Same method as `spin_synthesis`.
-/// - Incomplete: same method as spin_synthesis, which is open.
+/// - Incomplete: same method as `spin_synthesis`, which is open.
 pub fn spin_synthesis_u<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -864,7 +864,7 @@ pub fn spin_synthesis_u<T: Float>(
 /// # References
 ///
 /// - Same method as `spin_analysis`.
-/// - Incomplete: same method as spin_analysis, which is open.
+/// - Incomplete: same method as `spin_analysis`, which is open.
 pub fn spin_analysis_u<T: Float>(
     spin: i32,
     map: &[Complex<T>],

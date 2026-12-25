@@ -338,7 +338,7 @@ pub fn vector_synthesis<T: Float>(
 /// # References
 ///
 /// - Same method as `vector_synthesis`.
-/// - Incomplete: same method as vector_synthesis, which is open.
+/// - Incomplete: same method as `vector_synthesis`, which is open.
 pub fn gradient_field<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,

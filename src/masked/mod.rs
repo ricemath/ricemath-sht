@@ -393,7 +393,7 @@ pub fn decouple<T: Float>(
 /// # References
 ///
 /// - Same method as `decouple`.
-/// - Incomplete: same method as decouple, which is open.
+/// - Incomplete: same method as `decouple`, which is open.
 pub fn decouple_u<T: Float>(
     k: &[T],
     n: usize,

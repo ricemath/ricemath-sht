@@ -348,7 +348,7 @@ pub fn rotate<T: Float>(
 /// # References
 ///
 /// - Same method as `rotate`.
-/// - Incomplete: same method as rotate, which is open.
+/// - Incomplete: same method as `rotate`, which is open.
 pub fn rotate_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],

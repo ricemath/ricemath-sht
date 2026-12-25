@@ -417,7 +417,7 @@ pub fn wigner_3j_range(
 /// # References
 ///
 /// - Same method as `wigner_3j`.
-/// - Incomplete: same method as wigner_3j, which is open.
+/// - Incomplete: same method as `wigner_3j`, which is open.
 pub fn wigner_3j_all<T: Float>(
     j1: usize,
     j2: usize,
