@@ -2,7 +2,6 @@ package sht
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"path/filepath"
 	"strconv"
@@ -153,7 +152,7 @@ func TestWigner3jInvalidInputNamesTheArgument(t *testing.T) {
 	_, e5 := Wigner3jAll(1, 1, 0, 0, make([]float64, 2))
 	_, e6 := ClebschGordan[float64](1, 0, 1, 0, 2047, 0)
 	_, e7 := Gaunt[float64](1, 1024, 1, 0, 0, 0)
-	got := fmt.Sprint(w3jName(e1), w3jName(e2), w3jName(e3), w3jName(e4), w3jName(e5), w3jName(e6), w3jName(e7))
+	got := strings.Join([]string{w3jName(e1), w3jName(e2), w3jName(e3), w3jName(e4), w3jName(e5), w3jName(e6), w3jName(e7)}, " ")
 	if got != "j1 j3 m3 m1 out j l2" {
 		t.Fatalf("names: %s", got)
 	}
