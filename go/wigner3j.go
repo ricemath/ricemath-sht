@@ -187,16 +187,16 @@ func (c *coupling) normalise(buf []float64, n int) {
 }
 
 // w3jFill fills buf with the symbols for j3 = jmin ..= j1+j2. The arguments must be valid.
-func w3jFill(j1, j2, m1, m2 int, buf []float64) (jmin, count int) {
+func w3jFill(j1, j2, m1, m2 int, buf []float64) int {
 	c := newCoupling(j1, j2, m1, m2)
 	top := j1 + j2
 	if c.jmin > top {
-		return c.jmin, 0
+		return c.jmin
 	}
 	n := top - c.jmin + 1
 	if n == 1 {
 		buf[0] = c.sign / math.Sqrt(2*float64(c.jmin)+1)
-		return c.jmin, 1
+		return c.jmin
 	}
 	if a, b, ok := c.span(n); ok && n >= 4 {
 		kc := (a + b) / 2
@@ -212,13 +212,14 @@ func w3jFill(j1, j2, m1, m2 int, buf []float64) (jmin, count int) {
 	}
 	c.normalise(buf, n)
 	if m1 == 0 && m2 == 0 {
-		for i := 0; i < n; i++ {
+		head := buf[:n]
+		for i := range head {
 			if (j1+j2+c.jmin+i)%2 == 1 {
-				buf[i] = 0
+				head[i] = 0
 			}
 		}
 	}
-	return c.jmin, n
+	return c.jmin
 }
 
 func w3jCheckOrder(j, m int, name string) error {
@@ -276,7 +277,7 @@ func w3jForbidden(j, m [3]int) bool {
 
 func w3jSymbol(j, m [3]int) float64 {
 	buf := make([]float64, 2*w3jMaxDegree+1)
-	jmin, _ := w3jFill(j[0], j[1], m[0], m[1], buf)
+	jmin := w3jFill(j[0], j[1], m[0], m[1], buf)
 	if j[2] < jmin {
 		return 0
 	}

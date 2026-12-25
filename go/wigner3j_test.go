@@ -34,8 +34,9 @@ func w3jRows(t *testing.T, function string) [][]string {
 
 func w3jInts(t *testing.T, row []string) []int {
 	t.Helper()
-	var out []int
-	for _, a := range strings.Split(row[1], ";") {
+	parts := strings.Split(row[1], ";")
+	out := make([]int, 0, len(parts))
+	for _, a := range parts {
 		v, err := strconv.Atoi(a)
 		if err != nil {
 			t.Fatal(err)
