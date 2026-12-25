@@ -839,6 +839,812 @@
       "result": {
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "GRADIENT_FIELD",
+      "name": "GRADIENT_FIELD",
+      "description": "Tangent field of a scalar potential on the equal-area grid.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_side",
+          "description": "Grid size, a whole number from 1 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VECTOR_SYNTHESIS",
+      "name": "VECTOR_SYNTHESIS",
+      "description": "Tangent field of a gradient potential and a curl potential on the equal-area grid.",
+      "parameters": [
+        {
+          "name": "gradient",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "curl",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_side",
+          "description": "Grid size, a whole number from 1 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VECTOR_ANALYSIS",
+      "name": "VECTOR_ANALYSIS",
+      "description": "Gradient and curl potentials of a wind field on the equal-area grid.",
+      "parameters": [
+        {
+          "name": "north",
+          "description": "Column of the north component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "east",
+          "description": "Column of the east component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Grid size, a whole number from 1 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iterations",
+          "description": "Number of refinement steps, a whole number from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIVERGENCE",
+      "name": "DIVERGENCE",
+      "description": "Coefficients of the divergence of a wind field on the equal-area grid.",
+      "parameters": [
+        {
+          "name": "north",
+          "description": "Column of the north component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "east",
+          "description": "Column of the east component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Grid size, a whole number from 1 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iterations",
+          "description": "Number of refinement steps, a whole number from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VERTICAL_CURL",
+      "name": "VERTICAL_CURL",
+      "description": "Coefficients of the vertical curl of a wind field on the equal-area grid.",
+      "parameters": [
+        {
+          "name": "north",
+          "description": "Column of the north component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "east",
+          "description": "Column of the east component, pixel by pixel from the north pole, in the unit of the wind.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_side",
+          "description": "Grid size, a whole number from 1 to 4096.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iterations",
+          "description": "Number of refinement steps, a whole number from 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAPLACIAN",
+      "name": "LAPLACIAN",
+      "description": "Applies the Laplace-Beltrami operator to coefficients.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAPLACIAN_U",
+      "name": "LAPLACIAN_U",
+      "description": "Applies the Laplace-Beltrami operator to coefficients, with the uncertainty.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_LAPLACIAN",
+      "name": "INVERSE_LAPLACIAN",
+      "description": "Inverts the Laplace-Beltrami operator on coefficients (degree 0 becomes 0).",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_LAPLACIAN_U",
+      "name": "INVERSE_LAPLACIAN_U",
+      "description": "Inverts the Laplace-Beltrami operator on coefficients (degree 0 becomes 0), with the uncertainty.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_SMOOTH",
+      "name": "GAUSSIAN_SMOOTH",
+      "description": "Smooths coefficients with a Gaussian.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Width of the Gaussian, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_SMOOTH_U",
+      "name": "GAUSSIAN_SMOOTH_U",
+      "description": "Smooths coefficients with a Gaussian, with the uncertainty.",
+      "parameters": [
+        {
+          "name": "coefficients",
+          "description": "Range of re and im columns, row by row, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the sphere, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Width of the Gaussian, a number above 0, in the unit of length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIGNER_3J",
+      "name": "WIGNER_3J",
+      "description": "Wigner 3j symbol.",
+      "parameters": [
+        {
+          "name": "j1",
+          "description": "First angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Second angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j3",
+          "description": "Third angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1",
+          "description": "First order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Second order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m3",
+          "description": "Third order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIGNER_3J_RANGE",
+      "name": "WIGNER_3J_RANGE",
+      "description": "Smallest allowed j3 and number of allowed j3 of one Wigner 3j family.",
+      "parameters": [
+        {
+          "name": "j1",
+          "description": "First angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Second angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1",
+          "description": "First order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Second order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIGNER_3J_ALL",
+      "name": "WIGNER_3J_ALL",
+      "description": "Every Wigner 3j symbol of one family, for all allowed j3.",
+      "parameters": [
+        {
+          "name": "j1",
+          "description": "First angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Second angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1",
+          "description": "First order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Second order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLEBSCH_GORDAN",
+      "name": "CLEBSCH_GORDAN",
+      "description": "Clebsch-Gordan coefficient.",
+      "parameters": [
+        {
+          "name": "j1",
+          "description": "First angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1",
+          "description": "First order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j2",
+          "description": "Second angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Second order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Total angular momentum, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAUNT",
+      "name": "GAUNT",
+      "description": "Gaunt coefficient of three spherical harmonics.",
+      "parameters": [
+        {
+          "name": "l1",
+          "description": "First degree, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l2",
+          "description": "Second degree, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l3",
+          "description": "Third degree, a whole number from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m1",
+          "description": "First order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m2",
+          "description": "Second order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m3",
+          "description": "Third order, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASK_COUPLING",
+      "name": "MASK_COUPLING",
+      "description": "Mode-coupling matrix of a mask power spectrum.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Column of the power spectrum of the mask, degrees from 0, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BIN_MATRIX",
+      "name": "BIN_MATRIX",
+      "description": "Bins a coupling matrix with bin edges.",
+      "parameters": [
+        {
+          "name": "bin_m",
+          "description": "Range of the coupling matrix, top + 1 rows and columns, unitless.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 1023.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edges",
+          "description": "Column of bin edges, whole numbers that rise, from 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BIN_SPECTRUM",
+      "name": "BIN_SPECTRUM",
+      "description": "Averages a spectrum in bins.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Column of the spectrum, one value for each degree or bin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edges",
+          "description": "Column of bin edges, whole numbers that rise, from 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DECOUPLE",
+      "name": "DECOUPLE",
+      "description": "Solves the binned coupling for the spectrum.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Range of the binned coupling matrix, n rows and n columns.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Number of bins, a whole number from 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Column of the spectrum, one value for each degree or bin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DECOUPLE_U",
+      "name": "DECOUPLE_U",
+      "description": "Solves the binned coupling for the spectrum, with the uncertainty.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Range of the binned coupling matrix, n rows and n columns.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Number of bins, a whole number from 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Column of the spectrum, one value for each degree or bin.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "One standard uncertainty, or one for each value, in the unit of the field.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APODISED_CAP",
+      "name": "APODISED_CAP",
+      "description": "Value of an apodised cap mask at one angle.",
+      "parameters": [
+        {
+          "name": "theta",
+          "description": "Angle from the cap centre, a number from 0 to pi, in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius",
+          "description": "Radius of the cap, a number from 0 to pi, in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Width of the apodised edge, a number from 0, in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APODISED_CAP_SPECTRUM",
+      "name": "APODISED_CAP_SPECTRUM",
+      "description": "Power spectrum of an apodised cap mask.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Radius of the cap, a number from 0 to pi, in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Width of the apodised edge, a number from 0, in radian.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "top",
+          "description": "Highest degree, a whole number from 0 to 2046.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -70,6 +70,11 @@ function beside(...parts: number[][][]): Cell[][] {
   );
 }
 
+/** Flat values as one column. */
+function col(flat: ArrayLike<number>): number[][] {
+  return Array.from(flat, (v) => [v]);
+}
+
 /** One standard uncertainty for all samples, or one for each. */
 function deviation(range: number[][]): number | number[] {
   const flat = range.flat();
@@ -515,4 +520,474 @@ export function analysisU(
     engine().f64.analysis(map.flat(), grid, top, { stdDev: deviation(std_dev) }),
   );
   return beside(table(r.coefficients, 2), table(r.variance, 3));
+}
+
+/**
+ * Tangent field of a scalar potential on the equal-area grid.
+ * @customfunction GRADIENT_FIELD
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param n_side Grid size, a whole number from 1 to 4096.
+ * @returns Two columns: north and east, for each pixel, in the unit of the field over length.
+ */
+export function gradientField(
+  coefficients: number[][],
+  top: number,
+  radius: number,
+  n_side: number,
+): number[][] {
+  const r = call(() => engine().f64.gradientField(coefficients.flat(), top, radius, n_side));
+  return beside(table(r.north, 1), table(r.east, 1));
+}
+
+/**
+ * Tangent field of a gradient potential and a curl potential on the equal-area grid.
+ * @customfunction VECTOR_SYNTHESIS
+ * @param gradient Range of re and im columns, row by row, in the unit of the field.
+ * @param curl Range of re and im columns, row by row, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param n_side Grid size, a whole number from 1 to 4096.
+ * @returns Two columns: north and east, for each pixel, in the unit of the field over length.
+ */
+export function vectorSynthesis(
+  gradient: number[][],
+  curl: number[][],
+  top: number,
+  radius: number,
+  n_side: number,
+): number[][] {
+  const r = call(() =>
+    engine().f64.vectorSynthesis(gradient.flat(), curl.flat(), top, radius, n_side),
+  );
+  return beside(table(r.north, 1), table(r.east, 1));
+}
+
+/**
+ * Gradient and curl potentials of a wind field on the equal-area grid.
+ * @customfunction VECTOR_ANALYSIS
+ * @param north Column of the north component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param east Column of the east component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param n_side Grid size, a whole number from 1 to 4096.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param iterations Number of refinement steps, a whole number from 0 to 100.
+ * @returns Four columns: re and im of the gradient potential, then re and im of the curl potential.
+ */
+export function vectorAnalysis(
+  north: number[][],
+  east: number[][],
+  n_side: number,
+  top: number,
+  radius: number,
+  iterations: number,
+): number[][] {
+  const r = call(() =>
+    engine().f64.vectorAnalysis(north.flat(), east.flat(), n_side, top, radius, iterations),
+  );
+  return beside(table(r.gradient, 2), table(r.curl, 2));
+}
+
+/**
+ * Coefficients of the divergence of a wind field on the equal-area grid.
+ * @customfunction DIVERGENCE
+ * @param north Column of the north component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param east Column of the east component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param n_side Grid size, a whole number from 1 to 4096.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param iterations Number of refinement steps, a whole number from 0 to 100.
+ * @returns Two columns, re and im of the coefficients, in the unit of the wind over length.
+ */
+export function divergence(
+  north: number[][],
+  east: number[][],
+  n_side: number,
+  top: number,
+  radius: number,
+  iterations: number,
+): number[][] {
+  return table(
+    call(() =>
+      engine().f64.divergence(north.flat(), east.flat(), n_side, top, radius, iterations),
+    ),
+    2,
+  );
+}
+
+/**
+ * Coefficients of the vertical curl of a wind field on the equal-area grid.
+ * @customfunction VERTICAL_CURL
+ * @param north Column of the north component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param east Column of the east component, pixel by pixel from the north pole, in the unit of the wind.
+ * @param n_side Grid size, a whole number from 1 to 4096.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param iterations Number of refinement steps, a whole number from 0 to 100.
+ * @returns Two columns, re and im of the coefficients, in the unit of the wind over length.
+ */
+export function verticalCurl(
+  north: number[][],
+  east: number[][],
+  n_side: number,
+  top: number,
+  radius: number,
+  iterations: number,
+): number[][] {
+  return table(
+    call(() =>
+      engine().f64.verticalCurl(north.flat(), east.flat(), n_side, top, radius, iterations),
+    ),
+    2,
+  );
+}
+
+/**
+ * Applies the Laplace-Beltrami operator to coefficients.
+ * @customfunction LAPLACIAN
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @returns Two columns, re and im of the result, in the unit of the field.
+ */
+export function laplacian(
+  coefficients: number[][],
+  top: number,
+  radius: number,
+): number[][] {
+  return table(
+    call(() => engine().f64.laplacian(coefficients.flat(), top, radius)),
+    2,
+  );
+}
+
+/**
+ * Applies the Laplace-Beltrami operator to coefficients, with the uncertainty.
+ * @customfunction LAPLACIAN_U
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param std_dev One standard uncertainty, or one for each value, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @returns Coefficient columns re and im, then variance columns, in the unit of the field squared.
+ */
+export function laplacianU(
+  coefficients: number[][],
+  std_dev: number[][],
+  top: number,
+  radius: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.laplacian(coefficients.flat(), top, radius, { stdDev: deviation(std_dev) }),
+  );
+  return beside(table(r.coefficients, 2), table(r.uncertainty, 3));
+}
+
+/**
+ * Inverts the Laplace-Beltrami operator on coefficients (degree 0 becomes 0).
+ * @customfunction INVERSE_LAPLACIAN
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @returns Two columns, re and im of the result, in the unit of the field.
+ */
+export function inverseLaplacian(
+  coefficients: number[][],
+  top: number,
+  radius: number,
+): number[][] {
+  return table(
+    call(() => engine().f64.inverseLaplacian(coefficients.flat(), top, radius)),
+    2,
+  );
+}
+
+/**
+ * Inverts the Laplace-Beltrami operator on coefficients (degree 0 becomes 0), with the uncertainty.
+ * @customfunction INVERSE_LAPLACIAN_U
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param std_dev One standard uncertainty, or one for each value, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @returns Coefficient columns re and im, then variance columns, in the unit of the field squared.
+ */
+export function inverseLaplacianU(
+  coefficients: number[][],
+  std_dev: number[][],
+  top: number,
+  radius: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.inverseLaplacian(coefficients.flat(), top, radius, { stdDev: deviation(std_dev) }),
+  );
+  return beside(table(r.coefficients, 2), table(r.uncertainty, 3));
+}
+
+/**
+ * Smooths coefficients with a Gaussian.
+ * @customfunction GAUSSIAN_SMOOTH
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param sigma Width of the Gaussian, a number above 0, in the unit of length.
+ * @returns Two columns, re and im of the result, in the unit of the field.
+ */
+export function gaussianSmooth(
+  coefficients: number[][],
+  top: number,
+  radius: number,
+  sigma: number,
+): number[][] {
+  return table(
+    call(() => engine().f64.gaussianSmooth(coefficients.flat(), top, radius, sigma)),
+    2,
+  );
+}
+
+/**
+ * Smooths coefficients with a Gaussian, with the uncertainty.
+ * @customfunction GAUSSIAN_SMOOTH_U
+ * @param coefficients Range of re and im columns, row by row, in the unit of the field.
+ * @param std_dev One standard uncertainty, or one for each value, in the unit of the field.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param radius Radius of the sphere, a number above 0, in the unit of length.
+ * @param sigma Width of the Gaussian, a number above 0, in the unit of length.
+ * @returns Coefficient columns re and im, then variance columns, in the unit of the field squared.
+ */
+export function gaussianSmoothU(
+  coefficients: number[][],
+  std_dev: number[][],
+  top: number,
+  radius: number,
+  sigma: number,
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.gaussianSmooth(coefficients.flat(), top, radius, sigma, { stdDev: deviation(std_dev) }),
+  );
+  return beside(table(r.coefficients, 2), table(r.uncertainty, 3));
+}
+
+/**
+ * Wigner 3j symbol.
+ * @customfunction WIGNER_3J
+ * @param j1 First angular momentum, a whole number from 0.
+ * @param j2 Second angular momentum, a whole number from 0.
+ * @param j3 Third angular momentum, a whole number from 0.
+ * @param m1 First order, a whole number.
+ * @param m2 Second order, a whole number.
+ * @param m3 Third order, a whole number.
+ * @returns Value, unitless.
+ */
+export function wigner3j(
+  j1: number,
+  j2: number,
+  j3: number,
+  m1: number,
+  m2: number,
+  m3: number,
+): number {
+  return call(() => engine().f64.wigner3j(j1, j2, j3, m1, m2, m3));
+}
+
+/**
+ * Smallest allowed j3 and number of allowed j3 of one Wigner 3j family.
+ * @customfunction WIGNER_3J_RANGE
+ * @param j1 First angular momentum, a whole number from 0.
+ * @param j2 Second angular momentum, a whole number from 0.
+ * @param m1 First order, a whole number.
+ * @param m2 Second order, a whole number.
+ * @returns One row: the smallest j3 and the count.
+ */
+export function wigner3jRange(
+  j1: number,
+  j2: number,
+  m1: number,
+  m2: number,
+): number[][] {
+  const r = call(() => engine().f64.wigner3jRange(j1, j2, m1, m2));
+  return [[r.first, r.count]];
+}
+
+/**
+ * Every Wigner 3j symbol of one family, for all allowed j3.
+ * @customfunction WIGNER_3J_ALL
+ * @param j1 First angular momentum, a whole number from 0.
+ * @param j2 Second angular momentum, a whole number from 0.
+ * @param m1 First order, a whole number.
+ * @param m2 Second order, a whole number.
+ * @returns Two columns: j3 and the symbol, unitless.
+ */
+export function wigner3jAll(
+  j1: number,
+  j2: number,
+  m1: number,
+  m2: number,
+): number[][] {
+  const r = call(() => engine().f64.wigner3jAll(j1, j2, m1, m2));
+  return Array.from(r.values, (v, i) => [r.first + i, v]);
+}
+
+/**
+ * Clebsch-Gordan coefficient.
+ * @customfunction CLEBSCH_GORDAN
+ * @param j1 First angular momentum, a whole number from 0.
+ * @param m1 First order, a whole number.
+ * @param j2 Second angular momentum, a whole number from 0.
+ * @param m2 Second order, a whole number.
+ * @param j Total angular momentum, a whole number from 0.
+ * @param m Order, a whole number.
+ * @returns Value, unitless.
+ */
+export function clebschGordan(
+  j1: number,
+  m1: number,
+  j2: number,
+  m2: number,
+  j: number,
+  m: number,
+): number {
+  return call(() => engine().f64.clebschGordan(j1, m1, j2, m2, j, m));
+}
+
+/**
+ * Gaunt coefficient of three spherical harmonics.
+ * @customfunction GAUNT
+ * @param l1 First degree, a whole number from 0.
+ * @param l2 Second degree, a whole number from 0.
+ * @param l3 Third degree, a whole number from 0.
+ * @param m1 First order, a whole number.
+ * @param m2 Second order, a whole number.
+ * @param m3 Third order, a whole number.
+ * @returns Value, unitless.
+ */
+export function gaunt(
+  l1: number,
+  l2: number,
+  l3: number,
+  m1: number,
+  m2: number,
+  m3: number,
+): number {
+  return call(() => engine().f64.gaunt(l1, l2, l3, m1, m2, m3));
+}
+
+/**
+ * Mode-coupling matrix of a mask power spectrum.
+ * @customfunction MASK_COUPLING
+ * @param w Column of the power spectrum of the mask, degrees from 0, not negative.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @returns Matrix of top + 1 rows and columns, unitless.
+ */
+export function maskCoupling(
+  w: number[][],
+  top: number,
+): number[][] {
+  const side = top + 1;
+  return table(
+    call(() => engine().f64.maskCoupling(w.flat(), top)),
+    side,
+  );
+}
+
+/**
+ * Bins a coupling matrix with bin edges.
+ * @customfunction BIN_MATRIX
+ * @param bin_m Range of the coupling matrix, top + 1 rows and columns, unitless.
+ * @param top Highest degree, a whole number from 0 to 1023.
+ * @param edges Column of bin edges, whole numbers that rise, from 0.
+ * @returns Matrix of one row and column for each bin, unitless.
+ */
+export function binMatrix(
+  bin_m: number[][],
+  top: number,
+  edges: number[][],
+): number[][] {
+  const bins = Math.max(edges.flat().length - 1, 1);
+  return table(
+    call(() => engine().f64.binMatrix(bin_m.flat(), top, edges.flat())),
+    bins,
+  );
+}
+
+/**
+ * Averages a spectrum in bins.
+ * @customfunction BIN_SPECTRUM
+ * @param c Column of the spectrum, one value for each degree or bin.
+ * @param edges Column of bin edges, whole numbers that rise, from 0.
+ * @returns Column with the mean of each bin, in the unit of the spectrum.
+ */
+export function binSpectrum(
+  c: number[][],
+  edges: number[][],
+): number[][] {
+  return col(call(() => engine().f64.binSpectrum(c.flat(), edges.flat())));
+}
+
+/**
+ * Solves the binned coupling for the spectrum.
+ * @customfunction DECOUPLE
+ * @param k Range of the binned coupling matrix, n rows and n columns.
+ * @param n Number of bins, a whole number from 1.
+ * @param c Column of the spectrum, one value for each degree or bin.
+ * @returns Column of the decoupled spectrum, in the unit of the spectrum.
+ */
+export function decouple(
+  k: number[][],
+  n: number,
+  c: number[][],
+): number[][] {
+  return col(call(() => engine().f64.decouple(k.flat(), n, c.flat())));
+}
+
+/**
+ * Solves the binned coupling for the spectrum, with the uncertainty.
+ * @customfunction DECOUPLE_U
+ * @param k Range of the binned coupling matrix, n rows and n columns.
+ * @param n Number of bins, a whole number from 1.
+ * @param c Column of the spectrum, one value for each degree or bin.
+ * @param std_dev One standard uncertainty, or one for each value, in the unit of the field.
+ * @returns Two columns: the spectrum and its uncertainty, in the unit of the spectrum.
+ */
+export function decoupleU(
+  k: number[][],
+  n: number,
+  c: number[][],
+  std_dev: number[][],
+): Cell[][] {
+  const r = call(() =>
+    engine().f64.decouple(k.flat(), n, c.flat(), { stdDev: deviation(std_dev) }),
+  );
+  return beside(col(r.spectrum), col(r.uncertainty));
+}
+
+/**
+ * Value of an apodised cap mask at one angle.
+ * @customfunction APODISED_CAP
+ * @param theta Angle from the cap centre, a number from 0 to pi, in radian.
+ * @param radius Radius of the cap, a number from 0 to pi, in radian.
+ * @param width Width of the apodised edge, a number from 0, in radian.
+ * @returns Value from 0 to 1, unitless.
+ */
+export function apodisedCap(
+  theta: number,
+  radius: number,
+  width: number,
+): number {
+  return call(() => engine().f64.apodisedCap(theta, radius, width));
+}
+
+/**
+ * Power spectrum of an apodised cap mask.
+ * @customfunction APODISED_CAP_SPECTRUM
+ * @param radius Radius of the cap, a number from 0 to pi, in radian.
+ * @param width Width of the apodised edge, a number from 0, in radian.
+ * @param top Highest degree, a whole number from 0 to 2046.
+ * @returns Column of the power for degrees 0 to top, unitless.
+ */
+export function apodisedCapSpectrum(
+  radius: number,
+  width: number,
+  top: number,
+): number[][] {
+  return col(call(() => engine().f64.apodisedCapSpectrum(radius, width, top)));
 }
