@@ -1,0 +1,44 @@
+{
+  "name": "masked",
+  "module": "src/masked/mod.rs",
+  "status": "implemented",
+  "functions": [
+    "mask_coupling",
+    "bin_matrix",
+    "bin_spectrum",
+    "decouple_work_len",
+    "decouple",
+    "decouple_u",
+    "apodised_cap",
+    "apodised_cap_work_len",
+    "apodised_cap_spectrum"
+  ],
+  "signatures": "pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(), Error>; pub fn bin_matrix<T: Float>(..); pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error>; pub fn decouple<T: Float>(k: &[T], n: usize, c: &[T], work: &mut [f64], out: &mut [T]) -> Result<(), Error>; pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>; pub fn apodised_cap_spectrum<T: Float>(radius: T, width: T, top: usize, work: &mut [f64], out: &mut [T]) -> Result<(), Error>",
+  "summary": "The mixing matrix of a mask, its binning, its inversion and the apodised cap mask.",
+  "fixture": {
+    "file": "tests/fixtures/masked.tsv",
+    "function": "mask_m"
+  },
+  "formula": "M(l1, l2) is a sum over the third degree of the family of wigner_3j_all, weighted by the mask spectrum W(l) (src/masked/mod.rs module doc).",
+  "range_note": "top <= 1023 for the matrix, top <= 2046 for the mask spectrum.",
+  "citations": [
+    {
+      "source": "src/masked/mod.rs module doc (no paper read)",
+      "locator": "missing",
+      "read": "none"
+    }
+  ],
+  "validation": [
+    {
+      "route": "O",
+      "what": "reference rows of the oracle for the mask spectrum, the matrix and the solve",
+      "test": "tests/masked.rs"
+    },
+    {
+      "route": "P",
+      "what": "unit matrix for the mask 1, symmetry, exact linear rule of the uncertainty",
+      "test": "tests/masked.rs"
+    }
+  ],
+  "types": "f64 and f32 (generic over Float)"
+}

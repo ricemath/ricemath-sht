@@ -19,9 +19,10 @@ mod common;
 use core::fmt::Debug;
 use core::str::FromStr;
 use ricemath_sht::{
-    Complex, ComplexVariance, Float, Rings, VectorBuffers, clebsch_gordan, coefficient_index,
+    Complex, ComplexVariance, Float, Rings, VectorBuffers, apodised_cap_spectrum,
+    apodised_cap_work_len, clebsch_gordan, coefficient_index, decouple, decouple_work_len,
     equal_area_rings, gaunt, gauss_legendre_rings, gaussian_smooth, gradient_field, laplacian,
-    legendre_column, legendre_value, polar, power_spectrum, ring_weights, rotate,
+    legendre_column, legendre_value, mask_coupling, polar, power_spectrum, ring_weights, rotate,
     spin_coefficient_index, spin_scratch_len, spin_synthesis, spin_value, synthesis_at,
     vector_synthesis, vector_work_len, wigner_3j, wigner_3j_all, wigner_d,
 };
@@ -334,9 +335,50 @@ fn gaunt_row<T: Float>(r: &common::Row) -> Outcome {
     )
 }
 
+fn cap_spectrum_row<T: Float>(r: &common::Row) -> Outcome {
+    let top: usize = num(r, 2)?;
+    let mut work = vec![0.0; apodised_cap_work_len(top)];
+    let mut out = vec![T::ZERO; top + 1];
+    apodised_cap_spectrum(real::<T>(r, 0)?, real::<T>(r, 1)?, top, &mut work, &mut out)
+        .map_err(bad)?;
+    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+}
+
+fn coupling_row<T: Float>(r: &common::Row) -> Outcome {
+    let top: usize = num(r, 0)?;
+    let w: Vec<T> = common::list::<f64>(arg(r, 1)?)
+        .into_iter()
+        .map(T::from_f64)
+        .collect();
+    let mut out = vec![T::ZERO; (top + 1) * (top + 1)];
+    mask_coupling(&w, top, &mut out).map_err(bad)?;
+    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+}
+
+fn decouple_row<T: Float>(r: &common::Row) -> Outcome {
+    let n: usize = num(r, 0)?;
+    let k: Vec<T> = common::list::<f64>(arg(r, 1)?)
+        .into_iter()
+        .map(T::from_f64)
+        .collect();
+    let c: Vec<T> = common::list::<f64>(arg(r, 2)?)
+        .into_iter()
+        .map(T::from_f64)
+        .collect();
+    let mut work = vec![0.0; decouple_work_len(n)];
+    let mut out = vec![T::ZERO; n];
+    decouple(&k, n, &c, &mut work, &mut out).map_err(bad)?;
+    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+}
+
 /// One record of the report for one fixture function and one type.
 fn record(name: &str, ty: &str, row: fn(&common::Row) -> Outcome) -> Result<String, String> {
-    let rows = common::rows(name);
+    let rows = common::rows(match name {
+        "apodised_cap_spectrum" => "mask_w",
+        "mask_coupling" => "mask_m",
+        "decouple" => "mask_solve",
+        other => other,
+    });
     let (mut errors, mut worst) = (0_usize, 0.0_f64);
     for r in &rows {
         if r.error.is_empty() {
@@ -389,6 +431,9 @@ fn main() -> Result<(), String> {
     add!("w3j_all", family_row);
     add!("w3j_big", big_row);
     add!("w3j_exact", exact_row);
+    add!("apodised_cap_spectrum", cap_spectrum_row);
+    add!("mask_coupling", coupling_row);
+    add!("decouple", decouple_row);
     let text = format!("[\n{}\n]\n", lines.join(",\n"));
     match std::env::args().nth(1) {
         Some(path) => std::fs::write(path, text).map_err(bad),
