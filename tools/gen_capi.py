@@ -49,6 +49,7 @@ def header() -> str:
             "uint8_t reason[128]; } rm_sht_detail;"
         ),
         "typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;",
+        "typedef struct { const size_t *ptr; size_t len; } rm_sht_input_size;",
         "typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;",
         "typedef struct { double *ptr; size_t len; } rm_sht_output_wide;",
     ]
