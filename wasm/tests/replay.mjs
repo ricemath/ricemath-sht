@@ -96,6 +96,106 @@ fails(() => sht.polar([0, 0], [0.1, 0.1, 0]), 'value');
 const unit = sht.synthesis(coefficients, top, grid, { stdDev: 1 }).uncertainty;
 assert.ok(unit.every((v) => Number.isFinite(v)));
 
+
+// Replay of tests/fixtures/wigner.tsv, masked.tsv and vector.tsv at the tolerance of the Rust tests.
+const table = (name) => readFileSync(new URL(`../../tests/fixtures/${name}`, import.meta.url), 'utf8')
+  .split('\n').filter((l) => l && !l.startsWith('#')).slice(1).map((l) => l.split('\t'));
+const near = (got, want, tol, label) => assert.ok(Math.abs(got - want) <= tol, `${label}: ${got} vs ${want}`);
+const exact3j = (t) => (t[0] === '-' ? -1 : 1) * Math.sqrt(Number(t.slice(1).split('/')[0]) / Number(t.slice(1).split('/')[1]));
+const counts = {};
+for (const [fn, argText, , value] of table('wigner.tsv')) {
+  const a = argText.split(';').map(Number);
+  counts[fn] = (counts[fn] ?? 0) + 1;
+  if (fn === 'w3j_exact') near(sht.wigner3j(...a), exact3j(value), 1e-14, `${fn} ${argText}`);
+  else if (fn === 'w3j_big') near(sht.wigner3j(...a), Number(value), 1e-14, `${fn} ${argText}`);
+  else if (fn === 'cg') near(sht.clebschGordan(...a), Number(value), 1e-14, `${fn} ${argText}`);
+  else if (fn === 'gaunt') near(sht.gaunt(...a), Number(value), 1e-14, `${fn} ${argText}`);
+  else if (fn === 'w3j_all') {
+    const want = list(value);
+    const r = sht.wigner3jRange(...a);
+    assert.equal(r.count, want.length);
+    const all = sht.wigner3jAll(...a);
+    assert.equal(all.first, r.first);
+    want.forEach((w, i) => near(all.values[i], w, 1e-14, `w3j_all ${argText}[${i}]`));
+  } else assert.fail(`wigner fixture without a replay: ${fn}`);
+}
+assert.ok(counts.w3j_exact > 100 && counts.gaunt > 50 && counts.cg > 20 && counts.w3j_all > 3);
+for (const [fn, argText, , value] of table('masked.tsv')) {
+  const p = argText.split(';');
+  const want = list(value);
+  if (fn === 'mask_w') {
+    const got = sht.apodisedCapSpectrum(Number(p[0]), Number(p[1]), Number(p[2]));
+    want.forEach((w, i) => near(got[i], w, 1e-10, `mask_w ${argText}[${i}]`));
+  } else if (fn === 'mask_m') {
+    const got = sht.maskCoupling(list(p[1]), Number(p[0]));
+    want.forEach((w, i) => near(got[i], w, 1e-12, `mask_m ${argText.slice(0, 20)}[${i}]`));
+  } else if (fn === 'mask_solve') {
+    const k = list(p[1]);
+    const c = list(p[2]);
+    const n = Number(p[0]);
+    const got = sht.decouple(k, n, c);
+    want.forEach((w, i) => near(got[i], w, 1e-13, `mask_solve ${argText.slice(0, 20)}[${i}]`));
+    const withU = sht.decouple(k, n, c, { stdDev: 0 });
+    withU.spectrum.forEach((v, i) => assert.ok(Object.is(v, got[i])));
+    assert.ok(withU.uncertainty.every((v) => v === 0));
+  } else assert.fail(`masked fixture without a replay: ${fn}`);
+}
+const unitCoef = (top, l, m) => {
+  const a = new Float64Array(2 * ((top + 1) * (top + 2)) / 2);
+  a[2 * sht.coefficientIndex(top, l, m)] = 1;
+  return a;
+};
+for (const [fn, argText, , value] of table('vector.tsv')) {
+  const [l, m, n, radius] = argText.split(';').map(Number);
+  if (fn === 'vector_gradient') {
+    const g = sht.gradientField(unitCoef(l, l, m), l, radius, n);
+    [...g.north, ...g.east].forEach((v, i) => near(v, list(value)[i], 4096 * Number.EPSILON, `grad ${argText}[${i}]`));
+    const c = sht.vectorSynthesis(new Float64Array(unitCoef(l, l, m).length), unitCoef(l, l, m), l, radius, n);
+    assert.equal(c.north.length, 12 * n * n);
+  } else if (fn === 'laplacian_scalar') {
+    const a = sht.laplacian(unitCoef(l, l, m), l, radius);
+    near(a[2 * sht.coefficientIndex(l, l, m)], -(l * (l + 1)) / (radius * radius), 1e-14, `laplacian ${argText}`);
+    if (l > 0) near(sht.inverseLaplacian(a, l, radius)[2 * sht.coefficientIndex(l, l, m)], 1, 1e-14, `inverse ${argText}`);
+  } else if (fn === 'smooth_factor') {
+    const [ll, rr, sigma] = argText.split(';').map(Number);
+    const a = sht.gaussianSmooth(unitCoef(ll, ll, 0), ll, rr, sigma);
+    near(a[2 * sht.coefficientIndex(ll, ll, 0)], Number(value), 4096 * Number.EPSILON, `smooth ${argText}`);
+  }
+}
+
+// Other new functions: shapes, one invalid input for each, uncertainty forms.
+assert.deepEqual(Array.from(sht.binSpectrum([1, 2, 3, 4], [0, 2, 4])), [1.5, 3.5]);
+assert.equal(sht.binMatrix(new Float64Array(16).fill(1), 3, [0, 2, 4]).length, 4);
+assert.equal(sht.wigner3jRange(1, 1, 0, 0).count, 3);
+near(sht.apodisedCap(0, 1, 0.2), 1, 1e-12, 'apodised_cap inside');
+const lu = sht.laplacian(unitCoef(2, 2, 0), 2, 1, { stdDev: 0.5 });
+assert.ok(lu.uncertainty.length > 0 && lu.coefficients.length === 12);
+assert.ok(sht.inverseLaplacian(unitCoef(2, 2, 0), 2, 1, { stdDev: 0.5 }).uncertainty.length > 0);
+assert.ok(sht.gaussianSmooth(unitCoef(2, 2, 0), 2, 1, 0.1, { stdDev: 0.5 }).uncertainty.length > 0);
+const wind = new Float64Array(12);
+assert.equal(sht.divergence(wind, wind, 1, 1, 1, 0).length, 6);
+assert.equal(sht.verticalCurl(wind, wind, 1, 1, 1, 0).length, 6);
+assert.equal(sht.vectorAnalysis(wind, wind, 1, 1, 1, 0).curl.length, 6);
+fails(() => sht.wigner3j(1, 1, 1, 2, 0, 0), 'm1');
+fails(() => sht.clebschGordan(1, 2, 1, 0, 1, 2), 'm1');
+fails(() => sht.gaunt(1, 1, 1, 5, 0, 0), 'm1');
+fails(() => sht.wigner3jRange(1, 1, 5, 0), 'm1');
+fails(() => sht.wigner3jAll(1, 1, 5, 0), 'm1');
+fails(() => sht.maskCoupling([-1], 1), 'w');
+fails(() => sht.binSpectrum([1, 2], [0, 5]), 'edges');
+fails(() => sht.binMatrix(new Float64Array(4), 1, [3, 1]), 'edges');
+fails(() => sht.decouple([1, 2], 2, [1, 1]), 'k');
+fails(() => sht.apodisedCap(-1, 1, 0.1), 'theta');
+fails(() => sht.apodisedCapSpectrum(-1, 0.1, 4), 'radius');
+fails(() => sht.gradientField(unitCoef(2, 2, 0), 2, -1, 2), 'radius');
+fails(() => sht.divergence(wind, wind, 1, 1, 0, 0), 'radius');
+fails(() => sht.verticalCurl(new Float64Array(3), wind, 1, 1, 1, 0), 'north');
+fails(() => sht.laplacian(unitCoef(2, 2, 0), 2, 0), 'radius');
+fails(() => sht.inverseLaplacian(unitCoef(2, 2, 0), 2, 1, { stdDev: -1 }), 'std_dev');
+fails(() => sht.gaussianSmooth(unitCoef(2, 2, 0), 2, 1, -1), 'sigma');
+fails(() => sht.decouple([1], 1, [1], { stdDev: -1 }), 'std_dev');
+fails(() => sht.vectorSynthesis(new Float64Array(2), unitCoef(2, 2, 0), 2, 1, 1), 'gradient');
+
 // Memory is given back after each call, also after an error.
 sht.synthesis(coefficients, top, grid);
 const before = sht.memoryBytes();

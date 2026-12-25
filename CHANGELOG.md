@@ -2,8 +2,8 @@
 
 ## Unreleased
 
+- Add the vector, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions to the JavaScript package (`wasm/`) and the Excel add-in (`excel/`), with a coverage test of the C header for each.
 - Add `docs/benchmarks.md`: a 4-ring AVX2 Legendre kernel was less than 1.25 times as fast, so it is not in the crate.
-
 - Add the Wigner 3j, Clebsch-Gordan and Gaunt functions to the Ada library (package `Wigner_3J`).
 - Add the masked-sky spectrum functions to the Ada library (package `Masked`).
 - Add the vector harmonics, gradient, divergence, curl and Laplacian functions to the Ada library (package `Vector`).

@@ -61,6 +61,7 @@ rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown || 
 bash wasm/build-npm.sh
 cargo test --offline --locked $J -p ricemath-sht-wasm
 node wasm/tests/replay.mjs
+node wasm/tests/coverage.mjs
 node --test wasm/tests/package.mjs
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi

@@ -220,6 +220,10 @@ await test("the names that the wrapper does not give are an exact list", async (
     "spinAnalysisU",
     "synthesisU",
     "analysisU",
+    "laplacianU",
+    "inverseLaplacianU",
+    "gaussianSmoothU",
+    "decoupleU",
   ];
   assert.deepEqual(UNBOUND, []);
   for (const n of named) {

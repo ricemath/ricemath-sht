@@ -28,7 +28,7 @@ export class ShtError extends Error {
 /** @type {Record<string, [number, number]>} */
 const SCALAR = { z: [4, 4], i: [4, 4], d: [8, 8], g: [12, 4], c: [16, 8], v: [24, 8] };
 /** @type {Record<string, number>} */
-const ELEMENT = { r: 8, c: 16, v: 24, s: 4, p: 32 };
+const ELEMENT = { r: 8, c: 16, v: 24, s: 4, p: 32, u: 4, w: 8 };
 
 /** @type {Record<string, [number, string]>} */
 const SPECS = {
@@ -69,6 +69,29 @@ const SPECS = {
   ],
   polar: [26, 'c:value v:variance op:out'],
   grid_scratch_len: [27, 'g:grid z:top os:out'],
+  gradient_field: [28, 'ic:coefficients z:top d:radius z:n_side or:north or:east oc:work or:scratch'],
+  divergence: [29, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch'],
+  vertical_curl: [30, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:out oc:work or:scratch'],
+  laplacian: [31, 'oc:coefficients z:top d:radius'],
+  inverse_laplacian: [32, 'oc:coefficients z:top d:radius'],
+  gaussian_smooth: [33, 'oc:coefficients z:top d:radius d:sigma'],
+  laplacian_u: [34, 'oc:coefficients ir:std_dev z:top d:radius ov:uncertainty'],
+  inverse_laplacian_u: [35, 'oc:coefficients ir:std_dev z:top d:radius ov:uncertainty'],
+  gaussian_smooth_u: [36, 'oc:coefficients ir:std_dev z:top d:radius d:sigma ov:uncertainty'],
+  wigner_3j: [37, 'z:j1 z:j2 z:j3 i:m1 i:m2 i:m3 or:out'],
+  wigner_3j_range: [38, 'z:j1 z:j2 i:m1 i:m2 ou:out'],
+  wigner_3j_all: [39, 'z:j1 z:j2 i:m1 i:m2 or:out os:first'],
+  clebsch_gordan: [40, 'z:j1 i:m1 z:j2 i:m2 z:j i:m or:out'],
+  gaunt: [41, 'z:l1 z:l2 z:l3 i:m1 i:m2 i:m3 or:out'],
+  mask_coupling: [42, 'ir:w z:top or:out'],
+  bin_matrix: [43, 'ir:m z:top iu:edges or:out'],
+  bin_spectrum: [44, 'ir:c iu:edges or:out'],
+  decouple: [45, 'ir:k z:n ir:c ow:work or:out'],
+  decouple_u: [46, 'ir:k z:n ir:c ir:std_dev ow:work or:out or:uncertainty'],
+  apodised_cap: [47, 'd:theta d:radius d:width or:out'],
+  vector_synthesis: [49, 'ic:gradient ic:curl z:top d:radius z:n_side or:north or:east oc:work or:scratch'],
+  vector_analysis: [50, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:gradient oc:curl oc:work or:scratch'],
+  apodised_cap_spectrum: [48, 'd:radius d:width z:top ow:work or:out'],
 };
 
 /**
@@ -204,6 +227,18 @@ function toFloats(value, name) {
 }
 
 /**
+ * @param {unknown} value
+ * @param {string} name
+ * @returns {Uint32Array}
+ */
+function toUsizeList(value, name) {
+  if (!Array.isArray(value) && !ArrayBuffer.isView(value)) {
+    throw new ShtError('invalid', name, 'must be an array of non-negative integers');
+  }
+  return Uint32Array.from(/** @type {ArrayLike<number>} */ (value), (v) => toUsize(v, name));
+}
+
+/**
  * Runs one function. Inputs are values by field name; outputs are lengths by field name.
  * @param {string} fn
  * @param {Record<string, unknown>} fields
@@ -240,7 +275,7 @@ function run(fn, fields) {
     const argsSize = Math.ceil(offset / 8) * 8;
     const args = take(argsSize);
     const detail = take(DETAIL_SIZE);
-    /** @type {Array<[string, number, number]>} */
+    /** @type {Array<[string, number, number, string]>} */
     const outputs = [];
     for (const [kind, name, at] of plan) {
       const given = fields[name];
@@ -265,6 +300,15 @@ function run(fn, fields) {
         }
         values.forEach((v, n) => view.setFloat64(args + at + 8 * n, v, true));
       } else if (kind[0] === 'i') {
+        if (kind === 'iu') {
+          const list32 = toUsizeList(given, name);
+          const p32 = take(list32.length * 4);
+          new Uint32Array(x.memory.buffer, p32, list32.length).set(list32);
+          const v32 = new DataView(x.memory.buffer);
+          v32.setUint32(args + at, p32, true);
+          v32.setUint32(args + at + 4, list32.length, true);
+          continue;
+        }
         const values = toFloats(given, name);
         const ptr = take(values.length * 8);
         new Float64Array(x.memory.buffer, ptr, values.length).set(values);
@@ -284,7 +328,7 @@ function run(fn, fields) {
         const view = new DataView(x.memory.buffer);
         view.setUint32(args + at, ptr, true);
         view.setUint32(args + at + 4, count, true);
-        outputs.push([name, ptr, (count * element) / 8]);
+        outputs.push([name, ptr, count, kind]);
         // An output may carry input values (rotate): see `inout` below.
         const start = fields[`${name}:init`];
         if (start !== undefined) {
@@ -316,9 +360,12 @@ function run(fn, fields) {
         result[name] = new DataView(x.memory.buffer).getUint32(ptr, true);
       }
     }
-    for (const [name, ptr, length] of outputs) {
-      const isSize = list.some(([kind, n]) => n === name && kind === 'os');
-      if (!isSize) {
+    for (const [name, ptr, count, kind] of outputs) {
+      const isSize = kind === 'os';
+      if (kind === 'ou') {
+        result[name] = Float64Array.from(new Uint32Array(x.memory.buffer, ptr, count));
+      } else if (!isSize && kind !== 'ow') {
+        const length = (count * /** @type {number} */ (ELEMENT[kind[1] ?? 'r'])) / 8;
         result[name] = new Float64Array(x.memory.buffer, ptr, length).slice();
       }
     }
@@ -678,6 +725,299 @@ export function polar(value, variance) {
     phase: out[2] ?? NaN,
     phaseStdDev: out[3] ?? NaN,
   };
+}
+
+/** @param {number} top @param {number} nSide */
+const vectorWork = (top, nSide) => mul(2, mul(12, mul(nSide, nSide)) + squareOf(top));
+
+/**
+ * Tangent field of a scalar potential (gradient) on the equal-area grid.
+ * @param {ArrayLike<number>} coefficients Interleaved re, im; order first, m from 0.
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} nSide
+ * @returns {{north: Float64Array, east: Float64Array}}
+ */
+export function gradientField(coefficients, top, radius, nSide) {
+  const pixels = mul(12, mul(size(nSide, 'n_side'), nSide));
+  const r = run('gradient_field', {
+    coefficients, top, radius, n_side: nSide, north: pixels, east: pixels,
+    work: vectorWork(size(top, 'top'), nSide), scratch: spinScratchLen(top),
+  });
+  return { north: /** @type {Float64Array} */ (r.north), east: /** @type {Float64Array} */ (r.east) };
+}
+
+/**
+ * Tangent field of a gradient potential and a curl potential on the equal-area grid.
+ * @param {ArrayLike<number>} gradient Interleaved re, im; order first, m from 0.
+ * @param {ArrayLike<number>} curl Same layout as `gradient`.
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} nSide
+ * @returns {{north: Float64Array, east: Float64Array}}
+ */
+export function vectorSynthesis(gradient, curl, top, radius, nSide) {
+  const pixels = mul(12, mul(size(nSide, 'n_side'), nSide));
+  const r = run('vector_synthesis', {
+    gradient, curl, top, radius, n_side: nSide, north: pixels, east: pixels,
+    work: vectorWork(size(top, 'top'), nSide), scratch: spinScratchLen(top),
+  });
+  return { north: /** @type {Float64Array} */ (r.north), east: /** @type {Float64Array} */ (r.east) };
+}
+
+/**
+ * Gradient and curl potentials (coefficients) of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {{gradient: Float64Array, curl: Float64Array}}
+ */
+export function vectorAnalysis(north, east, nSide, top, radius, iterations) {
+  const n = triangle(size(top, 'top'));
+  const r = run('vector_analysis', {
+    north, east, n_side: nSide, top, radius, iterations, gradient: n, curl: n,
+    work: vectorWork(top, size(nSide, 'n_side')), scratch: spinScratchLen(top),
+  });
+  return { gradient: /** @type {Float64Array} */ (r.gradient), curl: /** @type {Float64Array} */ (r.curl) };
+}
+
+/**
+ * @param {'divergence' | 'vertical_curl'} fn
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+function windScalar(fn, north, east, nSide, top, radius, iterations) {
+  const n = triangle(size(top, 'top'));
+  const r = run(fn, {
+    north, east, n_side: nSide, top, radius, iterations, out: n,
+    work: vectorWork(top, size(nSide, 'n_side')), scratch: spinScratchLen(top),
+  });
+  return /** @type {Float64Array} */ (r.out);
+}
+
+/**
+ * Spherical harmonic coefficients of the divergence of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+export function divergence(north, east, nSide, top, radius, iterations) {
+  return windScalar('divergence', north, east, nSide, top, radius, iterations);
+}
+
+/**
+ * Spherical harmonic coefficients of the vertical curl of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {Float64Array}
+ */
+export function verticalCurl(north, east, nSide, top, radius, iterations) {
+  return windScalar('vertical_curl', north, east, nSide, top, radius, iterations);
+}
+
+/**
+ * @param {string} fn
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {Record<string, unknown>} extra
+ * @param {Options | undefined} options
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+function diagonal(fn, coefficients, top, extra, options) {
+  const n = triangle(size(top, 'top'));
+  const std = stdDevOf(options);
+  const base = { 'coefficients:init': real(coefficients), coefficients: n, top, ...extra };
+  if (std === null) {
+    return /** @type {Float64Array} */ (run(fn, base).coefficients);
+  }
+  const r = run(`${fn}_u`, { ...base, std_dev: std, uncertainty: n });
+  return { coefficients: /** @type {Float64Array} */ (r.coefficients), uncertainty: /** @type {Float64Array} */ (r.uncertainty) };
+}
+
+/**
+ * Applies the Laplace-Beltrami operator. Returns a new array. With `stdDev` it returns
+ * `{coefficients, uncertainty}`.
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function laplacian(coefficients, top, radius, options) {
+  return diagonal('laplacian', coefficients, top, { radius }, options);
+}
+
+/**
+ * Inverts the Laplace-Beltrami operator (degree 0 becomes zero).
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function inverseLaplacian(coefficients, top, radius, options) {
+  return diagonal('inverse_laplacian', coefficients, top, { radius }, options);
+}
+
+/**
+ * Smooths coefficients with a Gaussian of width `sigma` (radians) on a sphere of `radius`.
+ * @param {ArrayLike<number>} coefficients
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} sigma
+ * @param {Options} [options]
+ * @returns {Float64Array | {coefficients: Float64Array, uncertainty: Float64Array}}
+ */
+export function gaussianSmooth(coefficients, top, radius, sigma, options) {
+  return diagonal('gaussian_smooth', coefficients, top, { radius, sigma }, options);
+}
+
+/**
+ * Wigner 3j symbol (j1 j2 j3; m1 m2 m3).
+ * @param {number} j1 @param {number} j2 @param {number} j3
+ * @param {number} m1 @param {number} m2 @param {number} m3
+ * @returns {number}
+ */
+export function wigner3j(j1, j2, j3, m1, m2, m3) {
+  return /** @type {Float64Array} */ (run('wigner_3j', { j1, j2, j3, m1, m2, m3, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Smallest allowed j3 and the number of allowed j3 of one family.
+ * @param {number} j1 @param {number} j2 @param {number} m1 @param {number} m2
+ * @returns {{first: number, count: number}}
+ */
+export function wigner3jRange(j1, j2, m1, m2) {
+  const out = /** @type {Float64Array} */ (run('wigner_3j_range', { j1, j2, m1, m2, out: 2 }).out);
+  return { first: out[0] ?? NaN, count: out[1] ?? NaN };
+}
+
+/**
+ * Every Wigner 3j symbol (j1 j2 j3; m1 m2 -m1-m2) of one family, for j3 from `first`.
+ * @param {number} j1 @param {number} j2 @param {number} m1 @param {number} m2
+ * @returns {{first: number, values: Float64Array}}
+ */
+export function wigner3jAll(j1, j2, m1, m2) {
+  const { count } = wigner3jRange(j1, j2, m1, m2);
+  const r = run('wigner_3j_all', { j1, j2, m1, m2, out: count, first: 1 });
+  return { first: /** @type {number} */ (r.first), values: /** @type {Float64Array} */ (r.out) };
+}
+
+/**
+ * Clebsch-Gordan coefficient <j1 m1 j2 m2 | j m>.
+ * @param {number} j1 @param {number} m1 @param {number} j2 @param {number} m2
+ * @param {number} j @param {number} m
+ * @returns {number}
+ */
+export function clebschGordan(j1, m1, j2, m2, j, m) {
+  return /** @type {Float64Array} */ (run('clebsch_gordan', { j1, m1, j2, m2, j, m, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Gaunt coefficient of three spherical harmonics.
+ * @param {number} l1 @param {number} l2 @param {number} l3
+ * @param {number} m1 @param {number} m2 @param {number} m3
+ * @returns {number}
+ */
+export function gaunt(l1, l2, l3, m1, m2, m3) {
+  return /** @type {Float64Array} */ (run('gaunt', { l1, l2, l3, m1, m2, m3, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Mode-coupling matrix, (top+1) x (top+1), row first, of a mask power spectrum `w`.
+ * @param {ArrayLike<number>} w
+ * @param {number} top
+ * @returns {Float64Array}
+ */
+export function maskCoupling(w, top) {
+  return /** @type {Float64Array} */ (run('mask_coupling', { w, top, out: squareOf(size(top, 'top')) }).out);
+}
+
+/**
+ * @param {unknown} edges
+ * @returns {number}
+ */
+function bins(edges) {
+  return Math.max(0, (/** @type {ArrayLike<number>} */ (edges)?.length ?? 0) - 1);
+}
+
+/**
+ * Bins a coupling matrix `m` ((top+1) x (top+1)) with bin `edges`.
+ * @param {ArrayLike<number>} m
+ * @param {number} top
+ * @param {ArrayLike<number>} edges
+ * @returns {Float64Array}
+ */
+export function binMatrix(m, top, edges) {
+  const nb = bins(edges);
+  return /** @type {Float64Array} */ (run('bin_matrix', { m, top, edges, out: mul(nb, nb) }).out);
+}
+
+/**
+ * Averages a spectrum `c` in the bins given by `edges`.
+ * @param {ArrayLike<number>} c
+ * @param {ArrayLike<number>} edges
+ * @returns {Float64Array}
+ */
+export function binSpectrum(c, edges) {
+  return /** @type {Float64Array} */ (run('bin_spectrum', { c, edges, out: bins(edges) }).out);
+}
+
+/**
+ * Solves the binned coupling `k` (n x n) for the spectrum `c`. With `stdDev` it returns
+ * `{spectrum, uncertainty}`.
+ * @param {ArrayLike<number>} k
+ * @param {number} n
+ * @param {ArrayLike<number>} c
+ * @param {Options} [options]
+ * @returns {Float64Array | {spectrum: Float64Array, uncertainty: Float64Array}}
+ */
+export function decouple(k, n, c, options) {
+  const count = size(n, 'n');
+  const work = mul(2, mul(count, count));
+  const one = stdDevOf(options);
+  const std = one !== null && one.length === 1 ? new Float64Array(count).fill(one[0] ?? 0) : one;
+  if (std === null) {
+    return /** @type {Float64Array} */ (run('decouple', { k, n, c, work, out: count }).out);
+  }
+  const r = run('decouple_u', { k, n, c, std_dev: std, work, out: count, uncertainty: count });
+  return { spectrum: /** @type {Float64Array} */ (r.out), uncertainty: /** @type {Float64Array} */ (r.uncertainty) };
+}
+
+/**
+ * Value of an apodised cap mask at polar angle `theta`.
+ * @param {number} theta @param {number} radius @param {number} width
+ * @returns {number}
+ */
+export function apodisedCap(theta, radius, width) {
+  return /** @type {Float64Array} */ (run('apodised_cap', { theta, radius, width, out: 1 }).out)[0] ?? NaN;
+}
+
+/**
+ * Power spectrum of an apodised cap mask, degrees 0 .. top.
+ * @param {number} radius @param {number} width @param {number} top
+ * @returns {Float64Array}
+ */
+export function apodisedCapSpectrum(radius, width, top) {
+  const t = size(top, 'top');
+  const work = mul(2, mul(2, t) + 32) + mul(2, t + 1);
+  return /** @type {Float64Array} */ (run('apodised_cap_spectrum', { radius, width, top, work, out: t + 1 }).out);
 }
 
 /**

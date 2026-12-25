@@ -35,14 +35,14 @@ function edit(root: string, path: string, from: string, to: string): void {
   writeFileSync(file, text.replace(from, to));
 }
 
-await test("functions.json matches the JSDoc and holds 27 functions", async (): Promise<void> => {
+await test("functions.json matches the JSDoc and holds 50 functions", async (): Promise<void> => {
   await Promise.resolve();
   const r = run(repo, "functions-json", "--check");
   assert.equal(r.status, 0, r.text);
   const json = JSON.parse(readFileSync(join(repo, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };
-  assert.equal(json.functions.length, 27);
+  assert.equal(json.functions.length, 50);
 });
 
 await test("one changed @param makes --check fail and name the function", async (): Promise<void> => {
