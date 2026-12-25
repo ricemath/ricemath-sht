@@ -261,6 +261,22 @@ package body Masked_Tests is
          "page coupling");
       Md.Apodised_Cap (0.75, 1.0, 0.5, V, St);
       Assert (abs (V - 0.5) < 1.0e-14, "page cap");
+      declare
+         Bins : Md.Real_Array (0 .. 1) := [others => 0.0];
+         Work : Md.Work_Array (0 .. 7) := [others => 0.0];
+         Unc  : Md.Real_Array (0 .. 1) := [others => 0.0];
+         Void : constant Md.Work_Array (1 .. 0) := [];
+      begin
+         Md.Decouple ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], Work, Bins, St);
+         Assert (Bins (0) = 1.0 and then Bins (1) = 2.0, "page decouple");
+         Md.Decouple_U
+           ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], [1.0, 2.0], Work, Bins, Unc,
+            St);
+         Assert (Unc (0) = 0.5 and then Unc (1) = 0.5, "page decouple_u");
+         Md.Apodised_Cap_Spectrum (1.0, 0.5, 2047, Void, Bins, St);
+         Assert
+           (Message (St) = "top: must be at most 2046", "page error " & Message (St));
+      end;
    end Check_Page_Values;
 
    overriding
