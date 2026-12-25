@@ -2,6 +2,9 @@
 //! The Rust functions take no callback, so no callback crosses the C boundary.
 use crate::{Fault, Region, disjoint, region};
 
+/// Work memory of the matrix functions is always double precision.
+pub type Wide = f64;
+
 pub(crate) fn put<T: Copy>(out: &mut [T], value: T) -> Result<(), Fault> {
     match out {
         [slot] => {
@@ -61,8 +64,8 @@ macro_rules! extra {
         $rm_sht_apodised_cap_work_len:ident,
         $rm_sht_apodised_cap_spectrum:ident
     ) => {
-        use crate::{Detail, Fault, Input, Output, extra::{Check, put}, finish, region, report_pointer};
-        use ricemath_sht::{Complex, ComplexVariance, VectorBuffers, Wind};
+        use crate::extra::{Check, Wide, put};
+        use ricemath_sht::{VectorBuffers, Wind};
         /// Arguments for the corresponding C export.
         #[repr(C)]
         #[derive(Debug, Clone, Copy)]
@@ -895,7 +898,7 @@ macro_rules! extra {
             /// The Rust argument `c`. See docs/c-api.md.
             pub c: Input<$real>,
             /// The Rust argument `work`. See docs/c-api.md.
-            pub work: Output<f64>,
+            pub work: Output<Wide>,
             /// The Rust argument `out`. See docs/c-api.md.
             pub out: Output<$real>,
         }
@@ -939,7 +942,7 @@ macro_rules! extra {
             /// The Rust argument `std_dev`. See docs/c-api.md.
             pub std_dev: Input<$real>,
             /// The Rust argument `work`. See docs/c-api.md.
-            pub work: Output<f64>,
+            pub work: Output<Wide>,
             /// The Rust argument `out`. See docs/c-api.md.
             pub out: Output<$real>,
             /// The Rust argument `uncertainty`. See docs/c-api.md.
@@ -1047,7 +1050,7 @@ macro_rules! extra {
             /// The Rust argument `top`. See docs/c-api.md.
             pub top: usize,
             /// The Rust argument `work`. See docs/c-api.md.
-            pub work: Output<f64>,
+            pub work: Output<Wide>,
             /// The Rust argument `out`. See docs/c-api.md.
             pub out: Output<$real>,
         }

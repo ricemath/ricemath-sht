@@ -11,6 +11,7 @@ enum rm_sht_status { RM_SHT_OK=0, RM_SHT_INVALID=1, RM_SHT_LENGTH=2,
 typedef struct { int32_t kind; uint8_t argument[32]; uint8_t reason[128]; } rm_sht_detail;
 typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;
 typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;
+typedef struct { double *ptr; size_t len; } rm_sht_output_wide;
 typedef struct { double re, im; } rm_sht_complex;
 typedef struct { double re, im, covariance; } rm_sht_complexvariance;
 typedef struct { double amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar_result;
@@ -239,6 +240,225 @@ typedef struct {
     rm_sht_output_size out;
 } rm_sht_grid_scratch_len_args;
 int32_t rm_sht_grid_scratch_len(rm_sht_grid_scratch_len_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t top;
+    size_t n_side;
+    rm_sht_output_size out;
+} rm_sht_vector_work_len_args;
+int32_t rm_sht_vector_work_len(rm_sht_vector_work_len_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_complex gradient;
+    rm_sht_input_complex curl;
+    size_t top;
+    double radius;
+    size_t n_side;
+    rm_sht_output_real north;
+    rm_sht_output_real east;
+    rm_sht_output_complex work;
+    rm_sht_output_real scratch;
+} rm_sht_vector_synthesis_args;
+int32_t rm_sht_vector_synthesis(rm_sht_vector_synthesis_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_complex coefficients;
+    size_t top;
+    double radius;
+    size_t n_side;
+    rm_sht_output_real north;
+    rm_sht_output_real east;
+    rm_sht_output_complex work;
+    rm_sht_output_real scratch;
+} rm_sht_gradient_field_args;
+int32_t rm_sht_gradient_field(rm_sht_gradient_field_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real north;
+    rm_sht_input_real east;
+    size_t n_side;
+    size_t top;
+    double radius;
+    size_t iterations;
+    rm_sht_output_complex gradient;
+    rm_sht_output_complex curl;
+    rm_sht_output_complex work;
+    rm_sht_output_real scratch;
+} rm_sht_vector_analysis_args;
+int32_t rm_sht_vector_analysis(rm_sht_vector_analysis_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real north;
+    rm_sht_input_real east;
+    size_t n_side;
+    size_t top;
+    double radius;
+    size_t iterations;
+    rm_sht_output_complex out;
+    rm_sht_output_complex work;
+    rm_sht_output_real scratch;
+} rm_sht_divergence_args;
+int32_t rm_sht_divergence(rm_sht_divergence_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real north;
+    rm_sht_input_real east;
+    size_t n_side;
+    size_t top;
+    double radius;
+    size_t iterations;
+    rm_sht_output_complex out;
+    rm_sht_output_complex work;
+    rm_sht_output_real scratch;
+} rm_sht_vertical_curl_args;
+int32_t rm_sht_vertical_curl(rm_sht_vertical_curl_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    size_t top;
+    double radius;
+} rm_sht_laplacian_args;
+int32_t rm_sht_laplacian(rm_sht_laplacian_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    size_t top;
+    double radius;
+} rm_sht_inverse_laplacian_args;
+int32_t rm_sht_inverse_laplacian(rm_sht_inverse_laplacian_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    size_t top;
+    double radius;
+    double sigma;
+} rm_sht_gaussian_smooth_args;
+int32_t rm_sht_gaussian_smooth(rm_sht_gaussian_smooth_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    rm_sht_input_real std_dev;
+    size_t top;
+    double radius;
+    rm_sht_output_complexvariance uncertainty;
+} rm_sht_laplacian_u_args;
+int32_t rm_sht_laplacian_u(rm_sht_laplacian_u_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    rm_sht_input_real std_dev;
+    size_t top;
+    double radius;
+    rm_sht_output_complexvariance uncertainty;
+} rm_sht_inverse_laplacian_u_args;
+int32_t rm_sht_inverse_laplacian_u(rm_sht_inverse_laplacian_u_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex coefficients;
+    rm_sht_input_real std_dev;
+    size_t top;
+    double radius;
+    double sigma;
+    rm_sht_output_complexvariance uncertainty;
+} rm_sht_gaussian_smooth_u_args;
+int32_t rm_sht_gaussian_smooth_u(rm_sht_gaussian_smooth_u_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    size_t j3;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    ptrdiff_t m3;
+    rm_sht_output_real out;
+} rm_sht_wigner_3j_args;
+int32_t rm_sht_wigner_3j(rm_sht_wigner_3j_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    rm_sht_output_size out;
+} rm_sht_wigner_3j_range_args;
+int32_t rm_sht_wigner_3j_range(rm_sht_wigner_3j_range_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    rm_sht_output_real out;
+    rm_sht_output_size first;
+} rm_sht_wigner_3j_all_args;
+int32_t rm_sht_wigner_3j_all(rm_sht_wigner_3j_all_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    ptrdiff_t m1;
+    size_t j2;
+    ptrdiff_t m2;
+    size_t j;
+    ptrdiff_t m;
+    rm_sht_output_real out;
+} rm_sht_clebsch_gordan_args;
+int32_t rm_sht_clebsch_gordan(rm_sht_clebsch_gordan_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t l1;
+    size_t l2;
+    size_t l3;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    ptrdiff_t m3;
+    rm_sht_output_real out;
+} rm_sht_gaunt_args;
+int32_t rm_sht_gaunt(rm_sht_gaunt_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real w;
+    size_t top;
+    rm_sht_output_real out;
+} rm_sht_mask_coupling_args;
+int32_t rm_sht_mask_coupling(rm_sht_mask_coupling_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real m;
+    size_t top;
+    rm_sht_input_size edges;
+    rm_sht_output_real out;
+} rm_sht_bin_matrix_args;
+int32_t rm_sht_bin_matrix(rm_sht_bin_matrix_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real c;
+    rm_sht_input_size edges;
+    rm_sht_output_real out;
+} rm_sht_bin_spectrum_args;
+int32_t rm_sht_bin_spectrum(rm_sht_bin_spectrum_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t n;
+    rm_sht_output_size out;
+} rm_sht_decouple_work_len_args;
+int32_t rm_sht_decouple_work_len(rm_sht_decouple_work_len_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real k;
+    size_t n;
+    rm_sht_input_real c;
+    rm_sht_output_wide work;
+    rm_sht_output_real out;
+} rm_sht_decouple_args;
+int32_t rm_sht_decouple(rm_sht_decouple_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real k;
+    size_t n;
+    rm_sht_input_real c;
+    rm_sht_input_real std_dev;
+    rm_sht_output_wide work;
+    rm_sht_output_real out;
+    rm_sht_output_real uncertainty;
+} rm_sht_decouple_u_args;
+int32_t rm_sht_decouple_u(rm_sht_decouple_u_args args, rm_sht_detail *detail);
+typedef struct {
+    double theta;
+    double radius;
+    double width;
+    rm_sht_output_real out;
+} rm_sht_apodised_cap_args;
+int32_t rm_sht_apodised_cap(rm_sht_apodised_cap_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t top;
+    rm_sht_output_size out;
+} rm_sht_apodised_cap_work_len_args;
+int32_t rm_sht_apodised_cap_work_len(rm_sht_apodised_cap_work_len_args args, rm_sht_detail *detail);
+typedef struct {
+    double radius;
+    double width;
+    size_t top;
+    rm_sht_output_wide work;
+    rm_sht_output_real out;
+} rm_sht_apodised_cap_spectrum_args;
+int32_t rm_sht_apodised_cap_spectrum(rm_sht_apodised_cap_spectrum_args args, rm_sht_detail *detail);
 typedef struct { float re, im; } rm_sht_complex_f32;
 typedef struct { float re, im, covariance; } rm_sht_complexvariance_f32;
 typedef struct { float amplitude, amplitude_std_dev, phase, phase_std_dev; } rm_sht_polar_result_f32;
@@ -467,6 +687,225 @@ typedef struct {
     rm_sht_output_size out;
 } rm_sht_grid_scratch_len_f32_args;
 int32_t rm_sht_grid_scratch_len_f32(rm_sht_grid_scratch_len_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t top;
+    size_t n_side;
+    rm_sht_output_size out;
+} rm_sht_vector_work_len_f32_args;
+int32_t rm_sht_vector_work_len_f32(rm_sht_vector_work_len_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_complex_f32 gradient;
+    rm_sht_input_complex_f32 curl;
+    size_t top;
+    float radius;
+    size_t n_side;
+    rm_sht_output_real_f32 north;
+    rm_sht_output_real_f32 east;
+    rm_sht_output_complex_f32 work;
+    rm_sht_output_real_f32 scratch;
+} rm_sht_vector_synthesis_f32_args;
+int32_t rm_sht_vector_synthesis_f32(rm_sht_vector_synthesis_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_complex_f32 coefficients;
+    size_t top;
+    float radius;
+    size_t n_side;
+    rm_sht_output_real_f32 north;
+    rm_sht_output_real_f32 east;
+    rm_sht_output_complex_f32 work;
+    rm_sht_output_real_f32 scratch;
+} rm_sht_gradient_field_f32_args;
+int32_t rm_sht_gradient_field_f32(rm_sht_gradient_field_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 north;
+    rm_sht_input_real_f32 east;
+    size_t n_side;
+    size_t top;
+    float radius;
+    size_t iterations;
+    rm_sht_output_complex_f32 gradient;
+    rm_sht_output_complex_f32 curl;
+    rm_sht_output_complex_f32 work;
+    rm_sht_output_real_f32 scratch;
+} rm_sht_vector_analysis_f32_args;
+int32_t rm_sht_vector_analysis_f32(rm_sht_vector_analysis_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 north;
+    rm_sht_input_real_f32 east;
+    size_t n_side;
+    size_t top;
+    float radius;
+    size_t iterations;
+    rm_sht_output_complex_f32 out;
+    rm_sht_output_complex_f32 work;
+    rm_sht_output_real_f32 scratch;
+} rm_sht_divergence_f32_args;
+int32_t rm_sht_divergence_f32(rm_sht_divergence_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 north;
+    rm_sht_input_real_f32 east;
+    size_t n_side;
+    size_t top;
+    float radius;
+    size_t iterations;
+    rm_sht_output_complex_f32 out;
+    rm_sht_output_complex_f32 work;
+    rm_sht_output_real_f32 scratch;
+} rm_sht_vertical_curl_f32_args;
+int32_t rm_sht_vertical_curl_f32(rm_sht_vertical_curl_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    size_t top;
+    float radius;
+} rm_sht_laplacian_f32_args;
+int32_t rm_sht_laplacian_f32(rm_sht_laplacian_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    size_t top;
+    float radius;
+} rm_sht_inverse_laplacian_f32_args;
+int32_t rm_sht_inverse_laplacian_f32(rm_sht_inverse_laplacian_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    size_t top;
+    float radius;
+    float sigma;
+} rm_sht_gaussian_smooth_f32_args;
+int32_t rm_sht_gaussian_smooth_f32(rm_sht_gaussian_smooth_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    rm_sht_input_real_f32 std_dev;
+    size_t top;
+    float radius;
+    rm_sht_output_complexvariance_f32 uncertainty;
+} rm_sht_laplacian_u_f32_args;
+int32_t rm_sht_laplacian_u_f32(rm_sht_laplacian_u_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    rm_sht_input_real_f32 std_dev;
+    size_t top;
+    float radius;
+    rm_sht_output_complexvariance_f32 uncertainty;
+} rm_sht_inverse_laplacian_u_f32_args;
+int32_t rm_sht_inverse_laplacian_u_f32(rm_sht_inverse_laplacian_u_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_output_complex_f32 coefficients;
+    rm_sht_input_real_f32 std_dev;
+    size_t top;
+    float radius;
+    float sigma;
+    rm_sht_output_complexvariance_f32 uncertainty;
+} rm_sht_gaussian_smooth_u_f32_args;
+int32_t rm_sht_gaussian_smooth_u_f32(rm_sht_gaussian_smooth_u_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    size_t j3;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    ptrdiff_t m3;
+    rm_sht_output_real_f32 out;
+} rm_sht_wigner_3j_f32_args;
+int32_t rm_sht_wigner_3j_f32(rm_sht_wigner_3j_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    rm_sht_output_size out;
+} rm_sht_wigner_3j_range_f32_args;
+int32_t rm_sht_wigner_3j_range_f32(rm_sht_wigner_3j_range_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    size_t j2;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    rm_sht_output_real_f32 out;
+    rm_sht_output_size first;
+} rm_sht_wigner_3j_all_f32_args;
+int32_t rm_sht_wigner_3j_all_f32(rm_sht_wigner_3j_all_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t j1;
+    ptrdiff_t m1;
+    size_t j2;
+    ptrdiff_t m2;
+    size_t j;
+    ptrdiff_t m;
+    rm_sht_output_real_f32 out;
+} rm_sht_clebsch_gordan_f32_args;
+int32_t rm_sht_clebsch_gordan_f32(rm_sht_clebsch_gordan_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t l1;
+    size_t l2;
+    size_t l3;
+    ptrdiff_t m1;
+    ptrdiff_t m2;
+    ptrdiff_t m3;
+    rm_sht_output_real_f32 out;
+} rm_sht_gaunt_f32_args;
+int32_t rm_sht_gaunt_f32(rm_sht_gaunt_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 w;
+    size_t top;
+    rm_sht_output_real_f32 out;
+} rm_sht_mask_coupling_f32_args;
+int32_t rm_sht_mask_coupling_f32(rm_sht_mask_coupling_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 m;
+    size_t top;
+    rm_sht_input_size edges;
+    rm_sht_output_real_f32 out;
+} rm_sht_bin_matrix_f32_args;
+int32_t rm_sht_bin_matrix_f32(rm_sht_bin_matrix_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 c;
+    rm_sht_input_size edges;
+    rm_sht_output_real_f32 out;
+} rm_sht_bin_spectrum_f32_args;
+int32_t rm_sht_bin_spectrum_f32(rm_sht_bin_spectrum_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t n;
+    rm_sht_output_size out;
+} rm_sht_decouple_work_len_f32_args;
+int32_t rm_sht_decouple_work_len_f32(rm_sht_decouple_work_len_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 k;
+    size_t n;
+    rm_sht_input_real_f32 c;
+    rm_sht_output_wide work;
+    rm_sht_output_real_f32 out;
+} rm_sht_decouple_f32_args;
+int32_t rm_sht_decouple_f32(rm_sht_decouple_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    rm_sht_input_real_f32 k;
+    size_t n;
+    rm_sht_input_real_f32 c;
+    rm_sht_input_real_f32 std_dev;
+    rm_sht_output_wide work;
+    rm_sht_output_real_f32 out;
+    rm_sht_output_real_f32 uncertainty;
+} rm_sht_decouple_u_f32_args;
+int32_t rm_sht_decouple_u_f32(rm_sht_decouple_u_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    float theta;
+    float radius;
+    float width;
+    rm_sht_output_real_f32 out;
+} rm_sht_apodised_cap_f32_args;
+int32_t rm_sht_apodised_cap_f32(rm_sht_apodised_cap_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    size_t top;
+    rm_sht_output_size out;
+} rm_sht_apodised_cap_work_len_f32_args;
+int32_t rm_sht_apodised_cap_work_len_f32(rm_sht_apodised_cap_work_len_f32_args args, rm_sht_detail *detail);
+typedef struct {
+    float radius;
+    float width;
+    size_t top;
+    rm_sht_output_wide work;
+    rm_sht_output_real_f32 out;
+} rm_sht_apodised_cap_spectrum_f32_args;
+int32_t rm_sht_apodised_cap_spectrum_f32(rm_sht_apodised_cap_spectrum_f32_args args, rm_sht_detail *detail);
 #ifdef __cplusplus
 }
 #endif

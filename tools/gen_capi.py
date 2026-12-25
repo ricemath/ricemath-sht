@@ -9,16 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def c_type(rust: str, suffix: str) -> str:
     """Map a concrete Rust boundary type to its C99 spelling."""
-    basic = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t"}
+    basic = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t", "isize": "ptrdiff_t"}
     if rust in basic:
         return basic[rust]
     match = re.fullmatch(r"(Input|Output)<(.+)>", rust)
     if match:
         direction, element = match.groups()
-        tag = {"f64": "real", "f32": "real", "usize": "size"}.get(element)
+        tag = {"f64": "real", "f32": "real", "usize": "size", "Wide": "wide"}.get(element)
         if tag is None:
             tag = element.split("<")[0].lower()
-        ending = "" if tag == "size" else suffix
+        ending = "" if tag in ("size", "wide") else suffix
         return f"rm_sht_{direction.lower()}_{tag}{ending}"
     if rust == "Grid":
         return "rm_sht_grid"
@@ -44,6 +44,7 @@ def header() -> str:
         ),
         "typedef struct { int32_t kind; size_t count; size_t longitudes; } rm_sht_grid;",
         "typedef struct { size_t *ptr; size_t len; } rm_sht_output_size;",
+        "typedef struct { double *ptr; size_t len; } rm_sht_output_wide;",
     ]
     for precision, scalar, suffix in (("f64", "double", ""), ("f32", "float", "_f32")):
         for tag, fields in (
@@ -63,7 +64,9 @@ def header() -> str:
                     f"typedef struct {{ {const}{element} *ptr; size_t len; }} "
                     f"rm_sht_{direction}_{tag}{suffix};",
                 )
-        source = (ROOT / "capi/src/bindings.rs").read_text(encoding="utf-8")
+        source = (ROOT / "capi/src/bindings.rs").read_text(encoding="utf-8") + (
+            ROOT / "capi/src/extra.rs"
+        ).read_text(encoding="utf-8")
         source = source.replace("$real", precision)
         source = re.sub(r"\$(rm_sht_\w+)", lambda m, ending=suffix: m[1] + ending, source)
         structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\s*\}", source, re.DOTALL))
