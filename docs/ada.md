@@ -83,7 +83,7 @@ text: cosine: must be finite and in [-1, 1]
 
 ## Functions
 
-Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation` and `.Spin`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
+Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin` and `.Wigner_3J`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
 
 The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of the six packages, a variable `Status : Error`, and the procedure `P (X)`. `P` writes `X` with 10 digits after the point: `Ada.Long_Float_Text_IO.Put (X, Fore => 1, Aft => 10, Exp => 0)`. In each example, the text block after the code is the printed output.
 
@@ -111,6 +111,11 @@ The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of 
 | `spin_analysis_refined` | `Spin.Spin_Analysis_Refined` | Analysis with refinement steps |
 | `spin_synthesis_u` | `Spin.Spin_Synthesis_U` | Spin synthesis with uncertainty |
 | `spin_analysis_u` | `Spin.Spin_Analysis_U` | Spin analysis with uncertainty |
+| `wigner_3j` | `Wigner_3J.Wigner_3J` | One Wigner 3j symbol |
+| `wigner_3j_range` | `Wigner_3J.Wigner_3J_Range` | First j3 and count of a family |
+| `wigner_3j_all` | `Wigner_3J.Wigner_3J_All` | All symbols of a family |
+| `clebsch_gordan` | `Wigner_3J.Clebsch_Gordan` | One Clebsch-Gordan coefficient |
+| `gaunt` | `Wigner_3J.Gaunt` | One Gaunt coefficient |
 
 Types: `Error` and `Error_Kind`, `Text`, `Ring_Family` and `Rings`, `Grid`, the constants `Max_Degree` and `Version`, and in each generic package `Real_Array`, `Complex_Array`, `Variance_Array`, `G.Complex`, `G.Complex_Variance` and `G.Polar`.
 
@@ -1190,6 +1195,159 @@ std_dev: must be finite and nonnegative
 ```
 
 **Method:** The analysis is linear, so each variance is a sum of squared weights times the input variances.
+
+The five procedures of `Wigner_3J` take whole-number degrees (`Natural`) and orders (`Integer`), with no unit. The instance is `package X is new Ricemath_Sht.Wigner_3J (Long_Float);`. The examples below call it `X`, use `V : Long_Float`, `J3, Count : Natural` and `Status : Error`. A forbidden combination (orders that do not sum to 0, the triangle rule, an odd sum with all orders 0) gives 0, not an error. The computation runs in `Long_Float` for both types. The functions have no `_U` forms because all inputs are whole numbers. Method: three-term recurrence in the third degree, with the sum rule for the size.
+
+### `Wigner_3J.Wigner_3J`
+
+**In plain words:** Gives the Wigner 3j symbol of three angular momenta.
+
+**Call:** `procedure Wigner_3J (J1, J2, J3 : Natural; M1, M2, M3 : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2`, `J3` | `Natural` | none | Degrees | J1, J2 at most 1023; J3 at most 2046 |
+| `M1`, `M2`, `M3` | `Integer` | none | Orders | abs M at most the degree of its column |
+
+**Result:** The symbol (j1 j2 j3; m1 m2 m3).
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `j3`, `m1`, `m2` or `m3` (use a smaller degree, or an order inside the degree).
+
+**Example:**
+
+```ada
+X.Wigner_3J (1, 1, 0, 0, 0, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+-0.5773502692
+```
+
+### `Wigner_3J.Wigner_3J_Range`
+
+**In plain words:** Gives the first j3 and the number of j3 values of a family with j1, j2, m1 and m2 fixed.
+
+**Call:** `procedure Wigner_3J_Range (J1, J2 : Natural; M1, M2 : Integer; J3_Min : out Natural; Count : out Natural; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2` | `Natural` | none | Degrees | at most 1023 |
+| `M1`, `M2` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** `J3_Min` and `Count`.
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `m1` or `m2`.
+
+**Example:**
+
+```ada
+X.Wigner_3J_Range (1, 1, 0, 0, J3, Count, Status);
+Put_Line (Natural'Image (J3) & Natural'Image (Count));
+```
+
+```text
+ 0 3
+```
+
+### `Wigner_3J.Wigner_3J_All`
+
+**In plain words:** Fills an array with every symbol of a family, for j3 from J3_Min up.
+
+**Call:** `procedure Wigner_3J_All (J1, J2 : Natural; M1, M2 : Integer; Items : in out Real_Array; J3_Min : out Natural; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2` | `Natural` | none | Degrees | at most 1023 |
+| `M1`, `M2` | `Integer` | none | Orders | abs M at most its degree |
+| `Items` | `Real_Array` | none | Result, one item for each j3 | length equals `Count` of `Wigner_3J_Range` |
+
+**Result:** Item i is (j1 j2 j3; m1 m2 -m1-m2) for j3 = J3_Min + i.
+
+**Errors:** `Invalid_Input` as `Wigner_3J_Range`; `Length` for `out` (fix the length). `Items` is unchanged on an error.
+
+**Example:**
+
+```ada
+declare
+   A : X.Real_Array (0 .. 2);
+begin
+   X.Wigner_3J_All (1, 1, 0, 0, A, J3, Status);
+   for Item of A loop
+      P (Item); Put (" ");
+   end loop;
+   New_Line;
+   X.Wigner_3J_All (1, 1, 0, 0, A (0 .. 1), J3, Status);
+   Put_Line (Message (Status));
+end;
+```
+
+```text
+-0.5773502692 0.0000000000 0.3651483717 
+out: length 2, expected 3
+```
+
+### `Wigner_3J.Clebsch_Gordan`
+
+**In plain words:** Gives the Clebsch-Gordan coefficient of two angular momenta.
+
+**Call:** `procedure Clebsch_Gordan (J1 : Natural; M1 : Integer; J2 : Natural; M2 : Integer; J : Natural; M : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2`, `J` | `Natural` | none | Degrees | J1, J2 at most 1023; J at most 2046 |
+| `M1`, `M2`, `M` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** `(-1)^(j1-j2+m) sqrt(2j+1) (j1 j2 j; m1 m2 -m)`.
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `j`, `m1`, `m2` or `m`.
+
+**Example:**
+
+```ada
+X.Clebsch_Gordan (1, 0, 1, 0, 2, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.8164965809
+```
+
+### `Wigner_3J.Gaunt`
+
+**In plain words:** Gives the integral of the product of three spherical harmonics over the sphere.
+
+**Call:** `procedure Gaunt (L1, L2, L3 : Natural; M1, M2, M3 : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `L1`, `L2`, `L3` | `Natural` | none | Degrees | L1, L2 at most 1023; L3 at most 2046 |
+| `M1`, `M2`, `M3` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** The integral of Y1 Y2 Y3 (no conjugate). An odd l1 + l2 + l3 gives 0.
+
+**Errors:** `Invalid_Input` for `l1`, `l2`, `l3`, `m1`, `m2` or `m3`.
+
+**Example:**
+
+```ada
+X.Gaunt (1, 1, 2, 0, 0, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.2523132522
+```
 
 ## Errors
 

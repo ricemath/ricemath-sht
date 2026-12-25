@@ -665,7 +665,7 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 ## Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients
 
-**Languages:** Rust and Go have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). Ada, WebAssembly and Excel do not have them yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). WebAssembly and Excel do not have them yet.
 
 All five functions take integer degrees and orders (no unit). Degrees are `usize`, orders are `isize`. A forbidden combination gives 0. An order larger than its degree is an error.
 
