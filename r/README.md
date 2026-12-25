@@ -317,6 +317,403 @@ It turns a complex number and its uncertainty into a size and an angle, each wit
 
 `value` is one complex number; `variance` is a numeric triple. Returns amplitude, its standard deviation, phase in radians, and its standard deviation in radians.
 
+## Vector, Wigner and mask functions
+
+These functions have the same names as in Rust. Each section gives the call, the inputs, the result and the errors.
+One example follows each group.
+
+### vector_work_len
+
+```r
+vector_work_len(top, n_side, precision = "f64")
+```
+
+**In plain words:** It gives the size of the complex work buffer for the vector functions.
+
+**Inputs:** `top`: top degree, at most 4096. `n_side`: grid size, 1 to 4096.
+
+**Result:** The number of complex work slots, `2 * (12 n_side^2 + (top+1)^2)`. The package makes the buffer for you.
+
+**It fails when:** `top` or `n_side` is outside its limit. The call gives an R error.
+
+### vector_synthesis
+
+```r
+vector_synthesis(gradient, curl, top, radius, n_side, precision = "f64")
+```
+
+**In plain words:** It builds the north and east maps of a tangent field from gradient and curl coefficients.
+
+**Inputs:** `gradient` and `curl`: complex coefficients of the potentials `S` and `T`, `(top+1)(top+2)/2` items each. `top`: at most 4096. `radius`: the sphere radius, finite and above 0, in any length unit. `n_side`: grid size, 1 to 4096.
+
+**Result:** A list with `north` and `east` with the north and east maps of the tangent field, `12 n_side^2` pixels each, in the unit of the field. Degree 0 has no vector part.
+
+**It fails when:** `top` or `n_side` is above 4096, `radius` is not finite or not above 0, or a list has the wrong length. The call gives an R error.
+
+### gradient_field
+
+```r
+gradient_field(coefficients, top, radius, n_side, precision = "f64")
+```
+
+**In plain words:** Same as `vector_synthesis` with no curl part: the gradient of a scalar field `S`, in units of `S` per length.
+
+**Inputs:** `coefficients`: complex coefficients of a scalar field `S`, `(top+1)(top+2)/2` items. `top`, `radius` and `n_side` as in `vector_synthesis`.
+
+**Result:** A list with `north` and `east` with the north and east maps of the gradient, in units of `S` per length unit.
+
+**It fails when:** as `vector_synthesis`. The call gives an R error.
+
+### vector_analysis
+
+```r
+vector_analysis(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+```
+
+**In plain words:** It finds the gradient and curl coefficients of a wind field. It reverses `vector_synthesis` (tested to 1e-4 of the largest value after refinement).
+
+**Inputs:** `north` and `east`: real maps of `12 n_side^2` pixels, in the unit of the field. `n_side`: 1 to 4096. `top`: at most 4096. `radius`: the sphere radius, finite and above 0. `iterations`: the number of refinement passes, 0 or more.
+
+**Result:** A list with `gradient` and `curl` with the gradient and curl coefficients, `(top+1)(top+2)/2` complex items each. It reverses `vector_synthesis`.
+
+**It fails when:** `top` or `n_side` is above 4096, `radius` is not finite or not above 0, or a map has the wrong length. The call gives an R error.
+
+### divergence
+
+```r
+divergence(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+```
+
+**In plain words:** It gives the coefficients of the divergence of a wind field, in field unit per length. It is the Laplacian of the gradient part.
+
+**Inputs:** The inputs of `vector_analysis`.
+
+**Result:** The complex coefficients of the divergence, in field unit per length unit. It is the Laplacian of the gradient part.
+
+**It fails when:** as `vector_analysis`. The call gives an R error.
+
+### vertical_curl
+
+```r
+vertical_curl(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+```
+
+**In plain words:** It gives the coefficients of the vertical curl of a wind field. Solid-body rotation `omega` has curl `2 omega cos(theta)`.
+
+**Inputs:** The inputs of `vector_analysis`.
+
+**Result:** The complex coefficients of the vertical curl, in field unit per length unit.
+
+**It fails when:** as `vector_analysis`. The call gives an R error.
+
+```r
+library(ricemathsht)
+g <- c(0+0i, 1+0i, 0+0i)
+v <- gradient_field(g, 1, 1, 1)
+print(c(length(v$north), length(v$east)))
+a <- vector_analysis(v$north, v$east, 1, 1, 1, 3)
+print(round(Mod(a$gradient), 3))
+print(round(Mod(divergence(v$north, v$east, 1, 1, 1, 3)), 3))
+w <- vector_synthesis(c(0+0i, 0+0i, 0+0i), g, 1, 1, 1)
+print(round(Mod(vertical_curl(w$north, w$east, 1, 1, 1, 3)), 3))
+print(vector_work_len(1, 1))
+```
+
+Output:
+
+```text
+[1] 12 12
+[1] 0 1 0
+[1] 0 2 0
+[1] 0 2 0
+[1] 32
+```
+
+### laplacian
+
+```r
+laplacian(coefficients, top, radius, std_dev = NULL, precision = "f64")
+```
+
+**In plain words:** It multiplies each coefficient of degree `l` by `-l(l+1)/R^2`, in place.
+
+**Inputs:** `coefficients`: complex coefficients, `(top+1)(top+2)/2` items. `top`: at most 4096. `radius`: the sphere radius, finite and above 0, in any length unit. `std_dev`: optional, see `laplacian_u`.
+
+**Result:** A vector, or a list of named parts with the new coefficients, each one multiplied by `-l(l+1)/radius^2`. The input is not changed.
+
+**It fails when:** `top` is above 4096, `radius` is not finite or not above 0, or the list has the wrong length. The call gives an R error.
+
+### inverse_laplacian
+
+```r
+inverse_laplacian(coefficients, top, radius, std_dev = NULL, precision = "f64")
+```
+
+**In plain words:** It divides by `-l(l+1)/R^2`. Degree 0 has no inverse and is set to zero (the mean is lost).
+
+**Inputs:** The inputs of `laplacian`.
+
+**Result:** A vector, or a list of named parts with the new coefficients, each one divided by `-l(l+1)/radius^2`. Degree 0 becomes zero, so the mean is lost.
+
+**It fails when:** as `laplacian`. The call gives an R error.
+
+### gaussian_smooth
+
+```r
+gaussian_smooth(coefficients, top, radius, sigma, std_dev = NULL, precision = "f64")
+```
+
+**In plain words:** It multiplies degree `l` by `exp(-l(l+1) sigma^2 / (2 R^2))`, a Gaussian of width `sigma` (a length) on the sphere.
+
+**Inputs:** The inputs of `laplacian`, and `sigma`: the width of the Gaussian, finite, 0 or more, in the length unit of `radius`.
+
+**Result:** A vector, or a list of named parts with the new coefficients, each one multiplied by `exp(-l(l+1) sigma^2 / (2 radius^2))`.
+
+**It fails when:** as `laplacian`, or `sigma` is negative or not finite. The call gives an R error.
+
+### laplacian_u, inverse_laplacian_u, gaussian_smooth_u
+
+```r
+laplacian(coefficients, top, radius, std_dev = sd)
+```
+
+**In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Inputs:** The inputs of `laplacian`, and `std_dev`: one non-negative standard uncertainty for all, or one for each real and imaginary part.
+
+**Result:** A list with named parts `coefficients` and `uncertainty`, the new coefficients and one variance triple for each: variance of the real part, of the imaginary part, and their covariance. The variance is exact for a diagonal linear operator. `inverse_laplacian_u` and `gaussian_smooth_u` work the same way through the `std_dev` argument of `inverse_laplacian` and `gaussian_smooth`.
+
+**It fails when:** as `laplacian`, or `std_dev` is negative, not finite or of a wrong length. The call gives an R error.
+
+```r
+library(ricemathsht)
+print(Mod(laplacian(c(0+0i, 1+0i, 0+0i), 1, 2)))
+print(Mod(inverse_laplacian(c(1+0i, 2+0i, 0+0i), 1, 1)))
+print(Mod(gaussian_smooth(c(1+0i, 0+0i, 0+0i), 1, 1, 0.1)))
+```
+
+Output:
+
+```text
+[1] 0.0 0.5 0.0
+[1] 0 1 0
+[1] 1 0 0
+```
+
+### wigner_3j
+
+```r
+wigner_3j(j1, j2, j3, m1, m2, m3, precision = "f64")
+```
+
+**In plain words:** It gives the Wigner 3j symbol `(j1 j2 j3; m1 m2 m3)`. This number says how three angular momenta couple to zero total.
+
+**Inputs:** Integer degrees `j1`, `j2` (at most 1023) and `j3` (at most 2046), and orders `m1`, `m2`, `m3` with `|m| <= j` for each column. No unit.
+
+**Result:** One number, the symbol `(j1 j2 j3; m1 m2 m3)`. It is 0 when `m1 + m2 + m3` is not 0 or `j3` is outside `|j1 - j2| .. j1 + j2`.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names the argument. The call gives an R error.
+
+### wigner_3j_range
+
+```r
+wigner_3j_range(j1, j2, m1, m2, precision = "f64")
+```
+
+**In plain words:** It gives the smallest third degree and the number of third degrees of one family. Use the count as the length of `out` for `wigner_3j_all`.
+
+**Inputs:** Integer `j1`, `j2` (at most 1023) and `m1`, `m2` with `|m| <= j`.
+
+**Result:** A numeric vector `c(j3_min, count)` with the smallest third degree and the number of third degrees of the family.
+
+**It fails when:** a degree is above 1023 or an order is larger than its degree. The call gives an R error.
+
+### wigner_3j_all
+
+```r
+wigner_3j_all(j1, j2, m1, m2, precision = "f64")
+```
+
+**In plain words:** It fills the symbols of all allowed third degrees in one call. It is the fast way to get many values.
+
+**Inputs:** As `wigner_3j_range`. The package makes the output buffer from the count.
+
+**Result:** A list with `first` (the smallest j3) and `out` with the smallest third degree `j3_min` and the symbols `(j1 j2 j3; m1 m2 -m1-m2)` for `j3 = j3_min`, `j3_min + 1`, and so on.
+
+**It fails when:** an argument is invalid, as `wigner_3j_range`. The call gives an R error.
+
+### clebsch_gordan
+
+```r
+clebsch_gordan(j1, m1, j2, m2, j, m, precision = "f64")
+```
+
+**In plain words:** It gives the Clebsch-Gordan coefficient `<j1 m1 j2 m2 | j m>`: the share of the coupled state `|j m>` in the product state `|j1 m1>|j2 m2>`.
+
+**Inputs:** Integer degrees `j1`, `j2` (at most 1023) and `j` (at most 2046), and orders with `|m| <= j` for each state. Note the order of the arguments: degree, order, degree, order, degree, order.
+
+**Result:** One number, the coefficient `<j1 m1 j2 m2 | j m>` with the Condon and Shortley sign rule. It is 0 when `m1 + m2 != m` or the triangle rule fails.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The call gives an R error.
+
+### gaunt
+
+```r
+gaunt(l1, l2, l3, m1, m2, m3, precision = "f64")
+```
+
+**In plain words:** It gives the integral over the sphere of three spherical harmonics. You need it for the product of two patterns.
+
+**Inputs:** Integer degrees `l1`, `l2` (at most 1023) and `l3` (at most 2046), and orders with `|m| <= l`.
+
+**Result:** One number, the integral over the sphere of `Y(l1,m1) Y(l2,m2) Y(l3,m3)`, with no conjugate. It is 0 when the orders do not sum to 0, the triangle rule fails or `l1 + l2 + l3` is odd.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The call gives an R error.
+
+```r
+library(ricemathsht)
+print(wigner_3j_range(2, 3, 1, -1))
+s <- wigner_3j_all(1, 1, 0, 0)
+print(s$first)
+print(round(s$out, 6))
+print(round(wigner_3j(1, 1, 0, 0, 0, 0), 6))
+print(round(clebsch_gordan(1, 0, 1, 0, 0, 0), 6))
+print(round(gaunt(0, 0, 0, 0, 0, 0), 6))
+```
+
+Output:
+
+```text
+[1] 1 5
+[1] 0
+[1] -0.577350  0.000000  0.365148
+[1] -0.57735
+[1] -0.57735
+[1] 0.282095
+```
+
+### mask_coupling
+
+```r
+mask_coupling(w, top, precision = "f64")
+```
+
+**In plain words:** It builds the matrix that tells how much power of degree `l2` leaks into degree `l1` because of the mask.
+
+**Inputs:** `w`: the mask spectrum `W(l)`, finite and not negative, at least one value; give it up to degree `2 * top`. `top`: at most 1023.
+
+**Result:** A vector, or a list of named parts with the flat matrix of `(top+1)^2` values, row `l1` first. Item `l1 * (top+1) + l2` is `M(l1, l2)`, with no unit. A mask equal to 1 gives the unit matrix.
+
+**It fails when:** `top` is above 1023, or `w` is empty, has a value that is not finite, or is negative. The call gives an R error.
+
+### bin_matrix
+
+```r
+bin_matrix(m, top, edges, precision = "f64")
+```
+
+**In plain words:** It merges the matrix into bands of degrees, so the problem is small and can be solved.
+
+**Inputs:** `m`: the matrix of `mask_coupling`. `top`: at most 1023. `edges`: rising integer bin edges; bin `b` holds the degrees `edges[b]` up to but not including `edges[b+1]`. The last edge is at most `top + 1`.
+
+**Result:** The flat binned matrix of `(len(edges)-1)^2` values. The true spectrum is taken as constant inside a bin.
+
+**It fails when:** `top` is above 1023, `edges` has fewer than 2 items, does not rise strictly or ends above `top + 1`, or `m` has the wrong length. The call gives an R error.
+
+### bin_spectrum
+
+```r
+bin_spectrum(c, edges, precision = "f64")
+```
+
+**In plain words:** It averages a spectrum over the same bands.
+
+**Inputs:** `c`: a spectrum. `edges`: rising integer bin edges; the last edge is at most the length of `c`.
+
+**Result:** One value for each bin: the mean of `c` over the degrees of the bin, in the unit of `c`.
+
+**It fails when:** `edges` is invalid. The call gives an R error.
+
+### decouple
+
+```r
+decouple(k, n, c, std_dev = NULL, precision = "f64")
+```
+
+**In plain words:** It solves for the binned spectrum of the sky from the binned spectrum of the masked field.
+
+**Inputs:** `k`: the binned matrix, `n` by `n`, flat, finite. `n`: 1 to 1023. `c`: the binned spectrum of the masked field, `n` values. `std_dev`: optional, one non-negative standard uncertainty for each `c` value.
+
+**Result:** A numeric vector, or with `std_dev` a list with `out` and `uncertainty` with `x` such that `K x = c`, in the unit of `c`. With `std_dev` the result also has the standard deviation of each value: `u(x_i)^2 = sum over j of (K^-1)_ij^2 u(c_j)^2`. `K` is taken as exact.
+
+**It fails when:** `n` is 0 or above 1023, `k` is not finite, a list has the wrong length, or the matrix cannot be solved (condition number above about 6.7e7). In the last case the error names `k`: use wider bins. The call gives an R error.
+
+### decouple_u
+
+```r
+decouple(k, n, c, std_dev = sd)
+```
+
+**In plain words:** It does the same as `decouple` and also gives the uncertainty of each result.
+
+**Inputs:** As `decouple`, with `std_dev`.
+
+**Result:** A list with `out` and `uncertainty`, the same values as `decouple` and their standard deviations.
+
+**It fails when:** as `decouple`, or `std_dev` is negative or not finite. The call gives an R error.
+
+### apodised_cap
+
+```r
+apodised_cap(theta, radius, width, precision = "f64")
+```
+
+**In plain words:** It gives the value of a smooth round mask at one colatitude.
+
+**Inputs:** `theta` in `[0, pi]`, `radius` in `(0, pi]` and `width` in `[0, radius]`, all in radians. The cap is centred on the pole.
+
+**Result:** One number with no unit: 1 for `theta <= radius - width`, 0 for `theta >= radius`, and a smooth cosine step between.
+
+**It fails when:** an argument is out of range. The error names it. The call gives an R error.
+
+### apodised_cap_spectrum
+
+```r
+apodised_cap_spectrum(radius, width, top, precision = "f64")
+```
+
+**In plain words:** It gives `W(l)` of that cap, ready for `mask_coupling`.
+
+**Inputs:** `radius` and `width` as in `apodised_cap`. `top`: at most 1023.
+
+**Result:** A vector, or a list of named parts with `W(l)` for `l = 0` to `top`, ready for `mask_coupling`. The package makes the work buffer.
+
+**It fails when:** `top`, `radius` or `width` is out of range. The call gives an R error.
+
+```r
+library(ricemathsht)
+print(round(mask_coupling(c(4 * pi, 0, 0), 1), 9))
+print(bin_matrix(c(1, 0, 0, 1), 1, c(0, 2)))
+print(bin_spectrum(c(1, 3, 5, 7), c(0, 2, 4)))
+print(decouple(c(2, 0, 0, 4), 2, c(2, 2)))
+print(apodised_cap(0.75, 1, 0.5))
+print(round(apodised_cap_spectrum(pi, 0, 2), 9))
+```
+
+Output:
+
+```text
+[1] 1 0 0 1
+[1] 1
+[1] 2 6
+[1] 1.0 0.5
+[1] 0.5
+[1] 12.56637  0.00000  0.00000
+```
+
+
+Every function of the Rust crate is in this package. The `_u` forms of the Laplacian, smoothing and `decouple` are the `std_dev` form of the plain function.
+
 ## Release notes
 
 Version 0.1.0 adds the R interface for every C operation in both precisions.
