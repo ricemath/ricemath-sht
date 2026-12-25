@@ -651,7 +651,7 @@ macro_rules! extra {
                 check.done()?;
                 // SAFETY: Buffer bounds and overlap were checked. The caller supplies live storage.
                 let out = unsafe { out.slice_mut() };
-                (|| -> Result<(), Fault> { let (low, count) = ricemath_sht::wigner_3j_range(args.j1, args.j2, args.m1, args.m2)?; if out.len() != 2 { return Err(Fault::length("out")); } out[0] = low; out[1] = count; Ok(()) })()
+                (|| -> Result<(), Fault> { let (low, count) = ricemath_sht::wigner_3j_range(args.j1, args.j2, args.m1, args.m2)?; match out { [a, b] => { *a = low; *b = count; Ok(()) } _ => Err(Fault::length("out")) } })()
             };
             // SAFETY: The caller supplies the optional detail storage.
             unsafe { finish(run, report) }
@@ -689,7 +689,7 @@ macro_rules! extra {
                 let out = unsafe { out.slice_mut() };
                 // SAFETY: Buffer bounds and overlap were checked. The caller supplies live storage.
                 let first = unsafe { first.slice_mut() };
-                (|| -> Result<(), Fault> { if first.len() != 1 { return Err(Fault::length("first")); } first[0] = ricemath_sht::wigner_3j_all(args.j1, args.j2, args.m1, args.m2, out)?; Ok(()) })()
+                (|| -> Result<(), Fault> { let value = ricemath_sht::wigner_3j_all(args.j1, args.j2, args.m1, args.m2, out)?; match first { [a] => { *a = value; Ok(()) } _ => Err(Fault::length("first")) } })()
             };
             // SAFETY: The caller supplies the optional detail storage.
             unsafe { finish(run, report) }
