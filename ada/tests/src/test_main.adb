@@ -10,6 +10,7 @@ with Rings_Tests;
 with Rotation_Tests;
 with Spin_Tests;
 with Uncertainty_Tests;
+with Wigner_Tests;
 
 procedure Test_Main is
    Case_Access : constant AUnit.Test_Cases.Test_Case_Access :=
@@ -30,6 +31,9 @@ procedure Test_Main is
    Uncertainty_Access : constant AUnit.Test_Cases.Test_Case_Access :=
      new Uncertainty_Tests.Test_Case;
 
+   Wigner_Access : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Wigner_Tests.Test_Case;
+
    Docs_Access : constant AUnit.Test_Cases.Test_Case_Access :=
      new Docs_Tests.Test_Case;
 
@@ -43,6 +47,7 @@ procedure Test_Main is
       Result.Add_Test (Legendre_Access);
       Result.Add_Test (Rotation_Access);
       Result.Add_Test (Uncertainty_Access);
+      Result.Add_Test (Wigner_Access);
       Result.Add_Test (Docs_Access);
       return Result;
    end Suite;
