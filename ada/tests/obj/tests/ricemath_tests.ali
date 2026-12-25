@@ -125,11 +125,11 @@ D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D replay.ads		20261225095827 217d33a5 replay%s
-D ricemath_sht.ads	20261225100744 b4043802 ricemath_sht%s
-D ricemath_sht-float_ops.ads  20261225100744 89012ae6 ricemath_sht.float_ops%s
-D ricemath_sht-float_ops.adb  20261225100744 6299f7d0 ricemath_sht.float_ops%b
-D ricemath_sht-generic_real.ads  20261225100744 700ddfae ricemath_sht.generic_real%s
-D ricemath_sht-instances.ads  20261225100744 ae2ea25c ricemath_sht.instances%s
+D ricemath_sht.ads	20261225100836 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225100836 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225100836 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-generic_real.ads  20261225100836 700ddfae ricemath_sht.generic_real%s
+D ricemath_sht-instances.ads  20261225100836 ae2ea25c ricemath_sht.instances%s
 D ricemath_tests.ads	20261225095827 4ab73f13 ricemath_tests%s
 D ricemath_tests.adb	20261225095827 6dbeed6c ricemath_tests%b
 D system.ads		20250523110204 14286b0f system%s

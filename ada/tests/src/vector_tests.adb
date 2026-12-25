@@ -263,16 +263,46 @@ package body Vector_Tests is
    --  The values printed in the examples of docs/ada.md.
    procedure Check_Page_Values (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      A  : Vd.Complex_Array (0 .. 2) := [others => (Re => 0.0, Im => 0.0)];
-      St : Error;
+      function Make is new Unit (Vd);
+      Top   : constant := 1;
+      N     : constant := 2;
+      A     : Vd.Complex_Array := Make (Top, 1, 0);
+      U     : Vd.Variance_Array (A'Range) :=
+        [others => Vd.Sp.G.Variance_Zero];
+      North : Vd.Real_Array (0 .. 47) := [others => 0.0];
+      East  : Vd.Real_Array (0 .. 47) := [others => 0.0];
+      Short : Vd.Real_Array (0 .. 11) := [others => 0.0];
+      Work  : Vd.Complex_Array (0 .. Vd.Vector_Work_Len (Top, N) - 1) :=
+        [others => (Re => 0.0, Im => 0.0)];
+      Scr   : Vd.Real_Array (0 .. Vd.Sp.Spin_Scratch_Len (Top) - 1) :=
+        [others => 0.0];
+      St    : Error;
    begin
-      A (1) := (Re => 1.0, Im => 0.0);
-      Vd.Laplacian (A, 1, 2.0, St);
-      Assert (abs (A (1).Re + 0.5) < 1.0e-14, "page eigenvalue");
-      Vd.Inverse_Laplacian (A, 1, 2.0, St);
-      Assert (abs (A (1).Re - 1.0) < 1.0e-14, "page inverse");
-      Vd.Gaussian_Smooth (A, 1, 1.0, -1.0, St);
-      Assert (Message (St) = "sigma: must be finite and not negative", "page error");
+      Vd.Laplacian (A, Top, 2.0, St);
+      Assert (abs (A (1).Re + 0.5) < 5.0e-11, "page laplacian");
+      A := Make (Top, 1, 0);
+      Vd.Inverse_Laplacian (A, Top, 2.0, St);
+      Assert (abs (A (1).Re + 2.0) < 5.0e-11, "page inverse");
+      A := Make (Top, 1, 0);
+      Vd.Gaussian_Smooth (A, Top, 1.0, 1.0, St);
+      Assert (abs (A (1).Re - 0.3678794412) < 5.0e-11, "page smooth");
+      A := Make (Top, 1, 0);
+      Vd.Laplacian_U (A, [0.5], Top, 2.0, U, St);
+      Assert (abs (U (1).Re - 0.0625) < 5.0e-11, "page laplacian_u");
+      A := Make (Top, 1, 0);
+      Vd.Inverse_Laplacian_U (A, [0.5], Top, 2.0, U, St);
+      Assert (abs (U (1).Re - 1.0) < 5.0e-11, "page inverse_u");
+      A := Make (Top, 1, 0);
+      Vd.Gaussian_Smooth_U (A, [0.5], Top, 1.0, 1.0, U, St);
+      Assert (abs (U (1).Re - 0.0338) < 5.0e-5, "page smooth_u");
+      A := Make (Top, 1, 0);
+      Vd.Gradient_Field (A, Top, 1.5, N, North, East, Work, Scr, St);
+      Assert (abs (North (0) - 0.1301808516) < 5.0e-11, "page gradient");
+      Vd.Gradient_Field (A, Top, 0.0, N, North, East, Work, Scr, St);
+      Assert
+        (Message (St) = "radius: must be finite and positive", "page error");
+      Vd.Divergence (Short, Short, N, Top, 1.5, 8, A, Work, Scr, St);
+      Assert (Name_Of (St) = "north", "page divergence error");
    end Check_Page_Values;
 
    overriding
