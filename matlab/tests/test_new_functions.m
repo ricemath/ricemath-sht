@@ -146,3 +146,12 @@ end
 %! have = folder_names();
 %! have = have(~strcmp(have, 'wigner_3j'));
 %! assert(missing(header_names(), have), {'wigner_3j'});
+
+%!test
+%! % Given a zero wind on 12 pixels, when divergence and vertical_curl run, then each gives (top+1)(top+2)/2 coefficients.
+%! wind = zeros(12, 1);
+%! d = ricemath.sht.divergence(wind, wind, 1, 1, 1, 0);
+%! c = ricemath.sht.vertical_curl(wind, wind, 1, 1, 1, 0);
+%! assert(numel(d), 3);
+%! assert(numel(c), 3);
+%! assert(all(d == 0));
