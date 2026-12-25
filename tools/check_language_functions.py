@@ -40,7 +40,7 @@ def header_functions() -> list[str]:
     names = []
     for path in sorted((ROOT / HEADER_DIR).glob("*.h")):
         text = path.read_text(encoding="utf-8")
-        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b(rm_sht_\w+)\s*\(", text, re.M):
+        for m in re.finditer(r"^[A-Za-z_][\w \*]*?\b(rm_sht_\w+)\s*\(", text, re.MULTILINE):
             names.append(m.group(1)[len("rm_sht_"):])
     if not names:
         raise SystemExit("error: no function name found in the headers")
@@ -49,7 +49,7 @@ def header_functions() -> list[str]:
 
 def is_called(name: str) -> bool:
     """Return True when a user calls the function."""
-    base = name[: -len("_f32")] if name.endswith("_f32") else name
+    base = name.removesuffix("_f32")
     return base not in NOT_CALLED and not base.endswith(NOT_CALLED_SUFFIX)
 
 
@@ -141,11 +141,54 @@ def parse_exceptions(path: pathlib.Path) -> tuple[dict[tuple[str, str], str], li
     return table, errors
 
 
-def covers(lang: str, func: str, funcs: list[str]) -> list[str]:
-    """Return the functions that an exception entry stands for."""
-    if func == "*_f32":
-        return [f for f in funcs if f.endswith("_f32")]
-    return [func] if func in funcs else []
+def is_found(f: str, idents: set[str]) -> bool:
+    """Return True when the identifiers hold the function (or its folded form)."""
+    vs = variants(f)
+    if vs[0] & idents:
+        return True
+    return (
+        not uncertain(f)
+        and len(vs) > 1
+        and bool(vs[1] & idents)
+        and f.endswith(("_f32", "_u", "_batch", "_detail"))
+    )
+
+
+def check_language(lang, funcs, idents, table, used, errors):
+    """Compare one language with the functions; return the count it has."""
+    have = 0
+    for f in funcs:
+        plain = f.removesuffix("_f32")
+        # An entry for the 64-bit form also covers its `_f32` form.
+        cands = [(lang, f), (lang, plain)] + ([(lang, "*_f32")] if plain != f else [])
+        key = next((k for k in cands if k in table), None)
+        if is_found(f, idents):
+            have += 1
+            if key and key[1] != "*_f32":
+                errors.append(f"{lang}: exception for {f} is not necessary: the function is there")
+                used.add(key)
+        elif key:
+            used.add(key)
+            if key[1] == plain and plain != f:
+                used.add((lang, f))
+            have += 1
+        else:
+            errors.append(f"{lang}: function {f} is absent")
+    return have
+
+
+def unused_entries(table, used, funcs, errors):
+    """Add an error for each entry that no function needs."""
+    for key in table:
+        if key in used or key[0] not in LANGUAGES:
+            continue
+        if key[1] == "*_f32":
+            if any(f.endswith("_f32") for f in funcs):
+                errors.append(f"{key[0]}: exception {key[1]} is not necessary")
+        elif key[1] in funcs:
+            errors.append(f"{key[0]}: exception for {key[1]} is not necessary")
+        else:
+            errors.append(f"{key[0]}: exception for {key[1]}: no such function")
 
 
 def run(base: pathlib.Path) -> tuple[list[str], list[str]]:
@@ -158,44 +201,9 @@ def run(base: pathlib.Path) -> tuple[list[str], list[str]]:
         if not (base / lang).is_dir():
             errors.append(f"{lang}: folder is missing")
             continue
-        idents = identifiers(lang, base)
-        have = 0
-        for f in funcs:
-            vs = variants(f)
-            found = any(v & idents for v in vs[:1]) or (
-                not uncertain(f) and len(vs) > 1 and bool(vs[1] & idents) and f.endswith(("_f32", "_u", "_batch", "_detail"))
-            )
-            plain = f[: -len("_f32")] if f.endswith("_f32") else f
-            # An entry for the 64-bit form also covers its `_f32` form.
-            cands = [(lang, f), (lang, plain)] + ([(lang, "*_f32")] if plain != f else [])
-            key = next((k for k in cands if k in table), None)
-            if found:
-                have += 1
-                if key and key[1] != "*_f32":
-                    errors.append(f"{lang}: exception for {f} is not necessary: the function is there")
-                    used.add(key)
-                elif key:
-                    pass
-            elif key:
-                used.add(key)
-                if key[1] == plain and plain != f:
-                    used.add((lang, f))
-                have += 1
-            else:
-                errors.append(f"{lang}: function {f} is absent")
+        have = check_language(lang, funcs, identifiers(lang, base), table, used, errors)
         report.append(f"{lang}: {have} of {len(funcs)} functions")
-    for key in table:
-        if key not in used and key[0] in LANGUAGES:
-            if key[1] == "*_f32" or key[1] in funcs:
-                # an `*_f32` line is needed only when some _f32 function is absent
-                if key[1] == "*_f32" and any(
-                    f.endswith("_f32") for f in funcs
-                ):
-                    errors.append(f"{key[0]}: exception {key[1]} is not necessary")
-                elif key[1] != "*_f32":
-                    errors.append(f"{key[0]}: exception for {key[1]} is not necessary")
-            else:
-                errors.append(f"{key[0]}: exception for {key[1]}: no such function")
+    unused_entries(table, used, funcs, errors)
     return report, errors
 
 
@@ -222,7 +230,7 @@ def self_test() -> int:
             return 1
         pat = re.compile(r"(?i)" + r"_?".join(re.escape(p) for p in target.split("_")))
         for path in (base / target_lang).rglob("*"):
-            if path.is_file() and path.suffix in (".go",):
+            if path.is_file() and path.suffix == ".go":
                 text = path.read_text(encoding="utf-8")
                 path.write_text(pat.sub("zzremoved", text), encoding="utf-8")
         _, errors = run(base)
