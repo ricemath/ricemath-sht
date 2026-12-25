@@ -846,8 +846,8 @@ def apodised_cap_spectrum(radius: float, width: float, top: int) -> list[float]:
 
 
 __all__ = [
-    "Grid",
     "MAX_DEGREE",
+    "Grid",
     "ShtError",
     "ShtOverflowError",
     "analysis",
