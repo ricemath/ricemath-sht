@@ -53,19 +53,20 @@ package body Vector_Tests is
 
    procedure Fixtures_For is
       function Make is new Unit (V);
-      Tol    : constant Long_Float := Tolerance (Long_Float (V.Value'Epsilon));
-      Result : constant Read_Result := Read (Fixture_Path);
-      Grads  : Natural := 0;
-      Smooth : Natural := 0;
+      Tol       : constant Long_Float :=
+        Tolerance (Long_Float (V.Value'Epsilon));
+      Result    : constant Read_Result := Read (Fixture_Path);
+      Grads     : Natural := 0;
+      Smooth    : Natural := 0;
       Curl_Want : Row;
    begin
       Assert (Result.Ok, "vector.tsv reads");
       for Fields of Result.Data.Rows loop
          declare
-            Kind  : constant String := Fields (1);
-            P     : constant Row := Split (Fields (2), ';');
-            L     : constant Natural := Natural'Value (P (1));
-            Want  : constant Row := Want_Of (Fields (4));
+            Kind : constant String := Fields (1);
+            P    : constant Row := Split (Fields (2), ';');
+            L    : constant Natural := Natural'Value (P (1));
+            Want : constant Row := Want_Of (Fields (4));
          begin
             if Kind = "vector_gradient" or else Kind = "vector_curl" then
                declare
@@ -78,11 +79,11 @@ package body Vector_Tests is
                     [others => (Re => 0.0, Im => 0.0)];
                   North  : V.Real_Array (0 .. Pixels - 1) := [others => 0.0];
                   East   : V.Real_Array (0 .. Pixels - 1) := [others => 0.0];
-                  Work   : V.Complex_Array
-                    (0 .. V.Vector_Work_Len (L, N) - 1) :=
-                    [others => (Re => 0.0, Im => 0.0)];
-                  Scr    : V.Real_Array
-                    (0 .. V.Sp.Spin_Scratch_Len (L) - 1) := [others => 0.0];
+                  Work   :
+                    V.Complex_Array (0 .. V.Vector_Work_Len (L, N) - 1) :=
+                      [others => (Re => 0.0, Im => 0.0)];
+                  Scr    : V.Real_Array (0 .. V.Sp.Spin_Scratch_Len (L) - 1) :=
+                    [others => 0.0];
                   St     : Error;
                begin
                   if Kind = "vector_gradient" then
@@ -114,8 +115,11 @@ package body Vector_Tests is
                   St : Error;
                begin
                   V.Gaussian_Smooth
-                    (A, L, V.Value (Parse (P (2)).Value),
-                     V.Value (Parse (P (3)).Value), St);
+                    (A,
+                     L,
+                     V.Value (Parse (P (2)).Value),
+                     V.Value (Parse (P (3)).Value),
+                     St);
                   Assert (St.Kind = Ok, "smooth status");
                   Assert
                     (abs (Long_Float (A (L).Re) - Parse (Fields (4)).Value)
@@ -199,8 +203,7 @@ package body Vector_Tests is
    begin
       Vd.Vector_Synthesis (G, C, Top, 1.5, N, North, East, Work, Scr, St);
       Assert (St.Kind = Ok, "synthesis");
-      Vd.Vector_Analysis
-        (North, East, N, Top, 1.5, 8, G2, C2, Work, Scr, St);
+      Vd.Vector_Analysis (North, East, N, Top, 1.5, 8, G2, C2, Work, Scr, St);
       Assert (St.Kind = Ok, "analysis");
       for I in G'Range loop
          Assert (abs (G2 (I).Re - G (I).Re) <= 1.0e-4, "gradient part");
@@ -212,15 +215,12 @@ package body Vector_Tests is
       Assert (St.Kind = Ok, "vertical curl");
    end Check_Round_Trip;
 
-   procedure Check_Uncertainty
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Check_Uncertainty (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       function Make is new Unit (Vd);
       Top : constant := 2;
       A   : Vd.Complex_Array := Make (Top, 2, 1);
-      U   : Vd.Variance_Array (A'Range) :=
-        [others => Vd.Sp.G.Variance_Zero];
+      U   : Vd.Variance_Array (A'Range) := [others => Vd.Sp.G.Variance_Zero];
       I   : constant Natural := 1 * (2 * Top + 3 - 1) / 2 + 2 - 1;
       F   : constant Long_Float := -6.0 / 4.0;
       St  : Error;
@@ -232,16 +232,14 @@ package body Vector_Tests is
 
    procedure Check_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      A     : Vd.Complex_Array (0 .. 2) :=
-        [others => (Re => 0.0, Im => 0.0)];
+      A     : Vd.Complex_Array (0 .. 2) := [others => (Re => 0.0, Im => 0.0)];
       North : Vd.Real_Array (0 .. 11) := [others => 0.0];
       East  : Vd.Real_Array (0 .. 11) := [others => 0.0];
       Work  : Vd.Complex_Array (0 .. Vd.Vector_Work_Len (1, 1) - 1) :=
         [others => (Re => 0.0, Im => 0.0)];
       Scr   : Vd.Real_Array (0 .. Vd.Sp.Spin_Scratch_Len (1) - 1) :=
         [others => 0.0];
-      U     : Vd.Variance_Array (0 .. 2) :=
-        [others => Vd.Sp.G.Variance_Zero];
+      U     : Vd.Variance_Array (0 .. 2) := [others => Vd.Sp.G.Variance_Zero];
       St    : Error;
    begin
       Vd.Gradient_Field (A, 1, 1.0, 1, North, East, Work, Scr, St);
@@ -268,8 +266,7 @@ package body Vector_Tests is
       N     : constant := 2;
       A     : Vd.Complex_Array := Make (Top, 1, 0);
       A2    : Vd.Complex_Array := Make (Top, 1, 0);
-      U     : Vd.Variance_Array (A'Range) :=
-        [others => Vd.Sp.G.Variance_Zero];
+      U     : Vd.Variance_Array (A'Range) := [others => Vd.Sp.G.Variance_Zero];
       North : Vd.Real_Array (0 .. 47) := [others => 0.0];
       East  : Vd.Real_Array (0 .. 47) := [others => 0.0];
       Short : constant Vd.Real_Array (0 .. 11) := [others => 0.0];
@@ -304,10 +301,13 @@ package body Vector_Tests is
         (Message (St) = "radius: must be finite and positive", "page error");
       Vd.Divergence (Short, Short, N, Top, 1.5, 8, A, Work, Scr, St);
       Assert
-        (Message (St) = "north: length 12, expected 48", "page divergence error");
+        (Message (St) = "north: length 12, expected 48",
+         "page divergence error");
       Assert (Vd.Vector_Work_Len (1, 2) = 104, "page work length");
       Vd.Vector_Analysis (Short, Short, N, Top, 1.5, 8, A, A2, Work, Scr, St);
-      Assert (Message (St) = "north: length 12, expected 48", "page analysis error");
+      Assert
+        (Message (St) = "north: length 12, expected 48",
+         "page analysis error");
    end Check_Page_Values;
 
    overriding
@@ -321,7 +321,8 @@ package body Vector_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Check_Fixtures'Access, "Fixture replay, both types");
+      Register_Routine
+        (T, Check_Fixtures'Access, "Fixture replay, both types");
       Register_Routine (T, Check_Laplacian'Access, "Laplacian eigenvalue");
       Register_Routine (T, Check_Round_Trip'Access, "Analysis returns parts");
       Register_Routine (T, Check_Uncertainty'Access, "Uncertainty scales");

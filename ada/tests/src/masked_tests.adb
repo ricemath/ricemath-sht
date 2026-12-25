@@ -37,9 +37,9 @@ package body Masked_Tests is
    function Cap_Spectrum
      (Radius, Width : Long_Float; Top : Natural) return Md.Real_Array
    is
-      Work   : constant Md.Work_Array
-        (0 .. Md.Apodised_Cap_Work_Len (Top) - 1) :=
-        [others => 0.0];
+      Work   :
+        constant Md.Work_Array (0 .. Md.Apodised_Cap_Work_Len (Top) - 1) :=
+          [others => 0.0];
       Result : Md.Real_Array (0 .. Top) := [others => 0.0];
       St     : Error;
    begin
@@ -48,8 +48,7 @@ package body Masked_Tests is
       return Result;
    end Cap_Spectrum;
 
-   procedure Check_Cap_Spectrum
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Check_Cap_Spectrum (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Result : constant Read_Result := Read (Fixture_Path);
@@ -171,8 +170,7 @@ package body Masked_Tests is
       pragma Unreferenced (T);
       Top : constant := 12;
       W   : Md.Real_Array (0 .. 2 * Top) := [others => 0.0];
-      M   : Md.Real_Array (0 .. (Top + 1) * (Top + 1) - 1) :=
-        [others => 0.0];
+      M   : Md.Real_Array (0 .. (Top + 1) * (Top + 1) - 1) := [others => 0.0];
       St  : Error;
    begin
       W (0) := 4.0 * Pi;
@@ -190,11 +188,11 @@ package body Masked_Tests is
 
    procedure Check_Binning (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      M    : Md.Real_Array (0 .. 15);
-      One  : Md.Real_Array (0 .. 0);
-      Two  : Md.Real_Array (0 .. 1);
-      V    : Long_Float;
-      St   : Error;
+      M   : Md.Real_Array (0 .. 15);
+      One : Md.Real_Array (0 .. 0);
+      Two : Md.Real_Array (0 .. 1);
+      V   : Long_Float;
+      St  : Error;
    begin
       for I in M'Range loop
          M (I) := Long_Float (I);
@@ -248,15 +246,16 @@ package body Masked_Tests is
    --  The values printed in the examples of docs/ada.md.
    procedure Check_Page_Values (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      W   : constant Md.Real_Array (0 .. 2) := [4.0 * Pi, 0.0, 0.0];
-      M   : Md.Real_Array (0 .. 3) := [others => 0.0];
-      V   : Long_Float;
-      St  : Error;
+      W  : constant Md.Real_Array (0 .. 2) := [4.0 * Pi, 0.0, 0.0];
+      M  : Md.Real_Array (0 .. 3) := [others => 0.0];
+      V  : Long_Float;
+      St : Error;
    begin
       Md.Mask_Coupling (W, 1, M, St);
       Assert (St.Kind = Ok, "page status");
       Assert
-        (abs (M (0) - 1.0) < 1.0e-14 and then abs (M (3) - 1.0) < 1.0e-14
+        (abs (M (0) - 1.0) < 1.0e-14
+         and then abs (M (3) - 1.0) < 1.0e-14
          and then abs M (1) < 1.0e-14,
          "page coupling");
       Md.Apodised_Cap (0.75, 1.0, 0.5, V, St);
@@ -270,12 +269,19 @@ package body Masked_Tests is
          Md.Decouple ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], Work, Bins, St);
          Assert (Bins (0) = 1.0 and then Bins (1) = 2.0, "page decouple");
          Md.Decouple_U
-           ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], [1.0, 2.0], Work, Bins, Unc,
+           ([2.0, 0.0, 0.0, 4.0],
+            2,
+            [2.0, 8.0],
+            [1.0, 2.0],
+            Work,
+            Bins,
+            Unc,
             St);
          Assert (Unc (0) = 0.5 and then Unc (1) = 0.5, "page decouple_u");
          Md.Apodised_Cap_Spectrum (1.0, 0.5, 2047, Void, Bins, St);
          Assert
-           (Message (St) = "top: must be at most 2046", "page error " & Message (St));
+           (Message (St) = "top: must be at most 2046",
+            "page error " & Message (St));
       end;
    end Check_Page_Values;
 
@@ -291,9 +297,11 @@ package body Masked_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Check_Cap_Spectrum'Access, "Cap spectrum replay");
-      Register_Routine (T, Check_Coupling'Access, "Coupling replay, both types");
+      Register_Routine
+        (T, Check_Coupling'Access, "Coupling replay, both types");
       Register_Routine (T, Check_Solve'Access, "Solve replay and uncertainty");
-      Register_Routine (T, Check_Unit_Matrix'Access, "Mask 1 gives unit matrix");
+      Register_Routine
+        (T, Check_Unit_Matrix'Access, "Mask 1 gives unit matrix");
       Register_Routine (T, Check_Binning'Access, "Binning");
       Register_Routine
         (T, Check_Page_Values'Access, "Values of the page examples");
