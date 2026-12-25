@@ -688,7 +688,7 @@ pub struct RefineBuffers<'a, T> {
 /// # References
 ///
 /// - Method in `docs/methods/spin.md#spin_analysis_refined`.
-/// - Incomplete: iteration on spin_analysis; no source is named in the code.
+/// - Incomplete: iteration on `spin_analysis`; no source is named in the code.
 pub fn spin_analysis_refined<T: Float>(
     spin: i32,
     map: &[Complex<T>],

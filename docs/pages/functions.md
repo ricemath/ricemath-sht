@@ -569,7 +569,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It finds the coefficients like `spin_analysis` and then repeats the analysis on the part that is left over, to make the error smaller. You need it when the plain analysis is not accurate enough.
 
-**Sources:** `spin_analysis_refined`: method in docs/methods/spin.md#spin_analysis_refined; incomplete: iteration on spin_analysis; no source is named in the code.
+**Sources:** `spin_analysis_refined`: method in docs/methods/spin.md#spin_analysis_refined; incomplete: iteration on `spin_analysis`; no source is named in the code.
 
 **Inputs:** The inputs of [`spin_analysis`](#spin_analysis) and `iterations`: the number of repeats. `buffers`: a `RefineBuffers` value with `residual` (the length of the map), `delta` (the length of the coefficients) and `scratch` (`5*top+3` items).
 

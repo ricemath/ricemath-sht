@@ -14,7 +14,7 @@ spin_column	same method as `spin_value`, which is open
 equal_area_rings	Gorski et al. 2005 is named but not read
 spin_synthesis	sum over the harmonics; no source is named; the grid is from a paper that was not read
 spin_analysis	equal-weight sum; no source is named in the code
-spin_analysis_refined	iteration on spin_analysis; no source is named in the code
+spin_analysis_refined	iteration on `spin_analysis`; no source is named in the code
 spin_synthesis_u	same method as `spin_synthesis`, which is open
 spin_analysis_u	same method as `spin_analysis`, which is open
 synthesis_at	Schaeffer 2013 is named but not read
