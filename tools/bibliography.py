@@ -8,6 +8,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = [
@@ -26,6 +27,22 @@ READ_WORDS = {
 }
 MARK_OPEN = "<!-- bibliography-counts -->"
 MARK_CLOSE = "<!-- /bibliography-counts -->"
+
+
+class Reg(NamedTuple):
+    """The register: works, function entries, gaps and the repository root."""
+
+    works: dict
+    functions: dict
+    gaps: dict
+    root: Path
+
+
+def load_reg(root: Path) -> Reg:
+    """Read the register files of a repository."""
+    return Reg(load_toml("docs/bibliography/works.toml", root),
+               load_toml("docs/bibliography/functions.toml", root),
+               read_pairs("docs/missing-citations.txt", root), root)
 
 
 def load_toml(rel: str, root: Path) -> dict:
