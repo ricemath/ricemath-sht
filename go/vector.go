@@ -154,11 +154,11 @@ func vecSynthesize[T Float](gradient, curl []Complex[T], hasCurl bool, top int, 
 			if hasCurl {
 				cr, cim = vecGet(curl, ci)
 			}
-			pos, err := SpinCoefficientIndex(top, l, int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
+			pos, err := SpinCoefficientIndex(top, l, int32(m))
 			if err != nil {
 				return err
 			}
-			neg, err := SpinCoefficientIndex(top, l, -int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
+			neg, err := SpinCoefficientIndex(top, l, -int32(m))
 			if err != nil {
 				return err
 			}
@@ -192,7 +192,7 @@ func GradientField[T Float](coefficients []Complex[T], top int, radius T, nSide 
 	return vecSynthesize(coefficients, nil, false, top, radius, nSide, north, east, buffers)
 }
 
-//nolint:gocyclo // one pass: the modes share the same ring loops
+//nolint:gocyclo,funlen // one pass: the modes share the same ring loops
 func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool, b VectorBuffers[T]) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
@@ -254,11 +254,11 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 			factor = -float64(l) * (float64(l) + 1) / (r * r)
 		}
 		for m := 0; m <= l; m++ {
-			pos, err := SpinCoefficientIndex(top, l, int32(m))
+			pos, err := SpinCoefficientIndex(top, l, int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
 			if err != nil {
 				return err
 			}
-			neg, err := SpinCoefficientIndex(top, l, -int32(m))
+			neg, err := SpinCoefficientIndex(top, l, -int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
 			if err != nil {
 				return err
 			}
