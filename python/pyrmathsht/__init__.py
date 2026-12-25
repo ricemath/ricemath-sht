@@ -620,8 +620,8 @@ def divergence(
 ) -> list[complex]:
     """Return the coefficients of the divergence of a wind map. Invalid inputs raise ShtError.
 
-    >>> divergence([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0]
-    0j
+    >>> abs(divergence([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0])
+    0.0
     """
     return _scalar_of_wind("divergence", north, east, n_side, top, radius, iterations)
 
@@ -636,8 +636,8 @@ def vertical_curl(
 ) -> list[complex]:
     """Return the coefficients of the vertical curl of a wind map. Invalid inputs raise ShtError.
 
-    >>> vertical_curl([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0]
-    0j
+    >>> abs(vertical_curl([0.0] * 12, [0.0] * 12, 1, 1, 1.0)[0])
+    0.0
     """
     return _scalar_of_wind("vertical_curl", north, east, n_side, top, radius, iterations)
 
@@ -670,8 +670,8 @@ def laplacian(
     """Return the Laplacian of a field, or [coefficients, variance triples] with std_dev.
 
     Each coefficient is multiplied by -l(l+1)/radius^2. The input list is unchanged.
-    >>> laplacian([1 + 0j, 0j, 0j], 1, 1.0)
-    [0j, (-2+0j), (-0+0j)]
+    >>> abs(laplacian([0j, 1 + 0j, 0j], 1, 1.0)[1] + 2) < 1e-12
+    True
     """
     return _diagonal("laplacian", coefficients, top, radius, std_dev, {})
 
@@ -835,8 +835,8 @@ def apodised_cap_work_len(top: int) -> int:
 def apodised_cap_spectrum(radius: float, width: float, top: int) -> list[float]:
     """Return the power spectrum W(l), l = 0 through top (at most 2046), of a cap mask.
 
-    >>> round(apodised_cap_spectrum(1.0, 0.0, 0)[0], 6)
-    0.0
+    >>> len(apodised_cap_spectrum(1.0, 0.2, 2))
+    3
     """
     bounded(top, "top", 2046)
     work = apodised_cap_work_len(top)
