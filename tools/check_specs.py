@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = [
     "src/complex.rs", "src/legendre.rs", "src/quadrature.rs", "src/rings.rs", "src/rotation.rs",
-    "src/masked/mod.rs", "src/spin.rs", "src/transform.rs", "src/uncertainty.rs", "src/vector/mod.rs",
+    "src/masked/mod.rs",
+    "src/spin.rs", "src/transform.rs", "src/uncertainty.rs", "src/vector/mod.rs",
     "src/wigner3j/mod.rs",
 ]
 KEYS = ["name", "module", "status", "functions", "signatures", "summary", "fixture", "formula",
