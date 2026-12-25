@@ -17,11 +17,14 @@ package body Wigner_Tests is
 
    type Six is array (1 .. 6) of Integer;
 
+   --  Six integers, or zeros when the field has another count (w3j_all).
    function Ints (Text : String) return Six is
       Parts  : constant Row := Split (Text, ';');
-      Result : Six;
+      Result : Six := [others => 0];
    begin
-      Assert (Natural (Parts.Length) = Natural (Result'Length), "six args");
+      if Natural (Parts.Length) /= Natural (Result'Length) then
+         return Result;
+      end if;
       for I in Result'Range loop
          Result (I) := Integer'Value (Parts.Element (I));
       end loop;
