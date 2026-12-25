@@ -3,7 +3,7 @@
 use crate::{Fault, Region, disjoint, region};
 
 /// Work memory of the matrix functions is always double precision.
-pub type Wide = f64;
+pub(crate) type Wide = f64;
 
 pub(crate) fn put<T: Copy>(out: &mut [T], value: T) -> Result<(), Fault> {
     match out {
