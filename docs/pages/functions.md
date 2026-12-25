@@ -559,7 +559,7 @@ The package `@ricemath/sht` runs these functions as WebAssembly in Node.js and i
 
 ## Vector fields, gradient and Laplacian
 
-**Languages:** Rust and Go have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). Ada, WebAssembly and Excel do not have them yet.
+**Languages:** Rust and Go have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). Ada does not have them yet. WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
 
 These functions work on a sphere of radius `radius` (a length; any unit, the same as the field's length unit). A tangent field has a north and an east component. The gradient part `S` and the curl part `T` are scalar potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. Method: Laplace-Beltrami calculus on the sphere, derived from the definition (`read: none`, `locator: missing`). Buffers: `VectorBuffers { work: vector_work_len(top, n_side) complex items, scratch: spin_scratch_len(top) items }`.
 
@@ -665,7 +665,7 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 ## Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). WebAssembly and Excel do not have them yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
 
 All five functions take integer degrees and orders (no unit). Degrees are `usize`, orders are `isize`. A forbidden combination gives 0. An order larger than its degree is an error.
 
@@ -739,7 +739,7 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 ## Power spectrum of a masked field
 
-**Languages:** Rust and Go have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). Ada, WebAssembly and Excel do not have them yet.
+**Languages:** Rust and Go have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). Ada does not have them yet. WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
 
 A mask is a map of weights that is 0 where there is no data. The spectrum of the masked field mixes degrees. These functions build the mixing matrix of a mask, bin it and undo it. They cover scalar fields only. The mask spectrum `W(l)` is `(|a_l0|^2 + 2 sum_(m>0) |a_lm|^2) / (2 l + 1)` for the orthonormal coefficients of the mask, the same as [`power_spectrum`](#power_spectrum). A mask equal to 1 has `W(0) = 4 pi`. The expected spectrum of the masked field is `sum over l2 of M(l1, l2) C(l2)` with `M(l1, l2) = (2 l2 + 1) / (4 pi) sum over l3 of (2 l3 + 1) W(l3) (l1 l2 l3; 0 0 0)^2`.
 
