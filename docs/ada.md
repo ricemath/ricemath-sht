@@ -83,7 +83,7 @@ text: cosine: must be finite and in [-1, 1]
 
 ## Functions
 
-Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin` and `.Wigner_3J`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
+Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin`, `.Wigner_3J` and `.Masked`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
 
 The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of the six packages, a variable `Status : Error`, and the procedure `P (X)`. `P` writes `X` with 10 digits after the point: `Ada.Long_Float_Text_IO.Put (X, Fore => 1, Aft => 10, Exp => 0)`. In each example, the text block after the code is the printed output.
 
@@ -116,6 +116,13 @@ The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of 
 | `wigner_3j_all` | `Wigner_3J.Wigner_3J_All` | All symbols of a family |
 | `clebsch_gordan` | `Wigner_3J.Clebsch_Gordan` | One Clebsch-Gordan coefficient |
 | `gaunt` | `Wigner_3J.Gaunt` | One Gaunt coefficient |
+| `mask_coupling` | `Masked.Mask_Coupling` | Coupling matrix of a mask |
+| `bin_matrix` | `Masked.Bin_Matrix` | Bin the coupling matrix |
+| `bin_spectrum` | `Masked.Bin_Spectrum` | Bin a spectrum |
+| `decouple` | `Masked.Decouple` | Solve for the corrected binned spectrum |
+| `decouple_u` | `Masked.Decouple_U` | Solve, with uncertainty |
+| `apodised_cap` | `Masked.Apodised_Cap` | Value of a cap mask |
+| `apodised_cap_spectrum` | `Masked.Apodised_Cap_Spectrum` | Power spectrum of a cap mask |
 
 Types: `Error` and `Error_Kind`, `Text`, `Ring_Family` and `Rings`, `Grid`, the constants `Max_Degree` and `Version`, and in each generic package `Real_Array`, `Complex_Array`, `Variance_Array`, `G.Complex`, `G.Complex_Variance` and `G.Polar`.
 
@@ -1347,6 +1354,210 @@ P (V); New_Line;
 
 ```text
 0.2523132522
+```
+
+The seven procedures of `Masked` give the power spectrum of a scalar field on a cut sky. The instance is `package K is new Ricemath_Sht.Masked (Long_Float);`. The examples below call it `K`, use `Status : Error`, `V : Long_Float` and arrays of type `K.Real_Array`. Arrays are read from their first index. The spectrum `W` of a mask is without unit when the mask is a number between 0 and 1: `W (l) = (|a_l0|^2 + 2 sum |a_lm|^2) / (2 l + 1)`. A mask equal to 1 gives `W (0) = 4 pi` and the unit coupling matrix. `K.Work_Array` is an array of `Long_Float` that the call uses as work space. The computation runs in `Long_Float` for both types. Method: sum over the 3j family of `Wigner_3J`, then Gauss-Jordan elimination with partial pivoting.
+
+### `Masked.Mask_Coupling`
+
+**In plain words:** Gives the coupling matrix of a mask for the degrees 0 to Top.
+
+**Call:** `procedure Mask_Coupling (W : Real_Array; Top : Natural; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `W` | `Real_Array` | none | Power spectrum of the mask; a degree beyond its length counts as 0 | not empty, finite, not negative |
+| `Top` | `Natural` | none | Largest degree | at most 1023 |
+
+**Result:** `Items` holds (Top + 1)^2 values, row by row. The matrix has no unit.
+
+**Errors:** `Invalid_Input` for `top` or `w`; `Length` for `out` (give (Top + 1)^2 items).
+
+**Example:**
+
+```ada
+K.Mask_Coupling ([4.0 * Ada.Numerics.Pi, 0.0, 0.0], 1, M, Status);
+P (M (0)); P (M (1)); New_Line;
+```
+
+```text
+1.0000000000 0.0000000000
+```
+
+### `Masked.Bin_Matrix`
+
+**In plain words:** Averages the coupling matrix over pairs of bins.
+
+**Call:** `procedure Bin_Matrix (M : Real_Array; Top : Natural; Edges : Edge_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `M` | `Real_Array` | none | Coupling matrix, (Top + 1)^2 values | exact length |
+| `Top` | `Natural` | none | Largest degree | at most 1023 |
+| `Edges` | `Edge_Array` | none | Bin edges; bin b holds the degrees Edges (b) to Edges (b + 1) - 1 | 2 or more, rising, last at most Top + 1 |
+
+**Result:** `Items` holds bins^2 values.
+
+**Errors:** `Invalid_Input` for `top` or `edges`; `Length` for `m` or `out`.
+
+**Example:**
+
+```ada
+-- M holds the values 0.0 to 15.0.
+K.Bin_Matrix (M, 3, [0, 4], One, Status);
+P (One (0)); New_Line;
+```
+
+```text
+30.0000000000
+```
+
+### `Masked.Bin_Spectrum`
+
+**In plain words:** Averages a spectrum over bins.
+
+**Call:** `procedure Bin_Spectrum (C : Real_Array; Edges : Edge_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `C` | `Real_Array` | any | Spectrum | any |
+| `Edges` | `Edge_Array` | none | Bin edges | 2 or more, rising, last at most `C'Length` |
+
+**Result:** `Items` holds one mean for each bin.
+
+**Errors:** `Invalid_Input` for `edges`; `Length` for `out`.
+
+**Example:**
+
+```ada
+K.Bin_Spectrum ([1.0, 2.0, 3.0, 6.0], [0, 2, 4], Two, Status);
+P (Two (0)); P (Two (1)); New_Line;
+```
+
+```text
+1.5000000000 4.5000000000
+```
+
+### `Masked.Decouple`
+
+**In plain words:** Solves the binned coupling matrix for the corrected binned spectrum.
+
+**Call:** `procedure Decouple (K : Real_Array; N : Natural; C : Real_Array; Work : in out Work_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `K` | `Real_Array` | none | Binned coupling matrix, N x N, row by row | finite |
+| `N` | `Natural` | none | Number of bins | at least 1 |
+| `C` | `Real_Array` | any | Measured binned spectrum | N items |
+| `Work` | `Work_Array` | none | Work space | `Decouple_Work_Len (N)` items |
+
+**Result:** `Items` holds the corrected spectrum, N items.
+
+**Errors:** `Invalid_Input` for `n` or `k` (a matrix that cannot be solved: use wider bins); `Length` for `k`, `c`, `work` or `out`.
+
+**Example:**
+
+```ada
+K.Decouple ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], Work, Two, Status);
+P (Two (0)); P (Two (1)); New_Line;
+```
+
+```text
+1.0000000000 2.0000000000
+```
+
+### `Masked.Decouple_U`
+
+**In plain words:** Solves like `Decouple` and gives the uncertainty of each result.
+
+**Call:** `procedure Decouple_U (K : Real_Array; N : Natural; C, Std_Dev : Real_Array; Work : in out Work_Array; Items, Uncertainty : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Std_Dev` | `Real_Array` | as `C` | Standard deviation of each item of `C` | N items, finite, not negative |
+| other | | | as `Decouple` | |
+
+**Result:** `Items` as `Decouple`; `Uncertainty` holds N standard deviations.
+
+**Errors:** As `Decouple`; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+K.Decouple_U ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], [1.0, 2.0], Work, Two, U, Status);
+P (U (0)); P (U (1)); New_Line;
+```
+
+```text
+0.5000000000 0.5000000000
+```
+
+### `Masked.Apodised_Cap`
+
+**In plain words:** Gives the value of a cap mask at a colatitude: 1 inside, 0 outside, a smooth edge of the given width.
+
+**Call:** `procedure Apodised_Cap (Theta, Radius, Width : Real; Result : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Theta` | `Real` | radian | Colatitude | 0 to pi |
+| `Radius` | `Real` | radian | Cap radius | above 0, at most pi |
+| `Width` | `Real` | radian | Width of the edge | 0 to `Radius` |
+
+**Result:** `Result`, a number from 0 to 1 (0 on an error).
+
+**Errors:** `Invalid_Input` for `theta`, `radius` or `width`.
+
+**Example:**
+
+```ada
+K.Apodised_Cap (0.75, 1.0, 0.5, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.5000000000
+```
+
+### `Masked.Apodised_Cap_Spectrum`
+
+**In plain words:** Gives the power spectrum W of a cap mask for the degrees 0 to Top.
+
+**Call:** `procedure Apodised_Cap_Spectrum (Radius, Width : Real; Top : Natural; Work : Work_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Radius`, `Width` | `Real` | radian | As `Apodised_Cap` | as `Apodised_Cap` |
+| `Top` | `Natural` | none | Largest degree | at most 2046 |
+| `Work` | `Work_Array` | none | Not used for storage; its length is checked | `Apodised_Cap_Work_Len (Top)` items |
+
+**Result:** `Items` holds W for the degrees 0 to Top. Pass it to `Mask_Coupling`.
+
+**Errors:** `Invalid_Input` for `top`, `radius` or `width`; `Length` for `out` or `work`.
+
+**Example:**
+
+```ada
+K.Apodised_Cap_Spectrum (1.0, 0.5, 2047, Work, Items, Status);
+Put_Line (Message (Status));
+```
+
+```text
+top: must be at most 2046
 ```
 
 ## Errors
