@@ -22,7 +22,7 @@ RV NO_STANDARD_STORAGE_POOLS
 RV NO_DEFAULT_INITIALIZATION
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U test_main%b		test_main.adb		d1162cbf NE OO SU
+U test_main%b		test_main.adb		eb7066d9 NE OO SU
 W ada%s			ada.ads			ada.ali
 W ada.command_line%s	a-comlin.adb		a-comlin.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -44,6 +44,7 @@ Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
 Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
 Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
 W uncertainty_tests%s	uncertainty_tests.adb	uncertainty_tests.ali
+W vector_tests%s	vector_tests.adb	vector_tests.ali
 W wigner_tests%s	wigner_tests.adb	wigner_tests.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
@@ -111,98 +112,104 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261225100120 b703ebd5 test_main%b
+D test_main.adb		20261225100600 500a1566 test_main%b
 D uncertainty_tests.ads	20261225095827 a1127224 uncertainty_tests%s
+D vector_tests.ads	20261225100559 dd6fb4d5 vector_tests%s
 D wigner_tests.ads	20261225095827 c6d3dba4 wigner_tests%s
 G a e
-G c Z b b [test_main standard 16 11 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP ricemath_tests 6 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP spin_tests 9 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP rings_tests 10 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP legendre_tests 9 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP rotation_tests 9 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP uncertainty_tests 9 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP wigner_tests 10 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP masked_tests 10 9 none]
-G r s test_case [test_main standard 16 11 none] [test_caseIP docs_tests 10 9 none]
-G r i none [test_main standard 16 11 none] [test_runner_with_status aunit__run 60 13 none]
-G r s text_reporter [test_main standard 16 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
-G r s result [test_main standard 16 11 none] [resultIP aunit__test_results 140 9 none]
-G r c none [test_main standard 16 11 none] [clear aunit__test_results 133 14 none]
-G r s test_suite [test_main standard 16 11 none] [test_suiteIP aunit__test_suites 82 9 none]
-G r c none [test_main standard 16 11 none] [add_test aunit__test_suites 48 14 none]
-G r c none [test_main standard 16 11 none] [run aunit__run 37 14 none]
+G c Z b b [test_main standard 17 11 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP ricemath_tests 6 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP spin_tests 9 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP rings_tests 10 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP legendre_tests 9 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP rotation_tests 9 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP uncertainty_tests 9 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP wigner_tests 10 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP masked_tests 10 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP vector_tests 10 9 none]
+G r s test_case [test_main standard 17 11 none] [test_caseIP docs_tests 10 9 none]
+G r i none [test_main standard 17 11 none] [test_runner_with_status aunit__run 60 13 none]
+G r s text_reporter [test_main standard 17 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
+G r s result [test_main standard 17 11 none] [resultIP aunit__test_results 140 9 none]
+G r c none [test_main standard 17 11 none] [clear aunit__test_results 133 14 none]
+G r s test_suite [test_main standard 17 11 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r c none [test_main standard 17 11 none] [add_test aunit__test_suites 48 14 none]
+G r c none [test_main standard 17 11 none] [run aunit__run 37 14 none]
 X 1 ada.ads
-16K9*Ada 20e8 66|1r6 66r7 66r41
+16K9*Ada 20e8 66|1r6 71r7 71r41
 X 3 a-comlin.ads
-36K13*Command_Line 144e21 66|1w10 66r11 66r45
+36K13*Command_Line 144e21 66|1w10 71r11 71r45
 70I9*Exit_Status<integer>
-73i4*Failure{70I9} 66|66r58
-75U14*Set_Exit_Status 66|66s24
+73i4*Failure{70I9} 66|71r58
+75U14*Set_Exit_Status 66|71s24
 X 18 aunit.ads
-34K9*AUnit 48e10 66|2r6 3r6 4r6 5r6 17r27 20r27 23r28 26r31 29r31 32r34 35r29
-. 38r29 41r27 44r26 45r25 46r13 60r24 61r13 62r15 63r24 65r16
-40E9*Status 40e37 66|61r19 63r30
-40n29*Failure{40E9} 66|65r22
+34K9*AUnit 48e10 66|2r6 3r6 4r6 5r6 18r27 21r27 24r28 27r31 30r31 33r34 36r29
+. 39r29 42r29 45r27 48r26 49r25 50r13 65r24 66r13 67r15 68r24 70r16
+40E9*Status 40e37 66|66r19 68r30
+40n29*Failure{40E9} 66|70r22
 X 22 aunit-reporter.ads
-36K15*Reporter 58e19 66|2r12 62r21
+36K15*Reporter 58e19 66|2r12 67r21
 X 23 aunit-reporter-text.ads
-33K24*Text 66e24 66|2w21 62r30
-35R9*Text_Reporter<22|38R9> 64e14 66|62r35
+33K24*Text 66e24 66|2w21 67r30
+35R9*Text_Reporter<22|38R9> 64e14 66|67r35
 X 24 aunit-run.ads
-38K15*Run 65e14 66|3w12 60r30
-60v13*Test_Runner_With_Status 66|60r34
+38K15*Run 65e14 66|3w12 65r30
+60v13*Test_Runner_With_Status 66|65r34
 X 27 aunit-test_cases.ads
-39K15*Test_Cases 121e21 66|4w12 17r33 20r33 23r34 26r37 29r37 32r40 35r35
-. 38r35 41r33
-43P9*Test_Case_Access(41R9) 66|17r44 20r44 23r45 26r48 29r48 32r51 35r46
-. 38r46 41r44
+39K15*Test_Cases 121e21 66|4w12 18r33 21r33 24r34 27r37 30r37 33r40 36r35
+. 39r35 42r35 45r33
+43P9*Test_Case_Access(41R9) 66|18r44 21r44 24r45 27r48 30r48 33r51 36r46
+. 39r46 42r46 45r44
 X 30 aunit-test_suites.ads
-41K15*Test_Suites 86e22 66|5w12 44r32 45r31 46r19
-43R9*Test_Suite<31|38R9> 84e14 66|46r31
-44P9*Access_Test_Suite(43R9) 66|44r44 45r43
-48U14*Add_Test 66|48s14 49s14 50s14 51s14 52s14 53s14 54s14 55s14 56s14
+41K15*Test_Suites 86e22 66|5w12 48r32 49r31 50r19
+43R9*Test_Suite<31|38R9> 84e14 66|50r31
+44P9*Access_Test_Suite(43R9) 66|48r44 49r43
+48U14*Add_Test 66|52s14 53s14 54s14 55s14 56s14 57s14 58s14 59s14 60s14 61s14
 X 33 docs_tests.ads
-8K9*Docs_Tests 18e15 66|6w6 42r10
-10R9*Test_Case<27|41R9> 10e69 66|42r21
+8K9*Docs_Tests 18e15 66|6w6 46r10
+10R9*Test_Case<27|41R9> 10e69 66|46r21
 X 38 legendre_tests.ads
-7K9*Legendre_Tests 17e19 66|7w6 27r10
-9R9*Test_Case<27|41R9> 9e69 66|27r25
+7K9*Legendre_Tests 17e19 66|7w6 28r10
+9R9*Test_Case<27|41R9> 9e69 66|28r25
 X 39 masked_tests.ads
-8K9*Masked_Tests 18e17 66|8w6 39r10
-10R9*Test_Case<27|41R9> 10e69 66|39r23
+8K9*Masked_Tests 18e17 66|8w6 40r10
+10R9*Test_Case<27|41R9> 10e69 66|40r23
 X 40 ricemath_tests.ads
-4K9*Ricemath_Tests 14e19 66|9w6 18r10
-6R9*Test_Case<27|41R9> 6e69 66|18r25
+4K9*Ricemath_Tests 14e19 66|9w6 19r10
+6R9*Test_Case<27|41R9> 6e69 66|19r25
 X 41 rings_tests.ads
-8K9*Rings_Tests 18e16 66|10w6 24r10
-10R9*Test_Case<27|41R9> 10e69 66|24r22
+8K9*Rings_Tests 18e16 66|10w6 25r10
+10R9*Test_Case<27|41R9> 10e69 66|25r22
 X 42 rotation_tests.ads
-7K9*Rotation_Tests 17e19 66|11w6 30r10
-9R9*Test_Case<27|41R9> 9e69 66|30r25
+7K9*Rotation_Tests 17e19 66|11w6 31r10
+9R9*Test_Case<27|41R9> 9e69 66|31r25
 X 43 spin_tests.ads
-7K9*Spin_Tests 17e15 66|12w6 21r10
-9R9*Test_Case<27|41R9> 9e69 66|21r21
+7K9*Spin_Tests 17e15 66|12w6 22r10
+9R9*Test_Case<27|41R9> 9e69 66|22r21
 X 66 test_main.adb
-16U11*Test_Main 16b11 68l5 68t14
-17p4 Case_Access{27|43P9} 48r24
-20p4 Spin_Access{27|43P9} 49r24
-23p4 Rings_Access{27|43P9} 50r24
-26p4 Legendre_Access{27|43P9} 51r24
-29p4 Rotation_Access{27|43P9} 52r24
-32p4 Uncertainty_Access{27|43P9} 53r24
-35p4 Wigner_Access{27|43P9} 54r24
-38p4 Masked_Access{27|43P9} 55r24
-41p4 Docs_Access{27|43P9} 56r24
-44V13 Suite{30|44P9} 44b13 58l8 58t13 60r59
-45p7 Result{30|44P9} 48r7 49r7 50r7 51r7 52r7 53r7 54r7 55r7 56r7 57r14
-60V13 Run[24|60]{18|40E9} 25|94b13 66|63s40
-62r4 Reporter{23|35R9} 63r45
-63e4 Status{18|40E9} 65r7
+17U11*Test_Main 17b11 73l5 73t14
+18p4 Case_Access{27|43P9} 52r24
+21p4 Spin_Access{27|43P9} 53r24
+24p4 Rings_Access{27|43P9} 54r24
+27p4 Legendre_Access{27|43P9} 55r24
+30p4 Rotation_Access{27|43P9} 56r24
+33p4 Uncertainty_Access{27|43P9} 57r24
+36p4 Wigner_Access{27|43P9} 58r24
+39p4 Masked_Access{27|43P9} 59r24
+42p4 Vector_Access{27|43P9} 60r24
+45p4 Docs_Access{27|43P9} 61r24
+48V13 Suite{30|44P9} 48b13 63l8 63t13 65r59
+49p7 Result{30|44P9} 52r7 53r7 54r7 55r7 56r7 57r7 58r7 59r7 60r7 61r7 62r14
+65V13 Run[24|60]{18|40E9} 25|94b13 66|68s40
+67r4 Reporter{23|35R9} 68r45
+68e4 Status{18|40E9} 70r7
 X 67 uncertainty_tests.ads
-7K9*Uncertainty_Tests 66|13w6 33r10 67|17e22
-9R9*Test_Case<27|41R9> 66|33r28 67|9e69
-X 68 wigner_tests.ads
-8K9*Wigner_Tests 66|14w6 36r10 68|18e17
-10R9*Test_Case<27|41R9> 66|36r23 68|10e69
+7K9*Uncertainty_Tests 66|13w6 34r10 67|17e22
+9R9*Test_Case<27|41R9> 66|34r28 67|9e69
+X 68 vector_tests.ads
+8K9*Vector_Tests 66|14w6 43r10 68|18e17
+10R9*Test_Case<27|41R9> 66|43r23 68|10e69
+X 69 wigner_tests.ads
+8K9*Wigner_Tests 66|15w6 37r10 69|18e17
+10R9*Test_Case<27|41R9> 66|37r23 69|10e69
 
