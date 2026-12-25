@@ -99,16 +99,38 @@ invalid degree must not be below m
 | `spinAnalysis(spin, map, nSide, top, options?)` | spin, map | coefficients; with `stdDev`, `{ coefficients, variance }` |
 | `spinAnalysisRefined(spin, map, nSide, top, iterations)` | as above, plus the iteration count | refined coefficients |
 | `polar(value, variance)` | a complex value and its 3 variance numbers | `{ amplitude, amplitudeStdDev, phase, phaseStdDev }`; phase in radians |
+| `gradientField(coefficients, top, radius, nSide)` | scalar coefficients, sphere radius | `{ north, east }` for each pixel |
+| `vectorSynthesis(gradient, curl, top, radius, nSide)` | two coefficient arrays, sphere radius | `{ north, east }` for each pixel |
+| `vectorAnalysis(north, east, nSide, top, radius, iterations)` | wind field, sphere radius | `{ gradient, curl }` coefficients |
+| `divergence(north, east, nSide, top, radius, iterations)` | wind field, sphere radius | coefficients of the divergence |
+| `verticalCurl(north, east, nSide, top, radius, iterations)` | wind field, sphere radius | coefficients of the vertical curl |
+| `laplacian(coefficients, top, radius, options?)` | coefficients, sphere radius | new coefficients; with `stdDev`, `{ coefficients, uncertainty }` |
+| `inverseLaplacian(coefficients, top, radius, options?)` | coefficients, sphere radius | new coefficients (degree 0 is zero); with `stdDev`, `{ coefficients, uncertainty }` |
+| `gaussianSmooth(coefficients, top, radius, sigma, options?)` | coefficients, radius, width | new coefficients; with `stdDev`, `{ coefficients, uncertainty }` |
+| `wigner3j(j1, j2, j3, m1, m2, m3)` | three degrees, three orders | one 3j symbol |
+| `wigner3jRange(j1, j2, m1, m2)` | two degrees, two orders | `{ first, count }` of the allowed `j3` |
+| `wigner3jAll(j1, j2, m1, m2)` | two degrees, two orders | `{ first, values }` for all allowed `j3` |
+| `clebschGordan(j1, m1, j2, m2, j, m)` | three degrees, three orders | one coefficient |
+| `gaunt(l1, l2, l3, m1, m2, m3)` | three degrees, three orders | one coefficient |
+| `maskCoupling(w, top)` | mask power spectrum | coupling matrix, `(top + 1)^2` numbers, row first |
+| `binMatrix(m, top, edges)` | coupling matrix, bin edges | binned matrix, one row and column for each bin |
+| `binSpectrum(c, edges)` | spectrum, bin edges | the mean of each bin |
+| `decouple(k, n, c, options?)` | binned matrix, bin count, spectrum | decoupled spectrum; with `stdDev`, `{ spectrum, uncertainty }` |
+| `apodisedCap(theta, radius, width)` | angle, cap radius, edge width in radians | the mask value, 0 to 1 |
+| `apodisedCapSpectrum(radius, width, top)` | cap radius, edge width in radians | power for each degree 0 to `top` |
 | `memoryBytes()` | none | the bytes that the module holds |
 
 The full rules of each function are on the [functions page](../../docs/pages/functions.md).
 
 ## Functions this page does not offer
 
-The vector harmonics, gradient, Laplacian, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions are not in this package. This package calls the C library, and the C library has no export for them yet.
+Each function of the C header is in this package. The work-size functions `vector_work_len`, `decouple_work_len` and `apodised_cap_work_len` are not: the package finds the work size inside each call. A form with `_u` in C is the option `stdDev` of the plain function.
+
+For example, `gaunt(0, 0, 0, 0, 0, 0)` gives `0.28209479177387814`, `wigner3j(1, 1, 0, 0, 0, 0)` gives `-0.5773502691896258`, `wigner3jRange(1, 1, 0, 0)` gives `{ first: 0, count: 3 }` and `binSpectrum([1, 2, 3, 4], [0, 2, 4])` gives `[1.5, 3.5]`. A wrong input throws `ShtError` with the name of the argument, for example `wigner3j(1, 1, 1, 2, 0, 0)` names `m1`.
 
 ## Release notes
 
+- Unreleased: add the vector, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions.
 - 0.1.0: first JavaScript package. It covers every function of the wasm module.
 
 More: [ricemath-sht on GitHub](https://github.com/ricemath/ricemath-sht/tree/main/wasm/js) .
