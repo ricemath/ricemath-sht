@@ -640,11 +640,11 @@ package ada_main is
    pragma Export (C, u00299, "ricemath_sht__uncertaintyB");
    u00300 : constant Version_32 := 16#53995451#;
    pragma Export (C, u00300, "ricemath_sht__uncertaintyS");
-   u00301 : constant Version_32 := 16#f9600e24#;
+   u00301 : constant Version_32 := 16#29030b99#;
    pragma Export (C, u00301, "vector_testsB");
    u00302 : constant Version_32 := 16#94153697#;
    pragma Export (C, u00302, "vector_testsS");
-   u00303 : constant Version_32 := 16#1e3b9e55#;
+   u00303 : constant Version_32 := 16#423a974e#;
    pragma Export (C, u00303, "ricemath_sht__vectorB");
    u00304 : constant Version_32 := 16#e055b7a7#;
    pragma Export (C, u00304, "ricemath_sht__vectorS");

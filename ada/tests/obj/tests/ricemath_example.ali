@@ -85,11 +85,11 @@ D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D ricemath_example.ads	20261225095827 77e7c61d ricemath_example%s
 D ricemath_example.adb	20261225095827 7b75a9d9 ricemath_example%b
-D ricemath_sht.ads	20261225100707 b4043802 ricemath_sht%s
-D ricemath_sht-float_ops.ads  20261225100707 89012ae6 ricemath_sht.float_ops%s
-D ricemath_sht-float_ops.adb  20261225100707 6299f7d0 ricemath_sht.float_ops%b
-D ricemath_sht-legendre.ads  20261225100707 eb88bbd6 ricemath_sht.legendre%s
-D ricemath_sht-legendre.adb  20261225100707 8fac3fba ricemath_sht.legendre%b
+D ricemath_sht.ads	20261225100744 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225100744 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225100744 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-legendre.ads  20261225100744 eb88bbd6 ricemath_sht.legendre%s
+D ricemath_sht-legendre.adb  20261225100744 8fac3fba ricemath_sht.legendre%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
