@@ -14,16 +14,16 @@ pub const MAX_DEGREE: usize = 16384;
 /// 2^256.
 const BIG: f64 = f64::from_bits((1023 + 256) << 52);
 /// 2^-256.
-const SMALL: f64 = f64::from_bits((1023 - 256) << 52);
+pub(crate) const SMALL: f64 = f64::from_bits((1023 - 256) << 52);
 /// 2^-128: below this the start value is scaled up.
 const TINY: f64 = f64::from_bits((1023 - 128) << 52);
 /// 2^128: above this the running values are scaled down.
-const LIMIT: f64 = f64::from_bits((1023 + 128) << 52);
+pub(crate) const LIMIT: f64 = f64::from_bits((1023 + 128) << 52);
 /// 1 / sqrt(4 pi).
 const INV_SQRT_4PI: f64 = 0.282_094_791_773_878_14;
 
 /// The value `v * 2^(256 e)` for `e <= 0`, or 0 when it is below the range.
-fn unscale(v: f64, e: f64) -> f64 {
+pub(crate) fn unscale(v: f64, e: f64) -> f64 {
     if e == 0.0 {
         return v;
     }
@@ -283,6 +283,39 @@ pub(crate) fn column_from_state<T: Float>(
         if let Some(slot) = out.get_mut(i) {
             *slot = T::from_f64(value);
         }
+    });
+    Ok(())
+}
+
+/// Fill the columns of `LANES` rings at once with the vector kernel and give the degree `i` of
+/// every ring to `sink`. `xs` and `states` hold `LANES` rings (`STATE_LEN` slots of state each).
+/// The values are the same as those of `column_from_state`.
+#[cfg(feature = "simd")]
+pub(crate) fn group_columns<T: Float>(
+    m: usize,
+    xs: &[T],
+    states: &[T],
+    table: &[T],
+    count: usize,
+    mut sink: impl FnMut(usize, &[T]),
+) -> Result<(), Error> {
+    use crate::simd::{LANES, run_group};
+    let mut x64 = [0.0_f64; LANES];
+    let mut starts = [(0.0_f64, 0.0_f64); LANES];
+    for (lane, (x, st)) in xs.iter().zip(states.chunks(STATE_LEN)).take(LANES).enumerate() {
+        let xv = x.to_f64();
+        check(m, count, xv)?;
+        if let (Some(a), Some(b)) = (x64.get_mut(lane), starts.get_mut(lane)) {
+            *a = xv;
+            *b = state_load(st);
+        }
+    }
+    let mut out = [T::ZERO; LANES];
+    run_group(count, &starts, &x64, |i| table_coef(table, i), |i, values| {
+        for (o, v) in out.iter_mut().zip(values.iter()) {
+            *o = T::from_f64(*v);
+        }
+        sink(i, &out);
     });
     Ok(())
 }
