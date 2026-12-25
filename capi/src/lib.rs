@@ -5,6 +5,8 @@ use ricemath_sht::Error;
 
 #[macro_use]
 mod bindings;
+#[macro_use]
+mod extra;
 
 /// Single precision exports.
 pub mod f32_api;

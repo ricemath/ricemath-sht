@@ -158,3 +158,131 @@ spin_analysis_refined <- function(spin, map, n_side, top, iterations, precision 
 #' Invalid complex variance gives an error.
 polar <- function(value, variance, precision = "f64")
   .call("polar", list(value = value, variance = variance, out = 1), precision)$out
+#' Return the number of complex work slots of the vector functions. Invalid sizes give an error.
+vector_work_len <- function(top, n_side, precision = "f64")
+  .call("vector_work_len", list(top = top, n_side = n_side, out = 1), precision)$out
+.vector_buffers <- function(top, n_side, precision) {
+  .top(top, 4096)
+  list(work = vector_work_len(top, n_side, precision),
+       scratch = spin_scratch_len(top, precision))
+}
+#' Return a list with north and east parts of a wind map on the equal-area pixels.
+#' The radius is the sphere radius in any length unit. Invalid inputs give an error.
+vector_synthesis <- function(gradient, curl, top, radius, n_side, precision = "f64") {
+  n <- 12 * n_side^2
+  a <- c(list(gradient = gradient, curl = curl, top = top, radius = radius, n_side = n_side,
+              north = n, east = n), .vector_buffers(top, n_side, precision))
+  .call("vector_synthesis", a, precision)
+}
+#' Return a list with north and east parts of the gradient of a scalar field.
+#' Invalid inputs give an error.
+gradient_field <- function(coefficients, top, radius, n_side, precision = "f64") {
+  n <- 12 * n_side^2
+  a <- c(list(coefficients = coefficients, top = top, radius = radius, n_side = n_side,
+              north = n, east = n), .vector_buffers(top, n_side, precision))
+  .call("gradient_field", a, precision)
+}
+#' Return a list with gradient and curl coefficients of a wind map. The plain call comes first;
+#' iterations sets the refinement count. Invalid inputs give an error.
+vector_analysis <- function(north, east, n_side, top, radius, iterations = 0,
+                            precision = "f64") {
+  n <- .nc(.top(top, 4096))
+  a <- c(list(north = north, east = east, n_side = n_side, top = top, radius = radius,
+              iterations = iterations, gradient = n, curl = n),
+         .vector_buffers(top, n_side, precision))
+  .call("vector_analysis", a, precision)
+}
+.wind_scalar <- function(name, north, east, n_side, top, radius, iterations, precision) {
+  n <- .nc(.top(top, 4096))
+  a <- c(list(north = north, east = east, n_side = n_side, top = top, radius = radius,
+              iterations = iterations, out = n), .vector_buffers(top, n_side, precision))
+  .call(name, a, precision)$out
+}
+#' Return the coefficients of the divergence of a wind map. Invalid inputs give an error.
+divergence <- function(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+  .wind_scalar("divergence", north, east, n_side, top, radius, iterations, precision)
+#' Return the coefficients of the vertical curl of a wind map. Invalid inputs give an error.
+vertical_curl <- function(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+  .wind_scalar("vertical_curl", north, east, n_side, top, radius, iterations, precision)
+.diagonal <- function(name, coefficients, top, radius, std_dev, extra, precision) {
+  a <- c(list(coefficients = coefficients, top = top, radius = radius), extra)
+  if (is.null(std_dev)) return(.call(name, a, precision)$coefficients)
+  a$std_dev <- std_dev
+  a$uncertainty <- length(coefficients)
+  .call(paste0(name, "_u"), a, precision)
+}
+#' Multiply each coefficient by the Laplace eigenvalue. Invalid inputs give an error.
+laplacian <- function(coefficients, top, radius, std_dev = NULL, precision = "f64")
+  .diagonal("laplacian", coefficients, top, radius, std_dev, list(), precision)
+#' Divide each coefficient by the Laplace eigenvalue; degree 0 becomes zero.
+#' Invalid inputs give an error.
+inverse_laplacian <- function(coefficients, top, radius, std_dev = NULL, precision = "f64")
+  .diagonal("inverse_laplacian", coefficients, top, radius, std_dev, list(), precision)
+#' Smooth coefficients with a Gaussian of width sigma in radians. Invalid inputs give an error.
+gaussian_smooth <- function(coefficients, top, radius, sigma, std_dev = NULL,
+                            precision = "f64")
+  .diagonal("gaussian_smooth", coefficients, top, radius, std_dev, list(sigma = sigma),
+            precision)
+#' Return one Wigner 3j symbol; a forbidden combination gives 0. Invalid inputs give an error.
+wigner_3j <- function(j1, j2, j3, m1, m2, m3, precision = "f64")
+  .call("wigner_3j", list(j1 = j1, j2 = j2, j3 = j3, m1 = m1, m2 = m2, m3 = m3, out = 1),
+        precision)$out
+#' Return the smallest j3 and the count of j3 values. Invalid inputs give an error.
+wigner_3j_range <- function(j1, j2, m1, m2, precision = "f64")
+  .call("wigner_3j_range", list(j1 = j1, j2 = j2, m1 = m1, m2 = m2, out = 2), precision)$out
+#' Return a list with first (the smallest j3) and out (the symbol for each j3).
+#' Invalid inputs give an error.
+wigner_3j_all <- function(j1, j2, m1, m2, precision = "f64") {
+  count <- wigner_3j_range(j1, j2, m1, m2, precision)[2]
+  .call("wigner_3j_all", list(j1 = j1, j2 = j2, m1 = m1, m2 = m2, out = count, first = 1),
+        precision)
+}
+#' Return one Clebsch-Gordan coefficient. Invalid inputs give an error.
+clebsch_gordan <- function(j1, m1, j2, m2, j, m, precision = "f64")
+  .call("clebsch_gordan", list(j1 = j1, m1 = m1, j2 = j2, m2 = m2, j = j, m = m, out = 1),
+        precision)$out
+#' Return the Gaunt coefficient of three spherical harmonics. Invalid inputs give an error.
+gaunt <- function(l1, l2, l3, m1, m2, m3, precision = "f64")
+  .call("gaunt", list(l1 = l1, l2 = l2, l3 = l3, m1 = m1, m2 = m2, m3 = m3, out = 1),
+        precision)$out
+#' Return the (top + 1)^2 mode-coupling matrix of a mask power spectrum, row by row.
+#' Invalid inputs give an error.
+mask_coupling <- function(w, top, precision = "f64") {
+  .top(top, 1023)
+  .call("mask_coupling", list(w = w, top = top, out = (top + 1)^2), precision)$out
+}
+#' Return a coupling matrix binned by degree edges. Invalid inputs give an error.
+bin_matrix <- function(m, top, edges, precision = "f64") {
+  .top(top, 1023)
+  n <- max(length(edges) - 1, 0)
+  .call("bin_matrix", list(m = m, top = top, edges = edges, out = n^2), precision)$out
+}
+#' Return a spectrum averaged over degree edges. Invalid inputs give an error.
+bin_spectrum <- function(c, edges, precision = "f64")
+  .call("bin_spectrum", list(c = c, edges = edges, out = max(length(edges) - 1, 0)),
+        precision)$out
+#' Return the number of double work slots of decouple. Invalid sizes give an error.
+decouple_work_len <- function(n, precision = "f64")
+  .call("decouple_work_len", list(n = n, out = 1), precision)$out
+#' Solve the binned coupling matrix for the sky spectrum. An unsolvable matrix gives an error
+#' that names k. With std_dev the result is a list with out and uncertainty.
+decouple <- function(k, n, c, std_dev = NULL, precision = "f64") {
+  a <- list(k = k, n = n, c = c, work = decouple_work_len(n, precision), out = n)
+  if (is.null(std_dev)) return(.call("decouple", a, precision)$out)
+  a$std_dev <- std_dev
+  a$uncertainty <- n
+  .call("decouple_u", a, precision)
+}
+#' Return the apodised cap mask at colatitude theta (radians). Invalid inputs give an error.
+apodised_cap <- function(theta, radius, width, precision = "f64")
+  .call("apodised_cap", list(theta = theta, radius = radius, width = width, out = 1),
+        precision)$out
+#' Return the number of double work slots of apodised_cap_spectrum.
+apodised_cap_work_len <- function(top, precision = "f64")
+  .call("apodised_cap_work_len", list(top = top, out = 1), precision)$out
+#' Return the power spectrum of an apodised cap mask. Invalid inputs give an error.
+apodised_cap_spectrum <- function(radius, width, top, precision = "f64") {
+  .top(top, 1023)
+  .call("apodised_cap_spectrum", list(radius = radius, width = width, top = top,
+        work = apodised_cap_work_len(top, precision), out = top + 1), precision)$out
+}

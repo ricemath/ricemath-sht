@@ -103,6 +103,14 @@ The two main objects are a list of **coefficients** and a **map** on a ring grid
 
 The package `@ricemath/sht` runs these functions as WebAssembly in Node.js and in a browser. Its user page [wasm/js/README.md](../../wasm/js/README.md) lists each function with its inputs, units, errors and one example with its real output. The gate builds the package and runs its Node tests. A function that the package cannot offer is named on that page with the reason.
 
+## Vector, Wigner and mask functions in other languages
+
+The C library, C#, Java and Python have the vector functions (`vector_synthesis`, `gradient_field`, `vector_analysis`, `divergence`, `vertical_curl`, `laplacian`, `inverse_laplacian`, `gaussian_smooth` and their `_u` forms), the Wigner functions (`wigner_3j`, `wigner_3j_range`, `wigner_3j_all`, `clebsch_gordan`, `gaunt`) and the mask functions (`mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple`, `decouple_u`, `apodised_cap`, `apodised_cap_spectrum`).
+The JavaScript wrapper on this page does not have them yet. Use one of the languages above for these functions.
+Each language page has the inputs, the units, the result and the errors.
+A plain call comes first. Options such as `iterations` and `std_dev` come after it.
+For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, and `wigner_3j(1, 1, 0, 0, 0, 0)` returns `-0.57735026919...`. The Python tests check both values.
+
 ## Types and constants
 
 - `Complex<T>`: a complex number with the fields `re` and `im`. It has `ZERO`, `new`, and the operators `+`, `-` and `*`.

@@ -38,4 +38,4 @@ Errors: `InvalidInput` naming `top`, `w`, `edges`, `n`, `k`, `std_dev`, `theta`,
 
 ## Languages now
 
-Rust, Go (`go/`) and Ada (`ada/`, package `Masked`, native ports, tested with the same reference files) have these functions. WebAssembly and the Excel add-in cannot offer them: they call the C library, which has no export for them.
+Rust, Go (`go/`) and Ada (`ada/`, package `Masked`, native ports, tested with the same reference files) have these functions. C, C#, Java and Python have them through the C library. Other bindings may have them too: see the binding's own page. WebAssembly and the Excel add-in do not have them yet.

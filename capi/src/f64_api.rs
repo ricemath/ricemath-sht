@@ -30,3 +30,32 @@ crate::bindings::bindings! {
     rm_sht_polar,
     rm_sht_grid_scratch_len
 }
+crate::extra::extra! {
+    f64_api, f64,
+    rm_sht_vector_work_len,
+    rm_sht_vector_synthesis,
+    rm_sht_gradient_field,
+    rm_sht_vector_analysis,
+    rm_sht_divergence,
+    rm_sht_vertical_curl,
+    rm_sht_laplacian,
+    rm_sht_inverse_laplacian,
+    rm_sht_gaussian_smooth,
+    rm_sht_laplacian_u,
+    rm_sht_inverse_laplacian_u,
+    rm_sht_gaussian_smooth_u,
+    rm_sht_wigner_3j,
+    rm_sht_wigner_3j_range,
+    rm_sht_wigner_3j_all,
+    rm_sht_clebsch_gordan,
+    rm_sht_gaunt,
+    rm_sht_mask_coupling,
+    rm_sht_bin_matrix,
+    rm_sht_bin_spectrum,
+    rm_sht_decouple_work_len,
+    rm_sht_decouple,
+    rm_sht_decouple_u,
+    rm_sht_apodised_cap,
+    rm_sht_apodised_cap_work_len,
+    rm_sht_apodised_cap_spectrum
+}

@@ -22,6 +22,28 @@
 \alias{spin_analysis}
 \alias{spin_analysis_refined}
 \alias{polar}
+\alias{vector_work_len}
+\alias{vector_synthesis}
+\alias{gradient_field}
+\alias{vector_analysis}
+\alias{divergence}
+\alias{vertical_curl}
+\alias{laplacian}
+\alias{inverse_laplacian}
+\alias{gaussian_smooth}
+\alias{wigner_3j}
+\alias{wigner_3j_range}
+\alias{wigner_3j_all}
+\alias{clebsch_gordan}
+\alias{gaunt}
+\alias{mask_coupling}
+\alias{bin_matrix}
+\alias{bin_spectrum}
+\alias{decouple_work_len}
+\alias{decouple}
+\alias{apodised_cap}
+\alias{apodised_cap_work_len}
+\alias{apodised_cap_spectrum}
 \alias{ricemathsht}
 \title{Spherical harmonic transforms}
 \description{Transforms maps on a sphere, rotates coefficients and propagates uncertainties.}
@@ -49,6 +71,28 @@ spin_synthesis(spin, coefficients, top, n_side, std_dev = NULL, precision = "f64
 spin_analysis(spin, map, n_side, top, std_dev = NULL, precision = "f64")
 spin_analysis_refined(spin, map, n_side, top, iterations, precision = "f64")
 polar(value, variance, precision = "f64")
+vector_work_len(top, n_side, precision = "f64")
+vector_synthesis(gradient, curl, top, radius, n_side, precision = "f64")
+gradient_field(coefficients, top, radius, n_side, precision = "f64")
+vector_analysis(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+divergence(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+vertical_curl(north, east, n_side, top, radius, iterations = 0, precision = "f64")
+laplacian(coefficients, top, radius, std_dev = NULL, precision = "f64")
+inverse_laplacian(coefficients, top, radius, std_dev = NULL, precision = "f64")
+gaussian_smooth(coefficients, top, radius, sigma, std_dev = NULL, precision = "f64")
+wigner_3j(j1, j2, j3, m1, m2, m3, precision = "f64")
+wigner_3j_range(j1, j2, m1, m2, precision = "f64")
+wigner_3j_all(j1, j2, m1, m2, precision = "f64")
+clebsch_gordan(j1, m1, j2, m2, j, m, precision = "f64")
+gaunt(l1, l2, l3, m1, m2, m3, precision = "f64")
+mask_coupling(w, top, precision = "f64")
+bin_matrix(m, top, edges, precision = "f64")
+bin_spectrum(c, edges, precision = "f64")
+decouple_work_len(n, precision = "f64")
+decouple(k, n, c, std_dev = NULL, precision = "f64")
+apodised_cap(theta, radius, width, precision = "f64")
+apodised_cap_work_len(top, precision = "f64")
+apodised_cap_spectrum(radius, width, top, precision = "f64")
 }
 \arguments{
 \item{rings}{A ring family name for Grid, or a Grid for ring_weights.}
@@ -125,6 +169,50 @@ polar(value, variance, precision = "f64")
 \cr
 \strong{polar}: `value` is one complex number; `variance` is a numeric triple. Returns amplitude, its standard deviation, phase in radians, and its standard deviation in radians.
 \cr
+\strong{vector_work_len}: `top` and `n_side` size the grid. Returns the number of complex work slots of the vector functions.
+\cr
+\strong{vector_synthesis}: `gradient` and `curl` are complex coefficient vectors; `radius` is the sphere radius in any length unit. Returns a list with `north` and `east` on the equal-area pixels.
+\cr
+\strong{gradient_field}: `coefficients` is a complex vector of a scalar field. Returns a list with `north` and `east`.
+\cr
+\strong{vector_analysis}: `north` and `east` are real pixel vectors. Returns a list with `gradient` and `curl` coefficients. `iterations` sets the refinement count; the plain call uses 0.
+\cr
+\strong{divergence}: The inputs are those of `vector_analysis`. Returns the complex coefficients of the divergence.
+\cr
+\strong{vertical_curl}: The inputs are those of `vector_analysis`. Returns the complex coefficients of the vertical curl.
+\cr
+\strong{laplacian}: Multiplies each coefficient by the Laplace eigenvalue of its degree. With `std_dev` the result is a list with `coefficients` and `uncertainty` triples.
+\cr
+\strong{inverse_laplacian}: Divides each coefficient by the Laplace eigenvalue. Degree 0 becomes zero. Uncertainty as `laplacian`.
+\cr
+\strong{gaussian_smooth}: Smooths with a Gaussian of width `sigma` in radians. Uncertainty as `laplacian`.
+\cr
+\strong{wigner_3j}: Integer arguments. Returns one Wigner 3j symbol; a forbidden combination gives 0.
+\cr
+\strong{wigner_3j_range}: Returns the smallest j3 and the count of j3 values.
+\cr
+\strong{wigner_3j_all}: Returns a list with `first` (the smallest j3) and `out` (the symbol for each j3).
+\cr
+\strong{clebsch_gordan}: Integer arguments. Returns one Clebsch-Gordan coefficient.
+\cr
+\strong{gaunt}: Integer arguments. Returns the Gaunt coefficient of three spherical harmonics.
+\cr
+\strong{mask_coupling}: `w` is the power spectrum of a mask. Returns the `(top+1)^2` coupling matrix, row by row.
+\cr
+\strong{bin_matrix}: `m` is a coupling matrix; `edges` are rising degrees. Returns the binned matrix.
+\cr
+\strong{bin_spectrum}: Averages the spectrum `c` over the degree `edges`.
+\cr
+\strong{decouple_work_len}: Returns the number of double work slots of `decouple`.
+\cr
+\strong{decouple}: `k` is the binned `n` by `n` matrix; `c` is the binned spectrum of the masked field. Returns the sky spectrum. A matrix that cannot be solved gives an error that names `k`. With `std_dev` the result is a list with `out` and `uncertainty`.
+\cr
+\strong{apodised_cap}: Returns the apodised cap mask value at colatitude `theta` in radians.
+\cr
+\strong{apodised_cap_work_len}: Returns the number of double work slots of `apodised_cap_spectrum`.
+\cr
+\strong{apodised_cap_spectrum}: Returns the power spectrum of an apodised cap mask for degrees 0 to `top`.
+\cr
 }
 \examples{
 grid <- Grid("gauss_legendre", 1, 1)
@@ -152,4 +240,7 @@ spin_synthesis(0, c(0+0i), 0, 1)
 spin_analysis(0, rep(0+0i, 12), 1, 0)
 spin_analysis_refined(0, rep(0+0i, 12), 1, 0, 1)
 polar(3+4i, c(0.01, 0.01, 0))
+stopifnot(abs(wigner_3j(1, 1, 0, 0, 0, 0) + 1 / sqrt(3)) < 1e-14)
+stopifnot(vector_work_len(1, 1) == 32)
+stopifnot(abs(laplacian(c(0+0i, 1+0i, 0+0i), 1, 2)[2] + 0.5) < 1e-14)
 }

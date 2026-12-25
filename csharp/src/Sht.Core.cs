@@ -71,6 +71,17 @@ public static unsafe partial class Sht
         return length / 2;
     }
 
+    private static nuint[] Edges(ReadOnlySpan<int> edges)
+    {
+        var result = new nuint[edges.Length];
+        for (int i = 0; i < edges.Length; i++)
+        {
+            result[i] = U(edges[i]);
+        }
+
+        return result;
+    }
+
     private static nuint U(int value)
     {
         if (value < 0)

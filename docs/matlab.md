@@ -1271,6 +1271,165 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_wigner_d` and does no arithmetic of its own.
 
+### `apodised_cap`
+
+**In plain words:** Returns the value of the apodised cap mask at the colatitude theta: 1 inside the cap, 0 outside, and a smooth fall in the edge band.
+
+**Call:** `out = ricemath.sht.apodised_cap(theta, radius, width)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | real array | radians | Colatitude of the point. | any finite value |
+| `radius` | real array | radians | Angular radius of the flat part of the cap. | 0 or more |
+| `width` | real array | radians | Width of the smooth edge. | 0 or more |
+
+**Result:** `out`: array of the input size.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Example:**
+
+```matlab
+disp(ricemath.sht.apodised_cap(0.1, 0.5, 0.2))
+disp(ricemath.sht.apodised_cap(1.0, 0.5, 0.2))
+```
+
+Output:
+
+```text
+1
+0
+```
+
+**Method:** The wrapper calls the C export `rm_sht_apodised_cap` and does no arithmetic of its own.
+
+### `apodised_cap_work_len`
+
+**In plain words:** Returns the length of the work buffer that the apodised cap spectrum needs, in complex elements.
+
+**Call:** `out = ricemath.sht.apodised_cap_work_len(top)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `top` | nonnegative integer array | count | Highest degree. | 0 or more |
+
+**Result:** `out`: array of the input size.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Example:**
+
+```matlab
+disp(ricemath.sht.apodised_cap_work_len(4))
+```
+
+Output:
+
+```text
+90
+```
+
+**Method:** The wrapper calls the C export `rm_sht_apodised_cap_work_len` and does no arithmetic of its own.
+
+### `decouple_work_len`
+
+**In plain words:** Returns the length of the work buffer of the mask decoupling, in real elements.
+
+**Call:** `out = ricemath.sht.decouple_work_len(n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | nonnegative integer array | count | Number of spectrum bins. | 0 or more |
+
+**Result:** `out`: array of the input size.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Example:**
+
+```matlab
+disp(ricemath.sht.decouple_work_len(5))
+```
+
+Output:
+
+```text
+50
+```
+
+**Method:** The wrapper calls the C export `rm_sht_decouple_work_len` and does no arithmetic of its own.
+
+### `vector_work_len`
+
+**In plain words:** Returns the complex work length of the vector functions.
+
+**Call:** `out = ricemath.sht.vector_work_len(top, n_side)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `top` | nonnegative integer array | count | Highest degree. | 0 or more |
+| `n_side` | nonnegative integer array | count | Grid size parameter. | 0 or more |
+
+**Result:** `out`: array of the input size.
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Example:**
+
+```matlab
+disp(ricemath.sht.vector_work_len(3, 2))
+```
+
+Output:
+
+```text
+128
+```
+
+**Method:** The wrapper calls the C export `rm_sht_vector_work_len` and does no arithmetic of its own.
+
+### Functions that MATLAB and Octave do not offer
+
+These functions of the C library have no MATLAB or Octave wrapper. Each one takes or gives a
+buffer of a kind that the array wrappers do not bind: a complex or real slice that sets
+the size of the result, or a signed integer order (m1, m2, m3). Call them from the C, Python
+or Rust library.
+
+- Vector harmonics and gradient: `vector_synthesis`, `gradient_field`, `vector_analysis`,
+  `divergence`, `vertical_curl`, `laplacian`, `inverse_laplacian`, `gaussian_smooth`,
+  `laplacian_u`, `inverse_laplacian_u`, `gaussian_smooth_u`.
+- Wigner 3j and Gaunt: `wigner_3j`, `wigner_3j_range`, `wigner_3j_all`, `clebsch_gordan`, `gaunt`.
+- Masked sky: `mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple`, `decouple_u`,
+  `apodised_cap_spectrum`.
+
 ## Errors
 
 Without a second output, an error throws an exception with the identifier `ricemath:sht:<kind>` and the C detail text as message. The kinds are `invalid` (status 1), `length` (2), `overflow` (3), `null` (4) and `internal` (5). With a second output, the call does not throw. The first output is `[]` and the second is a structure with the fields `status`, `kind_name`, `message`, and the fields `argument` and `reason` when the detail has them. The wrappers have one output each. For the two-output form, call the helper `ricemath_sht_call(name, args...)`, as the Quick start does.
