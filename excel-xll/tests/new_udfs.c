@@ -70,6 +70,45 @@ static void new_near(double got, double want, double tolerance, const char *name
     }
 }
 
+/* A copy of a result: the UDFs share one result buffer, so a later call overwrites an earlier result. */
+typedef struct {
+    int32_t type;
+    int32_t rows;
+    int32_t columns;
+    double cells[NEW_CELLS];
+} snapshot;
+
+static snapshot g_snap[2];
+
+static const snapshot *take(size_t slot, const XLOPER12 *r)
+{
+    snapshot *s = &g_snap[slot];
+    s->type = r == NULL ? -1 : (int32_t)r->xltype;
+    s->rows = 0;
+    s->columns = 0;
+    if (r != NULL && r->xltype == xltypeMulti) {
+        const size_t total = (size_t)r->val.array.rows * (size_t)r->val.array.columns;
+        s->rows = r->val.array.rows;
+        s->columns = r->val.array.columns;
+        for (size_t i = 0U; i < total && i < NEW_CELLS; i++) {
+            s->cells[i] = r->val.array.lparray[i].val.num;
+        }
+    } else if (r != NULL && r->xltype == xltypeNum) {
+        s->cells[0] = r->val.num;
+    } else if (r != NULL && r->xltype == xltypeErr) {
+        s->cells[0] = (double)r->val.err;
+    }
+    return s;
+}
+
+static double snap_cell(const snapshot *s, size_t row, size_t column)
+{
+    if (s->type != (int32_t)xltypeMulti || (size_t)s->columns <= column || (size_t)s->rows <= row) {
+        return HUGE_VAL;
+    }
+    return s->cells[(row * (size_t)s->columns) + column];
+}
+
 static double result_cell(const XLOPER12 *r, size_t row, size_t column, size_t columns)
 {
     if (r == NULL || r->xltype != xltypeMulti || (size_t)r->val.array.columns != columns) {
@@ -147,15 +186,13 @@ static void replay_wigner(HMODULE xll, const char *dir)
         rows++;
         if (strcmp(kind, "w3j_all") == 0 && n == 4U) {
             const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
-            const XLOPER12 *r = all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]);
-            const XLOPER12 *c = range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]);
-            check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows == want &&
-                      r->val.array.columns == 2, "wigner_3j_all: rows");
-            check(c != NULL && c->xltype == xltypeMulti && result_cell(c, 0U, 1U, 2U) == (double)want,
-                  "wigner_3j_range: count");
-            for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows; i++) {
-                new_near(result_cell(r, i, 1U, 2U), g_nwant[i], 1e-14, "wigner_3j_all");
-                new_near(result_cell(r, i, 0U, 2U), result_cell(c, 0U, 0U, 2U) + (double)i, 0.0, "wigner_3j_all j3");
+            const snapshot *r = take(0U, all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
+            const snapshot *c = take(1U, range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
+            check(r->type == (int32_t)xltypeMulti && (size_t)r->rows == want && r->columns == 2, "wigner_3j_all: rows");
+            check(c->type == (int32_t)xltypeMulti && snap_cell(c, 0U, 1U) == (double)want, "wigner_3j_range: count");
+            for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows; i++) {
+                new_near(snap_cell(r, i, 1U), g_nwant[i], 1e-14, "wigner_3j_all");
+                new_near(snap_cell(r, i, 0U), snap_cell(c, 0U, 0U) + (double)i, 0.0, "wigner_3j_all j3");
             }
         } else if (n == 6U) {
             const XLOPER12 *r = NULL;
@@ -208,6 +245,7 @@ static void replay_masked(HMODULE xll, const char *dir)
             const size_t n = parse_semicolons(at, g_nargs, 3U);
             r = n == 3U ? spectrum(g_nargs[0], g_nargs[1], g_nargs[2]) : NULL;
             check(r != NULL && r->xltype == xltypeMulti && (size_t)r->val.array.rows == want, "apodised_cap_spectrum rows");
+            if (r != NULL && r->xltype != xltypeMulti) { (void)printf("dbg type %u err %d n %lu\n", r->xltype, r->val.err, (unsigned long)n); }
             for (size_t i = 0U; r != NULL && r->xltype == xltypeMulti && i < want && i < (size_t)r->val.array.rows; i++) {
                 new_near(result_cell(r, i, 0U, 1U), g_nwant[i], 1e-10, "apodised_cap_spectrum");
             }
@@ -420,8 +458,8 @@ static void test_new_shapes(HMODULE xll)
     fn_n_qqd4 curl = (fn_n_qqd4)find(xll, "xll_vertical_curl");
     fn_n_qqd4 analysis = (fn_n_qqd4)find(xll, "xll_vector_analysis");
     const XLOPER12 *r = NULL;
-    const XLOPER12 *plain = NULL;
-    const XLOPER12 *with_u = NULL;
+    const snapshot *plain = NULL;
+    const snapshot *with_u = NULL;
     for (size_t i = 0U; i < 16U; i++) {
         ones[i] = 1.0;
     }
@@ -443,21 +481,18 @@ static void test_new_shapes(HMODULE xll)
     r = cap(0.0, 1.0, 0.2);
     check(r != NULL && r->xltype == xltypeNum && fabs(r->val.num - 1.0) < 1e-12, "apodised_cap inside the cap");
     /* Laplacian of top 1: 3 complex numbers. A zero deviation gives the plain bits and zero variance. */
-    plain = laplacian(nrange(0U, c4, 6U), 1.0, 2.0);
-    with_u = laplacian_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0);
-    check(plain != NULL && with_u != NULL && with_u->xltype == xltypeMulti && with_u->val.array.columns == 5 &&
-              same_bits(result_cell(with_u, 1U, 0U, 5U), result_cell(plain, 1U, 0U, 2U)) &&
-              result_cell(with_u, 1U, 2U, 5U) == 0.0, "laplacian_u zero deviation");
-    plain = inverse(nrange(0U, c4, 6U), 1.0, 2.0);
-    with_u = inverse_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0);
-    check(plain != NULL && with_u != NULL && with_u->xltype == xltypeMulti && with_u->val.array.columns == 5 &&
-              same_bits(result_cell(with_u, 1U, 1U, 5U), result_cell(plain, 1U, 1U, 2U)) &&
-              result_cell(with_u, 1U, 3U, 5U) == 0.0, "inverse_laplacian_u zero deviation");
-    plain = smooth(nrange(0U, c4, 6U), 1.0, 2.0, 0.3);
-    with_u = smooth_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 0.3, 3.0);
-    check(plain != NULL && with_u != NULL && with_u->xltype == xltypeMulti && with_u->val.array.columns == 5 &&
-              same_bits(result_cell(with_u, 2U, 0U, 5U), result_cell(plain, 2U, 0U, 2U)) &&
-              result_cell(with_u, 2U, 4U, 5U) == 0.0, "gaussian_smooth_u zero deviation");
+    plain = take(0U, laplacian(nrange(0U, c4, 6U), 1.0, 2.0));
+    with_u = take(1U, laplacian_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0));
+    check(with_u->columns == 5 && same_bits(snap_cell(with_u, 1U, 0U), snap_cell(plain, 1U, 0U)) &&
+              snap_cell(with_u, 1U, 2U) == 0.0, "laplacian_u zero deviation");
+    plain = take(0U, inverse(nrange(0U, c4, 6U), 1.0, 2.0));
+    with_u = take(1U, inverse_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0));
+    check(with_u->columns == 5 && same_bits(snap_cell(with_u, 1U, 1U), snap_cell(plain, 1U, 1U)) &&
+              snap_cell(with_u, 1U, 3U) == 0.0, "inverse_laplacian_u zero deviation");
+    plain = take(0U, smooth(nrange(0U, c4, 6U), 1.0, 2.0, 0.3));
+    with_u = take(1U, smooth_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 0.3, 3.0));
+    check(with_u->columns == 5 && same_bits(snap_cell(with_u, 2U, 0U), snap_cell(plain, 2U, 0U)) &&
+              snap_cell(with_u, 2U, 4U) == 0.0, "gaussian_smooth_u zero deviation");
     r = divergence(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
     check(r != NULL && r->xltype == xltypeMulti && r->val.array.columns == 2 && r->val.array.rows == 3, "divergence shape");
     r = curl(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
