@@ -118,11 +118,11 @@ D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D legendre_tests.ads	20261225095827 f7dff17d legendre_tests%s
 D legendre_tests.adb	20261225095827 f9bf7a2b legendre_tests%b
 D replay.ads		20261225095827 217d33a5 replay%s
-D ricemath_sht.ads	20261225100518 b4043802 ricemath_sht%s
-D ricemath_sht-float_ops.ads  20261225100518 89012ae6 ricemath_sht.float_ops%s
-D ricemath_sht-float_ops.adb  20261225100518 6299f7d0 ricemath_sht.float_ops%b
-D ricemath_sht-legendre.ads  20261225100518 eb88bbd6 ricemath_sht.legendre%s
-D ricemath_sht-legendre.adb  20261225100518 8fac3fba ricemath_sht.legendre%b
+D ricemath_sht.ads	20261225100707 b4043802 ricemath_sht%s
+D ricemath_sht-float_ops.ads  20261225100707 89012ae6 ricemath_sht.float_ops%s
+D ricemath_sht-float_ops.adb  20261225100707 6299f7d0 ricemath_sht.float_ops%b
+D ricemath_sht-legendre.ads  20261225100707 eb88bbd6 ricemath_sht.legendre%s
+D ricemath_sht-legendre.adb  20261225100707 8fac3fba ricemath_sht.legendre%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s

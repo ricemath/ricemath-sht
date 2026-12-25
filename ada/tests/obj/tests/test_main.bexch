@@ -23,6 +23,7 @@ b__test_main.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-rotation.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-spin.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-uncertainty.o
+/home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-vector.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-wigner_3j.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-masked.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/masked_tests.o
@@ -31,6 +32,7 @@ b__test_main.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/rotation_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/spin_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/uncertainty_tests.o
+/home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/vector_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/wigner_tests.o
 /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/test_main.o
 [GENERATED SOURCE FILES]

@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#d1162cbf#;
+   u00001 : constant Version_32 := 16#eb7066d9#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -640,10 +640,18 @@ package ada_main is
    pragma Export (C, u00299, "ricemath_sht__uncertaintyB");
    u00300 : constant Version_32 := 16#53995451#;
    pragma Export (C, u00300, "ricemath_sht__uncertaintyS");
-   u00301 : constant Version_32 := 16#f1c898ba#;
-   pragma Export (C, u00301, "wigner_testsB");
-   u00302 : constant Version_32 := 16#8fa959e6#;
-   pragma Export (C, u00302, "wigner_testsS");
+   u00301 : constant Version_32 := 16#f9600e24#;
+   pragma Export (C, u00301, "vector_testsB");
+   u00302 : constant Version_32 := 16#94153697#;
+   pragma Export (C, u00302, "vector_testsS");
+   u00303 : constant Version_32 := 16#1e3b9e55#;
+   pragma Export (C, u00303, "ricemath_sht__vectorB");
+   u00304 : constant Version_32 := 16#e055b7a7#;
+   pragma Export (C, u00304, "ricemath_sht__vectorS");
+   u00305 : constant Version_32 := 16#f1c898ba#;
+   pragma Export (C, u00305, "wigner_testsB");
+   u00306 : constant Version_32 := 16#8fa959e6#;
+   pragma Export (C, u00306, "wigner_testsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -929,6 +937,8 @@ package ada_main is
    --  ricemath_sht.spin%b
    --  ricemath_sht.uncertainty%s
    --  ricemath_sht.uncertainty%b
+   --  ricemath_sht.vector%s
+   --  ricemath_sht.vector%b
    --  ricemath_sht.wigner_3j%s
    --  ricemath_sht.wigner_3j%b
    --  ricemath_sht.masked%s
@@ -945,6 +955,8 @@ package ada_main is
    --  spin_tests%b
    --  uncertainty_tests%s
    --  uncertainty_tests%b
+   --  vector_tests%s
+   --  vector_tests%b
    --  wigner_tests%s
    --  wigner_tests%b
    --  test_main%b

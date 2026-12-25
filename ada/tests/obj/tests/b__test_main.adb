@@ -66,6 +66,7 @@ package body ada_main is
    E292 : Short_Integer; pragma Import (Ada, E292, "ricemath_sht__rotation_E");
    E296 : Short_Integer; pragma Import (Ada, E296, "ricemath_sht__spin_E");
    E300 : Short_Integer; pragma Import (Ada, E300, "ricemath_sht__uncertainty_E");
+   E304 : Short_Integer; pragma Import (Ada, E304, "ricemath_sht__vector_E");
    E280 : Short_Integer; pragma Import (Ada, E280, "ricemath_sht__wigner_3j_E");
    E276 : Short_Integer; pragma Import (Ada, E276, "ricemath_sht__masked_E");
    E272 : Short_Integer; pragma Import (Ada, E272, "masked_tests_E");
@@ -74,7 +75,8 @@ package body ada_main is
    E290 : Short_Integer; pragma Import (Ada, E290, "rotation_tests_E");
    E294 : Short_Integer; pragma Import (Ada, E294, "spin_tests_E");
    E298 : Short_Integer; pragma Import (Ada, E298, "uncertainty_tests_E");
-   E302 : Short_Integer; pragma Import (Ada, E302, "wigner_tests_E");
+   E302 : Short_Integer; pragma Import (Ada, E302, "vector_tests_E");
+   E306 : Short_Integer; pragma Import (Ada, E306, "wigner_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -85,179 +87,186 @@ package body ada_main is
 
    procedure finalize_library is
    begin
-      E302 := E302 - 1;
+      E306 := E306 - 1;
       declare
          procedure F1;
          pragma Import (Ada, F1, "wigner_tests__finalize_spec");
       begin
          F1;
       end;
-      E298 := E298 - 1;
+      E302 := E302 - 1;
       declare
          procedure F2;
-         pragma Import (Ada, F2, "uncertainty_tests__finalize_spec");
+         pragma Import (Ada, F2, "vector_tests__finalize_spec");
       begin
          F2;
       end;
-      E294 := E294 - 1;
+      E298 := E298 - 1;
       declare
          procedure F3;
-         pragma Import (Ada, F3, "spin_tests__finalize_spec");
+         pragma Import (Ada, F3, "uncertainty_tests__finalize_spec");
       begin
          F3;
       end;
-      E290 := E290 - 1;
+      E294 := E294 - 1;
       declare
          procedure F4;
-         pragma Import (Ada, F4, "rotation_tests__finalize_spec");
+         pragma Import (Ada, F4, "spin_tests__finalize_spec");
       begin
          F4;
       end;
-      E286 := E286 - 1;
+      E290 := E290 - 1;
       declare
          procedure F5;
-         pragma Import (Ada, F5, "rings_tests__finalize_spec");
+         pragma Import (Ada, F5, "rotation_tests__finalize_spec");
       begin
          F5;
       end;
-      E282 := E282 - 1;
+      E286 := E286 - 1;
       declare
          procedure F6;
-         pragma Import (Ada, F6, "ricemath_tests__finalize_spec");
+         pragma Import (Ada, F6, "rings_tests__finalize_spec");
       begin
          F6;
       end;
-      E272 := E272 - 1;
+      E282 := E282 - 1;
       declare
          procedure F7;
-         pragma Import (Ada, F7, "masked_tests__finalize_spec");
+         pragma Import (Ada, F7, "ricemath_tests__finalize_spec");
       begin
          F7;
       end;
+      E272 := E272 - 1;
       declare
          procedure F8;
-         pragma Import (Ada, F8, "docs_tests__finalize_body");
+         pragma Import (Ada, F8, "masked_tests__finalize_spec");
       begin
-         E218 := E218 - 1;
          F8;
       end;
       declare
          procedure F9;
-         pragma Import (Ada, F9, "docs_tests__finalize_spec");
+         pragma Import (Ada, F9, "docs_tests__finalize_body");
       begin
+         E218 := E218 - 1;
          F9;
       end;
-      E266 := E266 - 1;
       declare
          procedure F10;
-         pragma Import (Ada, F10, "legendre_tests__finalize_spec");
+         pragma Import (Ada, F10, "docs_tests__finalize_spec");
       begin
          F10;
       end;
-      E270 := E270 - 1;
+      E266 := E266 - 1;
       declare
          procedure F11;
-         pragma Import (Ada, F11, "replay__finalize_spec");
+         pragma Import (Ada, F11, "legendre_tests__finalize_spec");
       begin
          F11;
       end;
-      E268 := E268 - 1;
+      E270 := E270 - 1;
       declare
          procedure F12;
-         pragma Import (Ada, F12, "fixture_reader__finalize_spec");
+         pragma Import (Ada, F12, "replay__finalize_spec");
       begin
          F12;
       end;
-      E214 := E214 - 1;
+      E268 := E268 - 1;
       declare
          procedure F13;
-         pragma Import (Ada, F13, "aunit__test_suites__finalize_spec");
+         pragma Import (Ada, F13, "fixture_reader__finalize_spec");
       begin
          F13;
       end;
-      E216 := E216 - 1;
+      E214 := E214 - 1;
       declare
          procedure F14;
-         pragma Import (Ada, F14, "aunit__test_cases__finalize_spec");
+         pragma Import (Ada, F14, "aunit__test_suites__finalize_spec");
       begin
          F14;
       end;
-      E206 := E206 - 1;
+      E216 := E216 - 1;
       declare
          procedure F15;
-         pragma Import (Ada, F15, "aunit__reporter__text__finalize_spec");
+         pragma Import (Ada, F15, "aunit__test_cases__finalize_spec");
       begin
          F15;
+      end;
+      E206 := E206 - 1;
+      declare
+         procedure F16;
+         pragma Import (Ada, F16, "aunit__reporter__text__finalize_spec");
+      begin
+         F16;
       end;
       E159 := E159 - 1;
       E161 := E161 - 1;
       declare
-         procedure F16;
-         pragma Import (Ada, F16, "aunit__simple_test_cases__finalize_spec");
-      begin
-         F16;
-      end;
-      declare
          procedure F17;
-         pragma Import (Ada, F17, "aunit__test_filters__finalize_spec");
+         pragma Import (Ada, F17, "aunit__simple_test_cases__finalize_spec");
       begin
          F17;
       end;
-      E163 := E163 - 1;
       declare
          procedure F18;
-         pragma Import (Ada, F18, "aunit__assertions__finalize_spec");
+         pragma Import (Ada, F18, "aunit__test_filters__finalize_spec");
       begin
          F18;
       end;
-      E170 := E170 - 1;
+      E163 := E163 - 1;
       declare
          procedure F19;
-         pragma Import (Ada, F19, "aunit__test_results__finalize_spec");
+         pragma Import (Ada, F19, "aunit__assertions__finalize_spec");
       begin
          F19;
       end;
+      E170 := E170 - 1;
       declare
          procedure F20;
-         pragma Import (Ada, F20, "aunit__tests__finalize_spec");
+         pragma Import (Ada, F20, "aunit__test_results__finalize_spec");
+      begin
+         F20;
+      end;
+      declare
+         procedure F21;
+         pragma Import (Ada, F21, "aunit__tests__finalize_spec");
       begin
          E184 := E184 - 1;
-         F20;
+         F21;
       end;
       E190 := E190 - 1;
       declare
-         procedure F21;
-         pragma Import (Ada, F21, "system__pool_global__finalize_spec");
-      begin
-         F21;
-      end;
-      E134 := E134 - 1;
-      declare
          procedure F22;
-         pragma Import (Ada, F22, "ada__text_io__finalize_spec");
+         pragma Import (Ada, F22, "system__pool_global__finalize_spec");
       begin
          F22;
       end;
-      E260 := E260 - 1;
+      E134 := E134 - 1;
       declare
          procedure F23;
-         pragma Import (Ada, F23, "system__storage_pools__subpools__finalize_spec");
+         pragma Import (Ada, F23, "ada__text_io__finalize_spec");
       begin
          F23;
       end;
-      E186 := E186 - 1;
+      E260 := E260 - 1;
       declare
          procedure F24;
-         pragma Import (Ada, F24, "system__finalization_masters__finalize_spec");
+         pragma Import (Ada, F24, "system__storage_pools__subpools__finalize_spec");
       begin
          F24;
       end;
+      E186 := E186 - 1;
       declare
          procedure F25;
-         pragma Import (Ada, F25, "system__file_io__finalize_body");
+         pragma Import (Ada, F25, "system__finalization_masters__finalize_spec");
+      begin
+         F25;
+      end;
+      declare
+         procedure F26;
+         pragma Import (Ada, F26, "system__file_io__finalize_body");
       begin
          E138 := E138 - 1;
-         F25;
+         F26;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -472,6 +481,7 @@ package body ada_main is
       E292 := E292 + 1;
       E296 := E296 + 1;
       E300 := E300 + 1;
+      E304 := E304 + 1;
       E280 := E280 + 1;
       E276 := E276 + 1;
       Masked_Tests'Elab_Spec;
@@ -492,9 +502,12 @@ package body ada_main is
       Uncertainty_Tests'Elab_Spec;
       Uncertainty_Tests'Elab_Body;
       E298 := E298 + 1;
+      Vector_Tests'Elab_Spec;
+      Vector_Tests'Elab_Body;
+      E302 := E302 + 1;
       Wigner_Tests'Elab_Spec;
       Wigner_Tests'Elab_Body;
-      E302 := E302 + 1;
+      E306 := E306 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -547,6 +560,7 @@ package body ada_main is
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-rotation.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-spin.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-uncertainty.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-vector.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-wigner_3j.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/obj/ricemath_sht-masked.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/masked_tests.o
@@ -555,6 +569,7 @@ package body ada_main is
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/rotation_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/spin_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/uncertainty_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/vector_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/wigner_tests.o
    --   /home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/test_main.o
    --   -L/home/kevin/.cache/skybuild-keeper-runs/run-162976-7ad8516ad59b409e9a2f53f7f9f89b8d/demand-8c42c027b1a0433f85e2917987bd0812-20261225-035826/work/ada/tests/obj/tests/
