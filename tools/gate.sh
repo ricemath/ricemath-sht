@@ -366,7 +366,20 @@ gnatformat --check -P ada/ricemath_sht.gpr
 gnatformat --check -P ada/tests/ricemath_sht_tests.gpr
 
 step "Ada: gnatcheck (no goto, no abort, no recursion, complexity at most 20)"
-gnatcheck -q -P ada/ricemath_sht.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+GNATCHECK_OUT="$ADA_OBJ_DIR/gnatcheck.out"
+GNATCHECK_LOG="$ADA_OBJ_DIR/gnatcheck.log"
+rm -f "$GNATCHECK_OUT"
+if ! gnatcheck -q -P ada/ricemath_sht.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$GNATCHECK_LOG" 2>&1; then
+  echo "gnatcheck failed. Findings (file:line:column, rule) from $GNATCHECK_OUT:"
+  if [ -f "$GNATCHECK_OUT" ] && grep -E '[^[:space:]]+:[0-9]+:[0-9]+:' "$GNATCHECK_OUT"; then
+    :
+  else
+    echo "no finding line with a file, a line and a column in $GNATCHECK_OUT"
+    echo "gnatcheck output:"
+    cat "$GNATCHECK_LOG"
+  fi
+  exit 1
+fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 gnatprove -P ada/ricemath_sht.gpr --level=2 --mode=silver --warnings=error
