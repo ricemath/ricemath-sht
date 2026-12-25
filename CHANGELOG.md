@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Register of sources and methods (`docs/bibliography/`, `docs/methods/`), `tools/bibliography.py --check` in the gate, a `# References` part in the rustdoc of each public function, and the owner's rule of 2026-12-25 about sources in `AGENTS.md`. No result changes.
-
+- The gate's Ada gnatcheck step now prints each finding (file, line, column, rule) from `gnatcheck.out` when gnatcheck fails, deletes the old `gnatcheck.out` first, and prints the gnatcheck output and the path it looked for when no finding is found.
 - Add the vector, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions to MATLAB and Octave (22 wrappers made by `tools/matlab/gen_mex.py`), with a coverage test of the C header. Fix the output length of `divergence`, `vertical_curl` and `vector_analysis` in the MATLAB wrappers (the C library needs (top+1)(top+2)/2 coefficients).
 - Add 24 UDFs to the Excel XLL (`excel-xll/`): Wigner 3j, Clebsch-Gordan, Gaunt, mask, vector, Laplacian and cap functions, with the `_U` forms `DECOUPLE_U`, `LAPLACIAN_U`, `INVERSE_LAPLACIAN_U` and `GAUSSIAN_SMOOTH_U`, a replay of the Wigner, masked and vector fixtures, and a coverage test of the C header.
 - Add the vector, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions to the JavaScript package (`wasm/`) and the Excel add-in (`excel/`), with a coverage test of the C header for each.

@@ -102,7 +102,10 @@ class BibliographyCheck(unittest.TestCase):
             "needs a locator": ("a1999", "", "direct"),
         }
         for message, (work, loc, read) in cases.items():
-            ref = f'refs = [{{ work = "{work}", locator = "{loc}", read = "{read}", role = "formula" }}]\n'
+            ref = (
+                f'refs = [{{ work = "{work}", locator = "{loc}", '
+                f'read = "{read}", role = "formula" }}]\n'
+            )
             funcs = GOOD.replace(HEAD, HEAD + ref)
             assert any(message in f for f in faults(sample(functions=funcs)))
 
