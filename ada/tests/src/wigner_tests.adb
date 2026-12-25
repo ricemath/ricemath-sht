@@ -63,7 +63,7 @@ package body Wigner_Tests is
    procedure Replay_For;
 
    procedure Replay_For is
-      Tol : constant Long_Float :=
+      Tol    : constant Long_Float :=
         Long_Float'Max (1.0e-14, 4.0 * Long_Float (S.Real'Epsilon));
       Result : constant Read_Result := Read (Fixture_Path);
       St     : Error;
@@ -144,16 +144,16 @@ package body Wigner_Tests is
                  (St.Kind = Ok and then Count = Natural (Want.Length),
                   "count");
                declare
-                  Out_Items : Wd.Real_Array (0 .. Count - 1) := [others => 0.0];
+                  Out_Items : Wd.Real_Array (0 .. Count - 1) :=
+                    [others => 0.0];
                   First     : Natural;
                begin
                   Wd.Wigner_3J_All (J1, J2, M1, M2, Out_Items, First, St);
                   Assert (St.Kind = Ok and then First = Min, "first");
                   for I in Out_Items'Range loop
                      Assert
-                       (abs
-                          (Out_Items (I)
-                           - Parse (Want.Element (I + 1)).Value)
+                       (abs (Out_Items (I)
+                             - Parse (Want.Element (I + 1)).Value)
                         <= 1.0e-14,
                         "w3j_all item");
                   end loop;
@@ -204,6 +204,29 @@ package body Wigner_Tests is
       Assert (Name_Of (St) = "l2", "l2");
    end Check_Invalid;
 
+   --  The values printed in the examples of docs/ada.md.
+   procedure Check_Page_Values (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      V     : Long_Float;
+      St    : Error;
+      Min   : Natural;
+      Count : Natural;
+      Items : Wd.Real_Array (0 .. 2);
+   begin
+      Wd.Wigner_3J (1, 1, 0, 0, 0, 0, V, St);
+      Assert (abs (V + 0.5773502692) < 5.0e-11, "page wigner_3j");
+      Wd.Wigner_3J_Range (1, 1, 0, 0, Min, Count, St);
+      Assert (Min = 0 and then Count = 3, "page range");
+      Wd.Wigner_3J_All (1, 1, 0, 0, Items, Min, St);
+      Assert (abs (Items (2) - 0.3651483717) < 5.0e-11, "page all");
+      Wd.Clebsch_Gordan (1, 0, 1, 0, 2, 0, V, St);
+      Assert (abs (V - 0.8164965809) < 5.0e-11, "page cg");
+      Wd.Gaunt (1, 1, 2, 0, 0, 0, V, St);
+      Assert (abs (V - 0.2523132522) < 5.0e-11, "page gaunt");
+      Wd.Wigner_3J_All (1, 1, 0, 0, Items (0 .. 1), Min, St);
+      Assert (Message (St) = "out: length 2, expected 3", "page error");
+   end Check_Page_Values;
+
    overriding
    function Name (T : Test_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -218,6 +241,8 @@ package body Wigner_Tests is
       Register_Routine (T, Check_Replay'Access, "Fixture replay, both types");
       Register_Routine (T, Check_All_Rows'Access, "Whole family rows");
       Register_Routine (T, Check_Forbidden'Access, "Forbidden gives zero");
+      Register_Routine
+        (T, Check_Page_Values'Access, "Values of the page examples");
       Register_Routine (T, Check_Invalid'Access, "Errors name the argument");
    end Register_Tests;
 
