@@ -495,10 +495,10 @@ static void test_new_invalid(HMODULE xll)
 /* Shapes and uncertainty forms: zero deviation gives the plain value and zero uncertainty. */
 static void test_new_shapes(HMODULE xll)
 {
-    double c4[8] = {1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 7.0, 8.0};
+    const double c4[8] = {1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 7.0, 8.0};
     const double zero[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     double ones[16];
-    double wind[12] = {0.0};
+    const double wind[12] = {0.0};
     const double data[4] = {1.0, 2.0, 3.0, 4.0};
     const double edges[3] = {0.0, 2.0, 4.0};
     fn_n_q2 bin_spectrum = (fn_n_q2)find(xll, "xll_bin_spectrum");
