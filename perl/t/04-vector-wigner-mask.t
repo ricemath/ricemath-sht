@@ -19,20 +19,20 @@ sub rows {
     my ( $file, $name ) = @_;
     my $path = File::Spec->catfile( $root, 'tests', 'fixtures', $file );
     open my $fh, '<', $path or croak "$path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $OS_ERROR";
     my @found;
-    my $line_no = 0;
-    while ( my $line = <$fh> ) {
-        $line_no++;
-        next if $line_no < 3;
+    for my $line ( @lines[ 2 .. $#lines ] ) {
         chomp $line;
         my @col = split /\t/x, $line, -1;
         push @found, [ [ split /;/x, $col[1] ], $col[3] ] if $col[0] eq $name;
     }
-    close $fh or croak "$path: $OS_ERROR";
     return @found;
 }
 
-sub numbers { return [ map { 0 + $_ } split /,/x, shift ] }
+sub numbers {
+    return [ map { 0 + $_ } split /,/x, shift ];
+}
 
 sub close_to {
     my ( $got, $want, $tol ) = @_;
@@ -55,7 +55,7 @@ for my $case ( [ w3j_big => \&wigner_3j ], [ gaunt => \&gaunt ], [ cg => \&clebs
 # Given the family rows, when all j3 are computed, then every symbol agrees within 1e-14.
 for my $row ( rows( 'wigner.tsv', 'w3j_all' ) ) {
     my ( $j1, $j2, $m1, $m2 ) = @{ $row->[0] };
-    my $want = numbers( $row->[1] );
+    my $want  = numbers( $row->[1] );
     my @range = ( 0, 0 );
     wigner_3j_range( $j1, $j2, $m1, $m2, \@range );
     my ( @all, @first );
@@ -94,3 +94,5 @@ $err = dies { wigner_3j( 1, 1, 5000, 0, 0, 0 ) };
 is( $err->field, 'j3', 'wigner_3j rejects j3' );
 
 done_testing;
+
+1;
