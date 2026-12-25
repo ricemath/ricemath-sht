@@ -36,6 +36,31 @@
     X(synthesis_u, "SYNTHESIS_U", SYNTH_U, "QQQBQBBB$", "coefficients,std_dev,top,grid,map,uncertainty,scratch", "Map and its std dev on a grid; map and uncertainty lengths must be equal; two columns") \
     X(analysis_u, "ANALYSIS_U", ANALYSIS_U, "QQQQBBBB$", "map,std_dev,grid,top,coefficients,variance,scratch", "Coefficients and variance of a map; lengths must be equal; result re,im,var re,var im,covariance")
 
-#define XLL_UDF_LIST(X) XLL_UDF_LIST_1(X) XLL_UDF_LIST_2(X)
+#define XLL_UDF_LIST_3(X) \
+    X(wigner_3j, "WIGNER_3J", W3J, "QBBBBBB$", "j1,j2,j3,m1,m2,m3", "Wigner 3j symbol; j are whole numbers, m are whole numbers that may be negative; unitless") \
+    X(wigner_3j_range, "WIGNER_3J_RANGE", W3J_RANGE, "QBBBB$", "j1,j2,m1,m2", "Smallest j3 and the count of j3 values, one row of two cells; count") \
+    X(wigner_3j_all, "WIGNER_3J_ALL", W3J_ALL, "QBBBB$", "j1,j2,m1,m2", "Wigner 3j symbols for all j3, rows of j3 and value; unitless") \
+    X(clebsch_gordan, "CLEBSCH_GORDAN", CG, "QBBBBBB$", "j1,m1,j2,m2,j,m", "Clebsch-Gordan coefficient; unitless") \
+    X(gaunt, "GAUNT", W3J, "QBBBBBB$", "l1,l2,l3,m1,m2,m3", "Gaunt coefficient; unitless") \
+    X(mask_coupling, "MASK_COUPLING", MASK_COUPLING, "QQB$", "w,top", "Coupling matrix of a mask power spectrum w (degrees 0 to top), (top+1) by (top+1) cells; unitless") \
+    X(bin_matrix, "BIN_MATRIX", BIN_MATRIX, "QQBQ$", "m,top,edges", "Bins a (top+1) by (top+1) matrix by the degree edges (a range of whole numbers), as a bins by bins matrix; unitless") \
+    X(bin_spectrum, "BIN_SPECTRUM", BIN_SPECTRUM, "QQQ$", "c,edges", "Mean of a spectrum in each bin of the degree edges, as a column; unit is spectrum unit") \
+    X(decouple, "DECOUPLE", DECOUPLE, "QQBQ$", "k,n,c", "Solves k x = c for a binned spectrum; k has n by n cells, c has n cells; result is a column of n cells") \
+    X(decouple_u, "DECOUPLE_U", DECOUPLE_U, "QQBQQ$", "k,n,c,std_dev", "Solves k x = c and gives the std dev of x from the std dev of c; two columns, value and std dev") \
+    X(apodised_cap, "APODISED_CAP", CAP, "QBBB$", "theta,radius,width", "Value of an apodised cap mask at the colatitude theta; angles in radian; unitless") \
+    X(apodised_cap_spectrum, "APODISED_CAP_SPECTRUM", CAP_SPECTRUM, "QBBB$", "radius,width,top", "Power spectrum of an apodised cap mask, degrees 0 to top, as a column; angles in radian; unitless") \
+    X(gradient_field, "GRADIENT_FIELD", GRADIENT, "QQBBB$", "coefficients,top,radius,n_side", "Gradient of a scalar map on the equal-area grid; two columns, north and east, one row per pixel") \
+    X(vector_synthesis, "VECTOR_SYNTHESIS", VECTOR_SYNTH, "QQQBBB$", "gradient,curl,top,radius,n_side", "Wind map from gradient and curl coefficients (re,im per row); two columns, north and east") \
+    X(vector_analysis, "VECTOR_ANALYSIS", VECTOR_ANALYSIS, "QQQBBBB$", "north,east,n_side,top,radius,iterations", "Gradient and curl coefficients of a wind map; four columns, re,im of gradient then re,im of curl") \
+    X(divergence, "DIVERGENCE", VECTOR_FIELD, "QQQBBBB$", "north,east,n_side,top,radius,iterations", "Coefficients of the divergence of a wind map; result re,im per row") \
+    X(vertical_curl, "VERTICAL_CURL", VECTOR_FIELD, "QQQBBBB$", "north,east,n_side,top,radius,iterations", "Coefficients of the vertical curl of a wind map; result re,im per row") \
+    X(laplacian, "LAPLACIAN", LAPLACE, "QQBB$", "coefficients,top,radius", "Laplacian of coefficients (re,im per row); result re,im") \
+    X(inverse_laplacian, "INVERSE_LAPLACIAN", LAPLACE, "QQBB$", "coefficients,top,radius", "Inverse Laplacian of coefficients; the mean part is zero; result re,im") \
+    X(gaussian_smooth, "GAUSSIAN_SMOOTH", SMOOTH, "QQBBB$", "coefficients,top,radius,sigma", "Gaussian smoothing of coefficients; sigma is an angle in radian; result re,im") \
+    X(laplacian_u, "LAPLACIAN_U", LAPLACE_U, "QQQBBB$", "coefficients,std_dev,top,radius,uncertainty", "Laplacian and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance") \
+    X(inverse_laplacian_u, "INVERSE_LAPLACIAN_U", LAPLACE_U, "QQQBBB$", "coefficients,std_dev,top,radius,uncertainty", "Inverse Laplacian and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance") \
+    X(gaussian_smooth_u, "GAUSSIAN_SMOOTH_U", SMOOTH_U, "QQQBBBB$", "coefficients,std_dev,top,radius,sigma,uncertainty", "Gaussian smoothing and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance")
+
+#define XLL_UDF_LIST(X) XLL_UDF_LIST_1(X) XLL_UDF_LIST_2(X) XLL_UDF_LIST_3(X)
 
 #endif
