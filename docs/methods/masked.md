@@ -4,7 +4,7 @@ Convention: the mask spectrum is `W(l) = (|a_l0|^2 + 2 sum_(m>0) |a_lm|^2)/(2l+1
 
 ## mask_coupling
 
-What it calculates: the matrix `M(l1, l2)` above for the degrees `0..=top`, row by row in `out` (`(top+1)^2` values, no unit). Steps: for each pair `(l1, l2)` the 3j symbols `(l1 l2 l3; 0 0 0)` for all `l3` come from one family call of `wigner_3j_all`; the sum over `l3` runs over the allowed degrees with `W(l3)` (a degree beyond `w.len()` counts as 0). A mask equal to 1 gives the unit matrix. Errors: `InvalidInput` for a `w` that is not finite or is negative, or `top` above the limit; `Length` names `out`. The derivation (product of two harmonics and the Gaunt coefficient) is only stated; open gap.
+What it calculates: the matrix `M(l1, l2)` above for the degrees `0..=top`, row by row in `out` (`(top+1)^2` values, no unit). Steps: for each pair `l1 <= l2` the 3j symbols `(l1 l2 l3; 0 0 0)` for all `l3` come from one call of `wigner_3j_all`; the sum `S = sum_(l3) (2 l3 + 1) W(l3) f(l3)^2` runs over the allowed degrees (a degree beyond `w.len()` counts as 0). `M(l1, l2)` is `(2 l2 + 1)/(4 pi) S` and the mirrored entry `M(l2, l1)` is `(2 l1 + 1)/(4 pi) S`. A mask equal to 1 gives the unit matrix. Errors: `InvalidInput` for an empty `w`, a `w` that is not finite or is negative, or `top` above 1023; `Length` names `out`. The derivation (product of two harmonics and the Gaunt coefficient) is only stated; open gap.
 
 ## bin_matrix
 
@@ -28,7 +28,7 @@ The length of `work` of `apodised_cap_spectrum`: `2 (2 top + 32) + 2 (top + 1)` 
 
 ## apodised_cap
 
-What it calculates: the mask value at the colatitude `theta` (radians) for a cap about the pole: 1 for `theta <= radius - width`, 0 for `theta >= radius`, and `(1 + cos(pi (theta - radius + width)/width))/2` between. With `width = 0` the edge is sharp (1 up to `radius`). No unit. Errors: `InvalidInput` for a non-finite argument or a `width` not in `[0, radius]`. A definition of the mask.
+What it calculates: the mask value at the colatitude `theta` (radians) for a cap about the pole: 1 for `theta <= radius - width`, 0 for `theta >= radius`, and `(1 + cos(pi (theta - radius + width)/width))/2` between. With `width = 0` the edge is sharp (1 up to `radius`). No unit. Errors: `InvalidInput` for a `theta` that is not finite or not in `[0, pi]`, or a `radius` or `width` that is not valid (`width` must be in `[0, radius]`). A definition of the mask.
 
 ## apodised_cap_spectrum
 

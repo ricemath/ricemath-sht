@@ -18,6 +18,8 @@ See [docs/pages/functions.md](docs/pages/functions.md) for plain-word guides, dr
 
 ## Status
 
+<!-- bibliography-counts --><!-- /bibliography-counts -->
+
 Started. Nothing is published. `PLAN.md` lists the functions that follow.
 
 ## Example

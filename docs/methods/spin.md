@@ -8,7 +8,7 @@ What it calculates: the function above without the factor `e^(i m phi)`, for one
 
 ## equal_area_rings
 
-What it calculates: for each of the `4 n_side - 1` rings, from the north: the cosine of the colatitude of its pixel centres, the number of pixels, and the first longitude in radians (three values per ring). Steps: the rings of the polar caps and of the equatorial belt of the layout of the module doc, each with the count of pixels that the layout gives; every pixel has the same area. Range: `n_side` from 1 to 4096; `out` has `3 (4 n_side - 1)` items. Errors: `InvalidInput` names `n_side`; `Length` names `out`; `out` is unchanged on an error. Source: Gorski et al. 2005 is named but was not read; open gap.
+What it calculates: for each of the `4 n_side - 1` rings, from the north: the cosine of the colatitude of its pixel centres, the number of pixels, and the first longitude in radians (three values per ring). Steps: with `n = n_side` and ring `i` from 1 to `4n - 1`, let `near = min(i, 4n - i)`. For `near < n` (polar cap) the cosine is `(3n^2 - near^2)/(3n^2)`, the count is `4 near` and the first longitude is `2 pi (1/2)/count`. Otherwise (belt) the cosine is `(4n - 2 near)/(3n)`, the count is `4n` and the shift is 1/2 when `(near + 1 - n)` is odd, else 0. The cosine has the sign minus for the southern rings. Every pixel has the same area. Range: `n_side` from 1 to 4096; `out` has `3 (4 n_side - 1)` items. Errors: `InvalidInput` names `n_side`; `Length` names `out`; `out` is unchanged on an error. Source: Gorski et al. 2005 is named but was not read; open gap.
 
 ## spin_scratch_len
 

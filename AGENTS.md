@@ -4,7 +4,8 @@ Read `PLAN.md` first.
 
 ## 1. Sources
 
-1. Read only the sources that `PROVENANCE.md` permits. Before you add a source, check its licence and add it.
+1. Read only the sources that `PROVENANCE.md` permits. Before you add a source, check its licence and add it. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Write "the formula is published in ..."; never write that a paper makes a work public domain.
+5. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/`: see `docs/bibliography/README.md`. `python3 -I tools/bibliography.py --check` must pass.
 2. SHTns (CeCILL), libsharp, HEALPix, healpy, ducc0 and NFFT3 (GPL): do not read, run or copy them. Compare only with numbers that their papers print.
 3. Write the code new from the mathematics. The Rust library depends on `libm` only.
 4. Code, comments and documents name no build machine, no development branch and no person other than the
