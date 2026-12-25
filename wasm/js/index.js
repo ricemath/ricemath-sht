@@ -991,7 +991,8 @@ export function binSpectrum(c, edges) {
 export function decouple(k, n, c, options) {
   const count = size(n, 'n');
   const work = mul(2, mul(count, count));
-  const std = stdDevOf(options);
+  const one = stdDevOf(options);
+  const std = one !== null && one.length === 1 ? new Float64Array(count).fill(one[0] ?? 0) : one;
   if (std === null) {
     return /** @type {Float64Array} */ (run('decouple', { k, n, c, work, out: count }).out);
   }
