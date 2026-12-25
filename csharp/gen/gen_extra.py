@@ -72,12 +72,12 @@ def build(real):
     def vec_prep(top, nside, extra=""):
         return (
             f"Bounded({top}, \"top\", MaxSpin);\nBounded({nside}, \"n_side\", MaxSpin);\n"
-            f"int workLen = VectorWorkLen{f}({top}, {nside});\n"
+            f"int workLen = (int)VectorWorkLen{f}({top}, {nside});\n"
             f"var work = new {r}[2 * workLen];\nvar scratch = new {r}[(int)SpinScratchLen({top})];"
         )
 
-    cm.append(method(r, "vector_work_len", "int", [("int", "top"), ("int", "nSide")],
-        f"Bounded(top, \"top\", MaxSpin);\nBounded(nSide, \"n_side\", MaxSpin);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs {{ top = U(top), n_side = U(nSide), @out = Out(&o, 1) }};\nCheck(Native.NATIVE(a, &d), &d);\nreturn (int)o;",
+    cm.append(method(r, "vector_work_len", "long", [("int", "top"), ("int", "nSide")],
+        f"Bounded(top, \"top\", MaxSpin);\nBounded(nSide, \"n_side\", MaxSpin);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs {{ top = U(top), n_side = U(nSide), @out = Out(&o, 1) }};\nCheck(Native.NATIVE(a, &d), &d);\nreturn (long)o;",
         "Return the number of complex work items of the vector functions.", True))
     wind = f"Wind{v}"
     cm.append(method(r, "vector_synthesis", wind, [(f"ReadOnlySpan<{r}>", "gradient"), (f"ReadOnlySpan<{r}>", "curl"), ("int", "top"), (r, "radius"), ("int", "nSide")],
@@ -121,8 +121,8 @@ def build(real):
     cm.append(method(r, "bin_spectrum", f"{r}[]", [(f"ReadOnlySpan<{r}>", "c"), ("ReadOnlySpan<int>", "edges")],
         f"var e = Edges(edges);\nvar o = new {r}[Math.Max(e.Length - 1, 0)];\nNative.Detail d = default;\nfixed ({r}* pc = c, po = o)\nfixed (nuint* pe = e)\n{{\n    var a = new Native.NATIVEArgs {{ c = In(pc, c.Length), edges = In(pe, e.Length), @out = Out(po, o.Length) }};\n    Check(Native.NATIVE(a, &d), &d);\n}}\n\nreturn o;",
         "Return the mean of a spectrum in each degree bin between edges."))
-    cm.append(method(r, "decouple_work_len", "int", [("int", "n")],
-        "Bounded(n, \"n\", 1023);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs { n = U(n), @out = Out(&o, 1) };\nCheck(Native.NATIVE(a, &d), &d);\nreturn (int)o;",
+    cm.append(method(r, "decouple_work_len", "long", [("int", "n")],
+        "Bounded(n, \"n\", 1023);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs { n = U(n), @out = Out(&o, 1) };\nCheck(Native.NATIVE(a, &d), &d);\nreturn (long)o;",
         "Return the number of double work items of Decouple.", True))
     cm.append(method(r, "decouple", f"{r}[]", [(f"ReadOnlySpan<{r}>", "k"), ("int", "n"), (f"ReadOnlySpan<{r}>", "c")],
         f"Bounded(n, \"n\", 1023);\nvar work = new double[2 * n * n];\nvar o = new {r}[n];\nNative.Detail d = default;\nfixed ({r}* pk = k, pc = c, po = o)\nfixed (double* pw = work)\n{{\n    var a = new Native.NATIVEArgs {{ k = In(pk, k.Length), n = U(n), c = In(pc, c.Length), work = Out(pw, work.Length), @out = Out(po, n) }};\n    Check(Native.NATIVE(a, &d), &d);\n}}\n\nreturn o;",
@@ -132,8 +132,8 @@ def build(real):
         "Return the sky spectrum and its standard deviation. The deviation is exact."))
     cm.append(method(r, "apodised_cap", r, [(r, "theta"), (r, "radius"), (r, "width")],
         scalar("theta = theta, radius = radius, width = width"), "Return the apodised cap mask at colatitude theta. Radius and width are in radians."))
-    cm.append(method(r, "apodised_cap_work_len", "int", [("int", "top")],
-        "Bounded(top, \"top\", 2046);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs { top = U(top), @out = Out(&o, 1) };\nCheck(Native.NATIVE(a, &d), &d);\nreturn (int)o;",
+    cm.append(method(r, "apodised_cap_work_len", "long", [("int", "top")],
+        "Bounded(top, \"top\", 2046);\nnuint o = 0;\nNative.Detail d = default;\nvar a = new Native.NATIVEArgs { top = U(top), @out = Out(&o, 1) };\nCheck(Native.NATIVE(a, &d), &d);\nreturn (long)o;",
         "Return the number of double work items of ApodisedCapSpectrum.", True))
     cm.append(method(r, "apodised_cap_spectrum", f"{r}[]", [(r, "radius"), (r, "width"), ("int", "top")],
         f"Bounded(top, \"top\", 2046);\nvar work = new double[ApodisedCapWorkLen{f}(top)];\nvar o = new {r}[top + 1];\nNative.Detail d = default;\nfixed ({r}* po = o)\nfixed (double* pw = work)\n{{\n    var a = new Native.NATIVEArgs {{ radius = radius, width = width, top = U(top), work = Out(pw, work.Length), @out = Out(po, o.Length) }};\n    Check(Native.NATIVE(a, &d), &d);\n}}\n\nreturn o;",

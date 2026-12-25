@@ -1627,4 +1627,806 @@ public static unsafe partial class Sht
 
         return o;
     }
+
+    /// <summary>Return the number of complex work items of the vector functions.</summary>
+    public static long VectorWorkLen(int top, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.VectorWorkLenArgs { top = U(top), n_side = U(nSide), @out = Out(&o, 1) };
+        Check(Native.VectorWorkLen(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the north and east parts of a wind map from gradient and curl coefficients.</summary>
+    public static Wind VectorSynthesis(ReadOnlySpan<double> gradient, ReadOnlySpan<double> curl, int top, double radius, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLen(top, nSide);
+        var work = new double[2 * workLen];
+        var scratch = new double[(int)SpinScratchLen(top)];
+        int n = Pixels(nSide);
+        var north = new double[n];
+        var east = new double[n];
+        Native.Detail d = default;
+        fixed (double* pg = gradient, pc = curl, pn = north, pe = east, pw = work, ps = scratch)
+        {
+            var a = new Native.VectorSynthesisArgs { gradient = In(pg, gradient.Length / 2), curl = In(pc, curl.Length / 2), top = U(top), radius = radius, n_side = U(nSide), north = Out(pn, n), east = Out(pe, n), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VectorSynthesis(a, &d), &d);
+        }
+
+        return new Wind(north, east);
+    }
+
+    /// <summary>Return the north and east parts of the gradient of a scalar field.</summary>
+    public static Wind GradientField(ReadOnlySpan<double> coefficients, int top, double radius, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLen(top, nSide);
+        var work = new double[2 * workLen];
+        var scratch = new double[(int)SpinScratchLen(top)];
+        int n = Pixels(nSide);
+        var north = new double[n];
+        var east = new double[n];
+        Native.Detail d = default;
+        fixed (double* pc = coefficients, pn = north, pe = east, pw = work, ps = scratch)
+        {
+            var a = new Native.GradientFieldArgs { coefficients = In(pc, coefficients.Length / 2), top = U(top), radius = radius, n_side = U(nSide), north = Out(pn, n), east = Out(pe, n), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.GradientField(a, &d), &d);
+        }
+
+        return new Wind(north, east);
+    }
+
+    /// <summary>Return the gradient and curl coefficients of a wind map.</summary>
+    public static VectorCoefficients VectorAnalysis(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLen(top, nSide);
+        var work = new double[2 * workLen];
+        var scratch = new double[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var gradient = new double[n];
+        var curl = new double[n];
+        Native.Detail d = default;
+        fixed (double* pn = north, pe = east, pg = gradient, pc = curl, pw = work, ps = scratch)
+        {
+            var a = new Native.VectorAnalysisArgs { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), gradient = Out(pg, n / 2), curl = Out(pc, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VectorAnalysis(a, &d), &d);
+        }
+
+        return new VectorCoefficients(gradient, curl);
+    }
+
+    /// <summary>Return the coefficients of the divergence of a wind map.</summary>
+    public static double[] Divergence(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLen(top, nSide);
+        var work = new double[2 * workLen];
+        var scratch = new double[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var o = new double[n];
+        Native.Detail d = default;
+        fixed (double* pn = north, pe = east, po = o, pw = work, ps = scratch)
+        {
+            var a = new Native.DivergenceArgs { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), @out = Out(po, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.Divergence(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the coefficients of the vertical curl of a wind map.</summary>
+    public static double[] VerticalCurl(ReadOnlySpan<double> north, ReadOnlySpan<double> east, int nSide, int top, double radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLen(top, nSide);
+        var work = new double[2 * workLen];
+        var scratch = new double[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var o = new double[n];
+        Native.Detail d = default;
+        fixed (double* pn = north, pe = east, po = o, pw = work, ps = scratch)
+        {
+            var a = new Native.VerticalCurlArgs { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), @out = Out(po, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VerticalCurl(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the Laplacian of a field: each coefficient times the eigenvalue.</summary>
+    public static double[] Laplacian(ReadOnlySpan<double> coefficients, int top, double radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (double* pc = c)
+        {
+            var a = new Native.LaplacianArgs { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius };
+            Check(Native.Laplacian(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the Laplacian of a field: each coefficient times the eigenvalue. The result carries the variance of each coefficient.</summary>
+    public static Uncertain LaplacianU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new double[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (double* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.LaplacianUArgs { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.LaplacianU(a, &d), &d);
+        }
+
+        return new Uncertain(c, variance);
+    }
+
+    /// <summary>Return the inverse Laplacian of a field. Degree 0 becomes zero.</summary>
+    public static double[] InverseLaplacian(ReadOnlySpan<double> coefficients, int top, double radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (double* pc = c)
+        {
+            var a = new Native.InverseLaplacianArgs { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius };
+            Check(Native.InverseLaplacian(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the inverse Laplacian of a field. Degree 0 becomes zero. The result carries the variance of each coefficient.</summary>
+    public static Uncertain InverseLaplacianU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new double[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (double* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.InverseLaplacianUArgs { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.InverseLaplacianU(a, &d), &d);
+        }
+
+        return new Uncertain(c, variance);
+    }
+
+    /// <summary>Return the field smoothed by a Gaussian of width sigma in radians.</summary>
+    public static double[] GaussianSmooth(ReadOnlySpan<double> coefficients, int top, double radius, double sigma)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (double* pc = c)
+        {
+            var a = new Native.GaussianSmoothArgs { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius, sigma = sigma };
+            Check(Native.GaussianSmooth(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the field smoothed by a Gaussian of width sigma in radians. The result carries the variance of each coefficient.</summary>
+    public static Uncertain GaussianSmoothU(ReadOnlySpan<double> coefficients, ReadOnlySpan<double> stdDev, int top, double radius, double sigma)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new double[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (double* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.GaussianSmoothUArgs { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, sigma = sigma, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.GaussianSmoothU(a, &d), &d);
+        }
+
+        return new Uncertain(c, variance);
+    }
+
+    /// <summary>Return one Wigner 3j symbol. A forbidden combination gives 0.</summary>
+    public static double Wigner3j(int j1, int j2, int j3, int m1, int m2, int m3)
+    {
+        double o = 0;
+        Native.Detail d = default;
+        var a = new Native.Wigner3jArgs { j1 = U(j1), j2 = U(j2), j3 = U(j3), m1 = m1, m2 = m2, m3 = m3, @out = Out(&o, 1) };
+        Check(Native.Wigner3j(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the smallest j3 and the number of j3 values of a family.</summary>
+    public static (int Low, int Count) Wigner3jRange(int j1, int j2, int m1, int m2)
+    {
+        var o = new nuint[2];
+        Native.Detail d = default;
+        fixed (nuint* po = o)
+        {
+            var a = new Native.Wigner3jRangeArgs { j1 = U(j1), j2 = U(j2), m1 = m1, m2 = m2, @out = Out(po, 2) };
+            Check(Native.Wigner3jRange(a, &d), &d);
+        }
+
+        return ((int)o[0], (int)o[1]);
+    }
+
+    /// <summary>Return the symbols of every j3 for fixed j1, j2, m1 and m2, with the smallest j3.</summary>
+    public static Wigner3jFamily Wigner3jAll(int j1, int j2, int m1, int m2)
+    {
+        var (_, count) = Wigner3jRange(j1, j2, m1, m2);
+        var o = new double[count];
+        nuint first = 0;
+        Native.Detail d = default;
+        fixed (double* po = o)
+        {
+            var a = new Native.Wigner3jAllArgs { j1 = U(j1), j2 = U(j2), m1 = m1, m2 = m2, @out = Out(po, count), first = Out(&first, 1) };
+            Check(Native.Wigner3jAll(a, &d), &d);
+        }
+
+        return new Wigner3jFamily((int)first, o);
+    }
+
+    /// <summary>Return one Clebsch-Gordan coefficient.</summary>
+    public static double ClebschGordan(int j1, int m1, int j2, int m2, int j, int m)
+    {
+        double o = 0;
+        Native.Detail d = default;
+        var a = new Native.ClebschGordanArgs { j1 = U(j1), m1 = m1, j2 = U(j2), m2 = m2, j = U(j), m = m, @out = Out(&o, 1) };
+        Check(Native.ClebschGordan(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the integral of three spherical harmonics.</summary>
+    public static double Gaunt(int l1, int l2, int l3, int m1, int m2, int m3)
+    {
+        double o = 0;
+        Native.Detail d = default;
+        var a = new Native.GauntArgs { l1 = U(l1), l2 = U(l2), l3 = U(l3), m1 = m1, m2 = m2, m3 = m3, @out = Out(&o, 1) };
+        Check(Native.Gaunt(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the coupling matrix of a mask spectrum, row by row.</summary>
+    public static double[] MaskCoupling(ReadOnlySpan<double> w, int top)
+    {
+        Bounded(top, "top", 1023);
+        var o = new double[(top + 1) * (top + 1)];
+        Native.Detail d = default;
+        fixed (double* pw = w, po = o)
+        {
+            var a = new Native.MaskCouplingArgs { w = In(pw, w.Length), top = U(top), @out = Out(po, o.Length) };
+            Check(Native.MaskCoupling(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the coupling matrix averaged over the degree bins between edges.</summary>
+    public static double[] BinMatrix(ReadOnlySpan<double> m, int top, ReadOnlySpan<int> edges)
+    {
+        Bounded(top, "top", 1023);
+        var e = Edges(edges);
+        int n = Math.Max(e.Length - 1, 0);
+        var o = new double[n * n];
+        Native.Detail d = default;
+        fixed (double* pm = m, po = o)
+        fixed (nuint* pe = e)
+        {
+            var a = new Native.BinMatrixArgs { m = In(pm, m.Length), top = U(top), edges = In(pe, e.Length), @out = Out(po, o.Length) };
+            Check(Native.BinMatrix(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the mean of a spectrum in each degree bin between edges.</summary>
+    public static double[] BinSpectrum(ReadOnlySpan<double> c, ReadOnlySpan<int> edges)
+    {
+        var e = Edges(edges);
+        var o = new double[Math.Max(e.Length - 1, 0)];
+        Native.Detail d = default;
+        fixed (double* pc = c, po = o)
+        fixed (nuint* pe = e)
+        {
+            var a = new Native.BinSpectrumArgs { c = In(pc, c.Length), edges = In(pe, e.Length), @out = Out(po, o.Length) };
+            Check(Native.BinSpectrum(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the number of double work items of Decouple.</summary>
+    public static long DecoupleWorkLen(int n)
+    {
+        Bounded(n, "n", 1023);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.DecoupleWorkLenArgs { n = U(n), @out = Out(&o, 1) };
+        Check(Native.DecoupleWorkLen(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the sky spectrum from a binned coupling matrix and a measured spectrum.</summary>
+    public static double[] Decouple(ReadOnlySpan<double> k, int n, ReadOnlySpan<double> c)
+    {
+        Bounded(n, "n", 1023);
+        var work = new double[2 * n * n];
+        var o = new double[n];
+        Native.Detail d = default;
+        fixed (double* pk = k, pc = c, po = o)
+        fixed (double* pw = work)
+        {
+            var a = new Native.DecoupleArgs { k = In(pk, k.Length), n = U(n), c = In(pc, c.Length), work = Out(pw, work.Length), @out = Out(po, n) };
+            Check(Native.Decouple(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the sky spectrum and its standard deviation. The deviation is exact.</summary>
+    public static Uncertain DecoupleU(ReadOnlySpan<double> k, int n, ReadOnlySpan<double> c, ReadOnlySpan<double> stdDev)
+    {
+        Bounded(n, "n", 1023);
+        var work = new double[2 * n * n];
+        var o = new double[n];
+        var u = new double[n];
+        Native.Detail d = default;
+        fixed (double* pk = k, pc = c, psd = stdDev, po = o, pu = u)
+        fixed (double* pw = work)
+        {
+            var a = new Native.DecoupleUArgs { k = In(pk, k.Length), n = U(n), c = In(pc, c.Length), std_dev = In(psd, stdDev.Length), work = Out(pw, work.Length), @out = Out(po, n), uncertainty = Out(pu, n) };
+            Check(Native.DecoupleU(a, &d), &d);
+        }
+
+        return new Uncertain(o, u);
+    }
+
+    /// <summary>Return the apodised cap mask at colatitude theta. Radius and width are in radians.</summary>
+    public static double ApodisedCap(double theta, double radius, double width)
+    {
+        double o = 0;
+        Native.Detail d = default;
+        var a = new Native.ApodisedCapArgs { theta = theta, radius = radius, width = width, @out = Out(&o, 1) };
+        Check(Native.ApodisedCap(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the number of double work items of ApodisedCapSpectrum.</summary>
+    public static long ApodisedCapWorkLen(int top)
+    {
+        Bounded(top, "top", 2046);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.ApodisedCapWorkLenArgs { top = U(top), @out = Out(&o, 1) };
+        Check(Native.ApodisedCapWorkLen(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the power spectrum of an apodised cap mask for degrees 0 through top.</summary>
+    public static double[] ApodisedCapSpectrum(double radius, double width, int top)
+    {
+        Bounded(top, "top", 2046);
+        var work = new double[ApodisedCapWorkLen(top)];
+        var o = new double[top + 1];
+        Native.Detail d = default;
+        fixed (double* po = o)
+        fixed (double* pw = work)
+        {
+            var a = new Native.ApodisedCapSpectrumArgs { radius = radius, width = width, top = U(top), work = Out(pw, work.Length), @out = Out(po, o.Length) };
+            Check(Native.ApodisedCapSpectrum(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the number of complex work items of the vector functions.</summary>
+    public static long VectorWorkLenF32(int top, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.VectorWorkLenF32Args { top = U(top), n_side = U(nSide), @out = Out(&o, 1) };
+        Check(Native.VectorWorkLenF32(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the north and east parts of a wind map from gradient and curl coefficients.</summary>
+    public static Wind32 VectorSynthesis(ReadOnlySpan<float> gradient, ReadOnlySpan<float> curl, int top, float radius, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLenF32(top, nSide);
+        var work = new float[2 * workLen];
+        var scratch = new float[(int)SpinScratchLen(top)];
+        int n = Pixels(nSide);
+        var north = new float[n];
+        var east = new float[n];
+        Native.Detail d = default;
+        fixed (float* pg = gradient, pc = curl, pn = north, pe = east, pw = work, ps = scratch)
+        {
+            var a = new Native.VectorSynthesisF32Args { gradient = In(pg, gradient.Length / 2), curl = In(pc, curl.Length / 2), top = U(top), radius = radius, n_side = U(nSide), north = Out(pn, n), east = Out(pe, n), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VectorSynthesisF32(a, &d), &d);
+        }
+
+        return new Wind32(north, east);
+    }
+
+    /// <summary>Return the north and east parts of the gradient of a scalar field.</summary>
+    public static Wind32 GradientField(ReadOnlySpan<float> coefficients, int top, float radius, int nSide)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLenF32(top, nSide);
+        var work = new float[2 * workLen];
+        var scratch = new float[(int)SpinScratchLen(top)];
+        int n = Pixels(nSide);
+        var north = new float[n];
+        var east = new float[n];
+        Native.Detail d = default;
+        fixed (float* pc = coefficients, pn = north, pe = east, pw = work, ps = scratch)
+        {
+            var a = new Native.GradientFieldF32Args { coefficients = In(pc, coefficients.Length / 2), top = U(top), radius = radius, n_side = U(nSide), north = Out(pn, n), east = Out(pe, n), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.GradientFieldF32(a, &d), &d);
+        }
+
+        return new Wind32(north, east);
+    }
+
+    /// <summary>Return the gradient and curl coefficients of a wind map.</summary>
+    public static VectorCoefficients32 VectorAnalysis(ReadOnlySpan<float> north, ReadOnlySpan<float> east, int nSide, int top, float radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLenF32(top, nSide);
+        var work = new float[2 * workLen];
+        var scratch = new float[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var gradient = new float[n];
+        var curl = new float[n];
+        Native.Detail d = default;
+        fixed (float* pn = north, pe = east, pg = gradient, pc = curl, pw = work, ps = scratch)
+        {
+            var a = new Native.VectorAnalysisF32Args { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), gradient = Out(pg, n / 2), curl = Out(pc, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VectorAnalysisF32(a, &d), &d);
+        }
+
+        return new VectorCoefficients32(gradient, curl);
+    }
+
+    /// <summary>Return the coefficients of the divergence of a wind map.</summary>
+    public static float[] Divergence(ReadOnlySpan<float> north, ReadOnlySpan<float> east, int nSide, int top, float radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLenF32(top, nSide);
+        var work = new float[2 * workLen];
+        var scratch = new float[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var o = new float[n];
+        Native.Detail d = default;
+        fixed (float* pn = north, pe = east, po = o, pw = work, ps = scratch)
+        {
+            var a = new Native.DivergenceF32Args { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), @out = Out(po, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.DivergenceF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the coefficients of the vertical curl of a wind map.</summary>
+    public static float[] VerticalCurl(ReadOnlySpan<float> north, ReadOnlySpan<float> east, int nSide, int top, float radius, int iterations)
+    {
+        Bounded(top, "top", MaxSpin);
+        Bounded(nSide, "n_side", MaxSpin);
+        int workLen = (int)VectorWorkLenF32(top, nSide);
+        var work = new float[2 * workLen];
+        var scratch = new float[(int)SpinScratchLen(top)];
+        int n = 2 * Triangle(top);
+        var o = new float[n];
+        Native.Detail d = default;
+        fixed (float* pn = north, pe = east, po = o, pw = work, ps = scratch)
+        {
+            var a = new Native.VerticalCurlF32Args { north = In(pn, north.Length), east = In(pe, east.Length), n_side = U(nSide), top = U(top), radius = radius, iterations = U(iterations), @out = Out(po, n / 2), work = Out(pw, workLen), scratch = Out(ps, scratch.Length) };
+            Check(Native.VerticalCurlF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the Laplacian of a field: each coefficient times the eigenvalue.</summary>
+    public static float[] Laplacian(ReadOnlySpan<float> coefficients, int top, float radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (float* pc = c)
+        {
+            var a = new Native.LaplacianF32Args { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius };
+            Check(Native.LaplacianF32(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the Laplacian of a field: each coefficient times the eigenvalue. The result carries the variance of each coefficient.</summary>
+    public static Uncertain32 LaplacianU(ReadOnlySpan<float> coefficients, ReadOnlySpan<float> stdDev, int top, float radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new float[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (float* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.LaplacianUF32Args { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.LaplacianUF32(a, &d), &d);
+        }
+
+        return new Uncertain32(c, variance);
+    }
+
+    /// <summary>Return the inverse Laplacian of a field. Degree 0 becomes zero.</summary>
+    public static float[] InverseLaplacian(ReadOnlySpan<float> coefficients, int top, float radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (float* pc = c)
+        {
+            var a = new Native.InverseLaplacianF32Args { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius };
+            Check(Native.InverseLaplacianF32(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the inverse Laplacian of a field. Degree 0 becomes zero. The result carries the variance of each coefficient.</summary>
+    public static Uncertain32 InverseLaplacianU(ReadOnlySpan<float> coefficients, ReadOnlySpan<float> stdDev, int top, float radius)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new float[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (float* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.InverseLaplacianUF32Args { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.InverseLaplacianUF32(a, &d), &d);
+        }
+
+        return new Uncertain32(c, variance);
+    }
+
+    /// <summary>Return the field smoothed by a Gaussian of width sigma in radians.</summary>
+    public static float[] GaussianSmooth(ReadOnlySpan<float> coefficients, int top, float radius, float sigma)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        Native.Detail d = default;
+        fixed (float* pc = c)
+        {
+            var a = new Native.GaussianSmoothF32Args { coefficients = Out(pc, c.Length / 2), top = U(top), radius = radius, sigma = sigma };
+            Check(Native.GaussianSmoothF32(a, &d), &d);
+        }
+
+        return c;
+    }
+
+    /// <summary>Return the field smoothed by a Gaussian of width sigma in radians. The result carries the variance of each coefficient.</summary>
+    public static Uncertain32 GaussianSmoothU(ReadOnlySpan<float> coefficients, ReadOnlySpan<float> stdDev, int top, float radius, float sigma)
+    {
+        Bounded(top, "top", MaxSpin);
+        var c = coefficients.ToArray();
+        var variance = new float[3 * (c.Length / 2)];
+        Native.Detail d = default;
+        fixed (float* pc = c, psd = stdDev, pv = variance)
+        {
+            var a = new Native.GaussianSmoothUF32Args { coefficients = Out(pc, c.Length / 2), std_dev = In(psd, stdDev.Length), top = U(top), radius = radius, sigma = sigma, uncertainty = Out(pv, variance.Length / 3) };
+            Check(Native.GaussianSmoothUF32(a, &d), &d);
+        }
+
+        return new Uncertain32(c, variance);
+    }
+
+    /// <summary>Return one Wigner 3j symbol. A forbidden combination gives 0.</summary>
+    public static float Wigner3jF32(int j1, int j2, int j3, int m1, int m2, int m3)
+    {
+        float o = 0;
+        Native.Detail d = default;
+        var a = new Native.Wigner3jF32Args { j1 = U(j1), j2 = U(j2), j3 = U(j3), m1 = m1, m2 = m2, m3 = m3, @out = Out(&o, 1) };
+        Check(Native.Wigner3jF32(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the smallest j3 and the number of j3 values of a family.</summary>
+    public static (int Low, int Count) Wigner3jRangeF32(int j1, int j2, int m1, int m2)
+    {
+        var o = new nuint[2];
+        Native.Detail d = default;
+        fixed (nuint* po = o)
+        {
+            var a = new Native.Wigner3jRangeF32Args { j1 = U(j1), j2 = U(j2), m1 = m1, m2 = m2, @out = Out(po, 2) };
+            Check(Native.Wigner3jRangeF32(a, &d), &d);
+        }
+
+        return ((int)o[0], (int)o[1]);
+    }
+
+    /// <summary>Return the symbols of every j3 for fixed j1, j2, m1 and m2, with the smallest j3.</summary>
+    public static Wigner3jFamily32 Wigner3jAllF32(int j1, int j2, int m1, int m2)
+    {
+        var (_, count) = Wigner3jRangeF32(j1, j2, m1, m2);
+        var o = new float[count];
+        nuint first = 0;
+        Native.Detail d = default;
+        fixed (float* po = o)
+        {
+            var a = new Native.Wigner3jAllF32Args { j1 = U(j1), j2 = U(j2), m1 = m1, m2 = m2, @out = Out(po, count), first = Out(&first, 1) };
+            Check(Native.Wigner3jAllF32(a, &d), &d);
+        }
+
+        return new Wigner3jFamily32((int)first, o);
+    }
+
+    /// <summary>Return one Clebsch-Gordan coefficient.</summary>
+    public static float ClebschGordanF32(int j1, int m1, int j2, int m2, int j, int m)
+    {
+        float o = 0;
+        Native.Detail d = default;
+        var a = new Native.ClebschGordanF32Args { j1 = U(j1), m1 = m1, j2 = U(j2), m2 = m2, j = U(j), m = m, @out = Out(&o, 1) };
+        Check(Native.ClebschGordanF32(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the integral of three spherical harmonics.</summary>
+    public static float GauntF32(int l1, int l2, int l3, int m1, int m2, int m3)
+    {
+        float o = 0;
+        Native.Detail d = default;
+        var a = new Native.GauntF32Args { l1 = U(l1), l2 = U(l2), l3 = U(l3), m1 = m1, m2 = m2, m3 = m3, @out = Out(&o, 1) };
+        Check(Native.GauntF32(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the coupling matrix of a mask spectrum, row by row.</summary>
+    public static float[] MaskCoupling(ReadOnlySpan<float> w, int top)
+    {
+        Bounded(top, "top", 1023);
+        var o = new float[(top + 1) * (top + 1)];
+        Native.Detail d = default;
+        fixed (float* pw = w, po = o)
+        {
+            var a = new Native.MaskCouplingF32Args { w = In(pw, w.Length), top = U(top), @out = Out(po, o.Length) };
+            Check(Native.MaskCouplingF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the coupling matrix averaged over the degree bins between edges.</summary>
+    public static float[] BinMatrix(ReadOnlySpan<float> m, int top, ReadOnlySpan<int> edges)
+    {
+        Bounded(top, "top", 1023);
+        var e = Edges(edges);
+        int n = Math.Max(e.Length - 1, 0);
+        var o = new float[n * n];
+        Native.Detail d = default;
+        fixed (float* pm = m, po = o)
+        fixed (nuint* pe = e)
+        {
+            var a = new Native.BinMatrixF32Args { m = In(pm, m.Length), top = U(top), edges = In(pe, e.Length), @out = Out(po, o.Length) };
+            Check(Native.BinMatrixF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the mean of a spectrum in each degree bin between edges.</summary>
+    public static float[] BinSpectrum(ReadOnlySpan<float> c, ReadOnlySpan<int> edges)
+    {
+        var e = Edges(edges);
+        var o = new float[Math.Max(e.Length - 1, 0)];
+        Native.Detail d = default;
+        fixed (float* pc = c, po = o)
+        fixed (nuint* pe = e)
+        {
+            var a = new Native.BinSpectrumF32Args { c = In(pc, c.Length), edges = In(pe, e.Length), @out = Out(po, o.Length) };
+            Check(Native.BinSpectrumF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the number of double work items of Decouple.</summary>
+    public static long DecoupleWorkLenF32(int n)
+    {
+        Bounded(n, "n", 1023);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.DecoupleWorkLenF32Args { n = U(n), @out = Out(&o, 1) };
+        Check(Native.DecoupleWorkLenF32(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the sky spectrum from a binned coupling matrix and a measured spectrum.</summary>
+    public static float[] Decouple(ReadOnlySpan<float> k, int n, ReadOnlySpan<float> c)
+    {
+        Bounded(n, "n", 1023);
+        var work = new double[2 * n * n];
+        var o = new float[n];
+        Native.Detail d = default;
+        fixed (float* pk = k, pc = c, po = o)
+        fixed (double* pw = work)
+        {
+            var a = new Native.DecoupleF32Args { k = In(pk, k.Length), n = U(n), c = In(pc, c.Length), work = Out(pw, work.Length), @out = Out(po, n) };
+            Check(Native.DecoupleF32(a, &d), &d);
+        }
+
+        return o;
+    }
+
+    /// <summary>Return the sky spectrum and its standard deviation. The deviation is exact.</summary>
+    public static Uncertain32 DecoupleU(ReadOnlySpan<float> k, int n, ReadOnlySpan<float> c, ReadOnlySpan<float> stdDev)
+    {
+        Bounded(n, "n", 1023);
+        var work = new double[2 * n * n];
+        var o = new float[n];
+        var u = new float[n];
+        Native.Detail d = default;
+        fixed (float* pk = k, pc = c, psd = stdDev, po = o, pu = u)
+        fixed (double* pw = work)
+        {
+            var a = new Native.DecoupleUF32Args { k = In(pk, k.Length), n = U(n), c = In(pc, c.Length), std_dev = In(psd, stdDev.Length), work = Out(pw, work.Length), @out = Out(po, n), uncertainty = Out(pu, n) };
+            Check(Native.DecoupleUF32(a, &d), &d);
+        }
+
+        return new Uncertain32(o, u);
+    }
+
+    /// <summary>Return the apodised cap mask at colatitude theta. Radius and width are in radians.</summary>
+    public static float ApodisedCap(float theta, float radius, float width)
+    {
+        float o = 0;
+        Native.Detail d = default;
+        var a = new Native.ApodisedCapF32Args { theta = theta, radius = radius, width = width, @out = Out(&o, 1) };
+        Check(Native.ApodisedCapF32(a, &d), &d);
+        return o;
+    }
+
+    /// <summary>Return the number of double work items of ApodisedCapSpectrum.</summary>
+    public static long ApodisedCapWorkLenF32(int top)
+    {
+        Bounded(top, "top", 2046);
+        nuint o = 0;
+        Native.Detail d = default;
+        var a = new Native.ApodisedCapWorkLenF32Args { top = U(top), @out = Out(&o, 1) };
+        Check(Native.ApodisedCapWorkLenF32(a, &d), &d);
+        return (long)o;
+    }
+
+    /// <summary>Return the power spectrum of an apodised cap mask for degrees 0 through top.</summary>
+    public static float[] ApodisedCapSpectrum(float radius, float width, int top)
+    {
+        Bounded(top, "top", 2046);
+        var work = new double[ApodisedCapWorkLenF32(top)];
+        var o = new float[top + 1];
+        Native.Detail d = default;
+        fixed (float* po = o)
+        fixed (double* pw = work)
+        {
+            var a = new Native.ApodisedCapSpectrumF32Args { radius = radius, width = width, top = U(top), work = Out(pw, work.Length), @out = Out(po, o.Length) };
+            Check(Native.ApodisedCapSpectrumF32(a, &d), &d);
+        }
+
+        return o;
+    }
 }

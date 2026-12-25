@@ -250,7 +250,7 @@ Each function below has a `double` form. The `float` form is described in the ru
 
 ### `VectorWorkLen(int top, int nSide)`
 
-**Inputs:** the top degree and `nSide`. **Result:** `int`: the number of complex work items. The `float` form is `VectorWorkLenF32`.
+**Inputs:** the top degree and `nSide`. **Result:** `long`: the number of complex work items. The `float` form is `VectorWorkLenF32`.
 
 ### `VectorSynthesis(ReadOnlySpan<double> gradient, ReadOnlySpan<double> curl, int top, double radius, int nSide)`
 
@@ -330,7 +330,7 @@ Each function below has a `double` form. The `float` form is described in the ru
 
 ### `DecoupleWorkLen(int n)`
 
-**Inputs:** the number of bins. **Result:** `int`: double work items. The `float` form is `DecoupleWorkLenF32`.
+**Inputs:** the number of bins. **Result:** `long`: double work items. The `float` form is `DecoupleWorkLenF32`.
 
 ### `Decouple(ReadOnlySpan<double> k, int n, ReadOnlySpan<double> c)`
 
@@ -346,7 +346,7 @@ Each function below has a `double` form. The `float` form is described in the ru
 
 ### `ApodisedCapWorkLen(int top)`
 
-**Inputs:** the top degree. **Result:** `int`: double work items. The `float` form is `ApodisedCapWorkLenF32`.
+**Inputs:** the top degree. **Result:** `long`: double work items. The `float` form is `ApodisedCapWorkLenF32`.
 
 ### `ApodisedCapSpectrum(double radius, double width, int top)`
 
