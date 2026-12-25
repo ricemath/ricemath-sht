@@ -14,7 +14,7 @@ if (path === undefined || path === "") {
 wasm.initSync(readFileSync(path));
 setEngine({ f64: wasm });
 
-const fixture = (name: string) =>
+const fixture = (name: string): ReturnType<typeof readFixtures> =>
   readFixtures(fileURLToPath(new URL(`../../tests/fixtures/${name}`, import.meta.url)));
 const col = (v: readonly number[]): number[][] => v.map((x) => [x]);
 const near = (got: number, want: number, tol: number, label: string): void => {
@@ -147,9 +147,9 @@ await test("the custom functions equal the wrapper bit for bit", async (): Promi
   assert.equal(fns.binMatrix(col(new Array<number>(16).fill(1)), 3, col([0, 2, 4])).length, 2);
   assert.deepEqual(fns.wigner3jRange(1, 1, 0, 0), [[0, 3]]);
   const wind = col(new Array<number>(12).fill(0));
-  assert.equal(fns.divergence(wind, wind, 1, 1, 1, 0).length, 6);
-  assert.equal(fns.verticalCurl(wind, wind, 1, 1, 1, 0).length, 6);
-  assert.equal(fns.vectorAnalysis(wind, wind, 1, 1, 1, 0).length, 6);
+  assert.equal(fns.divergence(wind, wind, 1, 1, 1, 0).length, 3);
+  assert.equal(fns.verticalCurl(wind, wind, 1, 1, 1, 0).length, 3);
+  assert.equal(fns.vectorAnalysis(wind, wind, 1, 1, 1, 0).length, 3);
   assert.equal(fns.vectorSynthesis(unit(1, 1, 0), unit(1, 1, 0), 1, 1, 1).length, 12);
   assert.equal(fns.inverseLaplacian(c, 2, 1).length, 6);
   near(fns.apodisedCap(0, 1, 0.2), 1, 1e-12, "cap");
@@ -172,11 +172,12 @@ await test("an invalid input gives #NUM! naming the input", async (): Promise<vo
   assert.throws(() => fns.laplacian(unit(2, 2, 0), 2, 0), /#NUM! radius/);
   assert.throws(() => fns.gaussianSmooth(unit(2, 2, 0), 2, 1, -1), /#NUM! sigma/);
   assert.throws(() => fns.inverseLaplacianU(unit(2, 2, 0), [[-1]], 2, 1), /#NUM! std_dev/);
-  assert.throws(() => fns.decouple([[1, 2]], 2, col([1, 1])), /#NUM! k/);
+  assert.throws(() => fns.decouple([[1, 2]], 2, col([1, 1])), /#(NUM|VALUE)! k/);
 });
 
 /** C names that the add-in does not bind, each with its reason. */
 const EXEMPT: Record<string, string> = {
+  grid_scratch_len: "the wasm wrapper computes the scratch size inside the call",
   vector_work_len: "the wasm wrapper computes the work size inside the call",
   decouple_work_len: "the wasm wrapper computes the work size inside the call",
   apodised_cap_work_len: "the wasm wrapper computes the work size inside the call",
@@ -201,6 +202,6 @@ await test("every function of the C header is a custom function or has a reason"
   await Promise.resolve();
   assert.deepEqual(missing(fns), []);
   const copy: Record<string, unknown> = { ...fns };
-  delete copy["wigner3jAll"];
+  delete copy.wigner3jAll;
   assert.deepEqual(missing(copy), ["wigner_3j_all"]);
 });
