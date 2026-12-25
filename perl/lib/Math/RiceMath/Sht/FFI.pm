@@ -75,6 +75,7 @@ sub _detail_class {
 sub _layout {
     my ( $type, $name, $kind ) = @_;
     return ( size_t => $name ) if $kind eq 'size';
+    return ( ssize_t => $name ) if $kind eq 'ssize';
     return ( $type  => $name ) if $kind eq 'real';
     return ( sint32 => $name ) if $kind eq 'int';
     return ( sint32 => "${name}_kind", size_t => "${name}_count", size_t => "${name}_longitudes" )
@@ -98,7 +99,7 @@ sub _function {
 }
 
 # Elements per C item and the number of Perl numbers per item.
-my %WIDTH = ( ir => 1, or => 1, os => 1, ic => 2, oc => 2, icv => 3, ocv => 3, op => 4 );
+my %WIDTH = ( ir => 1, or => 1, os => 1, is => 1, ow => 1, ic => 2, oc => 2, icv => 3, ocv => 3, op => 4 );
 
 # The scalar struct kinds: the names of the C fields.
 my %PART = (
@@ -112,7 +113,8 @@ sub _buffer {
     my $width = $WIDTH{$kind};
     croak "argument $name: array reference expected"           if ref $value ne 'ARRAY';
     croak "argument $name: count must be a multiple of $width" if @{$value} % $width;
-    $fmt = 'J' if $kind eq 'os';
+    $fmt = 'J' if $kind eq 'os' || $kind eq 'is';
+    $fmt = 'd' if $kind eq 'ow';
     my $bytes = pack "${fmt}*", @{$value};
     push @{$keep}, \$bytes;
     my ( $ptr, $size ) = scalar_to_buffer($bytes);
