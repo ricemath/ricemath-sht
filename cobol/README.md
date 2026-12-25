@@ -80,8 +80,7 @@ for example `rmc_synthesis_u`, as in the Python and WebAssembly packages. The `_
 ## Functions that COBOL cannot call
 
 - Callbacks: no function of the C header takes a callback, so no `PROCEDURE-POINTER` is needed.
-- Vector fields (gradient, divergence, curl, Laplacian, smoothing) and the Wigner 3j, Clebsch-Gordan and Gaunt
-  functions are not in the C header, so no COBOL entry exists for them.
+- No other function is left out. The vector, Wigner 3j, Clebsch-Gordan, Gaunt and mask functions have entries too.
 
 ## Functions
 
@@ -451,6 +450,461 @@ The 32-bit entry is `rmc_grid_scratch_len_f32`: the same arguments with `float` 
 **Result:** The number of real slots, `2*rings + top+1 + 2*n + 4*next_power_of_two(2*n-1)`, where `n` is the number of longitudes. The same number serves for all transforms, with or without uncertainty.
 
 **It fails when:** `top` or the grid is not supported. Gauss–Legendre needs at least `top+1` rings. The other families need at least `2*(top+1)` rings. Each grid needs at least `2*top+1` longitudes. Ring and longitude counts are at most 65535. The error names `top` or `grid`.
+
+## Vector, Wigner and mask functions
+
+These entries have the names of the Rust functions with `rmc_` in front. One example follows each group.
+
+### rmc_vector_work_len
+
+Entry arguments, in order: `size_t top, size_t n_side, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_vector_work_len_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the size of the complex work buffer for the vector functions.
+
+**Inputs:** `top`, `n_side`.
+
+**Result:** `2 * (12 n_side^2 + (top+1)^2)`.
+
+**It fails when:** never.
+
+### rmc_vector_synthesis
+
+Entry arguments, in order: `const void *gradient, size_t gradient_len, const void *curl, size_t curl_len, size_t top, double radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_vector_synthesis_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It builds the north and east maps of a tangent field from gradient and curl coefficients.
+
+**Inputs:** `gradient`, `curl`: coefficients of `S` and `T` ((top+1)(top+2)/2 items); `top` (at most 4096); `radius` (finite, above 0); `n_side` (1 to 4096); `north`, `east`: maps of `12 n_side^2` items; `work` and `scratch`: work slices (sizes from `rmc_vector_work_len` and `rmc_spin_scratch_len`).
+
+**Result:** The maps, in the unit of the field. Sign: spin-1 field `v_n - i v_e` has coefficients `sqrt(l(l+1)) (S + iT) / R`.
+
+**It fails when:** an argument is outside its limit or a buffer has the wrong length (`InvalidInput` or `Length`).
+
+### rmc_gradient_field
+
+Entry arguments, in order: `const void *coefficients, size_t coefficients_len, size_t top, double radius, size_t n_side, void *north, size_t north_len, void *east, size_t east_len, void *work, size_t work_len, void *scratch, size_t scratch_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_gradient_field_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** Same as `vector_synthesis` with no curl part: the gradient of a scalar field `S`, in units of `S` per length.
+
+**Inputs:** `coefficients`, `top`, `radius`, `n_side`, `north`, `east`, `work` and `scratch`: work slices (sizes from `rmc_vector_work_len` and `rmc_spin_scratch_len`).
+
+**Result:** The result goes into the output slices named in the inputs. The values are those of the Rust function of the same name.
+
+**It fails when:** as `vector_synthesis`.
+
+### rmc_vector_analysis
+
+Entry arguments, in order: `const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *gradient, size_t gradient_len, void *curl, size_t curl_len, void *work, size_t work_len, void *scratch, size_t scratch_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_vector_analysis_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It finds the gradient and curl coefficients of a wind field. It reverses `vector_synthesis` (tested to 1e-4 of the largest value after refinement).
+
+**Inputs:** `wind: Wind { north, east }`, `n_side`, `top`, `radius`, `iterations` (refinement passes), `gradient`, `curl` (outputs), `work` and `scratch`: work slices (sizes from `rmc_vector_work_len` and `rmc_spin_scratch_len`).
+
+**Result:** The result goes into the output slices named in the inputs. The values are those of the Rust function of the same name.
+
+**It fails when:** an argument is outside its limit or a buffer has the wrong length.
+
+### rmc_divergence
+
+Entry arguments, in order: `const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_divergence_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the coefficients of the divergence of a wind field, in field unit per length. It is the Laplacian of the gradient part.
+
+**Inputs:** as `vector_analysis` with one output `out`.
+
+**Result:** The result goes into the output slices named in the inputs. The values are those of the Rust function of the same name.
+
+**It fails when:** as `vector_analysis`.
+
+### rmc_vertical_curl
+
+Entry arguments, in order: `const void *north, size_t north_len, const void *east, size_t east_len, size_t n_side, size_t top, double radius, size_t iterations, void *out, size_t out_len, void *work, size_t work_len, void *scratch, size_t scratch_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_vertical_curl_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the coefficients of the vertical curl of a wind field. Solid-body rotation `omega` has curl `2 omega cos(theta)`.
+
+**Inputs:** as `divergence`.
+
+**Result:** The result goes into the output slices named in the inputs. The values are those of the Rust function of the same name.
+
+**It fails when:** as `divergence`.
+
+This program gets the size of the work buffer of the vector functions. The result is a `size_t` count of complex items. Build it as in the Install section.
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VECTOR-LEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY "RMSHT-STATUS.cpy".
+       01 TOP-DEGREE BINARY-C-LONG UNSIGNED VALUE 1.
+       01 N-SIDE BINARY-C-LONG UNSIGNED VALUE 1.
+       01 ONE BINARY-C-LONG UNSIGNED VALUE 1.
+       01 WORK-LEN BINARY-C-LONG UNSIGNED.
+       01 RC BINARY-LONG.
+       PROCEDURE DIVISION.
+           CALL "rmc_vector_work_len" USING
+              BY VALUE TOP-DEGREE BY VALUE N-SIDE
+              BY REFERENCE WORK-LEN BY VALUE ONE
+              RETURNING RC
+           IF RC = RM-SHT-OK
+              DISPLAY WORK-LEN
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+00000000000000000032
+```
+
+### rmc_laplacian
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, size_t top, double radius`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_laplacian_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It multiplies each coefficient of degree `l` by `-l(l+1)/R^2`, in place.
+
+**Inputs:** `coefficients`, `top`, `radius` (finite, above 0).
+
+**Result:** The coefficients are changed in place, each one multiplied by its factor.
+
+**It fails when:** `top` is above 4096, `radius` is not finite or not above 0, or the slice has the wrong length.
+
+### rmc_inverse_laplacian
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, size_t top, double radius`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_inverse_laplacian_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It divides by `-l(l+1)/R^2`. Degree 0 has no inverse and is set to zero (the mean is lost).
+
+**Inputs:** as `laplacian`.
+
+**Result:** The coefficients are changed in place, each one multiplied by its factor.
+
+
+### rmc_gaussian_smooth
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, size_t top, double radius, double sigma`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_gaussian_smooth_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It multiplies degree `l` by `exp(-l(l+1) sigma^2 / (2 R^2))`, a Gaussian of width `sigma` (a length) on the sphere.
+
+**Inputs:** `coefficients`, `top`, `radius`, `sigma` (finite, 0 or more).
+
+**Result:** The coefficients are changed in place, each one multiplied by its factor.
+
+**It fails when:** as `laplacian`, or `sigma` is negative or not finite.
+
+### rmc_laplacian_u
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, void *uncertainty, size_t uncertainty_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_laplacian_u_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Inputs:** The inputs of [`rmc_laplacian`](#rmc_laplacian), and `std_dev`: one non-negative value for each coefficient. `uncertainty`: an output slice of `ComplexVariance` with the length of the coefficients.
+
+**Result:** The coefficients of the plain function, and the variance of each one: of the real part, of the imaginary part and their covariance. The variance is exact for a diagonal linear operator.
+
+**It fails when:** [`rmc_laplacian`](#rmc_laplacian) fails, or `std_dev` has a negative or non-finite value or a wrong length.
+
+### rmc_inverse_laplacian_u
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, void *uncertainty, size_t uncertainty_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_inverse_laplacian_u_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Inputs:** The inputs of [`rmc_inverse_laplacian`](#rmc_inverse_laplacian), and `std_dev`: one non-negative value for each coefficient. `uncertainty`: an output slice of `ComplexVariance` with the length of the coefficients.
+
+**Result:** The coefficients of the plain function, and the variance of each one: of the real part, of the imaginary part and their covariance. The variance is exact for a diagonal linear operator.
+
+**It fails when:** [`rmc_inverse_laplacian`](#rmc_inverse_laplacian) fails, or `std_dev` has a negative or non-finite value or a wrong length.
+
+### rmc_gaussian_smooth_u
+
+Entry arguments, in order: `void *coefficients, size_t coefficients_len, const void *std_dev, size_t std_dev_len, size_t top, double radius, double sigma, void *uncertainty, size_t uncertainty_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_gaussian_smooth_u_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Inputs:** The inputs of [`rmc_gaussian_smooth`](#rmc_gaussian_smooth), and `std_dev`: one non-negative value for each coefficient. `uncertainty`: an output slice of `ComplexVariance` with the length of the coefficients.
+
+**Result:** The coefficients of the plain function, and the variance of each one: of the real part, of the imaginary part and their covariance. The variance is exact for a diagonal linear operator.
+
+**It fails when:** [`rmc_gaussian_smooth`](#rmc_gaussian_smooth) fails, or `std_dev` has a negative or non-finite value or a wrong length.
+
+This program applies the Laplacian to the coefficients `(0, 1, 0)` on a sphere of radius 2. Each complex number is a `re` and `im` pair. Build it as in the Install section.
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LAPLACIAN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY "RMSHT-STATUS.cpy".
+       01 COEF.
+          05 PART COMP-2 OCCURS 6.
+       01 TOP-DEGREE BINARY-C-LONG UNSIGNED VALUE 1.
+       01 N BINARY-C-LONG UNSIGNED VALUE 3.
+       01 RADIUS COMP-2 VALUE 2.0.
+       01 RC BINARY-LONG.
+       PROCEDURE DIVISION.
+           MOVE 0 TO PART(1) PART(2) PART(4) PART(5) PART(6)
+           MOVE 1 TO PART(3)
+           CALL "rmc_laplacian" USING
+              BY REFERENCE PART(1) BY VALUE N
+              BY VALUE TOP-DEGREE BY VALUE RADIUS
+              RETURNING RC
+           IF RC = RM-SHT-OK
+              DISPLAY PART(3)
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+-0.5
+```
+
+### rmc_wigner_3j
+
+Entry arguments, in order: `size_t j1, size_t j2, size_t j3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_wigner_3j_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the Wigner 3j symbol `(j1 j2 j3; m1 m2 m3)`. This number says how three angular momenta couple to zero total.
+
+**Inputs:** `j1`, `j2` at most 1023, `j3` at most 2046, and the orders `m1`, `m2`, `m3` with `|m| <= j` for each column.
+
+**Result:** The symbol in `f32` or `f64`. It is 0 when `m1 + m2 + m3` is not 0 or `j3` is outside `|j1 - j2| ..= j1 + j2`.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `j1`, `j2`, `j3`, `m1`, `m2` or `m3`.
+
+### rmc_wigner_3j_range
+
+Entry arguments, in order: `size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_wigner_3j_range_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the smallest third degree and the number of third degrees of one family. Use the count as the length of `out` for `wigner_3j_all`.
+
+**Inputs:** `j1`, `j2` (at most 1023), `m1`, `m2` (`|m| <= j`).
+
+**Result:** `(j3_min, count)`.
+
+**It fails when:** a degree is above 1023 or an order is larger than its degree.
+
+### rmc_wigner_3j_all
+
+Entry arguments, in order: `size_t j1, size_t j2, ptrdiff_t m1, ptrdiff_t m2, void *out, size_t out_len, void *first, size_t first_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_wigner_3j_all_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It fills the symbols of all allowed third degrees in one call. It is the fast way to get many values.
+
+**Inputs:** `j1`, `j2`, `m1`, `m2` as above. `out`: a slice with exactly `count` items.
+
+**Result:** `out[i]` is `(j1 j2 j3; m1 m2 -m1-m2)` for `j3 = j3_min + i`. The call returns `j3_min`.
+
+**It fails when:** an argument is invalid, or `out` has another length than `count` (the error names `out`). `out` stays unchanged after a check error.
+
+### rmc_clebsch_gordan
+
+Entry arguments, in order: `size_t j1, ptrdiff_t m1, size_t j2, ptrdiff_t m2, size_t j, ptrdiff_t m, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_clebsch_gordan_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the Clebsch-Gordan coefficient `<j1 m1 j2 m2 | j m>`: the share of the coupled state `|j m>` in the product state `|j1 m1>|j2 m2>`.
+
+**Inputs:** `j1`, `j2` at most 1023, `j` at most 2046, and orders with `|m| <= j` for each state.
+
+**Result:** `(-1)^(j1 - j2 + m) sqrt(2j + 1) (j1 j2 j; m1 m2 -m)`, with the sign rule of Condon and Shortley. It is 0 when `m1 + m2 != m` or the triangle rule fails.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `j1`, `j2`, `j`, `m1`, `m2` or `m`.
+
+### rmc_gaunt
+
+Entry arguments, in order: `size_t l1, size_t l2, size_t l3, ptrdiff_t m1, ptrdiff_t m2, ptrdiff_t m3, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_gaunt_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the integral over the sphere of three spherical harmonics. You need it for the product of two patterns.
+
+**Inputs:** `l1`, `l2` at most 1023, `l3` at most 2046, orders with `|m| <= l`.
+
+**Result:** The integral of `Y(l1,m1) Y(l2,m2) Y(l3,m3)`, with no conjugate. It is 0 when the orders do not sum to 0, the triangle rule fails or `l1 + l2 + l3` is odd.
+
+**It fails when:** a degree is above its limit or an order is larger than its degree. The error names `l1`, `l2`, `l3`, `m1`, `m2` or `m3`.
+
+This program gets the smallest third degree and the number of third degrees for `j1 = 1`, `j2 = 1`, `m1 = 0`, `m2 = 0`. Build it as in the Install section.
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WIGNER-RANGE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY "RMSHT-STATUS.cpy".
+       01 J1 BINARY-C-LONG UNSIGNED VALUE 1.
+       01 J2 BINARY-C-LONG UNSIGNED VALUE 1.
+       01 M1 BINARY-C-LONG VALUE 0.
+       01 M2 BINARY-C-LONG VALUE 0.
+       01 RANGE-OUT.
+          05 ITEM BINARY-C-LONG UNSIGNED OCCURS 2.
+       01 TWO BINARY-C-LONG UNSIGNED VALUE 2.
+       01 RC BINARY-LONG.
+       PROCEDURE DIVISION.
+           CALL "rmc_wigner_3j_range" USING
+              BY VALUE J1 BY VALUE J2 BY VALUE M1 BY VALUE M2
+              BY REFERENCE ITEM(1) BY VALUE TWO
+              RETURNING RC
+           IF RC = RM-SHT-OK
+              DISPLAY ITEM(1) " " ITEM(2)
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+00000000000000000000 00000000000000000003
+```
+
+### rmc_mask_coupling
+
+Entry arguments, in order: `const void *w, size_t w_len, size_t top, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_mask_coupling_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It builds the matrix that tells how much power of degree `l2` leaks into degree `l1` because of the mask.
+
+**Inputs:** `w`: the mask spectrum `W(l)`, finite, not negative, at least one value; give it up to degree `2 * top` (missing degrees count as 0). `top`: the largest degree, at most 1023. `out`: `(top + 1)^2` values.
+
+**Result:** `out[l1 * (top + 1) + l2]` is `M(l1, l2)`, without a unit. A mask equal to 1 gives the unit matrix.
+
+**It fails when:** `top` is above 1023, `w` is empty or has a value that is not finite or is negative (the error names `w`), or `out` has the wrong length. `out` stays unchanged after an error.
+
+### rmc_bin_matrix
+
+Entry arguments, in order: `const void *m, size_t m_len, size_t top, const void *edges, size_t edges_len, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_bin_matrix_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It merges the matrix into bands of degrees, so the problem is small and can be solved.
+
+**Inputs:** `m`: the matrix of `mask_coupling`. `top`. `edges`: rising bin edges; bin `b` holds the degrees `edges[b] .. edges[b + 1]`, and the last edge is at most `top + 1`. `out`: `(edges.len() - 1)^2` values.
+
+**Result:** `K(b, c)`, the mean over the degrees of bin `b` of the sum of `M(l1, l2)` over the degrees of bin `c`. The true spectrum is taken as constant inside a bin.
+
+**It fails when:** `top` is above 1023, `edges` has fewer than 2 items, does not rise strictly or ends above `top + 1`, or a slice has the wrong length (the error names `m` or `out`).
+
+### rmc_bin_spectrum
+
+Entry arguments, in order: `const void *c, size_t c_len, const void *edges, size_t edges_len, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_bin_spectrum_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It averages a spectrum over the same bands.
+
+**Inputs:** `c`: a spectrum. `edges` as above, with a last edge at most `c.len()`. `out`: one value for each bin.
+
+**Result:** the mean of `c[l]` in each bin, in the unit of `c`.
+
+**It fails when:** `edges` is invalid (the error names `edges`) or `out` has the wrong length.
+
+### rmc_decouple
+
+Entry arguments, in order: `const void *k, size_t k_len, size_t n, const void *c, size_t c_len, void *work, size_t work_len, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_decouple_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It solves for the binned spectrum of the sky from the binned spectrum of the masked field.
+
+**Inputs:** `k`: the binned matrix (`n` by `n`). `n`. `c`: the binned spectrum of the masked field (`n` values). `work`: `decouple_work_len(n)` values of `f64`. `out`: `n` values.
+
+**Result:** `x` with `K x = c`, in the unit of `c`. The solve uses `f64`.
+
+**It fails when:** `n` is 0, `k` is not finite, a slice has the wrong length, or the matrix cannot be solved (its condition number is above about 6.7e7). In the last case the error names `k` and asks for wider bins.
+
+### rmc_decouple_u
+
+Entry arguments, in order: `const void *k, size_t k_len, size_t n, const void *c, size_t c_len, const void *std_dev, size_t std_dev_len, void *work, size_t work_len, void *out, size_t out_len, void *uncertainty, size_t uncertainty_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_decouple_u_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It does the same as `decouple` and also gives the uncertainty of each result.
+
+**Inputs:** As `decouple`, plus `std_dev`: one standard uncertainty for each `c` value (finite, not negative, independent), and `uncertainty`: `n` values.
+
+**Result:** The values of `decouple` (same bits) and `u(x_i)^2 = sum over j of (K^-1)_ij^2 u(c_j)^2`. The rule is exact for this linear solve. `K` is taken as exact, and cosmic variance is not included.
+
+**It fails when:** as `decouple`, or `std_dev` has a value that is negative or not finite.
+
+### rmc_apodised_cap
+
+Entry arguments, in order: `double theta, double radius, double width, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_apodised_cap_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives the value of a smooth round mask at one colatitude.
+
+**Inputs:** `theta` in `[0, pi]`, `radius` in `(0, pi]`, `width` in `[0, radius]`, all in radians. The cap is centred on the pole.
+
+**Result:** 1 for `theta <= radius - width`, 0 for `theta >= radius`, and `(1 + cos(pi (theta - radius + width) / width)) / 2` between. No unit.
+
+**It fails when:** an argument is out of range; the error names it.
+
+### rmc_apodised_cap_spectrum
+
+Entry arguments, in order: `double radius, double width, size_t top, void *work, size_t work_len, void *out, size_t out_len`. Each slice is a pointer to the first item, then its length by value. The call returns the status.
+The 32-bit entry is `rmc_apodised_cap_spectrum_f32`: the same arguments with `float` for `double`.
+
+**In plain words:** It gives `W(l)` of that cap, ready for `mask_coupling`.
+
+**Inputs:** `radius`, `width` as above. `top`: at most 2046 (use `2 * top` of the data). `work`: `apodised_cap_work_len(top)` values of `f64`. `out`: `top + 1` values.
+
+**Result:** `W(l)` for `l = 0 ..= top`, from Gauss-Legendre quadrature in `theta` on the two smooth pieces of the mask (`2 top + 32` nodes each).
+
+**It fails when:** `top`, `radius` or `width` is out of range, or `work` or `out` has the wrong length. `out` stays unchanged after an error.
+
+This program averages the spectrum `1 3 5 7` in the bins `[0, 2)` and `[2, 4)`. Build it as in the Install section.
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. BIN-SPECTRUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY "RMSHT-STATUS.cpy".
+       01 SPECTRUM.
+          05 CL COMP-2 OCCURS 4.
+       01 EDGES.
+          05 EDGE BINARY-C-LONG UNSIGNED OCCURS 3.
+       01 RESULT.
+          05 BIN COMP-2 OCCURS 2.
+       01 N-C BINARY-C-LONG UNSIGNED VALUE 4.
+       01 N-EDGES BINARY-C-LONG UNSIGNED VALUE 3.
+       01 N-BINS BINARY-C-LONG UNSIGNED VALUE 2.
+       01 RC BINARY-LONG.
+       PROCEDURE DIVISION.
+           MOVE 1 TO CL(1)
+           MOVE 3 TO CL(2)
+           MOVE 5 TO CL(3)
+           MOVE 7 TO CL(4)
+           MOVE 0 TO EDGE(1)
+           MOVE 2 TO EDGE(2)
+           MOVE 4 TO EDGE(3)
+           CALL "rmc_bin_spectrum" USING
+              BY REFERENCE CL(1) BY VALUE N-C
+              BY REFERENCE EDGE(1) BY VALUE N-EDGES
+              BY REFERENCE BIN(1) BY VALUE N-BINS
+              RETURNING RC
+           IF RC = RM-SHT-OK
+              DISPLAY BIN(1) " " BIN(2)
+           END-IF
+           STOP RUN.
+```
+
+Output:
+
+```text
+2 6
+```
+
 
 ## Release notes
 

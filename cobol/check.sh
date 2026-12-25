@@ -21,3 +21,4 @@ cobc -x -fixed -I ../copy -o "$out/test_fixtures" test_fixtures.cob "$out/shim.o
 cobc -x -fixed -I ../copy -o "$out/test_roundtrip" test_roundtrip.cob "$out/shim.o" \
   -L"$root/target/release" -l:libricemath_sht_capi.a -lm -ldl -lpthread
 "$out/test_roundtrip"
+python3 -I "$root/cobol/tests/check_readme.py" "$out/shim.o" "$root/target/release"
