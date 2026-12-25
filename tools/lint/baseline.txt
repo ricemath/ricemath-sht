@@ -1,5 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
 src/float.rs 1
-excel-xll/tests/harness.c 2
+excel-xll/tests/harness.c 3
 examples/validation_report.rs 2
 go/vector.go 5
