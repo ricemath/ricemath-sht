@@ -210,6 +210,94 @@ static int32_t rm_call_grid_scratch_len_f32(const double *in, double *res,
 
 static const char *const rm_in_grid_scratch_len[] = { "grid_kind", "grid_count", "grid_longitudes", "top" };
 static const unsigned char rm_kind_grid_scratch_len[] = { RM_ARG_I32, RM_ARG_USIZE, RM_ARG_USIZE, RM_ARG_USIZE };
+static int32_t rm_call_vector_work_len(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_vector_work_len_args args = { (size_t)in[0], (size_t)in[1], { &out_value, 1 } };
+    const int32_t status = rm_sht_vector_work_len(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static int32_t rm_call_vector_work_len_f32(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_vector_work_len_f32_args args = { (size_t)in[0], (size_t)in[1], { &out_value, 1 } };
+    const int32_t status = rm_sht_vector_work_len_f32(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static const char *const rm_in_vector_work_len[] = { "top", "n_side" };
+static const unsigned char rm_kind_vector_work_len[] = { RM_ARG_USIZE, RM_ARG_USIZE };
+static int32_t rm_call_decouple_work_len(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_decouple_work_len_args args = { (size_t)in[0], { &out_value, 1 } };
+    const int32_t status = rm_sht_decouple_work_len(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static int32_t rm_call_decouple_work_len_f32(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_decouple_work_len_f32_args args = { (size_t)in[0], { &out_value, 1 } };
+    const int32_t status = rm_sht_decouple_work_len_f32(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static const char *const rm_in_decouple_work_len[] = { "n" };
+static const unsigned char rm_kind_decouple_work_len[] = { RM_ARG_USIZE };
+static int32_t rm_call_apodised_cap(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    double out_value = 0.0;
+    const rm_sht_apodised_cap_args args = { in[0], in[1], in[2], { &out_value, 1 } };
+    const int32_t status = rm_sht_apodised_cap(args, detail);
+    res[0] = out_value;
+    return status;
+}
+
+static int32_t rm_call_apodised_cap_f32(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    float out_value = 0.0F;
+    const rm_sht_apodised_cap_f32_args args = { (float)in[0], (float)in[1], (float)in[2], { &out_value, 1 } };
+    const int32_t status = rm_sht_apodised_cap_f32(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static const char *const rm_in_apodised_cap[] = { "theta", "radius", "width" };
+static const unsigned char rm_kind_apodised_cap[] = { RM_ARG_REAL, RM_ARG_REAL, RM_ARG_REAL };
+static int32_t rm_call_apodised_cap_work_len(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_apodised_cap_work_len_args args = { (size_t)in[0], { &out_value, 1 } };
+    const int32_t status = rm_sht_apodised_cap_work_len(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static int32_t rm_call_apodised_cap_work_len_f32(const double *in, double *res,
+                                      rm_sht_detail *detail)
+{
+    size_t out_value = 0;
+    const rm_sht_apodised_cap_work_len_f32_args args = { (size_t)in[0], { &out_value, 1 } };
+    const int32_t status = rm_sht_apodised_cap_work_len_f32(args, detail);
+    res[0] = (double)out_value;
+    return status;
+}
+
+static const char *const rm_in_apodised_cap_work_len[] = { "top" };
+static const unsigned char rm_kind_apodised_cap_work_len[] = { RM_ARG_USIZE };
 
 static const rm_entry rm_table[] = {
     { "legendre_value", rm_in_legendre_value, rm_kind_legendre_value, 3U, NULL, 1U,
@@ -228,8 +316,16 @@ static const rm_entry rm_table[] = {
       rm_call_polar, rm_call_polar_f32 },
     { "grid_scratch_len", rm_in_grid_scratch_len, rm_kind_grid_scratch_len, 4U, NULL, 1U,
       rm_call_grid_scratch_len, rm_call_grid_scratch_len_f32 },
+    { "vector_work_len", rm_in_vector_work_len, rm_kind_vector_work_len, 2U, NULL, 1U,
+      rm_call_vector_work_len, rm_call_vector_work_len_f32 },
+    { "decouple_work_len", rm_in_decouple_work_len, rm_kind_decouple_work_len, 1U, NULL, 1U,
+      rm_call_decouple_work_len, rm_call_decouple_work_len_f32 },
+    { "apodised_cap", rm_in_apodised_cap, rm_kind_apodised_cap, 3U, NULL, 1U,
+      rm_call_apodised_cap, rm_call_apodised_cap_f32 },
+    { "apodised_cap_work_len", rm_in_apodised_cap_work_len, rm_kind_apodised_cap_work_len, 1U, NULL, 1U,
+      rm_call_apodised_cap_work_len, rm_call_apodised_cap_work_len_f32 },
 };
-#define RM_TABLE_COUNT 8U
+#define RM_TABLE_COUNT 12U
 
 static void rm_bcall_gauss_legendre_rings(const mxArray *const *a, mxArray **r, size_t want)
 {
