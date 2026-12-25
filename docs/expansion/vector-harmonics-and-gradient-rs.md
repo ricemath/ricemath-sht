@@ -27,3 +27,7 @@ Oracle closed forms: f64 within 1e-9, f32 within the type tolerance. Synthesis t
 
 - `_u` forms of the map-based functions (synthesis, analysis, divergence, curl, gradient): the refinement loop has no cheap first-order rule.
 - Other languages (`capi/` etc.): later tasks.
+
+## Languages now
+
+Rust and Go (`go/`, native port, tested with the same reference files) have these functions. Ada, WebAssembly and the Excel add-in do not have them yet.

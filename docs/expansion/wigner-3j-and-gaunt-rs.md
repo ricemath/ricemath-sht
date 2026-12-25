@@ -31,3 +31,7 @@ For fixed `j1`, `j2`, `m1`, `m2` the symbols obey `j E(j+1) f(j+1) + F(j) f(j) +
 - A caller-supplied work slice: the family array is on the stack (16 kB) so the plain call has no extra argument.
 - A `gaunt_all` and a `clebsch_gordan_all` fill: they can be built from `wigner_3j_all` and are left to a later task.
 - Other languages (`capi/`, `python/`, ...): later tasks.
+
+## Languages now
+
+Rust and Go (`go/`, native port, tested with the same reference files) have these functions. Ada, WebAssembly and the Excel add-in do not have them yet.

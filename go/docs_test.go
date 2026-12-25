@@ -128,3 +128,21 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+func TestDocsGoNamesTheVectorMaskedAndWignerFunctions(t *testing.T) {
+	document, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"Wigner3j", "Wigner3jRange", "Wigner3jAll", "ClebschGordan", "Gaunt", "MaskCoupling",
+		"BinMatrix", "BinSpectrum", "DecoupleWorkLen", "Decouple", "DecoupleU", "ApodisedCap",
+		"ApodisedCapWorkLen", "ApodisedCapSpectrum", "VectorWorkLen", "VectorSynthesis",
+		"GradientField", "VectorAnalysis", "Divergence", "VerticalCurl", "Laplacian",
+		"InverseLaplacian", "GaussianSmooth", "LaplacianU", "InverseLaplacianU", "GaussianSmoothU",
+	} {
+		if !strings.Contains(string(document), "### `"+name+"`") {
+			t.Errorf("docs/go.md has no section for %s", name)
+		}
+	}
+}
