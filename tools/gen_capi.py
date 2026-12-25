@@ -9,7 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def c_type(rust: str, suffix: str) -> str:
     """Map a concrete Rust boundary type to its C99 spelling."""
-    basic = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t", "isize": "ptrdiff_t"}
+    basic = {
+        "f64": "double",
+        "f32": "float",
+        "usize": "size_t",
+        "i32": "int32_t",
+        "isize": "ptrdiff_t",
+    }
     if rust in basic:
         return basic[rust]
     match = re.fullmatch(r"(Input|Output)<(.+)>", rust)
