@@ -609,9 +609,7 @@ export function divergence(
   iterations: number,
 ): number[][] {
   return table(
-    call(() =>
-      engine().f64.divergence(north.flat(), east.flat(), n_side, top, radius, iterations),
-    ),
+    call(() => engine().f64.divergence(north.flat(), east.flat(), n_side, top, radius, iterations)),
     2,
   );
 }
@@ -651,11 +649,7 @@ export function verticalCurl(
  * @param radius Radius of the sphere, a number above 0, in the unit of length.
  * @returns Two columns, re and im of the result, in the unit of the field.
  */
-export function laplacian(
-  coefficients: number[][],
-  top: number,
-  radius: number,
-): number[][] {
+export function laplacian(coefficients: number[][], top: number, radius: number): number[][] {
   return table(
     call(() => engine().f64.laplacian(coefficients.flat(), top, radius)),
     2,
@@ -762,7 +756,9 @@ export function gaussianSmoothU(
   sigma: number,
 ): Cell[][] {
   const r = call(() =>
-    engine().f64.gaussianSmooth(coefficients.flat(), top, radius, sigma, { stdDev: deviation(std_dev) }),
+    engine().f64.gaussianSmooth(coefficients.flat(), top, radius, sigma, {
+      stdDev: deviation(std_dev),
+    }),
   );
   return beside(table(r.coefficients, 2), table(r.uncertainty, 3));
 }
@@ -798,12 +794,7 @@ export function wigner3j(
  * @param m2 Second order, a whole number.
  * @returns One row: the smallest j3 and the count.
  */
-export function wigner3jRange(
-  j1: number,
-  j2: number,
-  m1: number,
-  m2: number,
-): number[][] {
+export function wigner3jRange(j1: number, j2: number, m1: number, m2: number): number[][] {
   const r = call(() => engine().f64.wigner3jRange(j1, j2, m1, m2));
   return [[r.first, r.count]];
 }
@@ -817,12 +808,7 @@ export function wigner3jRange(
  * @param m2 Second order, a whole number.
  * @returns Two columns: j3 and the symbol, unitless.
  */
-export function wigner3jAll(
-  j1: number,
-  j2: number,
-  m1: number,
-  m2: number,
-): number[][] {
+export function wigner3jAll(j1: number, j2: number, m1: number, m2: number): number[][] {
   const r = call(() => engine().f64.wigner3jAll(j1, j2, m1, m2));
   return Array.from(r.values, (v, i) => [r.first + i, v]);
 }
@@ -878,10 +864,7 @@ export function gaunt(
  * @param top Highest degree, a whole number from 0 to 1023.
  * @returns Matrix of top + 1 rows and columns, unitless.
  */
-export function maskCoupling(
-  w: number[][],
-  top: number,
-): number[][] {
+export function maskCoupling(w: number[][], top: number): number[][] {
   const side = top + 1;
   return table(
     call(() => engine().f64.maskCoupling(w.flat(), top)),
@@ -897,11 +880,7 @@ export function maskCoupling(
  * @param edges Column of bin edges, whole numbers that rise, from 0.
  * @returns Matrix of one row and column for each bin, unitless.
  */
-export function binMatrix(
-  bin_m: number[][],
-  top: number,
-  edges: number[][],
-): number[][] {
+export function binMatrix(bin_m: number[][], top: number, edges: number[][]): number[][] {
   const bins = Math.max(edges.flat().length - 1, 1);
   return table(
     call(() => engine().f64.binMatrix(bin_m.flat(), top, edges.flat())),
@@ -916,10 +895,7 @@ export function binMatrix(
  * @param edges Column of bin edges, whole numbers that rise, from 0.
  * @returns Column with the mean of each bin, in the unit of the spectrum.
  */
-export function binSpectrum(
-  c: number[][],
-  edges: number[][],
-): number[][] {
+export function binSpectrum(c: number[][], edges: number[][]): number[][] {
   return col(call(() => engine().f64.binSpectrum(c.flat(), edges.flat())));
 }
 
@@ -931,11 +907,7 @@ export function binSpectrum(
  * @param c Column of the spectrum, one value for each degree or bin.
  * @returns Column of the decoupled spectrum, in the unit of the spectrum.
  */
-export function decouple(
-  k: number[][],
-  n: number,
-  c: number[][],
-): number[][] {
+export function decouple(k: number[][], n: number, c: number[][]): number[][] {
   return col(call(() => engine().f64.decouple(k.flat(), n, c.flat())));
 }
 
@@ -948,12 +920,7 @@ export function decouple(
  * @param std_dev One standard uncertainty, or one for each value, in the unit of the field.
  * @returns Two columns: the spectrum and its uncertainty, in the unit of the spectrum.
  */
-export function decoupleU(
-  k: number[][],
-  n: number,
-  c: number[][],
-  std_dev: number[][],
-): Cell[][] {
+export function decoupleU(k: number[][], n: number, c: number[][], std_dev: number[][]): Cell[][] {
   const r = call(() =>
     engine().f64.decouple(k.flat(), n, c.flat(), { stdDev: deviation(std_dev) }),
   );
@@ -968,11 +935,7 @@ export function decoupleU(
  * @param width Width of the apodised edge, a number from 0, in radian.
  * @returns Value from 0 to 1, unitless.
  */
-export function apodisedCap(
-  theta: number,
-  radius: number,
-  width: number,
-): number {
+export function apodisedCap(theta: number, radius: number, width: number): number {
   return call(() => engine().f64.apodisedCap(theta, radius, width));
 }
 
@@ -984,10 +947,6 @@ export function apodisedCap(
  * @param top Highest degree, a whole number from 0 to 2046.
  * @returns Column of the power for degrees 0 to top, unitless.
  */
-export function apodisedCapSpectrum(
-  radius: number,
-  width: number,
-  top: number,
-): number[][] {
+export function apodisedCapSpectrum(radius: number, width: number, top: number): number[][] {
   return col(call(() => engine().f64.apodisedCapSpectrum(radius, width, top)));
 }

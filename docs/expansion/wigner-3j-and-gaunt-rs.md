@@ -34,4 +34,4 @@ For fixed `j1`, `j2`, `m1`, `m2` the symbols obey `j E(j+1) f(j+1) + F(j) f(j) +
 
 ## Languages now
 
-Rust, Go (`go/`) and Ada (`ada/`, native ports, tested with the same reference files) have these functions. C, C#, Java and Python have them through the C library. Other bindings may have them too: see the binding's own page. WebAssembly and the Excel add-in do not have them yet.
+Rust, Go (`go/`) and Ada (`ada/`, native ports, tested with the same reference files) have these functions. C, C#, Java and Python have them through the C library. Other bindings may have them too: see the binding's own page. WebAssembly (`wasm/`) and the Excel add-in (`excel/`) have them too.
