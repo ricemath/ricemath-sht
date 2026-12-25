@@ -188,6 +188,7 @@ static void replay_wigner(HMODULE xll, const char *dir)
             const size_t want = parse_numbers(field[3], g_nwant, NEW_CELLS);
             const snapshot *r = take(0U, all(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
             const snapshot *c = take(1U, range(g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]));
+            if ((size_t)r->rows != want) { (void)printf("dbg all type %d rows %d cols %d want %lu args %g %g %g %g\n", r->type, r->rows, r->columns, (unsigned long)want, g_nargs[0], g_nargs[1], g_nargs[2], g_nargs[3]); }
             check(r->type == (int32_t)xltypeMulti && (size_t)r->rows == want && r->columns == 2, "wigner_3j_all: rows");
             check(c->type == (int32_t)xltypeMulti && snap_cell(c, 0U, 1U) == (double)want, "wigner_3j_range: count");
             for (size_t i = 0U; r->type == (int32_t)xltypeMulti && i < want && i < (size_t)r->rows; i++) {
