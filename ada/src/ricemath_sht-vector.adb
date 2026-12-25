@@ -163,13 +163,19 @@ is
       K      : Long_Float;
       Zero   : constant Cx := (Re => 0.0, Im => 0.0);
    begin
-      Check_Synthesis
-        (Top, Radius, N_Side, North, East, Work, Scratch, Status);
+      Check_Common (Top, Radius, Status);
+      if Status.Kind = Ok then
+         Check_Side (N_Side, Status);
+      end if;
       if Status.Kind = Ok then
          Check_Scalar (Gradient, Top, "gradient", Status);
       end if;
       if Status.Kind = Ok and then Has_Curl then
          Check_Scalar (Curl, Top, "curl", Status);
+      end if;
+      if Status.Kind = Ok then
+         Check_Synthesis
+           (Top, Radius, N_Side, North, East, Work, Scratch, Status);
       end if;
       if Status.Kind /= Ok then
          return;

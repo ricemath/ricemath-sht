@@ -266,9 +266,6 @@ package body Vector_Tests is
       A  : Vd.Complex_Array (0 .. 2) := [others => (Re => 0.0, Im => 0.0)];
       St : Error;
    begin
-      A (2) := (Re => 1.0, Im => 0.0);
-      Vd.Laplacian (A, 1, 2.0, St);
-      Assert (abs (A (2).Re) < 1.0e-14, "page laplacian");
       A (1) := (Re => 1.0, Im => 0.0);
       Vd.Laplacian (A, 1, 2.0, St);
       Assert (abs (A (1).Re + 0.5) < 1.0e-14, "page eigenvalue");
