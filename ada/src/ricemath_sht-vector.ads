@@ -18,6 +18,8 @@ is
 
    package Sp is new Ricemath_Sht.Spin (Real);
 
+   subtype Value is Real;
+
    subtype Real_Array is Sp.Real_Array;
    subtype Complex_Array is Sp.Complex_Array;
    subtype Variance_Array is Sp.Variance_Array;

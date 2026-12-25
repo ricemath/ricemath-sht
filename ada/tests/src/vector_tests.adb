@@ -53,7 +53,7 @@ package body Vector_Tests is
 
    procedure Fixtures_For is
       function Make is new Unit (V);
-      Tol    : constant Long_Float := Tolerance (Long_Float (V.Real'Epsilon));
+      Tol    : constant Long_Float := Tolerance (Long_Float (V.Value'Epsilon));
       Result : constant Read_Result := Read (Fixture_Path);
       Grads  : Natural := 0;
       Smooth : Natural := 0;
@@ -71,7 +71,7 @@ package body Vector_Tests is
                declare
                   M      : constant Natural := Natural'Value (P (2));
                   N      : constant Natural := Natural'Value (P (3));
-                  Radius : constant V.Real := V.Real (Parse (P (4)).Value);
+                  Radius : constant V.Value := V.Value (Parse (P (4)).Value);
                   Pixels : constant Natural := 12 * N * N;
                   A      : constant V.Complex_Array := Make (L, L, M);
                   Zero   : constant V.Complex_Array (A'Range) :=
@@ -114,8 +114,8 @@ package body Vector_Tests is
                   St : Error;
                begin
                   V.Gaussian_Smooth
-                    (A, L, V.Real (Parse (P (2)).Value),
-                     V.Real (Parse (P (3)).Value), St);
+                    (A, L, V.Value (Parse (P (2)).Value),
+                     V.Value (Parse (P (3)).Value), St);
                   Assert (St.Kind = Ok, "smooth status");
                   Assert
                     (abs (Long_Float (A (L).Re) - Parse (Fields (4)).Value)
