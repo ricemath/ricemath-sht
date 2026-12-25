@@ -21,7 +21,7 @@ HIDDEN = {"work", "scratch"}
 
 def fields_of(text: str, struct: str) -> list[tuple[str, str]]:
     """Return the (type, name) pairs of one argument struct."""
-    body = re.search(r"typedef struct \{(.*?)\} " + struct + ";", text, re.DOTALL)
+    body = re.search(r"typedef struct \{([^{}]*)\} " + struct + ";", text, re.DOTALL)
     if body is None:
         raise SystemExit(f"missing {struct}")
     out = []
