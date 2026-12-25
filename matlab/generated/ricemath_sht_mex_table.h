@@ -2228,7 +2228,7 @@ static void rm_bcall_decouple(const mxArray *const *a, mxArray **r, size_t want)
     double *const work = rm_alloc(work_len, sizeof(double));
     const size_t out_len = rm_len_of(n);
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_decouple_args args = { { k, k_len }, n, { c, c_len }, { work_*ptr, work_len }, { out, out_len } };
+    const rm_sht_decouple_args args = { { k, k_len }, n, { c, c_len }, { work, work_len }, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_decouple(args, &detail);
@@ -2251,7 +2251,7 @@ static void rm_bcall_decouple_f32(const mxArray *const *a, mxArray **r, size_t w
     double *const work = rm_alloc(work_len, sizeof(double));
     const size_t out_len = rm_len_of(n);
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_decouple_f32_args args = { { k, k_len }, n, { c, c_len }, { work_*ptr, work_len }, { out, out_len } };
+    const rm_sht_decouple_f32_args args = { { k, k_len }, n, { c, c_len }, { work, work_len }, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_decouple_f32(args, &detail);
@@ -2278,7 +2278,7 @@ static void rm_bcall_decouple_u(const mxArray *const *a, mxArray **r, size_t wan
     double *const out = rm_alloc(out_len, sizeof(double));
     const size_t uncertainty_len = rm_len_of(n);
     double *const uncertainty = rm_alloc(uncertainty_len, sizeof(double));
-    const rm_sht_decouple_u_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work_*ptr, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
+    const rm_sht_decouple_u_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_decouple_u(args, &detail);
@@ -2308,7 +2308,7 @@ static void rm_bcall_decouple_u_f32(const mxArray *const *a, mxArray **r, size_t
     float *const out = rm_alloc(out_len, sizeof(float));
     const size_t uncertainty_len = rm_len_of(n);
     float *const uncertainty = rm_alloc(uncertainty_len, sizeof(float));
-    const rm_sht_decouple_u_f32_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work_*ptr, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
+    const rm_sht_decouple_u_f32_args args = { { k, k_len }, n, { c, c_len }, { std_dev, std_dev_len }, { work, work_len }, { out, out_len }, { uncertainty, uncertainty_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_decouple_u_f32(args, &detail);
@@ -2332,7 +2332,7 @@ static void rm_bcall_apodised_cap_spectrum(const mxArray *const *a, mxArray **r,
     double *const work = rm_alloc(work_len, sizeof(double));
     const size_t out_len = rm_len_add(top, 1U);
     double *const out = rm_alloc(out_len, sizeof(double));
-    const rm_sht_apodised_cap_spectrum_args args = { radius, width, top, { work_*ptr, work_len }, { out, out_len } };
+    const rm_sht_apodised_cap_spectrum_args args = { radius, width, top, { work, work_len }, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_apodised_cap_spectrum(args, &detail);
@@ -2353,7 +2353,7 @@ static void rm_bcall_apodised_cap_spectrum_f32(const mxArray *const *a, mxArray 
     double *const work = rm_alloc(work_len, sizeof(double));
     const size_t out_len = rm_len_add(top, 1U);
     float *const out = rm_alloc(out_len, sizeof(float));
-    const rm_sht_apodised_cap_spectrum_f32_args args = { radius, width, top, { work_*ptr, work_len }, { out, out_len } };
+    const rm_sht_apodised_cap_spectrum_f32_args args = { radius, width, top, { work, work_len }, { out, out_len } };
     rm_sht_detail detail;
     (void)memset(&detail, 0, sizeof detail);
     const int32_t status = rm_sht_apodised_cap_spectrum_f32(args, &detail);

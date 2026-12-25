@@ -376,7 +376,12 @@ def buffered_call(info: dict, small: dict, *, f32: bool) -> str:
         base = strip32(ctype)
         if ctype in SCALARS:
             inits.append(fname)
-        elif base in small and base not in SLICE_IN and base not in BUFFER_OUT:
+        elif (
+            base in small
+            and base not in SLICE_IN
+            and base not in BUFFER_OUT
+            and base != "rm_sht_output_wide"
+        ):
             inits.append("{ " + ", ".join(f"{fname}_{sub}" for _, sub in small[base]) + " }")
         else:
             inits.append(f"{{ {fname}, {fname}_len }}")
