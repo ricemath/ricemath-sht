@@ -89,6 +89,8 @@ const SPECS = {
   decouple: [45, 'ir:k z:n ir:c ow:work or:out'],
   decouple_u: [46, 'ir:k z:n ir:c ir:std_dev ow:work or:out or:uncertainty'],
   apodised_cap: [47, 'd:theta d:radius d:width or:out'],
+  vector_synthesis: [49, 'ic:gradient ic:curl z:top d:radius z:n_side or:north or:east oc:work or:scratch'],
+  vector_analysis: [50, 'ir:north ir:east z:n_side z:top d:radius z:iterations oc:gradient oc:curl oc:work or:scratch'],
   apodised_cap_spectrum: [48, 'd:radius d:width z:top ow:work or:out'],
 };
 
@@ -743,6 +745,43 @@ export function gradientField(coefficients, top, radius, nSide) {
     work: vectorWork(size(top, 'top'), nSide), scratch: spinScratchLen(top),
   });
   return { north: /** @type {Float64Array} */ (r.north), east: /** @type {Float64Array} */ (r.east) };
+}
+
+/**
+ * Tangent field of a gradient potential and a curl potential on the equal-area grid.
+ * @param {ArrayLike<number>} gradient Interleaved re, im; order first, m from 0.
+ * @param {ArrayLike<number>} curl Same layout as `gradient`.
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} nSide
+ * @returns {{north: Float64Array, east: Float64Array}}
+ */
+export function vectorSynthesis(gradient, curl, top, radius, nSide) {
+  const pixels = mul(12, mul(size(nSide, 'n_side'), nSide));
+  const r = run('vector_synthesis', {
+    gradient, curl, top, radius, n_side: nSide, north: pixels, east: pixels,
+    work: vectorWork(size(top, 'top'), nSide), scratch: spinScratchLen(top),
+  });
+  return { north: /** @type {Float64Array} */ (r.north), east: /** @type {Float64Array} */ (r.east) };
+}
+
+/**
+ * Gradient and curl potentials (coefficients) of a wind field.
+ * @param {ArrayLike<number>} north
+ * @param {ArrayLike<number>} east
+ * @param {number} nSide
+ * @param {number} top
+ * @param {number} radius
+ * @param {number} iterations
+ * @returns {{gradient: Float64Array, curl: Float64Array}}
+ */
+export function vectorAnalysis(north, east, nSide, top, radius, iterations) {
+  const n = triangle(size(top, 'top'));
+  const r = run('vector_analysis', {
+    north, east, n_side: nSide, top, radius, iterations, gradient: n, curl: n,
+    work: vectorWork(top, size(nSide, 'n_side')), scratch: spinScratchLen(top),
+  });
+  return { gradient: /** @type {Float64Array} */ (r.gradient), curl: /** @type {Float64Array} */ (r.curl) };
 }
 
 /**

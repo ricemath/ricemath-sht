@@ -16,14 +16,15 @@ use ricemath_sht_capi::f64_api::{
     rm_sht_rotate_u, rm_sht_spin_analysis, rm_sht_spin_analysis_refined, rm_sht_spin_analysis_u,
     rm_sht_spin_coefficient_index, rm_sht_spin_column, rm_sht_spin_scratch_len,
     rm_sht_spin_synthesis, rm_sht_spin_synthesis_u, rm_sht_spin_value, rm_sht_synthesis,
-    rm_sht_synthesis_at, rm_sht_synthesis_u, rm_sht_vertical_curl, rm_sht_wigner_3j,
-    rm_sht_wigner_3j_all, rm_sht_wigner_3j_range, rm_sht_wigner_d,
+    rm_sht_synthesis_at, rm_sht_synthesis_u, rm_sht_vector_analysis, rm_sht_vector_synthesis,
+    rm_sht_vertical_curl, rm_sht_wigner_3j, rm_sht_wigner_3j_all, rm_sht_wigner_3j_range,
+    rm_sht_wigner_d,
 };
 extern crate alloc;
 use alloc::alloc::{Layout, alloc_zeroed, dealloc};
 
 /// Number of function numbers that `rm_sht_call` accepts.
-pub const FUNCTION_COUNT: u32 = 49;
+pub const FUNCTION_COUNT: u32 = 51;
 
 /// Size in bytes of the error detail record.
 pub const DETAIL_SIZE: usize = size_of::<Detail>();
@@ -160,6 +161,8 @@ pub unsafe extern "C" fn rm_sht_call(id: u32, args: usize, detail: usize) -> i32
             args,
             detail
         ),
+        49 => call!(rm_sht_vector_synthesis, VectorSynthesisArgs, args, detail),
+        50 => call!(rm_sht_vector_analysis, VectorAnalysisArgs, args, detail),
         _ => 1,
     }
 }

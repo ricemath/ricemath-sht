@@ -72,4 +72,6 @@ export function decouple(k: Numbers, n: Count, c: Numbers): Float64Array;
 export function decouple(k: Numbers, n: Count, c: Numbers, options: Options): { spectrum: Float64Array; uncertainty: Float64Array };
 export function apodisedCap(theta: number, radius: number, width: number): number;
 export function apodisedCapSpectrum(radius: number, width: number, top: Count): Float64Array;
+export function vectorSynthesis(gradient: Numbers, curl: Numbers, top: Count, radius: number, nSide: Count): { north: Float64Array; east: Float64Array };
+export function vectorAnalysis(north: Numbers, east: Numbers, nSide: Count, top: Count, radius: number, iterations: Count): { gradient: Float64Array; curl: Float64Array };
 export function memoryBytes(): number;
