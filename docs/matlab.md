@@ -77,13 +77,29 @@ Each function has a double form and a single form. If one input is `single`, the
 | --- | --- | --- | --- |
 | [`analysis`](#analysis) | `rm_sht_analysis` | `coefficients = ricemath.sht.analysis(map, grid_kind, grid_count, grid_longitudes, top)` | coefficients |
 | [`analysis_u`](#analysis_u) | `rm_sht_analysis_u` | `[coefficients, variance] = ricemath.sht.analysis_u(map, std_dev, grid_kind, grid_count, grid_longitudes, top)` | coefficients, variance |
+| [`apodised_cap_spectrum`](#apodised_cap_spectrum) | `rm_sht_apodised_cap_spectrum` | `out = ricemath.sht.apodised_cap_spectrum(radius, width, top)` | out |
+| [`bin_matrix`](#bin_matrix) | `rm_sht_bin_matrix` | `out = ricemath.sht.bin_matrix(m, top, edges)` | out |
+| [`bin_spectrum`](#bin_spectrum) | `rm_sht_bin_spectrum` | `out = ricemath.sht.bin_spectrum(c, edges)` | out |
+| [`clebsch_gordan`](#clebsch_gordan) | `rm_sht_clebsch_gordan` | `out = ricemath.sht.clebsch_gordan(j1, m1, j2, m2, j, m)` | out |
 | [`coefficient_index`](#coefficient_index) | `rm_sht_coefficient_index` | `out = ricemath.sht.coefficient_index(top, l, m)` | out |
+| [`decouple`](#decouple) | `rm_sht_decouple` | `out = ricemath.sht.decouple(k, n, c)` | out |
+| [`decouple_u`](#decouple_u) | `rm_sht_decouple_u` | `[out, uncertainty] = ricemath.sht.decouple_u(k, n, c, std_dev)` | out, uncertainty |
+| [`divergence`](#divergence) | `rm_sht_divergence` | `out = ricemath.sht.divergence(north, east, n_side, top, radius, iterations)` | out |
 | [`equal_area_pixels`](#equal_area_pixels) | `rm_sht_equal_area_pixels` | `out = ricemath.sht.equal_area_pixels(n_side)` | out |
 | [`equal_area_rings`](#equal_area_rings) | `rm_sht_equal_area_rings` | `out = ricemath.sht.equal_area_rings(n_side)` | out |
+| [`gaunt`](#gaunt) | `rm_sht_gaunt` | `out = ricemath.sht.gaunt(l1, l2, l3, m1, m2, m3)` | out |
 | [`gauss_legendre_rings`](#gauss_legendre_rings) | `rm_sht_gauss_legendre_rings` | `[cosines, weights] = ricemath.sht.gauss_legendre_rings(count)` | cosines, weights |
+| [`gaussian_smooth`](#gaussian_smooth) | `rm_sht_gaussian_smooth` | `coefficients = ricemath.sht.gaussian_smooth(coefficients, top, radius, sigma)` | coefficients |
+| [`gaussian_smooth_u`](#gaussian_smooth_u) | `rm_sht_gaussian_smooth_u` | `[coefficients, uncertainty] = ricemath.sht.gaussian_smooth_u(coefficients, std_dev, top, radius, sigma)` | coefficients, uncertainty |
+| [`gradient_field`](#gradient_field) | `rm_sht_gradient_field` | `[north, east] = ricemath.sht.gradient_field(coefficients, top, radius, n_side)` | north, east |
 | [`grid_scratch_len`](#grid_scratch_len) | `rm_sht_grid_scratch_len` | `out = ricemath.sht.grid_scratch_len(grid_kind, grid_count, grid_longitudes, top)` | out |
+| [`inverse_laplacian`](#inverse_laplacian) | `rm_sht_inverse_laplacian` | `coefficients = ricemath.sht.inverse_laplacian(coefficients, top, radius)` | coefficients |
+| [`inverse_laplacian_u`](#inverse_laplacian_u) | `rm_sht_inverse_laplacian_u` | `[coefficients, uncertainty] = ricemath.sht.inverse_laplacian_u(coefficients, std_dev, top, radius)` | coefficients, uncertainty |
+| [`laplacian`](#laplacian) | `rm_sht_laplacian` | `coefficients = ricemath.sht.laplacian(coefficients, top, radius)` | coefficients |
+| [`laplacian_u`](#laplacian_u) | `rm_sht_laplacian_u` | `[coefficients, uncertainty] = ricemath.sht.laplacian_u(coefficients, std_dev, top, radius)` | coefficients, uncertainty |
 | [`legendre_column`](#legendre_column) | `rm_sht_legendre_column` | `out = ricemath.sht.legendre_column(m, cosine, len)` | out |
 | [`legendre_value`](#legendre_value) | `rm_sht_legendre_value` | `out = ricemath.sht.legendre_value(m, degree, x)` | out |
+| [`mask_coupling`](#mask_coupling) | `rm_sht_mask_coupling` | `out = ricemath.sht.mask_coupling(w, top)` | out |
 | [`polar`](#polar) | `rm_sht_polar` | `out = ricemath.sht.polar(value_re, value_im, variance_re, variance_im, variance_covariance)` | out |
 | [`power_spectrum`](#power_spectrum) | `rm_sht_power_spectrum` | `out = ricemath.sht.power_spectrum(coefficients, top)` | out |
 | [`power_spectrum_u`](#power_spectrum_u) | `rm_sht_power_spectrum_u` | `[out, uncertainty, noise_bias] = ricemath.sht.power_spectrum_u(coefficients, std_dev, top)` | out, uncertainty, noise_bias |
@@ -102,7 +118,13 @@ Each function has a double form and a single form. If one input is `single`, the
 | [`synthesis`](#synthesis) | `rm_sht_synthesis` | `map = ricemath.sht.synthesis(coefficients, top, grid_kind, grid_count, grid_longitudes)` | map |
 | [`synthesis_at`](#synthesis_at) | `rm_sht_synthesis_at` | `out = ricemath.sht.synthesis_at(coefficients, top, longitude, cosine)` | out |
 | [`synthesis_u`](#synthesis_u) | `rm_sht_synthesis_u` | `[map, uncertainty] = ricemath.sht.synthesis_u(coefficients, std_dev, top, grid_kind, grid_count, grid_longitudes)` | map, uncertainty |
+| [`vector_analysis`](#vector_analysis) | `rm_sht_vector_analysis` | `[gradient, curl] = ricemath.sht.vector_analysis(north, east, n_side, top, radius, iterations)` | gradient, curl |
+| [`vector_synthesis`](#vector_synthesis) | `rm_sht_vector_synthesis` | `[north, east] = ricemath.sht.vector_synthesis(gradient, curl, top, radius, n_side)` | north, east |
 | [`version`](#version) | `rm_sht_version` | `out = ricemath.sht.version()` | out |
+| [`vertical_curl`](#vertical_curl) | `rm_sht_vertical_curl` | `out = ricemath.sht.vertical_curl(north, east, n_side, top, radius, iterations)` | out |
+| [`wigner_3j`](#wigner_3j) | `rm_sht_wigner_3j` | `out = ricemath.sht.wigner_3j(j1, j2, j3, m1, m2, m3)` | out |
+| [`wigner_3j_all`](#wigner_3j_all) | `rm_sht_wigner_3j_all` | `[out, first] = ricemath.sht.wigner_3j_all(j1, j2, m1, m2)` | out, first |
+| [`wigner_3j_range`](#wigner_3j_range) | `rm_sht_wigner_3j_range` | `out = ricemath.sht.wigner_3j_range(j1, j2, m1, m2)` | out |
 | [`wigner_d`](#wigner_d) | `rm_sht_wigner_d` | `out = ricemath.sht.wigner_d(l, beta)` | out |
 
 ### `analysis`
@@ -192,6 +214,86 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_analysis_u` and does no arithmetic of its own.
 
+### `bin_matrix`
+
+**In plain words:** Bins a coupling matrix by the degree edges.
+
+**Call:** `out = ricemath.sht.bin_matrix(m, top, edges)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | real vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `edges` | vector of nonnegative integers (may be empty) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_bin_matrix` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `bin_spectrum`
+
+**In plain words:** Averages a spectrum over the degree edges.
+
+**Call:** `out = ricemath.sht.bin_spectrum(c, edges)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | real vector (may be empty) | sample units | See the C export. | finite |
+| `edges` | vector of nonnegative integers (may be empty) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_bin_spectrum` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `clebsch_gordan`
+
+**In plain words:** Returns one Clebsch-Gordan coefficient.
+
+**Call:** `out = ricemath.sht.clebsch_gordan(j1, m1, j2, m2, j, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m1` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `j2` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m2` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `j` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m` | integer scalar (may be negative) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_clebsch_gordan` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `coefficient_index`
 
 **In plain words:** Returns the index in order-first triangular storage. Orders are nonnegative.
@@ -229,6 +331,35 @@ Output:
 ```
 
 **Method:** The wrapper calls the C export `rm_sht_coefficient_index` and does no arithmetic of its own.
+
+### `divergence`
+
+**In plain words:** Writes the coefficients of the divergence of a wind map.
+
+**Call:** `out = ricemath.sht.divergence(north, east, n_side, top, radius, iterations)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | real vector (may be empty) | sample units | See the C export. | finite |
+| `east` | real vector (may be empty) | sample units | See the C export. | finite |
+| `n_side` | nonnegative integer scalar | count | See the C export. | whole number |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `iterations` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_divergence` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
 
 ### `equal_area_pixels`
 
@@ -304,6 +435,35 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_equal_area_rings` and does no arithmetic of its own.
 
+### `gaunt`
+
+**In plain words:** Returns the Gaunt coefficient of three spherical harmonics.
+
+**Call:** `out = ricemath.sht.gaunt(l1, l2, l3, m1, m2, m3)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `l1` | nonnegative integer scalar | count | See the C export. | whole number |
+| `l2` | nonnegative integer scalar | count | See the C export. | whole number |
+| `l3` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m1` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m2` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m3` | integer scalar (may be negative) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_gaunt` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `gauss_legendre_rings`
 
 **In plain words:** Writes ring cosines and quadrature weights. Both buffers have the same length.
@@ -343,6 +503,88 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_gauss_legendre_rings` and does no arithmetic of its own.
 
+### `gaussian_smooth`
+
+**In plain words:** Smooths the coefficients with a Gaussian of width `sigma` in radians, in place.
+
+**Call:** `coefficients = ricemath.sht.gaussian_smooth(coefficients, top, radius, sigma)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `sigma` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_gaussian_smooth` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `gaussian_smooth_u`
+
+**In plain words:** Like rm_sht_gaussian_smooth, with exact variances.
+
+**Call:** `[coefficients, uncertainty] = ricemath.sht.gaussian_smooth_u(coefficients, std_dev, top, radius, sigma)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `std_dev` | real vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `sigma` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`, `uncertainty`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_gaussian_smooth_u` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `gradient_field`
+
+**In plain words:** Writes the north and east parts of the gradient of a scalar field.
+
+**Call:** `[north, east] = ricemath.sht.gradient_field(coefficients, top, radius, n_side)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `n_side` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `north`, `east`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_gradient_field` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `grid_scratch_len`
 
 **In plain words:** Returns the required real-transform scratch length in real elements.
@@ -381,6 +623,112 @@ Output:
 ```
 
 **Method:** The wrapper calls the C export `rm_sht_grid_scratch_len` and does no arithmetic of its own.
+
+### `inverse_laplacian`
+
+**In plain words:** Divides each coefficient by the Laplace eigenvalue, in place. Degree 0 becomes zero.
+
+**Call:** `coefficients = ricemath.sht.inverse_laplacian(coefficients, top, radius)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_inverse_laplacian` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `inverse_laplacian_u`
+
+**In plain words:** Like rm_sht_inverse_laplacian, with exact variances.
+
+**Call:** `[coefficients, uncertainty] = ricemath.sht.inverse_laplacian_u(coefficients, std_dev, top, radius)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `std_dev` | real vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`, `uncertainty`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_inverse_laplacian_u` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `laplacian`
+
+**In plain words:** Multiplies each coefficient by the Laplace eigenvalue, in place.
+
+**Call:** `coefficients = ricemath.sht.laplacian(coefficients, top, radius)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_laplacian` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `laplacian_u`
+
+**In plain words:** Like rm_sht_laplacian, with exact variances.
+
+**Call:** `[coefficients, uncertainty] = ricemath.sht.laplacian_u(coefficients, std_dev, top, radius)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `std_dev` | real vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+
+**Result:** `coefficients`, `uncertainty`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_laplacian_u` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
 
 ### `legendre_column`
 
@@ -457,6 +805,31 @@ Output:
 ```
 
 **Method:** The wrapper calls the C export `rm_sht_legendre_value` and does no arithmetic of its own.
+
+### `mask_coupling`
+
+**In plain words:** Writes the mode-coupling matrix of a mask power spectrum `w`, row by row.
+
+**Call:** `out = ricemath.sht.mask_coupling(w, top)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w` | real vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_mask_coupling` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
 
 ### `polar`
 
@@ -1231,6 +1604,118 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_version` and does no arithmetic of its own.
 
+### `vertical_curl`
+
+**In plain words:** Writes the coefficients of the vertical curl of a wind map.
+
+**Call:** `out = ricemath.sht.vertical_curl(north, east, n_side, top, radius, iterations)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | real vector (may be empty) | sample units | See the C export. | finite |
+| `east` | real vector (may be empty) | sample units | See the C export. | finite |
+| `n_side` | nonnegative integer scalar | count | See the C export. | whole number |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `iterations` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_vertical_curl` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `wigner_3j`
+
+**In plain words:** Returns one Wigner 3j symbol. A forbidden combination gives 0.
+
+**Call:** `out = ricemath.sht.wigner_3j(j1, j2, j3, m1, m2, m3)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | nonnegative integer scalar | count | See the C export. | whole number |
+| `j2` | nonnegative integer scalar | count | See the C export. | whole number |
+| `j3` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m1` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m2` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m3` | integer scalar (may be negative) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_wigner_3j` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `wigner_3j_all`
+
+**In plain words:** Writes the symbols for every j3. `first` receives the smallest j3.
+
+**Call:** `[out, first] = ricemath.sht.wigner_3j_all(j1, j2, m1, m2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | nonnegative integer scalar | count | See the C export. | whole number |
+| `j2` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m1` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m2` | integer scalar (may be negative) | count | See the C export. | whole number |
+
+**Result:** `out`, `first`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_wigner_3j_all` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `wigner_3j_range`
+
+**In plain words:** Returns the smallest j3 and the count of j3 values. `out` has 2 elements.
+
+**Call:** `out = ricemath.sht.wigner_3j_range(j1, j2, m1, m2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | nonnegative integer scalar | count | See the C export. | whole number |
+| `j2` | nonnegative integer scalar | count | See the C export. | whole number |
+| `m1` | integer scalar (may be negative) | count | See the C export. | whole number |
+| `m2` | integer scalar (may be negative) | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_wigner_3j_range` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `wigner_d`
 
 **In plain words:** Writes the (2l+1) squared Wigner matrix, row first. Beta is in radians.
@@ -1310,6 +1795,32 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_apodised_cap` and does no arithmetic of its own.
 
+### `apodised_cap_spectrum`
+
+**In plain words:** Writes the power spectrum of an apodised cap mask.
+
+**Call:** `out = ricemath.sht.apodised_cap_spectrum(radius, width, top)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `width` | real scalar | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_apodised_cap_spectrum` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `apodised_cap_work_len`
 
 **In plain words:** Returns the length of the work buffer that the apodised cap spectrum needs, in complex elements.
@@ -1345,6 +1856,59 @@ Output:
 
 **Method:** The wrapper calls the C export `rm_sht_apodised_cap_work_len` and does no arithmetic of its own.
 
+### `decouple`
+
+**In plain words:** Solves the binned coupling matrix for the sky spectrum. A matrix that cannot be solved gives an input error naming `k`.
+
+**Call:** `out = ricemath.sht.decouple(k, n, c)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | real vector (may be empty) | sample units | See the C export. | finite |
+| `n` | nonnegative integer scalar | count | See the C export. | whole number |
+| `c` | real vector (may be empty) | sample units | See the C export. | finite |
+
+**Result:** `out`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_decouple` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `decouple_u`
+
+**In plain words:** Like rm_sht_decouple, with the exact standard deviation of the result.
+
+**Call:** `[out, uncertainty] = ricemath.sht.decouple_u(k, n, c, std_dev)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | real vector (may be empty) | sample units | See the C export. | finite |
+| `n` | nonnegative integer scalar | count | See the C export. | whole number |
+| `c` | real vector (may be empty) | sample units | See the C export. | finite |
+| `std_dev` | real vector (may be empty) | sample units | See the C export. | finite |
+
+**Result:** `out`, `uncertainty`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_decouple_u` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
 ### `decouple_work_len`
 
 **In plain words:** Returns the length of the work buffer of the mask decoupling, in real elements.
@@ -1379,6 +1943,63 @@ Output:
 ```
 
 **Method:** The wrapper calls the C export `rm_sht_decouple_work_len` and does no arithmetic of its own.
+
+### `vector_analysis`
+
+**In plain words:** Writes gradient and curl coefficients from a wind map. `iterations` sets the refinement count.
+
+**Call:** `[gradient, curl] = ricemath.sht.vector_analysis(north, east, n_side, top, radius, iterations)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | real vector (may be empty) | sample units | See the C export. | finite |
+| `east` | real vector (may be empty) | sample units | See the C export. | finite |
+| `n_side` | nonnegative integer scalar | count | See the C export. | whole number |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `iterations` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `gradient`, `curl`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_vector_analysis` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
+
+### `vector_synthesis`
+
+**In plain words:** Writes the north and east parts of a wind map from gradient and curl coefficients. Units follow `radius`.
+
+**Call:** `[north, east] = ricemath.sht.vector_synthesis(gradient, curl, top, radius, n_side)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `gradient` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `curl` | complex vector (may be empty) | sample units | See the C export. | finite |
+| `top` | nonnegative integer scalar | count | See the C export. | whole number |
+| `radius` | real scalar | sample units | See the C export. | finite |
+| `n_side` | nonnegative integer scalar | count | See the C export. | whole number |
+
+**Result:** `north`, `east`: column vectors (a complex vector, an n-by-3 array or a vector of counts where the C buffer has that type).
+
+**Errors:**
+
+| Exception | Cause | Fix |
+| --- | --- | --- |
+| `ricemath:sht:invalid` | An input is out of range. | Read the detail text and change that input. |
+| `ricemath:sht:length` | A buffer or an input has the wrong length. | Give the length that the detail text names. |
+| `ricemath:sht:overflow` | A size is too large. | Use smaller sizes. |
+
+**Method:** The wrapper calls the C export `rm_sht_vector_synthesis` and does no arithmetic of its own. The reference values of the tests are in `tests/fixtures/`.
 
 ### `vector_work_len`
 
