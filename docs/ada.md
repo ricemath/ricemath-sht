@@ -8,8 +8,9 @@ This library turns a map on a sphere, such as a map of the sky or of the Earth, 
 
 - Crate name: `ricemath_sht`. Root package: `Ricemath_Sht`.
 - You need an Ada 2022 compiler (GNAT) and `gprbuild`. The library has no other dependency.
-- With Alire, add the crate to your project: `alr with ricemath_sht`.
-- From a clone of the repository, add the project file to your own project file: `with "ricemath-sht/ada/ricemath_sht.gpr";`.
+- The crate is not in the Alire index yet. Make a copy of this repository first.
+- With Alire, use the copy: in your project run `alr with ricemath_sht --use=<path of the copy>/ada`. The name `ricemath_sht` is the crate name in `ada/alire.toml`.
+- With `gprbuild`, add the project file to your own project file: `with "<path of the copy>/ada/ricemath_sht.gpr";`.
 
 ## Quick start
 
