@@ -63,6 +63,11 @@ pub struct Polar<T> {
 /// assert!(polar(Complex::new(0.01, 0.0), variance).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/uncertainty.md#polar.
+/// - complete.
 pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Result<Polar<T>, Error> {
     let ComplexVariance { re, im, covariance } = variance;
     if !(value.re.is_finite() && value.im.is_finite()) {

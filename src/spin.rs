@@ -177,6 +177,11 @@ fn first_degree(spin: i32, m: i32) -> usize {
 /// assert!(ricemath_sht::spin_column(3, 0, 0.0, &mut out).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `spin_value`.
+/// - incomplete: same method as spin_value, which is open.
 pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Result<(), Error> {
     check_point(spin, m, theta.to_f64())?;
     length("out", out.len(), 1)?;
@@ -213,6 +218,15 @@ pub fn spin_column<T: Float>(spin: i32, m: i32, theta: T, out: &mut [T]) -> Resu
 /// assert!(ricemath_sht::spin_value::<f64>(2, 0, 1, 1.0).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_value.
+/// - Goldberg 1967 (formula.
+/// - not read.
+/// - locator missing).
+/// - incomplete: Goldberg 1967 is named but not read.
+/// - the function is not derived.
 pub fn spin_value<T: Float>(spin: i32, m: i32, degree: usize, theta: T) -> Result<T, Error> {
     check_point(spin, m, theta.to_f64())?;
     let l0 = first_degree(spin, m);
@@ -268,6 +282,14 @@ fn ring(n: usize, i: usize) -> (f64, usize, f64) {
 /// assert!(ricemath_sht::equal_area_rings(0, &mut out).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#equal_area_rings.
+/// - Gorski 2005 (constants.
+/// - not read.
+/// - locator missing).
+/// - incomplete: Gorski et al. 2005 is named but not read.
 pub fn equal_area_rings<T: Float>(n_side: usize, out: &mut [T]) -> Result<(), Error> {
     check_side(n_side)?;
     exact("out", out.len(), 3 * (4 * n_side - 1))?;
@@ -296,6 +318,11 @@ fn check_side(n_side: usize) -> Result<(), Error> {
 ///
 /// It is the spin counterpart of [`Grid::scratch_len`](crate::Grid::scratch_len). Use it with
 /// [`spin_synthesis`](crate::spin_synthesis) and [`spin_analysis`](crate::spin_analysis).
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_scratch_len.
+/// - complete.
 #[must_use]
 pub const fn spin_scratch_len(top: usize) -> usize {
     5 * top + 3
@@ -321,6 +348,14 @@ pub const fn spin_scratch_len(top: usize) -> usize {
 /// assert_eq!(ricemath_sht::equal_area_pixels(2)?, 48);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#equal_area_pixels.
+/// - Gorski 2005 (see-also.
+/// - not read.
+/// - locator missing).
+/// - complete.
 pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
     check_side(n_side)?;
     Ok(12 * n_side * n_side)
@@ -348,6 +383,11 @@ pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
 /// assert!(ricemath_sht::spin_coefficient_index(1, 0, 1).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_coefficient_index.
+/// - complete.
 pub fn spin_coefficient_index(top: usize, l: usize, m: i32) -> Result<usize, Error> {
     if top > LIMIT {
         return Err(invalid("top", "exceeds supported degree"));
@@ -478,6 +518,13 @@ fn dev<T: Float>(std_dev: &[T], i: usize) -> (f64, f64) {
 /// assert!((map[0].re - 1.0).abs() < 1e-12 && map[0].im.abs() < 1e-12);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_synthesis.
+/// - incomplete: sum over the harmonics.
+/// - no source is named.
+/// - the grid is from a paper that was not read.
 pub fn spin_synthesis<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -557,6 +604,12 @@ pub fn spin_synthesis<T: Float>(
 /// assert!((a[1].re - 2.0 * core::f64::consts::PI.sqrt()).abs() < 1e-12);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_analysis.
+/// - incomplete: equal-weight sum.
+/// - no source is named in the code.
 pub fn spin_analysis<T: Float>(
     spin: i32,
     map: &[Complex<T>],
@@ -641,6 +694,12 @@ pub struct RefineBuffers<'a, T> {
 /// assert!((a[1].re - 2.0 * core::f64::consts::PI.sqrt()).abs() < 1e-3);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/spin.md#spin_analysis_refined.
+/// - incomplete: iteration on spin_analysis.
+/// - no source is named in the code.
 pub fn spin_analysis_refined<T: Float>(
     spin: i32,
     map: &[Complex<T>],
@@ -716,6 +775,11 @@ fn put_variance<T: Float>(v: &mut [ComplexVariance<T>], i: usize, x: (f64, f64, 
 /// assert!(bad.is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `spin_synthesis`.
+/// - incomplete: same method as spin_synthesis, which is open.
 pub fn spin_synthesis_u<T: Float>(
     spin: i32,
     coefficients: &[Complex<T>],
@@ -807,6 +871,11 @@ pub fn spin_synthesis_u<T: Float>(
 /// assert!(bad.is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `spin_analysis`.
+/// - incomplete: same method as spin_analysis, which is open.
 pub fn spin_analysis_u<T: Float>(
     spin: i32,
     map: &[Complex<T>],

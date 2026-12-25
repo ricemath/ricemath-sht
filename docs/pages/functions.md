@@ -129,6 +129,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives the rings of a grid that is best for adding up a function on a sphere. For each ring it gives the cosine of the colatitude and a weight. You need it when you want the grid of a Gauss–Legendre transform.
 
+**Sources:** `gauss_legendre_rings`: method in docs/methods/quadrature.md#gauss_legendre_rings; incomplete: Newton iteration on the Legendre polynomial; no source is named in the code.
+
 **Inputs:** `cosines`: an output slice with one item for each ring, 1 to 65535 items. `weights`: an output slice with the same length. Both can be `f32` or `f64`.
 
 **Result:** The cosines of the colatitudes, from the north pole to the south pole, and the weight of each ring. The weights add up to 2.
@@ -145,6 +147,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives the rings and the weights for any of the four grid families. You need it when you want to see or reuse the rings that a transform uses.
 
+**Sources:** `ring_weights`: method in docs/methods/rings.md#ring_weights; Driscoll 1994 (algorithm; not read; locator missing); incomplete: quadrature weights; Driscoll and Healy 1994 is named but not read.
+
 **Inputs:** `rings`: a `Rings` value with the ring count, 1 to 65535 (at least 2 for Clenshaw–Curtis). `cosines` and `weights`: output slices, each with exactly that many items.
 
 **Result:** The cosines of the colatitudes, from north to south, and the weights. The weights add up to 2.
@@ -160,6 +164,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### scratch_len
 
 **In plain words:** It tells how many work slots a transform needs for a given grid and top degree. Call it before you make the scratch buffer. It is a method of `Grid`.
+
+**Sources:** `Grid::scratch_len`: method in docs/methods/transform.md#gridscratch_len; complete.
 
 **Inputs:** `self`: a `Grid` (a ring family with its ring count, and the number of longitudes). `top`: the top degree, at most `MAX_DEGREE`.
 
@@ -179,6 +185,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives the latitude part of the wave patterns of one order, for many degrees at once. You need it to build your own transform or to check a pattern.
 
+**Sources:** `legendre_column`: method in docs/methods/legendre.md#legendre_column; Schaeffer 2013 (algorithm; not read; locator missing); incomplete: recurrence and exponent scaling described, but no source was read; the named paper (Schaeffer 2013) was not read.
+
 **Inputs:** `m`: the order, at most 16384. `cosine`: the cosine of the colatitude, finite and in [-1, 1]. `out`: an output slice, not empty. It must not reach a degree above 16384.
 
 **Result:** `out[i]` is the value for degree `m + i`, with unit norm and the Condon–Shortley sign.
@@ -194,6 +202,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### legendre_value
 
 **In plain words:** It gives one value of the latitude part of one wave pattern. You need it when you want one degree, not a whole column.
+
+**Sources:** `legendre_value`: same method as `legendre_column`; incomplete: same method as legendre_column, which is open.
 
 **Inputs:** `m`: the order, at most 16384. `degree`: from `m` to 16384. `x`: the cosine of the colatitude, finite and in [-1, 1].
 
@@ -213,6 +223,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It tells where the coefficient of one degree and one order sits in the coefficient array. You need it to read or write a single coefficient.
 
+**Sources:** `coefficient_index`: method in docs/methods/transform.md#coefficient_index; complete.
+
 **Inputs:** `top`: the top degree, at most `MAX_DEGREE`. `l`: the degree, at most `top`. `m`: the order, at most `l`.
 
 **Result:** The index in the array. The array holds `(top+1)*(top+2)/2` items. Order zero comes first (degrees 0 to `top`), then order 1, and so on.
@@ -228,6 +240,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### synthesis_at
 
 **In plain words:** It gives the value of the map at one point on the sphere, from the coefficients. You need it for a single location. For a whole grid use `synthesis`.
+
+**Sources:** `synthesis_at`: method in docs/methods/transform.md#synthesis_at; Schaeffer 2013 (algorithm; not read; locator missing); incomplete: Schaeffer 2013 is named but not read.
 
 **Inputs:** `coefficients`: `(top+1)*(top+2)/2` finite complex numbers, with real order-zero items. `top`: the top degree. `longitude`: finite, in radians. `cosine`: the cosine of the colatitude, finite and in [-1, 1].
 
@@ -245,6 +259,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds a map from coefficients on a ring grid. You need it to see the sky or the field that your coefficients describe.
 
+**Sources:** `synthesis`: method in docs/methods/transform.md#synthesis; Driscoll 1994 (algorithm; not read; locator missing); Schaeffer 2013 (algorithm; not read; locator missing); incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
+
 **Inputs:** `coefficients`: `(top+1)*(top+2)/2` finite complex numbers, with real order-zero items. `top`: the top degree, at most `MAX_DEGREE`. `grid`: a `Grid`. `map`: an output slice with `rings * longitudes` items. `scratch`: at least [`scratch_len`](#scratch_len) items.
 
 **Result:** The real map, ring by ring from the north. Ring sample `j` has the longitude `2 pi j / longitudes`.
@@ -260,6 +276,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### analysis
 
 **In plain words:** It finds the coefficients of a map that you measured on a ring grid. You need it to learn which wave patterns the map holds.
+
+**Sources:** `analysis`: method in docs/methods/transform.md#analysis; Driscoll 1994 (algorithm; not read; locator missing); Schaeffer 2013 (algorithm; not read; locator missing); incomplete: Driscoll and Healy 1994 and Schaeffer 2013 are named but not read.
 
 **Inputs:** `map`: `rings * longitudes` finite values, ring by ring from the north. `grid`: a `Grid`. `top`: the top degree, at most `MAX_DEGREE`. `coefficients`: an output slice with `(top+1)*(top+2)/2` items. `scratch`: at least [`scratch_len`](#scratch_len) items.
 
@@ -277,6 +295,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds the map like `synthesis` and also gives the uncertainty of each map value. You need it when your coefficients have known errors.
 
+**Sources:** `synthesis_u`: same method as `synthesis`; incomplete: same method as synthesis, which is open.
+
 **Inputs:** The inputs of [`synthesis`](#synthesis), and `std_dev`: one non-negative value for all parts, or `2 * (top+1)*(top+2)/2` values that give the real and the imaginary part of each coefficient in turn. `uncertainty`: an output slice with the length of the map.
 
 **Result:** The map, with the same bits as [`synthesis`](#synthesis), and the standard uncertainty of each map value.
@@ -292,6 +312,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### analysis_u
 
 **In plain words:** It finds the coefficients like `analysis` and also gives the uncertainty of each one. You need it when your map values have known errors.
+
+**Sources:** `analysis_u`: same method as `analysis`; incomplete: same method as analysis, which is open.
 
 **Inputs:** The inputs of [`analysis`](#analysis), and `std_dev`: one non-negative value for all samples, or one value for each map sample. `variance`: an output slice of `ComplexVariance` with `(top+1)*(top+2)/2` items.
 
@@ -311,6 +333,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives the table of numbers that says how the patterns of one degree mix when you tilt the sphere. You need it to build a rotation of your own.
 
+**Sources:** `wigner_d`: method in docs/methods/rotation.md#wigner_d; Goldberg 1967 (formula; not read; locator missing); incomplete: Goldberg 1967 is named but not read; the recurrence is not derived.
+
 **Inputs:** `l`: the degree, at most 1024. `beta`: the tilt angle in radians, finite. `out`: an output slice with exactly `(2*l+1)^2` items.
 
 **Result:** The matrix `d^l_ab(beta)` in row order, with both orders `a` and `b` from `-l` to `l`. Each row has unit norm.
@@ -326,6 +350,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### rotate
 
 **In plain words:** It turns a whole sky to a new orientation. You need it when you move from one coordinate frame to another, for example from the frame of the Earth to the frame of the sky.
+
+**Sources:** `rotate`: method in docs/methods/rotation.md#rotate; Goldberg 1967 (formula; not read; locator missing); incomplete: Goldberg 1967 is named but not read; the rotation law is not derived.
 
 **Inputs:** `coefficients`: `(top+1)*(top+2)/2` finite complex numbers, with real order-zero items, changed in place. `top`: the top degree, at most 1024. `alpha`, `beta`, `gamma`: the three angles in radians, each finite. `scratch`: at least `(2*top+1)^2 + 2*(top+1)` real items.
 
@@ -343,6 +369,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It rotates like `rotate` and also gives the uncertainty of each rotated coefficient. You need it when your coefficients have errors.
 
+**Sources:** `rotate_u`: same method as `rotate`; incomplete: same method as rotate, which is open.
+
 **Inputs:** The inputs of [`rotate`](#rotate), and `std_dev`: one non-negative value, or interleaved real and imaginary values for all coefficients. `uncertainty`: an output slice of `ComplexVariance` with one item for each coefficient.
 
 **Result:** The rotated coefficients, with the same bits as [`rotate`](#rotate), and for each the variance of its real part, the variance of its imaginary part and the covariance.
@@ -359,6 +387,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It finds how strong the map is at each size of pattern. You need it to summarize a map in one curve, as is common for the sky.
 
+**Sources:** `power_spectrum`: method in docs/methods/rotation.md#power_spectrum; complete.
+
 **Inputs:** `coefficients`: `(top+1)*(top+2)/2` finite complex numbers, with real order-zero items. `top`: the top degree. `out`: an output slice with `top+1` items.
 
 **Result:** `out[l]` is `C_l = (|a_l0|^2 + 2 sum over m>0 of |a_lm|^2) / (2*l+1)`, the mean squared coefficient of degree `l`.
@@ -374,6 +404,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### power_spectrum_u
 
 **In plain words:** It finds the power spectrum like `power_spectrum`, and also gives its uncertainty and the bias that noise adds. You need it when you measure a sky with noise.
+
+**Sources:** `power_spectrum_u`: same method as `power_spectrum`; complete.
 
 **Inputs:** The inputs of [`power_spectrum`](#power_spectrum), and `std_dev`: one non-negative value, or interleaved real and imaginary values for all coefficients. `uncertainty` and `noise_bias`: output slices with `top+1` items each.
 
@@ -393,6 +425,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It gives one value of the spin-weighted pattern of one degree and order. You need it to check one pattern of a field with spin.
 
+**Sources:** `spin_value`: method in docs/methods/spin.md#spin_value; Goldberg 1967 (formula; not read; locator missing); incomplete: Goldberg 1967 is named but not read; the function is not derived.
+
 **Inputs:** `spin`: from -2 to 2. `m`: the order, as an integer, with `|m|` at most 4096. `degree`: from `max(|m|, |spin|)` to 4096. `theta`: the colatitude in radians, finite.
 
 **Result:** The value without the factor `e^(i m phi)`.
@@ -408,6 +442,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### spin_column
 
 **In plain words:** It gives the spin-weighted patterns of one order for many degrees at once. You need it to build a transform of your own for fields with spin.
+
+**Sources:** `spin_column`: same method as `spin_value`; incomplete: same method as spin_value, which is open.
 
 **Inputs:** `spin`: from -2 to 2. `m`: the order, with `|m|` at most 4096. `theta`: the colatitude in radians, finite. `out`: an output slice, not empty, that does not reach a degree above 4096.
 
@@ -425,6 +461,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It lists the rings of the equal-area pixel grid. For each ring it gives the cosine of the colatitude, the number of pixels and the first longitude. You need it to place the pixels.
 
+**Sources:** `equal_area_rings`: method in docs/methods/spin.md#equal_area_rings; Gorski 2005 (constants; not read; locator missing); incomplete: Gorski et al. 2005 is named but not read.
+
 **Inputs:** `n_side`: from 1 to 4096. `out`: an output slice with `3 * (4*n_side - 1)` items.
 
 **Result:** Three values for each ring, from the north: the cosine of the colatitude of its pixel centres, the number of pixels, and the first longitude in radians.
@@ -440,6 +478,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### equal_area_pixels
 
 **In plain words:** It gives the number of pixels of the equal-area grid. You need it to make a map buffer of the right size.
+
+**Sources:** `equal_area_pixels`: method in docs/methods/spin.md#equal_area_pixels; Gorski 2005 (see-also; not read; locator missing); complete.
 
 **Inputs:** `n_side`: from 1 to 4096.
 
@@ -457,6 +497,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It tells where the coefficient of one degree and order sits in the coefficient array of a spin field. You need it to read or write one coefficient.
 
+**Sources:** `spin_coefficient_index`: method in docs/methods/spin.md#spin_coefficient_index; complete.
+
 **Inputs:** `top`: the top degree, at most 4096. `l`: the degree, at most `top`. `m`: the order, from `-l` to `l`.
 
 **Result:** The index in an array of `(top+1)^2` items. Orders run from `-top` to `top`, and the degrees rise inside each order.
@@ -472,6 +514,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### spin_scratch_len
 
 **In plain words:** It tells how many work slots the spin transforms need. Call it before you make the scratch buffer.
+
+**Sources:** `spin_scratch_len`: method in docs/methods/spin.md#spin_scratch_len; complete.
 
 **Inputs:** `top`: the top degree.
 
@@ -489,6 +533,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds a map of a field with spin on the equal-area grid from its coefficients. You need it to see the field that your coefficients describe.
 
+**Sources:** `spin_synthesis`: method in docs/methods/spin.md#spin_synthesis; incomplete: sum over the harmonics; no source is named; the grid is from a paper that was not read.
+
 **Inputs:** `spin`: from -2 to 2. `coefficients`: `(top+1)^2` finite complex numbers. `top`: the top degree, at most 4096. `n_side`: from 1 to 4096. `map`: an output slice of `12*n_side^2` complex items. `scratch`: at least `5*top+3` items.
 
 **Result:** The complex map, ring by ring from the north, each ring from its first longitude eastward.
@@ -504,6 +550,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### spin_analysis
 
 **In plain words:** It finds the coefficients of a field with spin that you measured on the equal-area grid. You need it to see which patterns the field holds.
+
+**Sources:** `spin_analysis`: method in docs/methods/spin.md#spin_analysis; incomplete: equal-weight sum; no source is named in the code.
 
 **Inputs:** `spin`: from -2 to 2. `map`: `12*n_side^2` complex values. `n_side`: from 1 to 4096. `top`: the top degree, at most 4096. `coefficients`: an output slice with `(top+1)^2` items. `scratch`: at least `5*top+3` items.
 
@@ -521,6 +569,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It finds the coefficients like `spin_analysis` and then repeats the analysis on the part that is left over, to make the error smaller. You need it when the plain analysis is not accurate enough.
 
+**Sources:** `spin_analysis_refined`: method in docs/methods/spin.md#spin_analysis_refined; incomplete: iteration on spin_analysis; no source is named in the code.
+
 **Inputs:** The inputs of [`spin_analysis`](#spin_analysis) and `iterations`: the number of repeats. `buffers`: a `RefineBuffers` value with `residual` (the length of the map), `delta` (the length of the coefficients) and `scratch` (`5*top+3` items).
 
 **Result:** The coefficients after the repeats.
@@ -537,6 +587,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 **In plain words:** It builds the spin map like `spin_synthesis` and also gives the variance of each pixel. You need it when your coefficients have errors.
 
+**Sources:** `spin_synthesis_u`: same method as `spin_synthesis`; incomplete: same method as spin_synthesis, which is open.
+
 **Inputs:** The inputs of [`spin_synthesis`](#spin_synthesis), and `std_dev`: one non-negative value, or `2 * (top+1)^2` values (real and imaginary for each coefficient in turn). `variance`: an output slice of `ComplexVariance` with the length of the map.
 
 **Result:** The map with the same bits as [`spin_synthesis`](#spin_synthesis), and for each pixel the variance of the real part, of the imaginary part and their covariance.
@@ -552,6 +604,8 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 ### spin_analysis_u
 
 **In plain words:** It finds the spin coefficients like `spin_analysis` and also gives the variance of each one. You need it when the pixels of your map have errors.
+
+**Sources:** `spin_analysis_u`: same method as `spin_analysis`; incomplete: same method as spin_analysis, which is open.
 
 **Inputs:** The inputs of [`spin_analysis`](#spin_analysis), and `std_dev`: one non-negative value, or `2 * 12 * n_side^2` values (real and imaginary for each pixel in turn). `variance`: an output slice of `ComplexVariance` with the length of the coefficients.
 
@@ -575,6 +629,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** It gives the size of the complex work buffer for the vector functions.
 
+**Sources:** `vector_work_len`: method in docs/methods/vector.md#vector_work_len; complete.
+
 **Inputs:** `top`, `n_side`.
 
 **Result:** `2 * (12 n_side^2 + (top+1)^2)`.
@@ -586,6 +642,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 ### vector_synthesis
 
 **In plain words:** It builds the north and east maps of a tangent field from gradient and curl coefficients.
+
+**Sources:** `vector_synthesis`: method in docs/methods/vector.md#vector_synthesis; incomplete: calculus of the sphere stated in the module doc; no source was read and the identities are not derived.
 
 **Inputs:** `gradient`, `curl`: coefficients of `S` and `T` ((top+1)(top+2)/2 items); `top` (at most 4096); `radius` (finite, above 0); `n_side` (1 to 4096); `north`, `east`: maps of `12 n_side^2` items; `buffers`.
 
@@ -599,6 +657,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** Same as `vector_synthesis` with no curl part: the gradient of a scalar field `S`, in units of `S` per length.
 
+**Sources:** `gradient_field`: same method as `vector_synthesis`; incomplete: same method as vector_synthesis, which is open.
+
 **Inputs:** `coefficients`, `top`, `radius`, `n_side`, `north`, `east`, `buffers`.
 
 **It fails when:** as `vector_synthesis`.
@@ -608,6 +668,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 ### vector_analysis
 
 **In plain words:** It finds the gradient and curl coefficients of a wind field. It reverses `vector_synthesis` (tested to 1e-4 of the largest value after refinement).
+
+**Sources:** `vector_analysis`: method in docs/methods/vector.md#vector_analysis; incomplete: calculus of the sphere stated in the module doc; no source was read and the identities are not derived.
 
 **Inputs:** `wind: Wind { north, east }`, `n_side`, `top`, `radius`, `iterations` (refinement passes), `gradient`, `curl` (outputs), `buffers`.
 
@@ -619,6 +681,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** It gives the coefficients of the divergence of a wind field, in field unit per length. It is the Laplacian of the gradient part.
 
+**Sources:** `divergence`: method in docs/methods/vector.md#divergence; incomplete: identities stated in the module doc; no source was read and they are not derived.
+
 **Inputs:** as `vector_analysis` with one output `out`.
 
 **It fails when:** as `vector_analysis`.
@@ -628,6 +692,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 ### vertical_curl
 
 **In plain words:** It gives the coefficients of the vertical curl of a wind field. Solid-body rotation `omega` has curl `2 omega cos(theta)`.
+
+**Sources:** `vertical_curl`: method in docs/methods/vector.md#vertical_curl; incomplete: identities stated in the module doc; no source was read and they are not derived.
 
 **Inputs:** as `divergence`.
 
@@ -639,6 +705,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** It multiplies each coefficient of degree `l` by `-l(l+1)/R^2`, in place.
 
+**Sources:** `laplacian`: method in docs/methods/vector.md#laplacian; complete.
+
 **Inputs:** `coefficients`, `top`, `radius` (finite, above 0).
 
 **It fails when:** `top` is above 4096, `radius` is not finite or not above 0, or the slice has the wrong length.
@@ -649,6 +717,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 **In plain words:** It divides by `-l(l+1)/R^2`. Degree 0 has no inverse and is set to zero (the mean is lost).
 
+**Sources:** `inverse_laplacian`: method in docs/methods/vector.md#inverse_laplacian; complete.
+
 **Inputs, errors:** as `laplacian`.
 
 **Example:** `inverse_laplacian(&mut coefficients, top, 2.0)?;`
@@ -656,6 +726,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 ### gaussian_smooth
 
 **In plain words:** It multiplies degree `l` by `exp(-l(l+1) sigma^2 / (2 R^2))`, a Gaussian of width `sigma` (a length) on the sphere.
+
+**Sources:** `gaussian_smooth`: method in docs/methods/vector.md#gaussian_smooth; complete.
 
 **Inputs:** `coefficients`, `top`, `radius`, `sigma` (finite, 0 or more).
 
@@ -666,6 +738,8 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 ### laplacian_u, inverse_laplacian_u, gaussian_smooth_u
 
 **In plain words:** The same, with the variance of each coefficient (exact for a diagonal linear operator). Extra inputs: `std_dev` (per coefficient), `uncertainty: &mut [ComplexVariance]`.
+
+**Sources:** `laplacian_u`: same method as `laplacian`; complete. `inverse_laplacian_u`: same method as `inverse_laplacian`; complete. `gaussian_smooth_u`: same method as `gaussian_smooth`; complete.
 
 **Example:** `laplacian_u(&mut c, &sd, top, 1.0, &mut var)?;`
 
@@ -680,6 +754,8 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 ### wigner_3j
 
 **In plain words:** It gives the Wigner 3j symbol `(j1 j2 j3; m1 m2 m3)`. This number says how three angular momenta couple to zero total.
+
+**Sources:** `wigner_3j`: method in docs/methods/wigner3j.md#wigner_3j; incomplete: recurrence derived in no document; the module doc says no paper was read.
 
 **Inputs:** `j1`, `j2` at most 1023, `j3` at most 2046, and the orders `m1`, `m2`, `m3` with `|m| <= j` for each column.
 
@@ -697,6 +773,8 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 **In plain words:** It gives the smallest third degree and the number of third degrees of one family. Use the count as the length of `out` for `wigner_3j_all`.
 
+**Sources:** `wigner_3j_range`: method in docs/methods/wigner3j.md#wigner_3j_range; complete.
+
 **Inputs:** `j1`, `j2` (at most 1023), `m1`, `m2` (`|m| <= j`).
 
 **Result:** `(j3_min, count)`.
@@ -708,6 +786,8 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 ### wigner_3j_all
 
 **In plain words:** It fills the symbols of all allowed third degrees in one call. It is the fast way to get many values.
+
+**Sources:** `wigner_3j_all`: same method as `wigner_3j`; incomplete: same method as wigner_3j, which is open.
 
 **Inputs:** `j1`, `j2`, `m1`, `m2` as above. `out`: a slice with exactly `count` items.
 
@@ -723,6 +803,8 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 **In plain words:** It gives the Clebsch-Gordan coefficient `<j1 m1 j2 m2 | j m>`: the share of the coupled state `|j m>` in the product state `|j1 m1>|j2 m2>`.
 
+**Sources:** `clebsch_gordan`: method in docs/methods/wigner3j.md#clebsch_gordan; incomplete: textbook relation to the 3j symbol; no source was read.
+
 **Inputs:** `j1`, `j2` at most 1023, `j` at most 2046, and orders with `|m| <= j` for each state.
 
 **Result:** `(-1)^(j1 - j2 + m) sqrt(2j + 1) (j1 j2 j; m1 m2 -m)`, with the sign rule of Condon and Shortley. It is 0 when `m1 + m2 != m` or the triangle rule fails.
@@ -734,6 +816,8 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 ### gaunt
 
 **In plain words:** It gives the integral over the sphere of three spherical harmonics. You need it for the product of two patterns.
+
+**Sources:** `gaunt`: method in docs/methods/wigner3j.md#gaunt; incomplete: textbook relation to the 3j symbol; no source was read.
 
 **Inputs:** `l1`, `l2` at most 1023, `l3` at most 2046, orders with `|m| <= l`.
 
@@ -755,6 +839,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It builds the matrix that tells how much power of degree `l2` leaks into degree `l1` because of the mask.
 
+**Sources:** `mask_coupling`: method in docs/methods/masked.md#mask_coupling; incomplete: formula stated in the module doc; the full derivation and a read source are missing.
+
 **Inputs:** `w`: the mask spectrum `W(l)`, finite, not negative, at least one value; give it up to degree `2 * top` (missing degrees count as 0). `top`: the largest degree, at most 1023. `out`: `(top + 1)^2` values.
 
 **Result:** `out[l1 * (top + 1) + l2]` is `M(l1, l2)`, without a unit. A mask equal to 1 gives the unit matrix.
@@ -769,6 +855,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It merges the matrix into bands of degrees, so the problem is small and can be solved.
 
+**Sources:** `bin_matrix`: method in docs/methods/masked.md#bin_matrix; complete.
+
 **Inputs:** `m`: the matrix of `mask_coupling`. `top`. `edges`: rising bin edges; bin `b` holds the degrees `edges[b] .. edges[b + 1]`, and the last edge is at most `top + 1`. `out`: `(edges.len() - 1)^2` values.
 
 **Result:** `K(b, c)`, the mean over the degrees of bin `b` of the sum of `M(l1, l2)` over the degrees of bin `c`. The true spectrum is taken as constant inside a bin.
@@ -781,6 +869,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It averages a spectrum over the same bands.
 
+**Sources:** `bin_spectrum`: method in docs/methods/masked.md#bin_spectrum; complete.
+
 **Inputs:** `c`: a spectrum. `edges` as above, with a last edge at most `c.len()`. `out`: one value for each bin.
 
 **Result:** the mean of `c[l]` in each bin, in the unit of `c`.
@@ -792,6 +882,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 ### decouple
 
 **In plain words:** It solves for the binned spectrum of the sky from the binned spectrum of the masked field.
+
+**Sources:** `decouple`: method in docs/methods/masked.md#decouple; incomplete: Gauss-Jordan solve; no source is named in the code.
 
 **Inputs:** `k`: the binned matrix (`n` by `n`). `n`. `c`: the binned spectrum of the masked field (`n` values). `work`: `decouple_work_len(n)` values of `f64`. `out`: `n` values.
 
@@ -807,6 +899,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It does the same as `decouple` and also gives the uncertainty of each result.
 
+**Sources:** `decouple_u`: same method as `decouple`; incomplete: same method as decouple, which is open.
+
 **Inputs:** As `decouple`, plus `std_dev`: one standard uncertainty for each `c` value (finite, not negative, independent), and `uncertainty`: `n` values.
 
 **Result:** The values of `decouple` (same bits) and `u(x_i)^2 = sum over j of (K^-1)_ij^2 u(c_j)^2`. The rule is exact for this linear solve. `K` is taken as exact, and cosmic variance is not included.
@@ -819,6 +913,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **In plain words:** It gives the value of a smooth round mask at one colatitude.
 
+**Sources:** `apodised_cap`: method in docs/methods/masked.md#apodised_cap; complete.
+
 **Inputs:** `theta` in `[0, pi]`, `radius` in `(0, pi]`, `width` in `[0, radius]`, all in radians. The cap is centred on the pole.
 
 **Result:** 1 for `theta <= radius - width`, 0 for `theta >= radius`, and `(1 + cos(pi (theta - radius + width) / width)) / 2` between. No unit.
@@ -830,6 +926,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 ### apodised_cap_spectrum
 
 **In plain words:** It gives `W(l)` of that cap, ready for `mask_coupling`.
+
+**Sources:** `apodised_cap_spectrum`: method in docs/methods/masked.md#apodised_cap_spectrum; incomplete: quadrature on the two pieces of the mask; no source is named in the code.
 
 **Inputs:** `radius`, `width` as above. `top`: at most 2046 (use `2 * top` of the data). `work`: `apodised_cap_work_len(top)` values of `f64`. `out`: `top + 1` values.
 
@@ -846,6 +944,8 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 ### polar
 
 **In plain words:** It turns a complex number and its uncertainty into a size and an angle, each with its own uncertainty. You need it when you want the amplitude and the phase of one coefficient.
+
+**Sources:** `polar`: method in docs/methods/uncertainty.md#polar; complete.
 
 **Inputs:** `value`: a finite `Complex`. `variance`: a `ComplexVariance` with finite values and non-negative variances.
 

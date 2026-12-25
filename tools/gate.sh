@@ -20,7 +20,7 @@ python3 -I tools/check_specs.py
 
 step "sources and methods register (standard-library check)"
 python3 -I tools/bibliography.py --check
-python3 -I tools/bibliography.py --self-test 2>/dev/null || true
+python3 -I -m unittest discover -s tests/bibliography
 
 step "cargo fmt --check"
 cargo fmt --all --check

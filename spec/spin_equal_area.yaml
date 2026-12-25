@@ -18,7 +18,8 @@
     {
       "source": "Gorski et al. 2005 (paper, named in src/spin.rs and PROVENANCE.md)",
       "locator": "missing",
-      "read": "none"
+      "read": "none",
+      "work": "gorski2005"
     }
   ],
   "validation": [

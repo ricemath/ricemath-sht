@@ -112,6 +112,11 @@ fn check_scalar<T: Float>(c: &[Complex<T>], top: usize, name: &'static str) -> R
 /// ```
 /// assert_eq!(ricemath_sht::vector_work_len(1, 1), 2 * (12 + 4));
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#vector_work_len.
+/// - complete.
 #[must_use]
 pub const fn vector_work_len(top: usize, n_side: usize) -> usize {
     2 * (12 * n_side * n_side + (top + 1) * (top + 1))
@@ -128,6 +133,11 @@ pub struct VectorBuffers<'a, T> {
 
 impl<'a, T> VectorBuffers<'a, T> {
     /// Groups the two buffers.
+    ///
+    /// # References
+    ///
+    /// - method in docs/methods/vector.md#vectorbuffersnew.
+    /// - complete.
     #[must_use]
     pub const fn new(work: &'a mut [Complex<T>], scratch: &'a mut [T]) -> Self {
         Self { work, scratch }
@@ -145,6 +155,11 @@ pub struct Wind<'a, T> {
 
 impl<'a, T> Wind<'a, T> {
     /// Groups the two components.
+    ///
+    /// # References
+    ///
+    /// - method in docs/methods/vector.md#windnew.
+    /// - complete.
     #[must_use]
     pub const fn new(north: &'a [T], east: &'a [T]) -> Self {
         Self { north, east }
@@ -266,6 +281,12 @@ fn synthesize<T: Float>(
 /// assert!(north[0].abs() < 1e-12 && east[0] != 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#vector_synthesis.
+/// - incomplete: calculus of the sphere stated in the module doc.
+/// - no source was read and the identities are not derived.
 pub fn vector_synthesis<T: Float>(
     gradient: &[Complex<T>],
     curl: &[Complex<T>],
@@ -314,6 +335,11 @@ pub fn vector_synthesis<T: Float>(
 /// assert!(east[0].abs() < 1e-12);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `vector_synthesis`.
+/// - incomplete: same method as vector_synthesis, which is open.
 pub fn gradient_field<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -446,6 +472,12 @@ fn decompose<T: Float>(
 /// ricemath_sht::vector_analysis(ricemath_sht::Wind::new(&north, &east), 1, 1, 1.0, 1, &mut g, &mut c, ricemath_sht::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]))?;
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#vector_analysis.
+/// - incomplete: calculus of the sphere stated in the module doc.
+/// - no source was read and the identities are not derived.
 pub fn vector_analysis<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -489,6 +521,12 @@ pub fn vector_analysis<T: Float>(
 /// assert_eq!(out[1].re, 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#divergence.
+/// - incomplete: identities stated in the module doc.
+/// - no source was read and they are not derived.
 pub fn divergence<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -532,6 +570,12 @@ pub fn divergence<T: Float>(
 /// assert_eq!(out[1].re, 0.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#vertical_curl.
+/// - incomplete: identities stated in the module doc.
+/// - no source was read and they are not derived.
 pub fn vertical_curl<T: Float>(
     wind: Wind<'_, T>,
     n_side: usize,
@@ -652,6 +696,11 @@ fn diagonal<T: Float>(
 /// assert!(ricemath_sht::laplacian(&mut a, 2, 0.0).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#laplacian.
+/// - complete.
 pub fn laplacian<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -686,6 +735,11 @@ pub fn laplacian<T: Float>(
 /// assert_eq!(a[1].re, -0.5);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#inverse_laplacian.
+/// - complete.
 pub fn inverse_laplacian<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -721,6 +775,11 @@ pub fn inverse_laplacian<T: Float>(
 /// assert!((a[1].re - (-1.0_f64).exp()).abs() < 1e-15); // l (l+1) / 2 = 1
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - method in docs/methods/vector.md#gaussian_smooth.
+/// - complete.
 pub fn gaussian_smooth<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -764,6 +823,11 @@ pub fn gaussian_smooth<T: Float>(
 /// assert_eq!(u[1].re, 1.0); // (2 * 0.5)^2
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `laplacian`.
+/// - complete.
 pub fn laplacian_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -803,6 +867,11 @@ pub fn laplacian_u<T: Float>(
 /// assert_eq!(u[1].re, 0.25);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `inverse_laplacian`.
+/// - complete.
 pub fn inverse_laplacian_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -841,6 +910,11 @@ pub fn inverse_laplacian_u<T: Float>(
 /// assert_eq!(u[1].re, 1.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - same method as `gaussian_smooth`.
+/// - complete.
 pub fn gaussian_smooth_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
