@@ -2,6 +2,8 @@
 
 ## In plain words
 
+Each language has each function of the C header, except the entries of [language-coverage.md](../language-coverage.md). The Ada crate has the complex spin-field transforms, not the real-field `synthesis`, `analysis` and `synthesis_at`.
+
 This library turns a map on a sphere into a short list of smooth wave patterns. It turns the patterns back into a map. The map can show the sky or the Earth. It can also turn the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
 
 **What you can do with it:**
