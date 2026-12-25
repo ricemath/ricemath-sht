@@ -88,8 +88,7 @@ def public_functions(root: Path) -> dict[str, tuple[str, int]]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading, as the website makes it."""
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.lower().strip())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.lower().strip()).replace(" ", "-")
 
 
 def method_ok(method: str, root: Path) -> bool:
@@ -152,7 +151,7 @@ def check_entries(root: Path, errors: list[str]) -> None:
     errors.extend(f"{name}: in docs/missing-citations.txt but not in first-gaps.txt;"
                   " the list of gaps may only get shorter"
                   for name in reg.gaps if name not in first)
-    for name in [*reg.functions, *reg.gaps, *first]:
+    for name in (*reg.functions, *reg.gaps, *first):
         if name.endswith("::*"):
             if not any(c.startswith(name[:-1]) for c in code):
                 errors.append(f"{name}: no such type with public functions in src/")
@@ -268,7 +267,7 @@ def with_rustdoc(text: str, rel: str, code: dict, reg: Reg) -> str:
         start = end
         while start > 0 and lines[start - 1].lstrip().startswith("///"):
             start -= 1
-        indent = re.match(r"\s*", lines[number]).group(0)
+        indent = lines[number][: len(lines[number]) - len(lines[number].lstrip())]
         doc = lines[start:end]
         cut = next((i for i, d in enumerate(doc) if d.strip() == "/// # References"), len(doc))
         doc = doc[:cut]

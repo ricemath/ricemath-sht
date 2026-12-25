@@ -7,6 +7,8 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 SPEC = importlib.util.spec_from_file_location("bibliography", TOOL)
+assert SPEC is not None
+assert SPEC.loader is not None
 BIB = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BIB)
 
@@ -59,7 +61,7 @@ class BibliographyCheck(unittest.TestCase):
     def test_good_sample_passes(self) -> None:
         """A complete sample has no fault, and its written files match."""
         root = sample()
-        assert faults(root) == []
+        assert not faults(root)
         assert BIB.run(root, write=True) == []
         assert BIB.run(root, write=False) == []
 
@@ -73,7 +75,7 @@ class BibliographyCheck(unittest.TestCase):
         funcs = OPEN_ALPHA + BETA
         assert any("alpha: not complete" in f for f in faults(sample(functions=funcs)))
         gaps = "alpha\treason\nX::beta\treason\n"
-        assert faults(sample(functions=funcs, gaps=gaps, first=gaps)) == []
+        assert not faults(sample(functions=funcs, gaps=gaps, first=gaps))
 
     def test_gap_name_not_in_first_gaps_fails(self) -> None:
         """A gap that is not in first-gaps.txt fails."""
@@ -92,28 +94,22 @@ class BibliographyCheck(unittest.TestCase):
         funcs = GOOD + '\n["ghost"]\nkind = "definition"\n' + HEAD
         assert "ghost: does not exist in src/" in faults(sample(functions=funcs))
 
-    def test_ref_without_work_fails(self) -> None:
-        """A ref that names no work of works.toml fails."""
-        ref = 'refs = [{ work = "nobody", locator = "p1", read = "direct", role = "formula" }]\n'
-        funcs = GOOD.replace(HEAD, HEAD + ref)
-        assert any("work 'nobody'" in f for f in faults(sample(functions=funcs)))
-
-    def test_via_without_work_fails(self) -> None:
-        """A `via` ref with no `via` work fails."""
-        ref = 'refs = [{ work = "a1999", locator = "p1", read = "via", role = "formula" }]\n'
-        funcs = GOOD.replace(HEAD, HEAD + ref)
-        assert any("`via` must name a work" in f for f in faults(sample(functions=funcs)))
+    def test_bad_refs_fail(self) -> None:
+        """A ref with no work, no `via` work, or no locator fails."""
+        cases = {
+            "work 'nobody'": ("nobody", "p1", "direct"),
+            "`via` must name a work": ("a1999", "p1", "via"),
+            "needs a locator": ("a1999", "", "direct"),
+        }
+        for message, (work, loc, read) in cases.items():
+            ref = f'refs = [{{ work = "{work}", locator = "{loc}", read = "{read}", role = "formula" }}]\n'
+            funcs = GOOD.replace(HEAD, HEAD + ref)
+            assert any(message in f for f in faults(sample(functions=funcs)))
 
     def test_missing_heading_fails(self) -> None:
         """A method heading that is not in the file fails."""
         funcs = GOOD.replace("#alpha", "#absent")
         assert any("absent" in f for f in faults(sample(functions=funcs)))
-
-    def test_direct_ref_without_locator_fails(self) -> None:
-        """A direct ref with no locator fails."""
-        ref = 'refs = [{ work = "a1999", locator = "", read = "direct", role = "formula" }]\n'
-        funcs = GOOD.replace(HEAD, HEAD + ref)
-        assert any("needs a locator" in f for f in faults(sample(functions=funcs)))
 
     def test_spec_citation_cannot_say_more_than_register(self) -> None:
         """A spec citation with `read: direct` fails when the register says none."""
@@ -135,4 +131,4 @@ class BibliographyCheck(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(defaultTest="BibliographyCheck")
