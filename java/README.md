@@ -511,6 +511,10 @@ A `float` form takes `float` arguments and returns the `float` types.
 
 **Inputs:** as the signature; arrays of complex values hold interleaved real and imaginary numbers. **Result:** `double[]`. A wrong argument throws `ShtException` that names it. The `float` form takes `float` arrays (an `F32` suffix where all inputs are integers).
 
+### `vectorWorkLen(int top, int nSide)`
+
+**Inputs:** the top degree and the pixel side count. **Result:** `long`, the number of complex work items. The `float` form is `vectorWorkLenF32`.
+
 ## Release notes
 
 - 0.1.0: first Java binding. It covers every function of the C library in `double` and `float`.
