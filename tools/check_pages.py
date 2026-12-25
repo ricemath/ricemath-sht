@@ -86,7 +86,7 @@ def self_test() -> int:
     good = (
         "### alpha\n\n**In plain words:** It does a.\n\nNot in this language: `beta`.\n"
     )
-    assert check_functions("t.md", good, functions) == []
+    assert not check_functions("t.md", good, functions)
     missing = "### alpha\n\n**In plain words:** It does a.\n"
     assert len(check_functions("t.md", missing, functions)) == 1
     changed = "### alpha\n\n**In plain words:** It does x.\n\n### rmc_beta\n"
