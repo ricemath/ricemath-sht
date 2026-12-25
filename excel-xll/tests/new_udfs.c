@@ -17,12 +17,11 @@ typedef XLOPER12 *(*fn_n_q2)(XLOPER12 *, XLOPER12 *);
 typedef XLOPER12 *(*fn_n_qd)(XLOPER12 *, double);
 typedef XLOPER12 *(*fn_n_qdq)(XLOPER12 *, double, XLOPER12 *);
 typedef XLOPER12 *(*fn_n_qd3)(XLOPER12 *, double, double, double);
-typedef XLOPER12 *(*fn_n_qd4)(XLOPER12 *, double, double, double);
 typedef XLOPER12 *(*fn_n_qq3)(XLOPER12 *, XLOPER12 *, double, double, double);
 typedef XLOPER12 *(*fn_n_qq4)(XLOPER12 *, XLOPER12 *, double, double, double, double);
 typedef XLOPER12 *(*fn_n_qqd4)(XLOPER12 *, XLOPER12 *, double, double, double, double);
 typedef XLOPER12 *(*fn_n_qqq)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double);
-typedef XLOPER12 *(*fn_n_qd1)(XLOPER12 *, double);
+typedef XLOPER12 *(*fn_n_qdd)(XLOPER12 *, double, double);
 
 static char g_nline[NEW_LINE];
 static XLOPER12 g_ncells[NEW_SLOTS][NEW_CELLS];
@@ -259,12 +258,10 @@ static void replay_vector(HMODULE xll, const char *dir)
     char *field[4];
     size_t rows = 0U;
     fn_n_qd3 gradient = (fn_n_qd3)find(xll, "xll_gradient_field");
-    fn_n_qd laplace_dummy = NULL;
-    fn_n_qd3 laplacian = (fn_n_qd3)find(xll, "xll_laplacian");
-    fn_n_qd3 inverse = (fn_n_qd3)find(xll, "xll_inverse_laplacian");
-    fn_n_qd4 smooth = (fn_n_qd4)find(xll, "xll_gaussian_smooth");
+    fn_n_qdd laplacian = (fn_n_qdd)find(xll, "xll_laplacian");
+    fn_n_qdd inverse = (fn_n_qdd)find(xll, "xll_inverse_laplacian");
+    fn_n_qd3 smooth = (fn_n_qd3)find(xll, "xll_gaussian_smooth");
     FILE *file = NULL;
-    (void)laplace_dummy;
     (void)snprintf(path, sizeof path, "%s/vector.tsv", dir);
     file = fopen(path, "r");
     check(file != NULL, "new UDFs: vector.tsv opens");
@@ -351,9 +348,9 @@ static void test_new_invalid(HMODULE xll)
     fn_n_qd3 gradient = (fn_n_qd3)find(xll, "xll_gradient_field");
     fn_n_qqd4 divergence = (fn_n_qqd4)find(xll, "xll_divergence");
     fn_n_qqd4 curl = (fn_n_qqd4)find(xll, "xll_vertical_curl");
-    fn_n_qd3 laplacian = (fn_n_qd3)find(xll, "xll_laplacian");
-    fn_n_qd3 inverse = (fn_n_qd3)find(xll, "xll_inverse_laplacian");
-    fn_n_qd4 smooth = (fn_n_qd4)find(xll, "xll_gaussian_smooth");
+    fn_n_qdd laplacian = (fn_n_qdd)find(xll, "xll_laplacian");
+    fn_n_qdd inverse = (fn_n_qdd)find(xll, "xll_inverse_laplacian");
+    fn_n_qd3 smooth = (fn_n_qd3)find(xll, "xll_gaussian_smooth");
     fn_n_qq3 inverse_u = (fn_n_qq3)find(xll, "xll_inverse_laplacian_u");
     fn_n_qq3 laplacian_u = (fn_n_qq3)find(xll, "xll_laplacian_u");
     fn_n_qq4 smooth_u = (fn_n_qq4)find(xll, "xll_gaussian_smooth_u");
@@ -413,9 +410,9 @@ static void test_new_shapes(HMODULE xll)
     fn_n_qdq bin_matrix = (fn_n_qdq)find(xll, "xll_bin_matrix");
     fn_n_d4 range = (fn_n_d4)find(xll, "xll_wigner_3j_range");
     fn_n_d3 cap = (fn_n_d3)find(xll, "xll_apodised_cap");
-    fn_n_qd3 laplacian = (fn_n_qd3)find(xll, "xll_laplacian");
-    fn_n_qd3 inverse = (fn_n_qd3)find(xll, "xll_inverse_laplacian");
-    fn_n_qd4 smooth = (fn_n_qd4)find(xll, "xll_gaussian_smooth");
+    fn_n_qdd laplacian = (fn_n_qdd)find(xll, "xll_laplacian");
+    fn_n_qdd inverse = (fn_n_qdd)find(xll, "xll_inverse_laplacian");
+    fn_n_qd3 smooth = (fn_n_qd3)find(xll, "xll_gaussian_smooth");
     fn_n_qq3 laplacian_u = (fn_n_qq3)find(xll, "xll_laplacian_u");
     fn_n_qq3 inverse_u = (fn_n_qq3)find(xll, "xll_inverse_laplacian_u");
     fn_n_qq4 smooth_u = (fn_n_qq4)find(xll, "xll_gaussian_smooth_u");
@@ -503,13 +500,13 @@ static size_t header_missing(const char *hide, char missing[][TEXT_CAP], size_t 
         return capacity;
     }
     while (fgets(line, (int)sizeof line, file) != NULL) {
-        char name[TEXT_CAP];
+        char name[TEXT_CAP - 8U];
         size_t length = 0U;
         if (strncmp(line, "int32_t rm_sht_", 15U) != 0) {
             continue;
         }
         length = strcspn(&line[15], "(");
-        if (length == 0U || length >= TEXT_CAP) {
+        if (length == 0U || length >= sizeof name) {
             continue;
         }
         memcpy(name, &line[15], length);
