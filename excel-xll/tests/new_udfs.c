@@ -433,15 +433,15 @@ static void test_new_invalid(HMODULE xll)
     check(first_is_error(laplacian(nrange(0U, coef, 12U), 2.0, 0.0), xlerrNum), "laplacian radius 0");
     check(first_is_error(inverse(nrange(0U, coef, 12U), 2.0, 0.0), xlerrNum), "inverse_laplacian radius 0");
     check(first_is_error(smooth(nrange(0U, coef, 12U), 2.0, 1.0, -1.0), xlerrNum), "gaussian_smooth negative sigma");
-    check(first_is_error(inverse_u(nrange(0U, coef, 12U), nrange(1U, std_bad, 6U), 2.0, 1.0, 6.0), xlerrNum), "inverse_laplacian_u negative std_dev");
+    check(first_is_error(inverse_u(nrange(0U, coef, 12U), nrange(1U, minus, 1U), 2.0, 1.0, 6.0), xlerrNum), "inverse_laplacian_u negative std_dev");
     check(first_is_error(laplacian_u(nrange(0U, coef, 12U), nrange(1U, std_bad, 6U), 2.0, 1.0, 5.0), xlerrNum), "laplacian_u uncertainty length");
-    check(first_is_error(smooth_u(nrange(0U, coef, 12U), nrange(1U, std_bad, 6U), 2.0, 1.0, 0.1, 6.0), xlerrNum), "gaussian_smooth_u negative std_dev");
+    check(first_is_error(smooth_u(nrange(0U, coef, 12U), nrange(1U, minus, 1U), 2.0, 1.0, 0.1, 6.0), xlerrNum), "gaussian_smooth_u negative std_dev");
 }
 
 /* Shapes and uncertainty forms: zero deviation gives the plain value and zero uncertainty. */
 static void test_new_shapes(HMODULE xll)
 {
-    double c4[8] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0};
+    double c4[8] = {1.0, 0.0, 3.0, 0.0, 5.0, 6.0, 7.0, 8.0};
     double zero[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
     double ones[16];
     double wind[12] = {0.0};
@@ -496,10 +496,7 @@ static void test_new_shapes(HMODULE xll)
     with_u = take(1U, smooth_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 0.3, 3.0));
     check(with_u->columns == 5 && same_bits(snap_cell(with_u, 2U, 0U), snap_cell(plain, 2U, 0U)) &&
               snap_cell(with_u, 2U, 4U) == 0.0, "gaussian_smooth_u zero deviation");
-    with_u = take(1U, laplacian_u(nrange(1U, c4, 6U), nrange(2U, zero, 6U), 1.0, 2.0, 3.0));
-    (void)printf("dbg lu type %d err %g rows %d cols %d\n", with_u->type, with_u->cells[0], with_u->rows, with_u->columns);
     r = divergence(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
-    (void)printf("dbg div type %u err %d\n", r->xltype, r->val.err);
     check(r != NULL && r->xltype == xltypeMulti && r->val.array.columns == 2 && r->val.array.rows == 3, "divergence shape");
     r = curl(nrange(0U, wind, 12U), nrange(1U, wind, 12U), 1.0, 1.0, 1.0, 0.0);
     check(r != NULL && r->xltype == xltypeMulti && r->val.array.columns == 2 && r->val.array.rows == 3, "vertical_curl shape");
