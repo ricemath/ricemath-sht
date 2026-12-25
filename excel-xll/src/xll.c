@@ -944,6 +944,512 @@ static XLOPER12 *result_complex(int32_t status, size_t rows)
         return result_rows(lc, 5U);                                                        \
     }
 
+/* ---- Wigner, Gaunt, mask, vector and Laplacian UDFs ---- */
+
+#define XLL_MAX_EDGES 4096U
+#define XLL_MAX_SIDE 73U
+static _Thread_local size_t g_edges[XLL_MAX_EDGES];
+
+/* Edges from a range of whole numbers. Returns 0 for success, 1 for a range error, 2 for a bad number. */
+static int load_edges(XLOPER12 *arg, size_t *count)
+{
+    size_t total = 0U;
+    if (read_numbers(arg, g_extra2, XLL_MAX_EDGES, &total) != 0 || total < 2U) {
+        return 1;
+    }
+    for (size_t i = 0U; i < total; i++) {
+        if (!to_size(g_extra2[i], &g_edges[i])) {
+            return 2;
+        }
+    }
+    *count = total;
+    return 0;
+}
+
+/* The work lengths of the vector UDFs, from the C library. Returns 0 for success. */
+static int vector_lengths(size_t top, size_t n_side, size_t *work, size_t *scratch)
+{
+    rm_sht_detail detail;
+    rm_sht_vector_work_len_args wa = {top, n_side, {work, 1U}};
+    rm_sht_spin_scratch_len_args sa = {top, {scratch, 1U}};
+    XLL_INIT_DETAIL(detail);
+    if (rm_sht_vector_work_len(wa, &detail) != RM_SHT_OK ||
+        rm_sht_spin_scratch_len(sa, &detail) != RM_SHT_OK) {
+        return 1;
+    }
+    return (*work > XLL_MAX_COMPLEX || *scratch > XLL_MAX_CELLS) ? 1 : 0;
+}
+
+/* The work length of decouple or of the cap spectrum. Returns 0 for success. */
+static int decouple_length(size_t n, size_t *work)
+{
+    rm_sht_detail detail;
+    rm_sht_decouple_work_len_args a = {n, {work, 1U}};
+    XLL_INIT_DETAIL(detail);
+    return (rm_sht_decouple_work_len(a, &detail) != RM_SHT_OK || *work > XLL_MAX_CELLS) ? 1 : 0;
+}
+
+static int cap_length(size_t top, size_t *work)
+{
+    rm_sht_detail detail;
+    rm_sht_apodised_cap_work_len_args a = {top, {work, 1U}};
+    XLL_INIT_DETAIL(detail);
+    return (rm_sht_apodised_cap_work_len(a, &detail) != RM_SHT_OK || *work > XLL_MAX_CELLS) ? 1 : 0;
+}
+
+#define XLL_BODY_W3J(name)                                                                 \
+    XLL_EXPORT(name, double a, double b, double c, double m1, double m2, double m3)        \
+    {                                                                                      \
+        size_t j[3] = {0U, 0U, 0U};                                                        \
+        int32_t m[3] = {0, 0, 0};                                                          \
+        double value = 0.0;                                                                \
+        rm_sht_detail detail;                                                              \
+        if (!to_size(a, &j[0]) || !to_size(b, &j[1]) || !to_size(c, &j[2]) ||              \
+            !to_int(m1, &m[0]) || !to_int(m2, &m[1]) || !to_int(m3, &m[2])) {              \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {j[0], j[1], j[2], (ptrdiff_t)m[0], (ptrdiff_t)m[1],   \
+                                     (ptrdiff_t)m[2], {&value, 1U}};                       \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_number(value) : result_status(status);         \
+    }
+
+#define XLL_BODY_CG(name)                                                                  \
+    XLL_EXPORT(name, double j1, double m1, double j2, double m2, double j3, double m3)     \
+    {                                                                                      \
+        size_t j[3] = {0U, 0U, 0U};                                                        \
+        int32_t m[3] = {0, 0, 0};                                                          \
+        double value = 0.0;                                                                \
+        rm_sht_detail detail;                                                              \
+        if (!to_size(j1, &j[0]) || !to_size(j2, &j[1]) || !to_size(j3, &j[2]) ||           \
+            !to_int(m1, &m[0]) || !to_int(m2, &m[1]) || !to_int(m3, &m[2])) {              \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {j[0], (ptrdiff_t)m[0], j[1], (ptrdiff_t)m[1], j[2],   \
+                                     (ptrdiff_t)m[2], {&value, 1U}};                       \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_number(value) : result_status(status);         \
+    }
+
+#define XLL_BODY_W3J_RANGE(name)                                                           \
+    XLL_EXPORT(name, double j1, double j2, double m1, double m2)                           \
+    {                                                                                      \
+        size_t j[2] = {0U, 0U};                                                            \
+        size_t out[2] = {0U, 0U};                                                          \
+        int32_t m[2] = {0, 0};                                                             \
+        rm_sht_detail detail;                                                              \
+        if (!to_size(j1, &j[0]) || !to_size(j2, &j[1]) || !to_int(m1, &m[0]) ||            \
+            !to_int(m2, &m[1])) {                                                          \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {j[0], j[1], (ptrdiff_t)m[0], (ptrdiff_t)m[1], {out, 2U}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        g_pack[0] = (double)out[0];                                                        \
+        g_pack[1] = (double)out[1];                                                        \
+        return result_rows(1U, 2U);                                                        \
+    }
+
+#define XLL_BODY_W3J_ALL(name)                                                             \
+    XLL_EXPORT(name, double j1, double j2, double m1, double m2)                           \
+    {                                                                                      \
+        size_t j[2] = {0U, 0U};                                                            \
+        size_t range[2] = {0U, 0U};                                                        \
+        size_t first = 0U;                                                                 \
+        int32_t m[2] = {0, 0};                                                             \
+        rm_sht_detail detail;                                                              \
+        if (!to_size(j1, &j[0]) || !to_size(j2, &j[1]) || !to_int(m1, &m[0]) ||            \
+            !to_int(m2, &m[1])) {                                                          \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_wigner_3j_range_args ra = {j[0], j[1], (ptrdiff_t)m[0], (ptrdiff_t)m[1], {range, 2U}}; \
+        int32_t status = rm_sht_wigner_3j_range(ra, &detail);                              \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        if (range[1] == 0U || range[1] > XLL_MAX_CELLS / 2U) {                             \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        rm_sht_##name##_args args = {j[0], j[1], (ptrdiff_t)m[0], (ptrdiff_t)m[1],         \
+                                     {g_values, range[1]}, {&first, 1U}};                  \
+        status = rm_sht_##name(args, &detail);                                             \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        for (size_t i = 0U; i < range[1]; i++) {                                           \
+            g_pack[2U * i] = (double)(first + i);                                          \
+            g_pack[(2U * i) + 1U] = g_values[i];                                           \
+        }                                                                                  \
+        return result_rows(range[1], 2U);                                                  \
+    }
+
+#define XLL_BODY_MASK_COUPLING(name)                                                       \
+    XLL_EXPORT(name, XLOPER12 *w, double top)                                              \
+    {                                                                                      \
+        size_t nw = 0U;                                                                    \
+        size_t t = 0U;                                                                     \
+        rm_sht_detail detail;                                                              \
+        if (load_real(w, g_in, &nw) != 0) {                                                \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_length(top, 361U, &t)) {                                                   \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nw}, t, {g_pack, (t + 1U) * (t + 1U)}};        \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_rows(t + 1U, t + 1U) : result_status(status);  \
+    }
+
+#define XLL_BODY_BIN_SPECTRUM(name)                                                        \
+    XLL_EXPORT(name, XLOPER12 *c, XLOPER12 *edges)                                         \
+    {                                                                                      \
+        size_t nc = 0U;                                                                    \
+        size_t ne = 0U;                                                                    \
+        rm_sht_detail detail;                                                              \
+        int loaded = 0;                                                                    \
+        if (load_real(c, g_in, &nc) != 0) {                                                \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        loaded = load_edges(edges, &ne);                                                   \
+        if (loaded != 0) {                                                                 \
+            return result_error(loaded == 1 ? xlerrValue : xlerrNum);                      \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nc}, {g_edges, ne}, {g_values, ne - 1U}};      \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_column(g_values, ne - 1U) : result_status(status); \
+    }
+
+#define XLL_BODY_BIN_MATRIX(name)                                                          \
+    XLL_EXPORT(name, XLOPER12 *m, double top, XLOPER12 *edges)                             \
+    {                                                                                      \
+        size_t nm = 0U;                                                                    \
+        size_t t = 0U;                                                                     \
+        size_t ne = 0U;                                                                    \
+        size_t bins = 0U;                                                                  \
+        rm_sht_detail detail;                                                              \
+        int loaded = 0;                                                                    \
+        if (load_real(m, g_in, &nm) != 0) {                                                \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        loaded = load_edges(edges, &ne);                                                   \
+        if (loaded != 0) {                                                                 \
+            return result_error(loaded == 1 ? xlerrValue : xlerrNum);                      \
+        }                                                                                  \
+        bins = ne - 1U;                                                                    \
+        if (!to_size(top, &t) || bins > 361U) {                                            \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nm}, t, {g_edges, ne}, {g_pack, bins * bins}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_rows(bins, bins) : result_status(status);      \
+    }
+
+#define XLL_BODY_DECOUPLE(name)                                                            \
+    XLL_EXPORT(name, XLOPER12 *k, double n, XLOPER12 *c)                                   \
+    {                                                                                      \
+        size_t nk = 0U;                                                                    \
+        size_t nc = 0U;                                                                    \
+        size_t size = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        rm_sht_detail detail;                                                              \
+        if (load_real(k, g_in, &nk) != 0 || load_real(c, g_std, &nc) != 0) {               \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_length(n, 255U, &size) || size == 0U || decouple_length(size, &work) != 0) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nk}, size, {g_std, nc}, {g_scratch, work},     \
+                                     {g_values, size}};                                    \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_column(g_values, size) : result_status(status); \
+    }
+
+#define XLL_BODY_DECOUPLE_U(name)                                                          \
+    XLL_EXPORT(name, XLOPER12 *k, double n, XLOPER12 *c, XLOPER12 *std_dev)                \
+    {                                                                                      \
+        size_t nk = 0U;                                                                    \
+        size_t nc = 0U;                                                                    \
+        size_t ns = 0U;                                                                    \
+        size_t size = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        rm_sht_detail detail;                                                              \
+        if (load_real(k, g_in, &nk) != 0 || load_real(c, g_std, &nc) != 0 ||               \
+            load_real(std_dev, g_extra, &ns) != 0) {                                       \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_length(n, 255U, &size) || size == 0U || decouple_length(size, &work) != 0) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nk}, size, {g_std, nc}, {g_extra, ns},         \
+                                     {g_scratch, work}, {g_values, size}, {g_extra2, size}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_real(2U, 0U, g_values, size);                                                 \
+        pack_real(2U, 1U, g_extra2, size);                                                 \
+        return result_rows(size, 2U);                                                      \
+    }
+
+#define XLL_BODY_CAP(name)                                                                 \
+    XLL_EXPORT(name, double theta, double radius, double width)                            \
+    {                                                                                      \
+        double value = 0.0;                                                                \
+        rm_sht_detail detail;                                                              \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {theta, radius, width, {&value, 1U}};                  \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_number(value) : result_status(status);         \
+    }
+
+#define XLL_BODY_CAP_SPECTRUM(name)                                                        \
+    XLL_EXPORT(name, double radius, double width, double top)                              \
+    {                                                                                      \
+        size_t t = 0U;                                                                     \
+        size_t work = 0U;                                                                  \
+        rm_sht_detail detail;                                                              \
+        if (!to_length(top, XLL_MAX_CELLS - 1U, &t) || cap_length(t, &work) != 0) {        \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {radius, width, t, {g_scratch, work}, {g_values, t + 1U}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        return status == RM_SHT_OK ? result_column(g_values, t + 1U) : result_status(status); \
+    }
+
+#define XLL_BODY_GRADIENT(name)                                                            \
+    XLL_EXPORT(name, XLOPER12 *coefficients, double top, double radius, double n_side)     \
+    {                                                                                      \
+        size_t n = 0U;                                                                     \
+        size_t t = 0U;                                                                     \
+        size_t side = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        size_t scratch = 0U;                                                               \
+        size_t pixels = 0U;                                                                \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(coefficients, g_c1, &n) != 0) {                                   \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t) || !to_length(n_side, XLL_MAX_SIDE, &side) || side == 0U ||  \
+            vector_lengths(t, side, &work, &scratch) != 0) {                               \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        pixels = 12U * side * side;                                                        \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, n}, t, radius, side, {g_values, pixels},       \
+                                     {g_extra, pixels}, {g_c2, work}, {g_scratch, scratch}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_real(2U, 0U, g_values, pixels);                                               \
+        pack_real(2U, 1U, g_extra, pixels);                                                \
+        return result_rows(pixels, 2U);                                                    \
+    }
+
+#define XLL_BODY_VECTOR_SYNTH(name)                                                        \
+    XLL_EXPORT(name, XLOPER12 *gradient, XLOPER12 *curl, double top, double radius,        \
+               double n_side)                                                              \
+    {                                                                                      \
+        size_t ng = 0U;                                                                    \
+        size_t nc = 0U;                                                                    \
+        size_t t = 0U;                                                                     \
+        size_t side = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        size_t scratch = 0U;                                                               \
+        size_t pixels = 0U;                                                                \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(gradient, g_c1, &ng) != 0 || load_complex(curl, g_c3, &nc) != 0) { \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t) || !to_length(n_side, XLL_MAX_SIDE, &side) || side == 0U ||  \
+            vector_lengths(t, side, &work, &scratch) != 0) {                               \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        pixels = 12U * side * side;                                                        \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, ng}, {g_c3, nc}, t, radius, side,              \
+                                     {g_values, pixels}, {g_extra, pixels}, {g_c2, work},  \
+                                     {g_scratch, scratch}};                                \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_real(2U, 0U, g_values, pixels);                                               \
+        pack_real(2U, 1U, g_extra, pixels);                                                \
+        return result_rows(pixels, 2U);                                                    \
+    }
+
+#define XLL_BODY_VECTOR_FIELD(name)                                                        \
+    XLL_EXPORT(name, XLOPER12 *north, XLOPER12 *east, double n_side, double top,           \
+               double radius, double iterations)                                           \
+    {                                                                                      \
+        size_t nn = 0U;                                                                    \
+        size_t ne = 0U;                                                                    \
+        size_t side = 0U;                                                                  \
+        size_t t = 0U;                                                                     \
+        size_t iter = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        size_t scratch = 0U;                                                               \
+        size_t modes = 0U;                                                                 \
+        rm_sht_detail detail;                                                              \
+        if (load_real(north, g_in, &nn) != 0 || load_real(east, g_std, &ne) != 0) {        \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 126U, &t) ||        \
+            !to_size(iterations, &iter) || vector_lengths(t, side, &work, &scratch) != 0) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        modes = (t + 1U) * (t + 1U);                                                       \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nn}, {g_std, ne}, side, t, radius, iter,       \
+                                     {g_c1, modes}, {g_c2, work}, {g_scratch, scratch}};   \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status == RM_SHT_OK) {                                                         \
+            pack_complex(2U, 0U, g_c1, modes);                                             \
+        }                                                                                  \
+        return result_complex(status, modes);                                              \
+    }
+
+#define XLL_BODY_VECTOR_ANALYSIS(name)                                                     \
+    XLL_EXPORT(name, XLOPER12 *north, XLOPER12 *east, double n_side, double top,           \
+               double radius, double iterations)                                           \
+    {                                                                                      \
+        size_t nn = 0U;                                                                    \
+        size_t ne = 0U;                                                                    \
+        size_t side = 0U;                                                                  \
+        size_t t = 0U;                                                                     \
+        size_t iter = 0U;                                                                  \
+        size_t work = 0U;                                                                  \
+        size_t scratch = 0U;                                                               \
+        size_t modes = 0U;                                                                 \
+        rm_sht_detail detail;                                                              \
+        if (load_real(north, g_in, &nn) != 0 || load_real(east, g_std, &ne) != 0) {        \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_length(n_side, XLL_MAX_SIDE, &side) || !to_length(top, 126U, &t) ||        \
+            !to_size(iterations, &iter) || vector_lengths(t, side, &work, &scratch) != 0) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        modes = (t + 1U) * (t + 1U);                                                       \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_in, nn}, {g_std, ne}, side, t, radius, iter,       \
+                                     {g_c1, modes}, {g_c3, modes}, {g_c2, work},           \
+                                     {g_scratch, scratch}};                                \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_complex(4U, 0U, g_c1, modes);                                                 \
+        pack_complex(4U, 2U, g_c3, modes);                                                 \
+        return result_rows(modes, 4U);                                                     \
+    }
+
+#define XLL_BODY_LAPLACE(name)                                                             \
+    XLL_EXPORT(name, XLOPER12 *coefficients, double top, double radius)                    \
+    {                                                                                      \
+        size_t n = 0U;                                                                     \
+        size_t t = 0U;                                                                     \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(coefficients, g_c1, &n) != 0) {                                   \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t)) {                                                           \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, n}, t, radius};                                \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status == RM_SHT_OK) {                                                         \
+            pack_complex(2U, 0U, g_c1, n);                                                 \
+        }                                                                                  \
+        return result_complex(status, n);                                                  \
+    }
+
+#define XLL_BODY_SMOOTH(name)                                                              \
+    XLL_EXPORT(name, XLOPER12 *coefficients, double top, double radius, double sigma)      \
+    {                                                                                      \
+        size_t n = 0U;                                                                     \
+        size_t t = 0U;                                                                     \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(coefficients, g_c1, &n) != 0) {                                   \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t)) {                                                           \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, n}, t, radius, sigma};                         \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status == RM_SHT_OK) {                                                         \
+            pack_complex(2U, 0U, g_c1, n);                                                 \
+        }                                                                                  \
+        return result_complex(status, n);                                                  \
+    }
+
+#define XLL_BODY_LAPLACE_U(name)                                                           \
+    XLL_EXPORT(name, XLOPER12 *coefficients, XLOPER12 *std_dev, double top, double radius, \
+               double uncertainty)                                                         \
+    {                                                                                      \
+        size_t n = 0U;                                                                     \
+        size_t ns = 0U;                                                                    \
+        size_t t = 0U;                                                                     \
+        size_t lu = 0U;                                                                    \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(coefficients, g_c1, &n) != 0 || load_real(std_dev, g_std, &ns) != 0) { \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t) || !to_length(uncertainty, XLL_MAX_COMPLEX, &lu) || lu != n) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, n}, {g_std, ns}, t, radius, {g_cv, lu}};       \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_complex(5U, 0U, g_c1, n);                                                     \
+        pack_variance(5U, 2U, g_cv, n);                                                    \
+        return result_rows(n, 5U);                                                         \
+    }
+
+#define XLL_BODY_SMOOTH_U(name)                                                            \
+    XLL_EXPORT(name, XLOPER12 *coefficients, XLOPER12 *std_dev, double top, double radius, \
+               double sigma, double uncertainty)                                           \
+    {                                                                                      \
+        size_t n = 0U;                                                                     \
+        size_t ns = 0U;                                                                    \
+        size_t t = 0U;                                                                     \
+        size_t lu = 0U;                                                                    \
+        rm_sht_detail detail;                                                              \
+        if (load_complex(coefficients, g_c1, &n) != 0 || load_real(std_dev, g_std, &ns) != 0) { \
+            return result_error(xlerrValue);                                               \
+        }                                                                                  \
+        if (!to_size(top, &t) || !to_length(uncertainty, XLL_MAX_COMPLEX, &lu) || lu != n) { \
+            return result_error(xlerrNum);                                                 \
+        }                                                                                  \
+        XLL_INIT_DETAIL(detail);                                                           \
+        rm_sht_##name##_args args = {{g_c1, n}, {g_std, ns}, t, radius, sigma, {g_cv, lu}}; \
+        int32_t status = rm_sht_##name(args, &detail);                                     \
+        if (status != RM_SHT_OK) {                                                         \
+            return result_status(status);                                                  \
+        }                                                                                  \
+        pack_complex(5U, 0U, g_c1, n);                                                     \
+        pack_variance(5U, 2U, g_cv, n);                                                    \
+        return result_rows(n, 5U);                                                         \
+    }
+
 #define XLL_DEFINE(name, id, shape, types, argnames, help) XLL_BODY_##shape(name)
 XLL_UDF_LIST(XLL_DEFINE)
 #undef XLL_DEFINE
