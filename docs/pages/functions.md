@@ -106,7 +106,7 @@ The package `@ricemath/sht` runs these functions as WebAssembly in Node.js and i
 ## Vector, Wigner and mask functions in other languages
 
 The C library, C#, Java and Python have the vector functions (`vector_synthesis`, `gradient_field`, `vector_analysis`, `divergence`, `vertical_curl`, `laplacian`, `inverse_laplacian`, `gaussian_smooth` and their `_u` forms), the Wigner functions (`wigner_3j`, `wigner_3j_range`, `wigner_3j_all`, `clebsch_gordan`, `gaunt`) and the mask functions (`mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple`, `decouple_u`, `apodised_cap`, `apodised_cap_spectrum`).
-The JavaScript package (`wasm/`) and the Excel add-in (`excel/`) have them too, with the same names in camel case (for example `wigner3jAll`, and `SHT.WIGNER_3J_ALL` in Excel). A `_u` form is the option `stdDev` in JavaScript and a function with the suffix `_U` in Excel (`LAPLACIAN_U`, `INVERSE_LAPLACIAN_U`, `GAUSSIAN_SMOOTH_U`, `DECOUPLE_U`). The work-size functions are not offered there: the package finds the size inside each call.
+MATLAB (`matlab/`) and the Excel XLL add-in (`excel-xll/`) have them too, with the `_u` forms. The JavaScript package (`wasm/`) and the Excel add-in (`excel/`) have them too, with the same names in camel case (for example `wigner3jAll`, and `SHT.WIGNER_3J_ALL` in Excel). A `_u` form is the option `stdDev` in JavaScript and a function with the suffix `_U` in Excel (`LAPLACIAN_U`, `INVERSE_LAPLACIAN_U`, `GAUSSIAN_SMOOTH_U`, `DECOUPLE_U`). The work-size functions are not offered there: the package finds the size inside each call.
 Each language page has the inputs, the units, the result and the errors.
 A plain call comes first. Options such as `iterations` and `std_dev` come after it.
 For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, and `wigner_3j(1, 1, 0, 0, 0, 0)` returns `-0.57735026919...`. The Python tests check both values.
@@ -567,7 +567,7 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 ## Vector fields, gradient and Laplacian
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). The Ada names are in the package `Vector` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). The Ada names are in the package `Vector` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 These functions work on a sphere of radius `radius` (a length; any unit, the same as the field's length unit). A tangent field has a north and an east component. The gradient part `S` and the curl part `T` are scalar potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. Method: Laplace-Beltrami calculus on the sphere, derived from the definition (`read: none`, `locator: missing`). Buffers: `VectorBuffers { work: vector_work_len(top, n_side) complex items, scratch: spin_scratch_len(top) items }`.
 
@@ -673,7 +673,7 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 ## Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 All five functions take integer degrees and orders (no unit). Degrees are `usize`, orders are `isize`. A forbidden combination gives 0. An order larger than its degree is an error.
 
@@ -747,7 +747,7 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 ## Power spectrum of a masked field
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). The Ada names are in the package `Masked` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). The Ada names are in the package `Masked` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 A mask is a map of weights that is 0 where there is no data. The spectrum of the masked field mixes degrees. These functions build the mixing matrix of a mask, bin it and undo it. They cover scalar fields only. The mask spectrum `W(l)` is `(|a_l0|^2 + 2 sum_(m>0) |a_lm|^2) / (2 l + 1)` for the orthonormal coefficients of the mask, the same as [`power_spectrum`](#power_spectrum). A mask equal to 1 has `W(0) = 4 pi`. The expected spectrum of the masked field is `sum over l2 of M(l1, l2) C(l2)` with `M(l1, l2) = (2 l2 + 1) / (4 pi) sum over l3 of (2 l3 + 1) W(l3) (l1 l2 l3; 0 0 0)^2`.
 

@@ -81,6 +81,29 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 | `SHT.ANALYSIS` | `rm_sht_analysis` | map, grid, top, coefficients, scratch |
 | `SHT.SYNTHESIS_U` | `rm_sht_synthesis_u` | coefficients, std_dev, top, grid, map, uncertainty, scratch |
 | `SHT.ANALYSIS_U` | `rm_sht_analysis_u` | map, std_dev, grid, top, coefficients, variance, scratch |
+| `SHT.WIGNER_3J` | `rm_sht_wigner_3j` | j1, j2, j3, m1, m2, m3 |
+| `SHT.WIGNER_3J_RANGE` | `rm_sht_wigner_3j_range` | j1, j2, m1, m2 |
+| `SHT.WIGNER_3J_ALL` | `rm_sht_wigner_3j_all` | j1, j2, m1, m2 |
+| `SHT.CLEBSCH_GORDAN` | `rm_sht_clebsch_gordan` | j1, m1, j2, m2, j, m |
+| `SHT.GAUNT` | `rm_sht_gaunt` | l1, l2, l3, m1, m2, m3 |
+| `SHT.MASK_COUPLING` | `rm_sht_mask_coupling` | w, top |
+| `SHT.BIN_MATRIX` | `rm_sht_bin_matrix` | m, top, edges |
+| `SHT.BIN_SPECTRUM` | `rm_sht_bin_spectrum` | c, edges |
+| `SHT.DECOUPLE` | `rm_sht_decouple` | k, n, c |
+| `SHT.DECOUPLE_U` | `rm_sht_decouple_u` | k, n, c, std_dev |
+| `SHT.APODISED_CAP` | `rm_sht_apodised_cap` | theta, radius, width |
+| `SHT.APODISED_CAP_SPECTRUM` | `rm_sht_apodised_cap_spectrum` | radius, width, top |
+| `SHT.GRADIENT_FIELD` | `rm_sht_gradient_field` | coefficients, top, radius, n_side |
+| `SHT.VECTOR_SYNTHESIS` | `rm_sht_vector_synthesis` | gradient, curl, top, radius, n_side |
+| `SHT.VECTOR_ANALYSIS` | `rm_sht_vector_analysis` | north, east, n_side, top, radius, iterations |
+| `SHT.DIVERGENCE` | `rm_sht_divergence` | north, east, n_side, top, radius, iterations |
+| `SHT.VERTICAL_CURL` | `rm_sht_vertical_curl` | north, east, n_side, top, radius, iterations |
+| `SHT.LAPLACIAN` | `rm_sht_laplacian` | coefficients, top, radius |
+| `SHT.INVERSE_LAPLACIAN` | `rm_sht_inverse_laplacian` | coefficients, top, radius |
+| `SHT.GAUSSIAN_SMOOTH` | `rm_sht_gaussian_smooth` | coefficients, top, radius, sigma |
+| `SHT.LAPLACIAN_U` | `rm_sht_laplacian_u` | coefficients, std_dev, top, radius, uncertainty |
+| `SHT.INVERSE_LAPLACIAN_U` | `rm_sht_inverse_laplacian_u` | coefficients, std_dev, top, radius, uncertainty |
+| `SHT.GAUSSIAN_SMOOTH_U` | `rm_sht_gaussian_smooth_u` | coefficients, std_dev, top, radius, sigma, uncertainty |
 
 ### `SHT.LEGENDRE_COLUMN`
 
@@ -986,6 +1009,754 @@ Angles are in radian. Each whole-number argument must be below 2^53.
 ```
 
 **Method:** the XLL checks the arguments, calls the C function `rm_sht_analysis_u` with the same numbers, and returns its result without change.
+
+### `SHT.WIGNER_3J`
+
+**In plain words:** Wigner 3j symbol; j are whole numbers, m are whole numbers that may be negative; unitless.
+
+**Call:** `=SHT.WIGNER_3J(j1, j2, j3, m1, m2, m3)`, the C function `rm_sht_wigner_3j`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | number | see the summary | First angular momentum | - |
+| `j2` | number | see the summary | Second angular momentum | - |
+| `j3` | number | see the summary | Third angular momentum | - |
+| `m1` | number | see the summary | First order, a whole number that may be negative | - |
+| `m2` | number | see the summary | Second order, a whole number that may be negative | - |
+| `m3` | number | see the summary | Third order, a whole number that may be negative | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.WIGNER_3J(j1, j2, j3, m1, m2, m3)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_wigner_3j` with the same numbers, and returns its result without change.
+
+### `SHT.WIGNER_3J_RANGE`
+
+**In plain words:** Smallest j3 and the count of j3 values, one row of two cells; count.
+
+**Call:** `=SHT.WIGNER_3J_RANGE(j1, j2, m1, m2)`, the C function `rm_sht_wigner_3j_range`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | number | see the summary | First angular momentum | - |
+| `j2` | number | see the summary | Second angular momentum | - |
+| `m1` | number | see the summary | First order, a whole number that may be negative | - |
+| `m2` | number | see the summary | Second order, a whole number that may be negative | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.WIGNER_3J_RANGE(j1, j2, m1, m2)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_wigner_3j_range` with the same numbers, and returns its result without change.
+
+### `SHT.WIGNER_3J_ALL`
+
+**In plain words:** Wigner 3j symbols for all j3, rows of j3 and value; unitless.
+
+**Call:** `=SHT.WIGNER_3J_ALL(j1, j2, m1, m2)`, the C function `rm_sht_wigner_3j_all`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | number | see the summary | First angular momentum | - |
+| `j2` | number | see the summary | Second angular momentum | - |
+| `m1` | number | see the summary | First order, a whole number that may be negative | - |
+| `m2` | number | see the summary | Second order, a whole number that may be negative | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.WIGNER_3J_ALL(j1, j2, m1, m2)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_wigner_3j_all` with the same numbers, and returns its result without change.
+
+### `SHT.CLEBSCH_GORDAN`
+
+**In plain words:** Clebsch-Gordan coefficient; unitless.
+
+**Call:** `=SHT.CLEBSCH_GORDAN(j1, m1, j2, m2, j, m)`, the C function `rm_sht_clebsch_gordan`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `j1` | number | see the summary | First angular momentum | - |
+| `m1` | number | see the summary | First order, a whole number that may be negative | - |
+| `j2` | number | see the summary | Second angular momentum | - |
+| `m2` | number | see the summary | Second order, a whole number that may be negative | - |
+| `j` | number | see the summary | Total angular momentum | - |
+| `m` | number | see the summary | Order, a whole number that may be negative | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.CLEBSCH_GORDAN(j1, m1, j2, m2, j, m)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_clebsch_gordan` with the same numbers, and returns its result without change.
+
+### `SHT.GAUNT`
+
+**In plain words:** Gaunt coefficient; unitless.
+
+**Call:** `=SHT.GAUNT(l1, l2, l3, m1, m2, m3)`, the C function `rm_sht_gaunt`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `l1` | number | see the summary | First degree | - |
+| `l2` | number | see the summary | Second degree | - |
+| `l3` | number | see the summary | Third degree | - |
+| `m1` | number | see the summary | First order, a whole number that may be negative | - |
+| `m2` | number | see the summary | Second order, a whole number that may be negative | - |
+| `m3` | number | see the summary | Third order, a whole number that may be negative | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.GAUNT(l1, l2, l3, m1, m2, m3)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_gaunt` with the same numbers, and returns its result without change.
+
+### `SHT.MASK_COUPLING`
+
+**In plain words:** Coupling matrix of a mask power spectrum w (degrees 0 to top), (top+1) by (top+1) cells; unitless.
+
+**Call:** `=SHT.MASK_COUPLING(w, top)`, the C function `rm_sht_mask_coupling`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `w` | range | see the summary | Power spectrum of the mask, degrees 0 to top, one row | - |
+| `top` | number | see the summary | Highest degree | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.MASK_COUPLING(w, top)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_mask_coupling` with the same numbers, and returns its result without change.
+
+### `SHT.BIN_MATRIX`
+
+**In plain words:** Bins a (top+1) by (top+1) matrix by the degree edges (a range of whole numbers), as a bins by bins matrix; unitless.
+
+**Call:** `=SHT.BIN_MATRIX(m, top, edges)`, the C function `rm_sht_bin_matrix`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | range | see the summary | Order, a whole number that may be negative | - |
+| `top` | number | see the summary | Highest degree | - |
+| `edges` | range | see the summary | Bin edges, whole numbers that increase, in a row or column | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.BIN_MATRIX(m, top, edges)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_bin_matrix` with the same numbers, and returns its result without change.
+
+### `SHT.BIN_SPECTRUM`
+
+**In plain words:** Mean of a spectrum in each bin of the degree edges, as a column; unit is spectrum unit.
+
+**Call:** `=SHT.BIN_SPECTRUM(c, edges)`, the C function `rm_sht_bin_spectrum`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range | see the summary | Spectrum values, one range | - |
+| `edges` | range | see the summary | Bin edges, whole numbers that increase, in a row or column | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.BIN_SPECTRUM(c, edges)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_bin_spectrum` with the same numbers, and returns its result without change.
+
+### `SHT.DECOUPLE`
+
+**In plain words:** Solves k x = c for a binned spectrum; k has n by n cells, c has n cells; result is a column of n cells.
+
+**Call:** `=SHT.DECOUPLE(k, n, c)`, the C function `rm_sht_decouple`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | range | see the summary | Coupling matrix, n by n cells, row by row | - |
+| `n` | number | see the summary | Matrix size | - |
+| `c` | range | see the summary | Spectrum values, one range | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.DECOUPLE(k, n, c)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_decouple` with the same numbers, and returns its result without change.
+
+### `SHT.DECOUPLE_U`
+
+**In plain words:** Solves k x = c and gives the std dev of x from the std dev of c; two columns, value and std dev.
+
+**Call:** `=SHT.DECOUPLE_U(k, n, c, std_dev)`, the C function `rm_sht_decouple_u`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | range | see the summary | Coupling matrix, n by n cells, row by row | - |
+| `n` | number | see the summary | Matrix size | - |
+| `c` | range | see the summary | Spectrum values, one range | - |
+| `std_dev` | range | see the summary | Standard deviation of each input: one value, or two for each coefficient (re, im), or the input count | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.DECOUPLE_U(k, n, c, std_dev)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_decouple_u` with the same numbers, and returns its result without change.
+
+### `SHT.APODISED_CAP`
+
+**In plain words:** Value of an apodised cap mask at the colatitude theta; angles in radian; unitless.
+
+**Call:** `=SHT.APODISED_CAP(theta, radius, width)`, the C function `rm_sht_apodised_cap`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `theta` | number | see the summary | Colatitude in radian | - |
+| `radius` | number | see the summary | Radius | - |
+| `width` | number | see the summary | Width of the soft edge | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.APODISED_CAP(theta, radius, width)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_apodised_cap` with the same numbers, and returns its result without change.
+
+### `SHT.APODISED_CAP_SPECTRUM`
+
+**In plain words:** Power spectrum of an apodised cap mask, degrees 0 to top, as a column; angles in radian; unitless.
+
+**Call:** `=SHT.APODISED_CAP_SPECTRUM(radius, width, top)`, the C function `rm_sht_apodised_cap_spectrum`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `radius` | number | see the summary | Radius | - |
+| `width` | number | see the summary | Width of the soft edge | - |
+| `top` | number | see the summary | Highest degree | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.APODISED_CAP_SPECTRUM(radius, width, top)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_apodised_cap_spectrum` with the same numbers, and returns its result without change.
+
+### `SHT.GRADIENT_FIELD`
+
+**In plain words:** Gradient of a scalar map on the equal-area grid; two columns, north and east, one row per pixel.
+
+**Call:** `=SHT.GRADIENT_FIELD(coefficients, top, radius, n_side)`, the C function `rm_sht_gradient_field`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `n_side` | number | see the summary | Grid size; the grid has 12 n_side^2 pixels (at most 73) | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.GRADIENT_FIELD(coefficients, top, radius, n_side)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_gradient_field` with the same numbers, and returns its result without change.
+
+### `SHT.VECTOR_SYNTHESIS`
+
+**In plain words:** Wind map from gradient and curl coefficients (re,im per row); two columns, north and east.
+
+**Call:** `=SHT.VECTOR_SYNTHESIS(gradient, curl, top, radius, n_side)`, the C function `rm_sht_vector_synthesis`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `gradient` | range | see the summary | Gradient coefficients, re and im, row by row | - |
+| `curl` | range | see the summary | Curl coefficients, re and im, row by row | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `n_side` | number | see the summary | Grid size; the grid has 12 n_side^2 pixels (at most 73) | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.VECTOR_SYNTHESIS(gradient, curl, top, radius, n_side)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_vector_synthesis` with the same numbers, and returns its result without change.
+
+### `SHT.VECTOR_ANALYSIS`
+
+**In plain words:** Gradient and curl coefficients of a wind map; four columns, re,im of gradient then re,im of curl.
+
+**Call:** `=SHT.VECTOR_ANALYSIS(north, east, n_side, top, radius, iterations)`, the C function `rm_sht_vector_analysis`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | range | see the summary | North wind of each pixel, one range | - |
+| `east` | range | see the summary | East wind of each pixel, one range | - |
+| `n_side` | number | see the summary | Grid size; the grid has 12 n_side^2 pixels (at most 73) | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `iterations` | number | see the summary | Count of refinement steps | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.VECTOR_ANALYSIS(north, east, n_side, top, radius, iterations)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_vector_analysis` with the same numbers, and returns its result without change.
+
+### `SHT.DIVERGENCE`
+
+**In plain words:** Coefficients of the divergence of a wind map; result re,im per row.
+
+**Call:** `=SHT.DIVERGENCE(north, east, n_side, top, radius, iterations)`, the C function `rm_sht_divergence`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | range | see the summary | North wind of each pixel, one range | - |
+| `east` | range | see the summary | East wind of each pixel, one range | - |
+| `n_side` | number | see the summary | Grid size; the grid has 12 n_side^2 pixels (at most 73) | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `iterations` | number | see the summary | Count of refinement steps | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.DIVERGENCE(north, east, n_side, top, radius, iterations)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_divergence` with the same numbers, and returns its result without change.
+
+### `SHT.VERTICAL_CURL`
+
+**In plain words:** Coefficients of the vertical curl of a wind map; result re,im per row.
+
+**Call:** `=SHT.VERTICAL_CURL(north, east, n_side, top, radius, iterations)`, the C function `rm_sht_vertical_curl`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `north` | range | see the summary | North wind of each pixel, one range | - |
+| `east` | range | see the summary | East wind of each pixel, one range | - |
+| `n_side` | number | see the summary | Grid size; the grid has 12 n_side^2 pixels (at most 73) | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `iterations` | number | see the summary | Count of refinement steps | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.VERTICAL_CURL(north, east, n_side, top, radius, iterations)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_vertical_curl` with the same numbers, and returns its result without change.
+
+### `SHT.LAPLACIAN`
+
+**In plain words:** Laplacian of coefficients (re,im per row); result re,im.
+
+**Call:** `=SHT.LAPLACIAN(coefficients, top, radius)`, the C function `rm_sht_laplacian`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.LAPLACIAN(coefficients, top, radius)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_laplacian` with the same numbers, and returns its result without change.
+
+### `SHT.INVERSE_LAPLACIAN`
+
+**In plain words:** Inverse Laplacian of coefficients; the mean part is zero; result re,im.
+
+**Call:** `=SHT.INVERSE_LAPLACIAN(coefficients, top, radius)`, the C function `rm_sht_inverse_laplacian`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.INVERSE_LAPLACIAN(coefficients, top, radius)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_inverse_laplacian` with the same numbers, and returns its result without change.
+
+### `SHT.GAUSSIAN_SMOOTH`
+
+**In plain words:** Gaussian smoothing of coefficients; sigma is an angle in radian; result re,im.
+
+**Call:** `=SHT.GAUSSIAN_SMOOTH(coefficients, top, radius, sigma)`, the C function `rm_sht_gaussian_smooth`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `sigma` | number | see the summary | Width of the smoothing in radian | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.GAUSSIAN_SMOOTH(coefficients, top, radius, sigma)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_gaussian_smooth` with the same numbers, and returns its result without change.
+
+### `SHT.LAPLACIAN_U`
+
+**In plain words:** Laplacian and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance.
+
+**Call:** `=SHT.LAPLACIAN_U(coefficients, std_dev, top, radius, uncertainty)`, the C function `rm_sht_laplacian_u`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `std_dev` | range | see the summary | Standard deviation of each input: one value, or two for each coefficient (re, im), or the input count | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `uncertainty` | number | see the summary | Count of result rows; must equal the coefficient count | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.LAPLACIAN_U(coefficients, std_dev, top, radius, uncertainty)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_laplacian_u` with the same numbers, and returns its result without change.
+
+### `SHT.INVERSE_LAPLACIAN_U`
+
+**In plain words:** Inverse Laplacian and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance.
+
+**Call:** `=SHT.INVERSE_LAPLACIAN_U(coefficients, std_dev, top, radius, uncertainty)`, the C function `rm_sht_inverse_laplacian_u`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `std_dev` | range | see the summary | Standard deviation of each input: one value, or two for each coefficient (re, im), or the input count | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `uncertainty` | number | see the summary | Count of result rows; must equal the coefficient count | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.INVERSE_LAPLACIAN_U(coefficients, std_dev, top, radius, uncertainty)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_inverse_laplacian_u` with the same numbers, and returns its result without change.
+
+### `SHT.GAUSSIAN_SMOOTH_U`
+
+**In plain words:** Gaussian smoothing and its std dev; uncertainty must equal the coefficient count; result re,im,var re,var im,covariance.
+
+**Call:** `=SHT.GAUSSIAN_SMOOTH_U(coefficients, std_dev, top, radius, sigma, uncertainty)`, the C function `rm_sht_gaussian_smooth_u`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `coefficients` | range | see the summary | Range of re and im columns, row by row | - |
+| `std_dev` | range | see the summary | Standard deviation of each input: one value, or two for each coefficient (re, im), or the input count | - |
+| `top` | number | see the summary | Highest degree | - |
+| `radius` | number | see the summary | Radius | - |
+| `sigma` | number | see the summary | Width of the smoothing in radian | - |
+| `uncertainty` | number | see the summary | Count of result rows; must equal the coefficient count | - |
+
+**Result:** a number, or an array that spills over the cells below and to the right.
+
+**Errors:**
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `#NUM!` | An argument is invalid or out of its limits, or a whole number is above 2^53 | Use a value inside the limits |
+| `#VALUE!` | A range has the wrong length or shape | Give the range the length that the table shows |
+
+**Example:**
+
+```text
+=SHT.GAUSSIAN_SMOOTH_U(coefficients, std_dev, top, radius, sigma, uncertainty)
+```
+
+**Method:** the XLL checks the arguments, calls the C function `rm_sht_gaussian_smooth_u` with the same numbers, and returns its result without change.
+
+### Functions that are not UDFs
+
+The three work-length functions `rm_sht_decouple_work_len`, `rm_sht_apodised_cap_work_len` and `rm_sht_vector_work_len` have no UDF. The UDFs `SHT.DECOUPLE`, `SHT.APODISED_CAP_SPECTRUM` and the vector UDFs find the work length inside each call.
+The new UDFs have no argument for the output length: the UDF finds it. The vector UDFs accept `n_side` up to 73 and a work area up to 16384 complex numbers. The harness test `test_new_coverage` reads the C header and fails when an export has no UDF row and no reason.
 
 ## Errors
 
