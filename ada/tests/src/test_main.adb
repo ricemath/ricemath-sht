@@ -5,6 +5,7 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Docs_Tests;
 with Legendre_Tests;
+with Masked_Tests;
 with Ricemath_Tests;
 with Rings_Tests;
 with Rotation_Tests;
@@ -34,6 +35,9 @@ procedure Test_Main is
    Wigner_Access : constant AUnit.Test_Cases.Test_Case_Access :=
      new Wigner_Tests.Test_Case;
 
+   Masked_Access : constant AUnit.Test_Cases.Test_Case_Access :=
+     new Masked_Tests.Test_Case;
+
    Docs_Access : constant AUnit.Test_Cases.Test_Case_Access :=
      new Docs_Tests.Test_Case;
 
@@ -48,6 +52,7 @@ procedure Test_Main is
       Result.Add_Test (Rotation_Access);
       Result.Add_Test (Uncertainty_Access);
       Result.Add_Test (Wigner_Access);
+      Result.Add_Test (Masked_Access);
       Result.Add_Test (Docs_Access);
       return Result;
    end Suite;
