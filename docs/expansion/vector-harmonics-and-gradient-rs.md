@@ -30,4 +30,4 @@ Oracle closed forms: f64 within 1e-9, f32 within the type tolerance. Synthesis t
 
 ## Languages now
 
-Rust and Go (`go/`, native port, tested with the same reference files) have these functions. Ada does not have them yet. WebAssembly and the Excel add-in cannot offer them: they call the C library, which has no export for them.
+Rust, Go (`go/`) and Ada (`ada/`, package `Vector`, native ports, tested with the same reference files) have these functions. WebAssembly and the Excel add-in cannot offer them: they call the C library, which has no export for them.

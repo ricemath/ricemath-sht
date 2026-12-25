@@ -559,7 +559,7 @@ The package `@ricemath/sht` runs these functions as WebAssembly in Node.js and i
 
 ## Vector fields, gradient and Laplacian
 
-**Languages:** Rust and Go have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). Ada does not have them yet. WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
+**Languages:** Rust, Go and Ada have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). The Ada names are in the package `Vector` and are on the [Ada page](ada.md). WebAssembly, JavaScript and Excel cannot offer them now: the WebAssembly module and the Excel add-in call the C library, and the C library has no export for these functions yet.
 
 These functions work on a sphere of radius `radius` (a length; any unit, the same as the field's length unit). A tangent field has a north and an east component. The gradient part `S` and the curl part `T` are scalar potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. Method: Laplace-Beltrami calculus on the sphere, derived from the definition (`read: none`, `locator: missing`). Buffers: `VectorBuffers { work: vector_work_len(top, n_side) complex items, scratch: spin_scratch_len(top) items }`.
 
