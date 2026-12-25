@@ -14,7 +14,7 @@ This library turns a map on a sphere, such as a map of the sky or of the Earth, 
 
 ## Quick start
 
-The script below calls five functions and catches one error. The output is kept equal to the text block that follows it by the test `perl/t/20-docs.t`.
+The script below calls eight functions and catches one error. The output is kept equal to the text block that follows it by the test `perl/t/20-docs.t`.
 
 ```perl
 package main;
@@ -22,6 +22,7 @@ use strict;
 use warnings;
 use Math::RiceMath::Sht qw(
     legendre_value gauss_legendre_rings polar equal_area_pixels spin_coefficient_index
+    wigner_3j vector_work_len laplacian
 );
 
 my @value = (0);
@@ -38,6 +39,13 @@ printf "polar(3+4i) amplitude = %.6f\n", $polar->{amplitude};
 
 printf "equal_area_pixels(4) = %d\n",            equal_area_pixels(4);
 printf "spin_coefficient_index(3, 2, 1) = %d\n", spin_coefficient_index( 3, 2, 1 );
+
+printf "wigner_3j(1, 1, 0, 0, 0, 0) = %.6f\n", wigner_3j( 1, 1, 0, 0, 0, 0 );
+printf "vector_work_len(1, 1) = %d\n",         vector_work_len( 1, 1 );
+
+my @coefficients = ( 0, 0, 1, 0, 0, 0 );
+laplacian( \@coefficients, 1, 2.0 );
+printf "laplacian degree 1 = %.6f\n", $coefficients[2];
 
 my $ok    = eval { legendre_value( 0, 3, 2.0, [0] ); 1 };
 my $error = $@;
@@ -56,6 +64,9 @@ weight sum of 3 rings = 2.000000
 polar(3+4i) amplitude = 5.000000
 equal_area_pixels(4) = 192
 spin_coefficient_index(3, 2, 1) = 11
+wigner_3j(1, 1, 0, 0, 0, 0) = -0.577350
+vector_work_len(1, 1) = 32
+laplacian degree 1 = -0.500000
 caught: Invalid: field x: must be finite and in [-1, 1]
 ```
 
