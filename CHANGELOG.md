@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add the Wigner 3j, Clebsch-Gordan and Gaunt functions to the Ada library (package `Wigner_3J`).
+- Add the masked-sky spectrum functions to the Ada library (package `Masked`).
+- Add the vector harmonics, gradient, divergence, curl and Laplacian functions to the Ada library (package `Vector`).
+- Add the vector harmonics, gradient, Laplacian, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions to the Go module.
 - Add the vector, Wigner and mask functions to the C library, C#, Java and Python (26 functions, with a `float` form where it exists).
 - Add the Fortran user page fortran/README.md and a checker for the user pages, tools/check_pages.py.
 - Run the wasm tests in the gate, fix the length of complex inputs in the JavaScript binding and add a user page for JavaScript.

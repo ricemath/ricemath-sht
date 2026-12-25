@@ -8,3 +8,4 @@ __pycache__/
 .codegraph/
 .ruff_cache/
 octave-workspace
+ada/*/obj/

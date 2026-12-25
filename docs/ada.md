@@ -83,7 +83,7 @@ text: cosine: must be finite and in [-1, 1]
 
 ## Functions
 
-Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation` and `.Spin`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
+Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin`, `.Wigner_3J`, `.Masked` and `.Vector`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
 
 The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of the six packages, a variable `Status : Error`, and the procedure `P (X)`. `P` writes `X` with 10 digits after the point: `Ada.Long_Float_Text_IO.Put (X, Fore => 1, Aft => 10, Exp => 0)`. In each example, the text block after the code is the printed output.
 
@@ -111,6 +111,30 @@ The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of 
 | `spin_analysis_refined` | `Spin.Spin_Analysis_Refined` | Analysis with refinement steps |
 | `spin_synthesis_u` | `Spin.Spin_Synthesis_U` | Spin synthesis with uncertainty |
 | `spin_analysis_u` | `Spin.Spin_Analysis_U` | Spin analysis with uncertainty |
+| `wigner_3j` | `Wigner_3J.Wigner_3J` | One Wigner 3j symbol |
+| `wigner_3j_range` | `Wigner_3J.Wigner_3J_Range` | First j3 and count of a family |
+| `wigner_3j_all` | `Wigner_3J.Wigner_3J_All` | All symbols of a family |
+| `clebsch_gordan` | `Wigner_3J.Clebsch_Gordan` | One Clebsch-Gordan coefficient |
+| `gaunt` | `Wigner_3J.Gaunt` | One Gaunt coefficient |
+| `mask_coupling` | `Masked.Mask_Coupling` | Coupling matrix of a mask |
+| `bin_matrix` | `Masked.Bin_Matrix` | Bin the coupling matrix |
+| `bin_spectrum` | `Masked.Bin_Spectrum` | Bin a spectrum |
+| `decouple` | `Masked.Decouple` | Solve for the corrected binned spectrum |
+| `decouple_u` | `Masked.Decouple_U` | Solve, with uncertainty |
+| `apodised_cap` | `Masked.Apodised_Cap` | Value of a cap mask |
+| `apodised_cap_spectrum` | `Masked.Apodised_Cap_Spectrum` | Power spectrum of a cap mask |
+| `vector_synthesis` | `Vector.Vector_Synthesis` | Tangent field from gradient and curl parts |
+| `gradient_field` | `Vector.Gradient_Field` | Tangent field of a gradient |
+| `vector_analysis` | `Vector.Vector_Analysis` | Gradient and curl parts of a tangent field |
+| `divergence` | `Vector.Divergence` | Divergence of a tangent field |
+| `vertical_curl` | `Vector.Vertical_Curl` | Vertical curl of a tangent field |
+| `laplacian` | `Vector.Laplacian` | Laplacian of coefficients |
+| `inverse_laplacian` | `Vector.Inverse_Laplacian` | Inverse Laplacian |
+| `gaussian_smooth` | `Vector.Gaussian_Smooth` | Gaussian smoothing |
+| `laplacian_u` | `Vector.Laplacian_U` | Laplacian with uncertainty |
+| `inverse_laplacian_u` | `Vector.Inverse_Laplacian_U` | Inverse Laplacian with uncertainty |
+| `gaussian_smooth_u` | `Vector.Gaussian_Smooth_U` | Smoothing with uncertainty |
+| `vector_work_len` | `Vector.Vector_Work_Len` | Length of the work array |
 
 Types: `Error` and `Error_Kind`, `Text`, `Ring_Family` and `Rings`, `Grid`, the constants `Max_Degree` and `Version`, and in each generic package `Real_Array`, `Complex_Array`, `Variance_Array`, `G.Complex`, `G.Complex_Variance` and `G.Polar`.
 
@@ -1190,6 +1214,741 @@ std_dev: must be finite and nonnegative
 ```
 
 **Method:** The analysis is linear, so each variance is a sum of squared weights times the input variances.
+
+The five procedures of `Wigner_3J` take whole-number degrees (`Natural`) and orders (`Integer`), with no unit. The instance is `package X is new Ricemath_Sht.Wigner_3J (Long_Float);`. The examples below call it `X`, use `V : Long_Float`, `J3, Count : Natural` and `Status : Error`. A forbidden combination (orders that do not sum to 0, the triangle rule, an odd sum with all orders 0) gives 0, not an error. The computation runs in `Long_Float` for both types. The functions have no `_U` forms because all inputs are whole numbers. Method: three-term recurrence in the third degree, with the sum rule for the size.
+
+### `Wigner_3J.Wigner_3J`
+
+**In plain words:** Gives the Wigner 3j symbol of three angular momenta.
+
+**Call:** `procedure Wigner_3J (J1, J2, J3 : Natural; M1, M2, M3 : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2`, `J3` | `Natural` | none | Degrees | J1, J2 at most 1023; J3 at most 2046 |
+| `M1`, `M2`, `M3` | `Integer` | none | Orders | abs M at most the degree of its column |
+
+**Result:** The symbol (j1 j2 j3; m1 m2 m3).
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `j3`, `m1`, `m2` or `m3` (use a smaller degree, or an order inside the degree).
+
+**Example:**
+
+```ada
+X.Wigner_3J (1, 1, 0, 0, 0, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+-0.5773502692
+```
+
+### `Wigner_3J.Wigner_3J_Range`
+
+**In plain words:** Gives the first j3 and the number of j3 values of a family with j1, j2, m1 and m2 fixed.
+
+**Call:** `procedure Wigner_3J_Range (J1, J2 : Natural; M1, M2 : Integer; J3_Min : out Natural; Count : out Natural; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2` | `Natural` | none | Degrees | at most 1023 |
+| `M1`, `M2` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** `J3_Min` and `Count`.
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `m1` or `m2`.
+
+**Example:**
+
+```ada
+X.Wigner_3J_Range (1, 1, 0, 0, J3, Count, Status);
+Put_Line (Natural'Image (J3) & Natural'Image (Count));
+```
+
+```text
+ 0 3
+```
+
+### `Wigner_3J.Wigner_3J_All`
+
+**In plain words:** Fills an array with every symbol of a family, for j3 from J3_Min up.
+
+**Call:** `procedure Wigner_3J_All (J1, J2 : Natural; M1, M2 : Integer; Items : in out Real_Array; J3_Min : out Natural; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2` | `Natural` | none | Degrees | at most 1023 |
+| `M1`, `M2` | `Integer` | none | Orders | abs M at most its degree |
+| `Items` | `Real_Array` | none | Result, one item for each j3 | length equals `Count` of `Wigner_3J_Range` |
+
+**Result:** Item i is (j1 j2 j3; m1 m2 -m1-m2) for j3 = J3_Min + i.
+
+**Errors:** `Invalid_Input` as `Wigner_3J_Range`; `Length` for `out` (fix the length). `Items` is unchanged on an error.
+
+**Example:**
+
+```ada
+declare
+   A : X.Real_Array (0 .. 2);
+begin
+   X.Wigner_3J_All (1, 1, 0, 0, A, J3, Status);
+   for Item of A loop
+      P (Item); Put (" ");
+   end loop;
+   New_Line;
+   X.Wigner_3J_All (1, 1, 0, 0, A (0 .. 1), J3, Status);
+   Put_Line (Message (Status));
+end;
+```
+
+```text
+-0.5773502692 0.0000000000 0.3651483717 
+out: length 2, expected 3
+```
+
+### `Wigner_3J.Clebsch_Gordan`
+
+**In plain words:** Gives the Clebsch-Gordan coefficient of two angular momenta.
+
+**Call:** `procedure Clebsch_Gordan (J1 : Natural; M1 : Integer; J2 : Natural; M2 : Integer; J : Natural; M : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `J1`, `J2`, `J` | `Natural` | none | Degrees | J1, J2 at most 1023; J at most 2046 |
+| `M1`, `M2`, `M` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** `(-1)^(j1-j2+m) sqrt(2j+1) (j1 j2 j; m1 m2 -m)`.
+
+**Errors:** `Invalid_Input` for `j1`, `j2`, `j`, `m1`, `m2` or `m`.
+
+**Example:**
+
+```ada
+X.Clebsch_Gordan (1, 0, 1, 0, 2, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.8164965809
+```
+
+### `Wigner_3J.Gaunt`
+
+**In plain words:** Gives the integral of the product of three spherical harmonics over the sphere.
+
+**Call:** `procedure Gaunt (L1, L2, L3 : Natural; M1, M2, M3 : Integer; Value : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `L1`, `L2`, `L3` | `Natural` | none | Degrees | L1, L2 at most 1023; L3 at most 2046 |
+| `M1`, `M2`, `M3` | `Integer` | none | Orders | abs M at most its degree |
+
+**Result:** The integral of Y1 Y2 Y3 (no conjugate). An odd l1 + l2 + l3 gives 0.
+
+**Errors:** `Invalid_Input` for `l1`, `l2`, `l3`, `m1`, `m2` or `m3`.
+
+**Example:**
+
+```ada
+X.Gaunt (1, 1, 2, 0, 0, 0, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.2523132522
+```
+
+The seven procedures of `Masked` give the power spectrum of a scalar field on a cut sky. The instance is `package K is new Ricemath_Sht.Masked (Long_Float);`. The examples below call it `K`, use `Status : Error`, `V : Long_Float` and arrays of type `K.Real_Array`. Arrays are read from their first index. The spectrum `W` of a mask is without unit when the mask is a number between 0 and 1: `W (l) = (|a_l0|^2 + 2 sum |a_lm|^2) / (2 l + 1)`. A mask equal to 1 gives `W (0) = 4 pi` and the unit coupling matrix. `K.Work_Array` is an array of `Long_Float` that the call uses as work space. The computation runs in `Long_Float` for both types. Method: sum over the 3j family of `Wigner_3J`, then Gauss-Jordan elimination with partial pivoting.
+
+### `Masked.Mask_Coupling`
+
+**In plain words:** Gives the coupling matrix of a mask for the degrees 0 to Top.
+
+**Call:** `procedure Mask_Coupling (W : Real_Array; Top : Natural; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `W` | `Real_Array` | none | Power spectrum of the mask; a degree beyond its length counts as 0 | not empty, finite, not negative |
+| `Top` | `Natural` | none | Largest degree | at most 1023 |
+
+**Result:** `Items` holds (Top + 1)^2 values, row by row. The matrix has no unit.
+
+**Errors:** `Invalid_Input` for `top` or `w`; `Length` for `out` (give (Top + 1)^2 items).
+
+**Example:**
+
+```ada
+K.Mask_Coupling ([4.0 * Ada.Numerics.Pi, 0.0, 0.0], 1, M, Status);
+P (M (0)); P (M (1)); New_Line;
+```
+
+```text
+1.0000000000 0.0000000000
+```
+
+### `Masked.Bin_Matrix`
+
+**In plain words:** Averages the coupling matrix over pairs of bins.
+
+**Call:** `procedure Bin_Matrix (M : Real_Array; Top : Natural; Edges : Edge_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `M` | `Real_Array` | none | Coupling matrix, (Top + 1)^2 values | exact length |
+| `Top` | `Natural` | none | Largest degree | at most 1023 |
+| `Edges` | `Edge_Array` | none | Bin edges; bin b holds the degrees Edges (b) to Edges (b + 1) - 1 | 2 or more, rising, last at most Top + 1 |
+
+**Result:** `Items` holds bins^2 values.
+
+**Errors:** `Invalid_Input` for `top` or `edges`; `Length` for `m` or `out`.
+
+**Example:**
+
+```ada
+-- M holds the values 0.0 to 15.0.
+K.Bin_Matrix (M, 3, [0, 4], One, Status);
+P (One (0)); New_Line;
+```
+
+```text
+30.0000000000
+```
+
+### `Masked.Bin_Spectrum`
+
+**In plain words:** Averages a spectrum over bins.
+
+**Call:** `procedure Bin_Spectrum (C : Real_Array; Edges : Edge_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `C` | `Real_Array` | any | Spectrum | any |
+| `Edges` | `Edge_Array` | none | Bin edges | 2 or more, rising, last at most `C'Length` |
+
+**Result:** `Items` holds one mean for each bin.
+
+**Errors:** `Invalid_Input` for `edges`; `Length` for `out`.
+
+**Example:**
+
+```ada
+K.Bin_Spectrum ([1.0, 2.0, 3.0, 6.0], [0, 2, 4], Two, Status);
+P (Two (0)); P (Two (1)); New_Line;
+```
+
+```text
+1.5000000000 4.5000000000
+```
+
+### `Masked.Decouple`
+
+**In plain words:** Solves the binned coupling matrix for the corrected binned spectrum.
+
+**Call:** `procedure Decouple (K : Real_Array; N : Natural; C : Real_Array; Work : in out Work_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `K` | `Real_Array` | none | Binned coupling matrix, N x N, row by row | finite |
+| `N` | `Natural` | none | Number of bins | at least 1 |
+| `C` | `Real_Array` | any | Measured binned spectrum | N items |
+| `Work` | `Work_Array` | none | Work space | `Decouple_Work_Len (N)` items |
+
+**Result:** `Items` holds the corrected spectrum, N items.
+
+**Errors:** `Invalid_Input` for `n` or `k` (a matrix that cannot be solved: use wider bins); `Length` for `k`, `c`, `work` or `out`.
+
+**Example:**
+
+```ada
+K.Decouple ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], Work, Two, Status);
+P (Two (0)); P (Two (1)); New_Line;
+```
+
+```text
+1.0000000000 2.0000000000
+```
+
+### `Masked.Decouple_U`
+
+**In plain words:** Solves like `Decouple` and gives the uncertainty of each result.
+
+**Call:** `procedure Decouple_U (K : Real_Array; N : Natural; C, Std_Dev : Real_Array; Work : in out Work_Array; Items, Uncertainty : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Std_Dev` | `Real_Array` | as `C` | Standard deviation of each item of `C` | N items, finite, not negative |
+| other | | | as `Decouple` | |
+
+**Result:** `Items` as `Decouple`; `Uncertainty` holds N standard deviations.
+
+**Errors:** As `Decouple`; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+K.Decouple_U ([2.0, 0.0, 0.0, 4.0], 2, [2.0, 8.0], [1.0, 2.0], Work, Two, U, Status);
+P (U (0)); P (U (1)); New_Line;
+```
+
+```text
+0.5000000000 0.5000000000
+```
+
+### `Masked.Apodised_Cap`
+
+**In plain words:** Gives the value of a cap mask at a colatitude: 1 inside, 0 outside, a smooth edge of the given width.
+
+**Call:** `procedure Apodised_Cap (Theta, Radius, Width : Real; Result : out Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Theta` | `Real` | radian | Colatitude | 0 to pi |
+| `Radius` | `Real` | radian | Cap radius | above 0, at most pi |
+| `Width` | `Real` | radian | Width of the edge | 0 to `Radius` |
+
+**Result:** `Result`, a number from 0 to 1 (0 on an error).
+
+**Errors:** `Invalid_Input` for `theta`, `radius` or `width`.
+
+**Example:**
+
+```ada
+K.Apodised_Cap (0.75, 1.0, 0.5, V, Status);
+P (V); New_Line;
+```
+
+```text
+0.5000000000
+```
+
+### `Masked.Apodised_Cap_Spectrum`
+
+**In plain words:** Gives the power spectrum W of a cap mask for the degrees 0 to Top.
+
+**Call:** `procedure Apodised_Cap_Spectrum (Radius, Width : Real; Top : Natural; Work : Work_Array; Items : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Radius`, `Width` | `Real` | radian | As `Apodised_Cap` | as `Apodised_Cap` |
+| `Top` | `Natural` | none | Largest degree | at most 2046 |
+| `Work` | `Work_Array` | none | Not used for storage; its length is checked | `Apodised_Cap_Work_Len (Top)` items |
+
+**Result:** `Items` holds W for the degrees 0 to Top. Pass it to `Mask_Coupling`.
+
+**Errors:** `Invalid_Input` for `top`, `radius` or `width`; `Length` for `out` or `work`.
+
+**Example:**
+
+```ada
+K.Apodised_Cap_Spectrum (1.0, 0.5, 2047, Work, Items, Status);
+Put_Line (Message (Status));
+```
+
+```text
+top: must be at most 2046
+```
+
+The procedures of `Vector` work on a sphere and a tangent field with a north and an east part. The instance is `package X is new Ricemath_Sht.Vector (Long_Float);`. The examples below call it `X`, use `Status : Error`, and set `A` to the coefficients of a scalar field with `Top = 1`: `A (1)` is degree 1, order 0, and it is 1.0. The scalar coefficients have order m from 0 to l and `(Top + 1) (Top + 2) / 2` items; order 0 has no imaginary part. The gradient part S and the curl part T are potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. `X.Sp` is the instance of `Spin` that the package uses. The computation runs in `Long_Float` for both types. Method: Laplace-Beltrami calculus on the sphere and the spin-1 transform of `Spin`.
+
+### `Vector.Vector_Work_Len`
+
+**In plain words:** Gives the length of the `Work` array.
+
+**Call:** `function Vector_Work_Len (Top, N_Side : Natural) return Natural`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Top`, `N_Side` | `Natural` | none | Degree and grid size | none |
+
+**Result:** `2 (12 N_Side^2 + (Top + 1)^2)`.
+
+**Errors:** None.
+
+**Example:**
+
+```ada
+Put_Line (Natural'Image (X.Vector_Work_Len (1, 2)));
+```
+
+```text
+ 104
+```
+
+### `Vector.Vector_Synthesis`
+
+**In plain words:** Builds the north and east map of a tangent field from its gradient and curl coefficients.
+
+**Call:** `procedure Vector_Synthesis (Gradient, Curl : Complex_Array; Top : Natural; Radius : Real; N_Side : Natural; North, East : in out Real_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Gradient`, `Curl` | `Complex_Array` | field unit times length | Coefficients of S and T | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `North`, `East` | `Real_Array` | unit of S divided by length | Result | length 12 N_Side^2 |
+
+**Result:** The maps `North` and `East`.
+
+**Errors:** `Invalid_Input` for `top`, `n_side`, `radius`, `gradient` or `curl`; `Length` for `gradient`, `curl`, `north`, `east`, `work` or `scratch`.
+
+**Example:**
+
+```ada
+X.Vector_Synthesis (A, Zero, 1, 0.0, 2, North, East, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+radius: must be finite and positive
+```
+
+### `Vector.Gradient_Field`
+
+**In plain words:** Builds the north and east map of the gradient of a scalar field.
+
+**Call:** `procedure Gradient_Field (Coefficients : Complex_Array; Top : Natural; Radius : Real; N_Side : Natural; North, East : in out Real_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients of S | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `North`, `East` | `Real_Array` | unit of S divided by length | Result | length 12 N_Side^2 |
+
+**Result:** The maps `North` and `East`.
+
+**Errors:** As `Vector_Synthesis`, with no `curl`.
+
+**Example:**
+
+```ada
+X.Gradient_Field (A, 1, 1.5, 2, North, East, Work, Scr, Status);
+P (North (0)); New_Line;
+```
+
+```text
+0.1301808516
+```
+
+### `Vector.Vector_Analysis`
+
+**In plain words:** Gives the gradient and curl coefficients of a tangent field.
+
+**Call:** `procedure Vector_Analysis (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Gradient, Curl : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Gradient`, `Curl` | `Complex_Array` | | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients of S and T.
+
+**Errors:** As `Vector_Synthesis`; `Invalid_Input` for `north` when a value of the field is not finite.
+
+**Example:**
+
+```ada
+X.Vector_Analysis (Short, Short, 2, 1, 1.5, 8, G, C, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+north: length 12, expected 48
+```
+
+### `Vector.Divergence`
+
+**In plain words:** Gives the coefficients of the divergence of a tangent field.
+
+**Call:** `procedure Divergence (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Items : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Items` | `Complex_Array` | field unit per length | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients in `Items`.
+
+**Errors:** As `Vector_Analysis`; `Length` for `out`.
+
+**Example:**
+
+```ada
+X.Divergence (Short, Short, 2, 1, 1.5, 8, A, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+north: length 12, expected 48
+```
+
+### `Vector.Vertical_Curl`
+
+**In plain words:** Gives the coefficients of the vertical component of the curl of a tangent field.
+
+**Call:** `procedure Vertical_Curl (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Items : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Items` | `Complex_Array` | field unit per length | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients in `Items`.
+
+**Errors:** As `Vector_Analysis`; `Length` for `out`.
+
+**Example:**
+
+```ada
+X.Vertical_Curl (Short, Short, 2, 1, 1.5, 8, A, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+north: length 12, expected 48
+```
+
+### `Vector.Laplacian`
+
+**In plain words:** Multiplies each coefficient by -l (l + 1) / Radius^2.
+
+**Call:** `procedure Laplacian (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+
+**Result:** Coefficients of the Laplacian.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Laplacian (A, 1, 2.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+-0.5000000000
+```
+
+### `Vector.Inverse_Laplacian`
+
+**In plain words:** Multiplies each coefficient by -Radius^2 / (l (l + 1)); degree 0 gives 0.
+
+**Call:** `procedure Inverse_Laplacian (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+
+**Result:** Coefficients of the inverse.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Inverse_Laplacian (A, 1, 2.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+-2.0000000000
+```
+
+### `Vector.Gaussian_Smooth`
+
+**In plain words:** Multiplies each coefficient by exp (-l (l + 1) Sigma^2 / (2 Radius^2)).
+
+**Call:** `procedure Gaussian_Smooth (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Sigma : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Sigma` | `Real` | length | Smoothing length | finite, not negative |
+
+**Result:** Smoothed coefficients.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients` or `sigma`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Gaussian_Smooth (A, 1, 1.0, 1.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+0.3678794412
+```
+
+### `Vector.Laplacian_U`
+
+**In plain words:** Does `Laplacian` and gives the variance of each result.
+
+**Call:** `procedure Laplacian_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Laplacian`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Laplacian_U (A, [0.5], 1, 2.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+0.0625000000
+```
+
+### `Vector.Inverse_Laplacian_U`
+
+**In plain words:** Does `Inverse_Laplacian` and gives the variance of each result.
+
+**Call:** `procedure Inverse_Laplacian_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Inverse_Laplacian`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Inverse_Laplacian_U (A, [0.5], 1, 2.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+1.0000000000
+```
+
+### `Vector.Gaussian_Smooth_U`
+
+**In plain words:** Does `Gaussian_Smooth` and gives the variance of each result.
+
+**Call:** `procedure Gaussian_Smooth_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real, Sigma : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Sigma` | `Real` | length | Smoothing length | finite, not negative |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Gaussian_Smooth`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Gaussian_Smooth_U (A, [0.5], 1, 1.0, 1.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+0.0338338208
+```
 
 ## Errors
 

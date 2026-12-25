@@ -103,6 +103,10 @@ invalid degree must not be below m
 
 The full rules of each function are on the [functions page](../../docs/pages/functions.md).
 
+## Functions this page does not offer
+
+The vector harmonics, gradient, Laplacian, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions are not in this package. This package calls the C library, and the C library has no export for them yet.
+
 ## Release notes
 
 - 0.1.0: first JavaScript package. It covers every function of the wasm module.

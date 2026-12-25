@@ -630,6 +630,374 @@ err := sht.SpinColumn(-2, -2, 0.75, out)
 
 **Method:** Exact propagation.
 
+## Vector, masked-sky and 3j functions
+
+These functions port the Rust functions of the same names. They use float64 inside; the result has the type `T`. The plain call comes first. Every function is in the Go module; none is left out.
+
+### `Wigner3j`
+
+**In plain words:** Gives the Wigner 3j symbol (j1 j2 j3; m1 m2 m3).
+
+**Call:** `func Wigner3j[T Float](j1, j2, j3, m1, m2, m3 int) (T, error)`
+
+**Inputs:** `j1`, `j2` up to 1023, `j3` up to 2046, orders with |m| <= j.
+
+**Result:** One value of T. A forbidden combination gives 0.
+
+**Errors:** `InvalidInputError` naming `j1`, `j2`, `j3`, `m1`, `m2` or `m3`.
+
+**Example:** `Wigner3j[float64](1, 1, 0, 0, 0, 0)` gives -0.5773502692 (see `ExampleWigner3j`).
+
+### `Wigner3jRange`
+
+**In plain words:** Gives the smallest j3 and the number of j3 values of one family.
+
+**Call:** `func Wigner3jRange(j1, j2, m1, m2 int) (j3Min, count int, err error)`
+
+**Inputs:** `j1`, `j2` up to 1023, `|m1| <= j1`, `|m2| <= j2`.
+
+**Result:** The smallest j3 and the count.
+
+**Errors:** `InvalidInputError` naming `j1`, `j2`, `m1` or `m2`.
+
+**Example:** `Wigner3jRange(1, 1, 0, 0)` gives 0 and 3.
+
+### `Wigner3jAll`
+
+**In plain words:** Fills `out[i]` with the symbol (j1 j2 j3; m1 m2 -m1-m2) for j3 = j3Min + i.
+
+**Call:** `func Wigner3jAll[T Float](j1, j2, m1, m2 int, out []T) (int, error)`
+
+**Inputs:** `out` has exactly `count` values from `Wigner3jRange`.
+
+**Result:** The smallest j3.
+
+**Errors:** `InvalidInputError` as `Wigner3jRange`; `LengthError` naming `out`.
+
+**Example:** `Wigner3jAll(1, 1, 0, 0, out)` with 3 values gives j3Min 0.
+
+### `ClebschGordan`
+
+**In plain words:** Gives the Clebsch-Gordan coefficient of the coupling of j1 and j2 to j.
+
+**Call:** `func ClebschGordan[T Float](j1, m1, j2, m2, j, m int) (T, error)`
+
+**Inputs:** `j1`, `j2` up to 1023, `j` up to 2046, |m| <= j for each.
+
+**Result:** One value of T. A forbidden combination gives 0.
+
+**Errors:** `InvalidInputError` naming `j1`, `j2`, `j`, `m1`, `m2` or `m`.
+
+**Example:** `ClebschGordan[float64](1, 0, 1, 0, 0, 0)` gives -0.5773502692.
+
+### `Gaunt`
+
+**In plain words:** Gives the integral of the product of three spherical harmonics (no conjugate).
+
+**Call:** `func Gaunt[T Float](l1, l2, l3, m1, m2, m3 int) (T, error)`
+
+**Inputs:** `l1`, `l2` up to 1023, `l3` up to 2046, |m| <= l for each.
+
+**Result:** One value of T. An odd l1+l2+l3 gives 0.
+
+**Errors:** `InvalidInputError` naming `l1`, `l2`, `l3`, `m1`, `m2` or `m3`.
+
+**Example:** `Gaunt[float64](0, 0, 0, 0, 0, 0)` gives 0.2820947918 (see `ExampleWigner3j`).
+
+### `MaskCoupling`
+
+**In plain words:** Fills the coupling matrix of a mask with the mask spectrum `w`.
+
+**Call:** `func MaskCoupling[T Float](w []T, top int, out []T) error`
+
+**Inputs:** `w` not empty, finite, not negative; `top` up to 1023; `out` has (top+1)^2 values.
+
+**Result:** `out[l1*(top+1)+l2]`.
+
+**Errors:** `InvalidInputError` naming `top` or `w`; `LengthError` naming `out`.
+
+**Example:** With `w = {4π}` the matrix is the unit matrix.
+
+### `BinMatrix`
+
+**In plain words:** Bins the coupling matrix by the mean over rows and the sum over columns of each bin.
+
+**Call:** `func BinMatrix[T Float](m []T, top int, edges []int, out []T) error`
+
+**Inputs:** `m` has (top+1)^2 values; `edges` rise strictly; the last edge is at most top+1.
+
+**Result:** `out[b*nb+c]` with nb = len(edges)-1.
+
+**Errors:** `InvalidInputError` naming `top` or `edges`; `LengthError` naming `m` or `out`.
+
+**Example:** Edges `{0, 4}` on a 4 by 4 matrix give one value, the sum divided by 4.
+
+### `BinSpectrum`
+
+**In plain words:** Gives the mean of a spectrum in each bin.
+
+**Call:** `func BinSpectrum[T Float](c []T, edges []int, out []T) error`
+
+**Inputs:** `edges` rise strictly; the last edge is at most len(c).
+
+**Result:** One value for each bin.
+
+**Errors:** `InvalidInputError` naming `edges`; `LengthError` naming `out`.
+
+**Example:** `{1, 2, 3, 6}` with edges `{0, 2, 4}` gives `[1.5 4.5]` (see `ExampleApodisedCap`).
+
+### `DecoupleWorkLen`
+
+**In plain words:** Gives the work length of `Decouple`: 2 n^2.
+
+**Call:** `func DecoupleWorkLen(n int) int`
+
+**Inputs:** `n >= 0`.
+
+**Result:** An int.
+
+**Errors:** None.
+
+**Example:** `DecoupleWorkLen(3)` is 18.
+
+### `Decouple`
+
+**In plain words:** Solves the binned coupling matrix `k` for the sky spectrum from the measured spectrum `c`.
+
+**Call:** `func Decouple[T Float](k []T, n int, c []T, work []float64, out []T) error`
+
+**Inputs:** `n >= 1`; `k` has n^2 finite values; `c` and `out` have n values; `work` has `DecoupleWorkLen(n)` values.
+
+**Result:** `out` has the decoupled spectrum.
+
+**Errors:** `InvalidInputError` naming `n` or `k` (a matrix that cannot be solved: use wider bins); `LengthError` naming `c`, `out`, `k` or `work`.
+
+**Example:** With the unit matrix `out` equals `c`.
+
+### `DecoupleU`
+
+**In plain words:** Is `Decouple` with the exact linear uncertainty.
+
+**Call:** `func DecoupleU[T Float](k []T, n int, c, stdDev []T, work []float64, out, uncertainty []T) error`
+
+**Inputs:** As `Decouple`; `stdDev` has n values, finite and not negative.
+
+**Result:** `out` and `uncertainty`, the standard uncertainty of each value.
+
+**Errors:** As `Decouple`; `InvalidInputError` naming `std_dev`; `LengthError` naming `std_dev` or `uncertainty`.
+
+**Example:** A zero `stdDev` gives a zero `uncertainty`.
+
+### `ApodisedCap`
+
+**In plain words:** Gives the value of a cap mask at an angle: 1 inside, 0 outside, a raised-cosine taper in the last `width`.
+
+**Call:** `func ApodisedCap[T Float](theta, radius, width T) (T, error)`
+
+**Inputs:** `theta` in [0, π]; `radius` in (0, π]; `width` in [0, radius]; radians.
+
+**Result:** A value from 0 to 1.
+
+**Errors:** `InvalidInputError` naming `theta`, `radius` or `width`.
+
+**Example:** `ApodisedCap(0.2, 1.0, 0.5)` gives 1 (see `ExampleApodisedCap`).
+
+### `ApodisedCapWorkLen`
+
+**In plain words:** Gives the work length of `ApodisedCapSpectrum`.
+
+**Call:** `func ApodisedCapWorkLen(top int) int`
+
+**Inputs:** `top >= 0`.
+
+**Result:** An int.
+
+**Errors:** None.
+
+**Example:** `ApodisedCapWorkLen(0)` is 66.
+
+### `ApodisedCapSpectrum`
+
+**In plain words:** Fills `out[l]` with the spectrum W(l) of the cap mask.
+
+**Call:** `func ApodisedCapSpectrum[T Float](radius, width T, top int, work []float64, out []T) error`
+
+**Inputs:** `top` up to 2046; `out` has top+1 values; `work` has `ApodisedCapWorkLen(top)` values.
+
+**Result:** `out[l]` for l = 0 to top.
+
+**Errors:** `InvalidInputError` naming `top`, `radius` or `width`; `LengthError` naming `out` or `work`.
+
+**Example:** With radius π and width 0 the mask is 1 and W(0) is 4π.
+
+### `VectorWorkLen`
+
+**In plain words:** Gives the length of `VectorBuffers.Work`.
+
+**Call:** `func VectorWorkLen(top, nSide int) int`
+
+**Inputs:** `top >= 0`, `nSide >= 1`.
+
+**Result:** An int.
+
+**Errors:** None.
+
+**Example:** `VectorWorkLen(1, 1)` is 32.
+
+### `VectorSynthesis`
+
+**In plain words:** Makes a wind map from the coefficients of a gradient part S and a curl part T.
+
+**Call:** `func VectorSynthesis[T Float](gradient, curl []Complex[T], top int, radius T, nSide int, north, east []T, buffers VectorBuffers[T]) error`
+
+**Inputs:** `top` up to 4096; `radius` finite and positive; `nSide` 1 to 4096; order 0 has no imaginary part; maps have 12 nSide^2 values.
+
+**Result:** `north` and `east`, in the unit of a coefficient divided by the unit of `radius`.
+
+**Errors:** `InvalidInputError` naming `top`, `radius`, `n_side`, `gradient` or `curl`; `LengthError` naming `gradient`, `curl`, `north`, `east`, `work` or `scratch`.
+
+**Example:** Give zero `curl` to get a pure gradient field.
+
+### `GradientField`
+
+**In plain words:** Makes the gradient of a scalar field on a sphere.
+
+**Call:** `func GradientField[T Float](coefficients []Complex[T], top int, radius T, nSide int, north, east []T, buffers VectorBuffers[T]) error`
+
+**Inputs:** As `VectorSynthesis`.
+
+**Result:** `north` and `east`.
+
+**Errors:** As `VectorSynthesis`, naming `gradient` for the coefficients.
+
+**Example:** `GradientField` of a constant field is zero.
+
+### `VectorAnalysis`
+
+**In plain words:** Splits a wind map into the coefficients of a gradient part and a curl part.
+
+**Call:** `func VectorAnalysis[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], buffers VectorBuffers[T]) error`
+
+**Inputs:** Maps finite, 12 nSide^2 values; `gradient` and `curl` have (top+1)(top+2)/2 values; `iterations` repeats refine the result.
+
+**Result:** `gradient` and `curl`.
+
+**Errors:** As `VectorSynthesis`; `InvalidInputError` naming `north` for a value that is not finite.
+
+**Example:** `VectorAnalysis` of `VectorSynthesis` gives the coefficients back.
+
+### `Divergence`
+
+**In plain words:** Gives the coefficients of the divergence of a wind map.
+
+**Call:** `func Divergence[T Float](wind Wind[T], nSide, top int, radius T, iterations int, out []Complex[T], buffers VectorBuffers[T]) error`
+
+**Inputs:** As `VectorAnalysis`.
+
+**Result:** `out`, in the unit of the wind divided by the unit of `radius`.
+
+**Errors:** As `VectorAnalysis`.
+
+**Example:** The divergence of a pure curl field is near zero.
+
+### `VerticalCurl`
+
+**In plain words:** Gives the coefficients of the vertical curl of a wind map.
+
+**Call:** `func VerticalCurl[T Float](wind Wind[T], nSide, top int, radius T, iterations int, out []Complex[T], buffers VectorBuffers[T]) error`
+
+**Inputs:** As `VectorAnalysis`.
+
+**Result:** `out`.
+
+**Errors:** As `VectorAnalysis`.
+
+**Example:** Solid-body rotation with rate ω gives 2 ω cos(θ).
+
+### `Laplacian`
+
+**In plain words:** Multiplies each coefficient of degree l by -l(l+1)/radius^2, in place.
+
+**Call:** `func Laplacian[T Float](coefficients []Complex[T], top int, radius T) error`
+
+**Inputs:** `top` up to 4096; `radius` finite and positive; `coefficients` has (top+1)(top+2)/2 values.
+
+**Result:** `coefficients` changed.
+
+**Errors:** `InvalidInputError` naming `top`, `radius` or `coefficients`; `LengthError` naming `coefficients`.
+
+**Example:** A coefficient 1 of degree 2 and radius 1 becomes -6.
+
+### `InverseLaplacian`
+
+**In plain words:** Undoes `Laplacian`; degree 0 becomes zero.
+
+**Call:** `func InverseLaplacian[T Float](coefficients []Complex[T], top int, radius T) error`
+
+**Inputs:** As `Laplacian`.
+
+**Result:** `coefficients` changed.
+
+**Errors:** As `Laplacian`.
+
+**Example:** A coefficient -6 of degree 2 and radius 1 becomes 1.
+
+### `GaussianSmooth`
+
+**In plain words:** Multiplies each coefficient of degree l by exp(-l(l+1) sigma^2 / (2 radius^2)).
+
+**Call:** `func GaussianSmooth[T Float](coefficients []Complex[T], top int, radius, sigma T) error`
+
+**Inputs:** `sigma` finite and not negative, a length in the unit of `radius`; others as `Laplacian`.
+
+**Result:** `coefficients` changed.
+
+**Errors:** As `Laplacian`; `InvalidInputError` naming `sigma`.
+
+**Example:** Degree 2, radius 1, sigma 0.5 gives the factor 0.4723665527 (see `ExampleGaussianSmooth`).
+
+### `LaplacianU`
+
+**In plain words:** Is `Laplacian` with uncertainty.
+
+**Call:** `func LaplacianU[T Float](coefficients []Complex[T], stdDev []T, top int, radius T, uncertainty []ComplexVariance[T]) error`
+
+**Inputs:** `stdDev` has 1 value or 2 values for each coefficient, finite and not negative; `uncertainty` has one entry for each coefficient.
+
+**Result:** `coefficients` changed and the variances in `uncertainty`.
+
+**Errors:** As `Laplacian`; `InvalidInputError` naming `std_dev`; `LengthError` naming `std_dev` or `uncertainty`.
+
+**Example:** A deviation 0.5 at degree 2, radius 2 gives the variance 0.25 (-6/4)^2.
+
+### `InverseLaplacianU`
+
+**In plain words:** Is `InverseLaplacian` with uncertainty.
+
+**Call:** `func InverseLaplacianU[T Float](coefficients []Complex[T], stdDev []T, top int, radius T, uncertainty []ComplexVariance[T]) error`
+
+**Inputs:** As `LaplacianU`.
+
+**Result:** As `LaplacianU`.
+
+**Errors:** As `LaplacianU`.
+
+**Example:** Degree 0 has variance 0.
+
+### `GaussianSmoothU`
+
+**In plain words:** Is `GaussianSmooth` with uncertainty.
+
+**Call:** `func GaussianSmoothU[T Float](coefficients []Complex[T], stdDev []T, top int, radius, sigma T, uncertainty []ComplexVariance[T]) error`
+
+**Inputs:** As `LaplacianU`; `sigma` as `GaussianSmooth`.
+
+**Result:** As `LaplacianU`.
+
+**Errors:** As `LaplacianU`; `InvalidInputError` naming `sigma`.
+
+**Example:** Sigma 0 leaves the values and the deviations unchanged.
+
 ## Errors
 
 The Rust `Error` has four variants. Each has a sentinel for `errors.Is` and a type for `errors.As`.

@@ -44,6 +44,10 @@ The Rust function is the function of the library that the add-in calls through t
 | `SHT.ANALYSIS` | `map`: Column of the map, ring by ring, in the unit of the field; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535; `top`: Highest degree, a whole number from 0 to 16384 | `analysis` |
 | `SHT.ANALYSIS_U` | `map`: Column of the map, ring by ring, in the unit of the field; `std_dev`: One standard uncertainty, or one for each value, in the unit of the field; `rings`: Ring kind: 0 gauss-legendre, 1 clenshaw-curtis, 2 fejer, 3 driscoll-healy; `count`: Number of rings, a whole number from 1 to 65535; `longitudes`: Samples on each ring, a whole number from 1 to 65535; `top`: Highest degree, a whole number from 0 to 16384 | `analysis_u` |
 
+## Functions this page does not offer
+
+The vector harmonics, gradient, Laplacian, Wigner 3j, Clebsch-Gordan, Gaunt and masked-sky spectrum functions are not in the add-in. The add-in calls the WebAssembly module, which calls the C library, and the C library has no export for them yet.
+
 ## Errors
 
 A bad argument gives an Excel error. The hover text of the cell shows the message.
