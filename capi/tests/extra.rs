@@ -2,7 +2,8 @@
 #![allow(
     clippy::indexing_slicing,
     clippy::unwrap_used,
-    clippy::undocumented_unsafe_blocks
+    clippy::undocumented_unsafe_blocks,
+    reason = "test code: fixed fixture rows and one call per unsafe block"
 )]
 use ricemath_sht_capi::f32_api as single;
 use ricemath_sht_capi::f64_api::*;
