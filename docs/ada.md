@@ -83,7 +83,7 @@ text: cosine: must be finite and in [-1, 1]
 
 ## Functions
 
-Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin`, `.Wigner_3J` and `.Masked`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
+Each function of the Rust crate is a procedure of a generic package. The generic parameter is `type Real is digits <>`. Use `Float` or `Long_Float`. The packages are `Ricemath_Sht.Legendre`, `.Quadrature`, `.Rings_Api`, `.Uncertainty`, `.Rotation`, `.Spin`, `.Wigner_3J`, `.Masked` and `.Vector`. Make an instance, for example `package L is new Ricemath_Sht.Legendre (Long_Float);`. Each procedure gives its error in the last argument `Status`, a value of type `Error`. `Status.Kind = Ok` means no error. A procedure that gets bad input leaves its output unchanged. All angles are in radians. All values have no unit unless the table says so. Arrays are read from their first index.
 
 The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of the six packages, a variable `Status : Error`, and the procedure `P (X)`. `P` writes `X` with 10 digits after the point: `Ada.Long_Float_Text_IO.Put (X, Fore => 1, Aft => 10, Exp => 0)`. In each example, the text block after the code is the printed output.
 
@@ -123,6 +123,18 @@ The examples use `Long_Float`, the instances `L`, `Q`, `R`, `U`, `W` and `S` of 
 | `decouple_u` | `Masked.Decouple_U` | Solve, with uncertainty |
 | `apodised_cap` | `Masked.Apodised_Cap` | Value of a cap mask |
 | `apodised_cap_spectrum` | `Masked.Apodised_Cap_Spectrum` | Power spectrum of a cap mask |
+| `vector_synthesis` | `Vector.Vector_Synthesis` | Tangent field from gradient and curl parts |
+| `gradient_field` | `Vector.Gradient_Field` | Tangent field of a gradient |
+| `vector_analysis` | `Vector.Vector_Analysis` | Gradient and curl parts of a tangent field |
+| `divergence` | `Vector.Divergence` | Divergence of a tangent field |
+| `vertical_curl` | `Vector.Vertical_Curl` | Vertical curl of a tangent field |
+| `laplacian` | `Vector.Laplacian` | Laplacian of coefficients |
+| `inverse_laplacian` | `Vector.Inverse_Laplacian` | Inverse Laplacian |
+| `gaussian_smooth` | `Vector.Gaussian_Smooth` | Gaussian smoothing |
+| `laplacian_u` | `Vector.Laplacian_U` | Laplacian with uncertainty |
+| `inverse_laplacian_u` | `Vector.Inverse_Laplacian_U` | Inverse Laplacian with uncertainty |
+| `gaussian_smooth_u` | `Vector.Gaussian_Smooth_U` | Smoothing with uncertainty |
+| `vector_work_len` | `Vector.Vector_Work_Len` | Length of the work array |
 
 Types: `Error` and `Error_Kind`, `Text`, `Ring_Family` and `Rings`, `Grid`, the constants `Max_Degree` and `Version`, and in each generic package `Real_Array`, `Complex_Array`, `Variance_Array`, `G.Complex`, `G.Complex_Variance` and `G.Polar`.
 
@@ -1558,6 +1570,383 @@ Put_Line (Message (Status));
 
 ```text
 top: must be at most 2046
+```
+
+The procedures of `Vector` work on a sphere and a tangent field with a north and an east part. The instance is `package X is new Ricemath_Sht.Vector (Long_Float);`. The examples below call it `X`, use `Status : Error`, and set `A` to the coefficients of a scalar field with `Top = 1`: `A (1)` is degree 1, order 0, and it is 1.0. The scalar coefficients have order m from 0 to l and `(Top + 1) (Top + 2) / 2` items; order 0 has no imaginary part. The gradient part S and the curl part T are potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. `X.Sp` is the instance of `Spin` that the package uses. The computation runs in `Long_Float` for both types. Method: Laplace-Beltrami calculus on the sphere and the spin-1 transform of `Spin`.
+
+### `Vector.Vector_Work_Len`
+
+**In plain words:** Gives the length of the `Work` array.
+
+**Call:** `function Vector_Work_Len (Top, N_Side : Natural) return Natural`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Top`, `N_Side` | `Natural` | none | Degree and grid size | none |
+
+**Result:** `2 (12 N_Side^2 + (Top + 1)^2)`.
+
+**Errors:** None.
+
+**Example:**
+
+```ada
+Put_Line (Natural'Image (X.Vector_Work_Len (1, 2)));
+```
+
+```text
+ 104
+```
+
+### `Vector.Vector_Synthesis`
+
+**In plain words:** Builds the north and east map of a tangent field from its gradient and curl coefficients.
+
+**Call:** `procedure Vector_Synthesis (Gradient, Curl : Complex_Array; Top : Natural; Radius : Real; N_Side : Natural; North, East : in out Real_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Gradient`, `Curl` | `Complex_Array` | field unit times length | Coefficients of S and T | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `North`, `East` | `Real_Array` | unit of S divided by length | Result | length 12 N_Side^2 |
+
+**Result:** The maps `North` and `East`.
+
+**Errors:** `Invalid_Input` for `top`, `n_side`, `radius`, `gradient` or `curl`; `Length` for `gradient`, `curl`, `north`, `east`, `work` or `scratch`.
+
+**Example:**
+
+```ada
+X.Vector_Synthesis (A, Zero, 1, 0.0, 2, North, East, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+radius: must be finite and positive
+```
+
+### `Vector.Gradient_Field`
+
+**In plain words:** Builds the north and east map of the gradient of a scalar field.
+
+**Call:** `procedure Gradient_Field (Coefficients : Complex_Array; Top : Natural; Radius : Real; N_Side : Natural; North, East : in out Real_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients of S | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `North`, `East` | `Real_Array` | unit of S divided by length | Result | length 12 N_Side^2 |
+
+**Result:** The maps `North` and `East`.
+
+**Errors:** As `Vector_Synthesis`, with no `curl`.
+
+**Example:**
+
+```ada
+X.Gradient_Field (A, 1, 1.5, 2, North, East, Work, Scr, Status);
+P (North (0)); New_Line;
+```
+
+```text
+0.1301808516
+```
+
+### `Vector.Vector_Analysis`
+
+**In plain words:** Gives the gradient and curl coefficients of a tangent field.
+
+**Call:** `procedure Vector_Analysis (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Gradient, Curl : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Gradient`, `Curl` | `Complex_Array` | | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients of S and T.
+
+**Errors:** As `Vector_Synthesis`; `Invalid_Input` for `north` when a value of the field is not finite.
+
+**Example:**
+
+```ada
+X.Vector_Analysis (North, East, 2, 1, 1.5, 8, G, C, Work, Scr, Status);
+```
+
+```text
+(no output; G and C hold S and T)
+```
+
+### `Vector.Divergence`
+
+**In plain words:** Gives the coefficients of the divergence of a tangent field.
+
+**Call:** `procedure Divergence (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Items : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Items` | `Complex_Array` | field unit per length | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients in `Items`.
+
+**Errors:** As `Vector_Analysis`; `Length` for `out`.
+
+**Example:**
+
+```ada
+X.Divergence (Short, Short, 2, 1, 1.5, 8, A, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+north: length 12, expected 48
+```
+
+### `Vector.Vertical_Curl`
+
+**In plain words:** Gives the coefficients of the vertical component of the curl of a tangent field.
+
+**Call:** `procedure Vertical_Curl (North, East : Real_Array; N_Side, Top : Natural; Radius : Real; Iterations : Natural; Items : in out Complex_Array; Work : in out Complex_Array; Scratch : in out Real_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `North`, `East` | `Real_Array` | unit of the field | Components of the tangent field, pixels from the north | length 12 N_Side^2 |
+| `Iterations` | `Natural` | none | Refinement steps | any |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `N_Side` | `Natural` | none | Grid size | 1 to 4096 |
+| `Work` | `Complex_Array` | none | Work space | at least `Vector_Work_Len (Top, N_Side)` |
+| `Scratch` | `Real_Array` | none | Work space | at least `Spin_Scratch_Len (Top)` |
+| `Items` | `Complex_Array` | field unit per length | Result | length (Top + 1)(Top + 2)/2 |
+
+**Result:** The coefficients in `Items`.
+
+**Errors:** As `Vector_Analysis`; `Length` for `out`.
+
+**Example:**
+
+```ada
+X.Vertical_Curl (Short, Short, 2, 1, 1.5, 8, A, Work, Scr, Status);
+Put_Line (Message (Status));
+```
+
+```text
+north: length 12, expected 48
+```
+
+### `Vector.Laplacian`
+
+**In plain words:** Multiplies each coefficient by -l (l + 1) / Radius^2.
+
+**Call:** `procedure Laplacian (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+
+**Result:** Coefficients of the Laplacian.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Laplacian (A, 1, 2.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+-0.5000000000
+```
+
+### `Vector.Inverse_Laplacian`
+
+**In plain words:** Multiplies each coefficient by -Radius^2 / (l (l + 1)); degree 0 gives 0.
+
+**Call:** `procedure Inverse_Laplacian (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+
+**Result:** Coefficients of the inverse.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Inverse_Laplacian (A, 1, 2.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+-2.0000000000
+```
+
+### `Vector.Gaussian_Smooth`
+
+**In plain words:** Multiplies each coefficient by exp (-l (l + 1) Sigma^2 / (2 Radius^2)).
+
+**Call:** `procedure Gaussian_Smooth (Coefficients : in out Complex_Array; Top : Natural; Radius : Real; Sigma : Real; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Sigma` | `Real` | length | Smoothing length | finite, not negative |
+
+**Result:** Smoothed coefficients.
+
+**Errors:** `Invalid_Input` for `top`, `radius`, `coefficients` or `sigma`; `Length` for `coefficients`.
+
+**Example:**
+
+```ada
+X.Gaussian_Smooth (A, 1, 1.0, 1.0, Status);
+P (A (1).Re); New_Line;
+```
+
+```text
+0.3678794412
+```
+
+### `Vector.Laplacian_U`
+
+**In plain words:** Does `Laplacian` and gives the variance of each result.
+
+**Call:** `procedure Laplacian_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Laplacian`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Laplacian_U (A, [0.5], 1, 2.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+0.0625000000
+```
+
+### `Vector.Inverse_Laplacian_U`
+
+**In plain words:** Does `Inverse_Laplacian` and gives the variance of each result.
+
+**Call:** `procedure Inverse_Laplacian_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Inverse_Laplacian`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Inverse_Laplacian_U (A, [0.5], 1, 2.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+1.0000000000
+```
+
+### `Vector.Gaussian_Smooth_U`
+
+**In plain words:** Does `Gaussian_Smooth` and gives the variance of each result.
+
+**Call:** `procedure Gaussian_Smooth_U (Coefficients : in out Complex_Array; Std_Dev : Real_Array; Top : Natural; Radius : Real, Sigma : Real; Uncertainty : in out Variance_Array; Status : out Error)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `Coefficients` | `Complex_Array` | unit of the field | Coefficients, changed in place | finite; length (Top + 1)(Top + 2)/2 |
+| `Top` | `Natural` | none | Top degree | at most 4096 |
+| `Radius` | `Real` | length | Radius of the sphere | finite, above 0 |
+| `Sigma` | `Real` | length | Smoothing length | finite, not negative |
+| `Std_Dev` | `Real_Array` | as the field | One value, or 2 values for each coefficient | finite, not negative |
+| `Uncertainty` | `Variance_Array` | square of the field unit | Result | same length as `Coefficients` |
+
+**Result:** As `Gaussian_Smooth`, and the variance of each coefficient (the real and imaginary parts; the covariance is 0).
+
+**Errors:** As the plain form; `Invalid_Input` for `std_dev`; `Length` for `std_dev` or `uncertainty`.
+
+**Example:**
+
+```ada
+X.Gaussian_Smooth_U (A, [0.5], 1, 1.0, 1.0, U, Status);
+P (U (1).Re); New_Line;
+```
+
+```text
+0.0338338208
 ```
 
 ## Errors
