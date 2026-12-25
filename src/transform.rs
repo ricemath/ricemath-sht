@@ -276,18 +276,7 @@ pub fn synthesis<T: Float>(
     for m in 0..=top {
         let p = column.get_mut(..top + 1 - m).unwrap_or(&mut []);
         fill_table(m, p.len(), table);
-        #[cfg(feature = "simd")]
-        let done = grouped_rings(z.len());
-        #[cfg(not(feature = "simd"))]
-        let done = 0;
-        #[cfg(feature = "simd")]
-        for first in (0..done).step_by(crate::simd::LANES) {
-            let sum = group_sum(m, top, first, (&*z, p.len()), (start, table, states), coefficients)?;
-            for (lane, v) in sum.iter().enumerate() {
-                set(spectra, (first + lane) * per_ring + m, *v);
-            }
-        }
-        for (ring, x) in z.iter().enumerate().skip(done) {
+        for (ring, x) in z.iter().enumerate() {
             let state = states
                 .get_mut(STATE_LEN * ring..STATE_LEN * (ring + 1))
                 .unwrap_or(&mut []);
@@ -319,63 +308,6 @@ pub fn synthesis<T: Float>(
         }
     }
     Ok(())
-}
-
-/// Number of rings that groups of the vector kernel cover.
-#[cfg(feature = "simd")]
-fn grouped_rings(rings: usize) -> usize {
-    if crate::simd::available() {
-        rings - rings % crate::simd::LANES
-    } else {
-        0
-    }
-}
-
-/// Advance the states of the rings `first..first + LANES` to the order `m`, then give the columns
-/// of those rings to `sink`.
-#[cfg(feature = "simd")]
-fn group_columns_with<T: Float>(
-    m: usize,
-    first: usize,
-    (z, count): (&[T], usize),
-    (start, table, states): (&[T], &[T], &mut [T]),
-    sink: impl FnMut(usize, &[T]),
-) -> Result<(), Error> {
-    let lanes = crate::simd::LANES;
-    let states = states
-        .get_mut(STATE_LEN * first..STATE_LEN * (first + lanes))
-        .unwrap_or(&mut []);
-    let xs = z.get(first..first + lanes).unwrap_or(&[]);
-    for (x, state) in xs.iter().zip(states.chunks_exact_mut(STATE_LEN)) {
-        if m == 0 {
-            state_init(state);
-        } else {
-            state_advance(m, *x, start, state);
-        }
-    }
-    crate::legendre::group_columns(m, xs, states, table, count, sink)
-}
-
-/// The sums over degrees of the rings `first..first + LANES` for the order `m` of a synthesis.
-#[cfg(feature = "simd")]
-fn group_sum<T: Float>(
-    m: usize,
-    top: usize,
-    first: usize,
-    ctx: (&[T], usize),
-    tables: (&[T], &[T], &mut [T]),
-    coefficients: &[Complex<T>],
-) -> Result<[Complex<T>; crate::simd::LANES], Error> {
-    let mut acc = [Complex::ZERO; crate::simd::LANES];
-    let base = offset(top, m);
-    group_columns_with(m, first, ctx, tables, |i, ps| {
-        if let Some(a) = coefficients.get(base + i) {
-            for (v, p) in acc.iter_mut().zip(ps.iter()) {
-                *v = *v + Complex::new(a.re * *p, a.im * *p);
-            }
-        }
-    })?;
-    Ok(acc)
 }
 
 /// Finds the coefficients of a real map that you measured on a ring grid. Use it to learn which
@@ -442,33 +374,7 @@ pub fn analysis<T: Float>(
     for m in 0..=top {
         let p = column.get_mut(..top + 1 - m).unwrap_or(&mut []);
         fill_table(m, p.len(), table);
-        #[cfg(feature = "simd")]
-        let done = grouped_rings(z.len());
-        #[cfg(not(feature = "simd"))]
-        let done = 0;
-        #[cfg(feature = "simd")]
-        for first in (0..done).step_by(crate::simd::LANES) {
-            let mut scaled = [T::ZERO; crate::simd::LANES];
-            for (s, weight) in scaled.iter_mut().zip(w.iter().skip(first)) {
-                *s = *weight * T::from_f64(core::f64::consts::TAU) / number(n);
-            }
-            let mut values = [Complex::ZERO; crate::simd::LANES];
-            for (lane, v) in values.iter_mut().enumerate() {
-                *v = get(spectra, (first + lane) * per_ring + m);
-            }
-            let offset_m = offset(top, m);
-            let ctx = (&*z, p.len());
-            group_columns_with(m, first, ctx, (start, table, states), |i, ps| {
-                if let Some(a) = coefficients.get_mut(offset_m + i) {
-                    for ((p, scale), v) in ps.iter().zip(scaled.iter()).zip(values.iter()) {
-                        let scale = *p * *scale;
-                        *a = *a
-                            + Complex::new(v.re * scale, if m == 0 { T::ZERO } else { v.im * scale });
-                    }
-                }
-            })?;
-        }
-        for (ring, (x, weight)) in z.iter().zip(w.iter()).enumerate().skip(done) {
+        for (ring, (x, weight)) in z.iter().zip(w.iter()).enumerate() {
             let weight = *weight * T::from_f64(core::f64::consts::TAU) / number(n);
             let state = states
                 .get_mut(STATE_LEN * ring..STATE_LEN * (ring + 1))

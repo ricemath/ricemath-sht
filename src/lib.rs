@@ -22,11 +22,7 @@
 //!   [`decouple`], [`decouple_u`], [`apodised_cap`], [`apodised_cap_spectrum`].
 //! - Coupling of angular momenta: [`wigner_3j`], [`wigner_3j_all`], [`clebsch_gordan`], [`gaunt`].
 #![no_std]
-#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
-#![cfg_attr(feature = "simd", deny(unsafe_code))]
-
-#[cfg(all(feature = "simd", feature = "std"))]
-extern crate std;
+#![forbid(unsafe_code)]
 
 mod complex;
 mod error;
@@ -36,8 +32,6 @@ mod masked;
 mod quadrature;
 mod rings;
 mod rotation;
-#[cfg(feature = "simd")]
-mod simd;
 mod spin;
 mod transform;
 mod uncertainty;
@@ -47,9 +41,6 @@ mod wigner3j;
 pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
-#[cfg(feature = "simd")]
-#[doc(hidden)]
-pub use simd::set_simd_off;
 pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
 pub use rings::ring_weights;
