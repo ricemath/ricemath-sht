@@ -536,7 +536,7 @@ export function gradientField(
   top: number,
   radius: number,
   n_side: number,
-): number[][] {
+): Cell[][] {
   const r = call(() => engine().f64.gradientField(coefficients.flat(), top, radius, n_side));
   return beside(table(r.north, 1), table(r.east, 1));
 }
@@ -557,7 +557,7 @@ export function vectorSynthesis(
   top: number,
   radius: number,
   n_side: number,
-): number[][] {
+): Cell[][] {
   const r = call(() =>
     engine().f64.vectorSynthesis(gradient.flat(), curl.flat(), top, radius, n_side),
   );
@@ -582,7 +582,7 @@ export function vectorAnalysis(
   top: number,
   radius: number,
   iterations: number,
-): number[][] {
+): Cell[][] {
   const r = call(() =>
     engine().f64.vectorAnalysis(north.flat(), east.flat(), n_side, top, radius, iterations),
   );
