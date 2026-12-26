@@ -13,14 +13,24 @@ fn quick_start_output_matches_readme() {
     }
     let readme = std::fs::read_to_string("README.md").unwrap();
     assert!(readme.contains("## Quick start"));
-    assert!(readme.contains(&lines.join("\n")), "README.md output differs: {lines:?}");
+    assert!(
+        readme.contains(&lines.join("\n")),
+        "README.md output differs: {lines:?}"
+    );
 }
 
 /// The page check passes the repository.
 #[test]
 fn check_passes_the_repository() {
-    let out = Command::new("python3").args(["-I", "tools/check_pages.py"]).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_pages.py"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 /// The self-test of the check shows that a page without the footer fails and is named.
@@ -30,5 +40,9 @@ fn check_fails_for_a_page_without_the_footer() {
         .args(["-I", "tools/check_pages.py", "--self-test"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
