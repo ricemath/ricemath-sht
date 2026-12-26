@@ -45,8 +45,8 @@ def faults(label: str, text: str) -> list[str]:
 
 def user_pages() -> tuple[list[str], list[str]]:
     """Return the pages to check and the faults of the needed pages and of each language page."""
-    pages = list(NEEDED)
-    out = []
+    pages: list[str] = list(NEEDED)
+    out: list[str] = []
     for folder, names in FOLDERS.items():
         if (ROOT / folder).is_dir():
             here = [name for name in names if (ROOT / name).is_file()]
