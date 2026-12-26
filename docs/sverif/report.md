@@ -5,7 +5,7 @@ Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file
 ## Method
 
 - Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.
-- Tests: `cargo test --offline --test sverif` -> 11 passed, 0 failed, 1 ignored.
+- Tests: `cargo test --offline --test sverif` -> 30 passed, 0 failed, 2 ignored.
 - Ignored test: `cargo test --offline --test sverif -- --ignored` -> `f1_legendre_value_near_the_pole_at_high_degree ... FAILED`: left 1.1760112504657632, right 1.1760112504150761.
 - Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no output.
 - API list: `cargo public-api` is not installed; the `pub use` lines of src/lib.rs were compared with D1.1 to D1.7.
@@ -17,6 +17,7 @@ Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file
 
 - F1, grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
 - S1, grade B, statements marked SKIPPED: not checked in this row because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
+- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored).
 
 ## Statements
 
@@ -42,27 +43,27 @@ Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file
 | D2.2 | yes | tests/sverif.rs `legendre_column_ends_with_the_value_at_fresh_points`. |
 | D2.3 | yes | tests/sverif.rs `gauss_legendre_agrees_at_fresh_counts` (n = 5, 11, 50, 129, 257; f64 and f32). |
 | D2.4 | yes | tests/sverif.rs `ring_weights_agree_at_fresh_counts` (n = 4, 5, 10, three families; f64 and f32). |
-| D2.5 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.6 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.7 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.10 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.11 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32). clebsch_gordan and gaunt: SKIPPED (see S1). |
-| D2.13 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.14 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.15 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.16 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.17 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.18 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.19 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.5 | yes | tests/sverif.rs `wigner_d_agrees_at_fresh_points` (l = 6, 8, 12, 20; f64 1e-13, f32 1e-5). |
+| D2.6 | yes | tests/sverif.rs `rotate_agrees_at_fresh_points` (tops 4 and 6, new angles; oracle sum over factorials). |
+| D2.7 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.8 | yes | tests/sverif.rs `spin_value_agrees_at_fresh_points` (5 points, spin -2 to 2, f64 and f32). |
+| D2.9 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.10 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.11 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32); `clebsch_gordan_and_gaunt_agree_at_fresh_arguments` (3 cg and 3 gaunt points, 1e-14). |
+| D2.13 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.14 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.15 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.16 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.17 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.18 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.19 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
 | D2.20 | yes | fresh_points.tsv column `upstream` (scipy 1.16.3 lpmv, 2 points with degree <= 40) agrees to 1e-15. Only legendre_value; spin_value not compared. |
 | D2.21 | SKIPPED | S1: not checked in this row (time budget). |
 | D2.22 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.1 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.2 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.1 | yes | tests/sverif.rs `nan_in_each_float_argument_is_an_error`: legendre_value, legendre_column, wigner_d, spin_value, spin_column, synthesis_at, rotate, laplacian, inverse_laplacian, gaussian_smooth, apodised_cap, apodised_cap_spectrum, polar and mask_coupling. Other functions: not covered. |
+| D3.2 | yes | tests/sverif.rs `infinity_in_each_float_argument_is_an_error` (same calls, both infinities). |
+| D3.3 | no | F2: `mask_coupling(&[1.0, f64::MAX, 0.5], 2)` gives Ok with a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). The other calls of D3.1 pass for 0, -0, a negative value, subnormals and f64::MAX: `extreme_float_arguments_give_a_finite_result_or_an_error`. |
 | D3.4 | yes | tests/sverif.rs `legendre_value_at_the_poles_and_outside`. |
 | D3.5 | yes | tests/sverif.rs `legendre_value_underflow_is_zero_in_f32`. |
 | D3.6 | yes | tests/sverif.rs `legendre_value_degree_limit`. |
@@ -88,18 +89,18 @@ Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file
 | D3.26 | SKIPPED | S1: not checked in this row (time budget). |
 | D3.27 | SKIPPED | S1: not checked in this row (time budget). |
 | D3.28 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.1 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.2 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.3 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.4 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.5 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.6 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.7 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.10 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.11 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.12 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.1 | yes | tests/sverif.rs `d4_1_ring_weights_sum_positive_and_ordered` (sum within 4 eps x n; a bound of 4 ulp for one sum was not used). |
+| D4.2 | yes | tests/sverif.rs `d4_2_polynomial_exactness` (Gauss-Legendre to degree 2n-1; the other families to degree n/2 - 1). |
+| D4.3 | yes | tests/sverif.rs `d4_3_orthonormality_on_the_gauss_legendre_grid` (top 12, 1e-12). |
+| D4.4 | yes | tests/sverif.rs `d4_4_addition_theorem` (degrees up to 60, 1e-13 relative). |
+| D4.5 | yes | tests/sverif.rs `d4_5_round_trip_on_each_grid` (top 5; Gauss-Legendre 1e-12; the three equiangular families 1e-9). |
+| D4.6 | yes | tests/sverif.rs `d4_6_parseval`. |
+| D4.7 | yes | tests/sverif.rs `d4_7_wigner_d_symmetries`, `d4_7_wigner_d_at_zero_and_pi`. |
+| D4.8 | yes | tests/sverif.rs `d4_8_rotation_properties` (inverse rotation, z turns add, power per degree). |
+| D4.9 | yes | tests/sverif.rs `d4_8_rotation_properties` (m = 0 imaginary part below 1e-13). |
+| D4.10 | yes | tests/sverif.rs `d4_10_wigner_3j_symmetries`. |
+| D4.11 | yes | tests/sverif.rs `d4_11_wigner_3j_orthogonality`. |
+| D4.12 | yes | tests/sverif.rs `d4_12_clebsch_gordan_and_gaunt` (orthogonality in both indices; odd sum gives 0; Y00 cubed). Gaunt equal to a quadrature of three Y_lm: not checked here. |
 | D4.13 | SKIPPED | S1: not checked in this row (time budget). |
 | D4.14 | SKIPPED | S1: not checked in this row (time budget). |
 | D4.15 | SKIPPED | S1: not checked in this row (time budget). |
