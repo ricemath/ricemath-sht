@@ -175,6 +175,24 @@ fn advance(v: &mut f64, e: &mut f64, factor: f64, x: f64) -> bool {
     true
 }
 
+/// Order zero near a pole, with the difference of successive unnormalized values.
+fn run_zonal(count: usize, x: f64, mut sink: impl FnMut(usize, f64)) {
+    let offset = x.abs() - 1.0;
+    let (mut value, mut difference) = (1.0, 0.0);
+    for i in 0..count {
+        // i is at most 16384 here, so the conversion is exact.
+        let degree = f64::from(u32::try_from(i).unwrap_or(u32::MAX));
+        let sign = if x < 0.0 && i % 2 != 0 { -1.0 } else { 1.0 };
+        sink(
+            i,
+            sign * value * libm::sqrt(2.0 * degree + 1.0) * INV_SQRT_4PI,
+        );
+        let next_degree = degree + 1.0;
+        difference = (degree * difference + (2.0 * degree + 1.0) * offset * value) / next_degree;
+        value += difference;
+    }
+}
+
 /// The upward recurrence from the start value `(v, e)` of the order `m`.
 fn run(
     m: usize,
@@ -184,6 +202,10 @@ fn run(
     coef: impl Fn(usize, f64) -> (f64, f64),
     mut sink: impl FnMut(usize, f64),
 ) {
+    if m == 0 && x.abs() > 0.5 {
+        run_zonal(count, x, sink);
+        return;
+    }
     let (v, mut e) = start;
     // m is at most 16384 here, so the conversion is exact.
     let mf = f64::from(u32::try_from(m).unwrap_or(u32::MAX));
