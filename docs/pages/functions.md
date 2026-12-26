@@ -1,5 +1,7 @@
 # ricemath-sht
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sht/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sht/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sht/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sht/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sht/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sht/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sht/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sht/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sht/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-sht/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-sht/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sht/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sht/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sht/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#vb)
+
 ## In plain words
 
 This library turns a map on a sphere into a short list of smooth wave patterns. It turns the patterns back into a map. The map can show the sky or the Earth. It can also turn the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
@@ -624,7 +626,6 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 
 ## Vector fields, gradient and Laplacian
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are in CamelCase, for example `GradientField`, and are on the [Go page](go.md). The Ada names are in the package `Vector` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 These functions work on a sphere of radius `radius` (a length; any unit, the same as the field's length unit). A tangent field has a north and an east component. The gradient part `S` and the curl part `T` are scalar potentials: `v = grad S + r x grad T`. Degree 0 has no vector part and is written as zero. Method: Laplace-Beltrami calculus on the sphere, derived from the definition (`read: none`, `locator: missing`). Buffers: `VectorBuffers { work: vector_work_len(top, n_side) complex items, scratch: spin_scratch_len(top) items }`.
 
@@ -750,7 +751,6 @@ These functions work on a sphere of radius `radius` (a length; any unit, the sam
 
 ## Wigner 3j symbols, Clebsch-Gordan and Gaunt coefficients
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are `Wigner3j`, `Wigner3jRange`, `Wigner3jAll`, `ClebschGordan` and `Gaunt`, and are on the [Go page](go.md). The Ada names are in the package `Wigner_3J` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 All five functions take integer degrees and orders (no unit). Degrees are `usize`, orders are `isize`. A forbidden combination gives 0. An order larger than its degree is an error.
 
@@ -834,7 +834,6 @@ All five functions take integer degrees and orders (no unit). Degrees are `usize
 
 ## Power spectrum of a masked field
 
-**Languages:** Rust, Go and Ada have these functions. The Go names are `MaskCoupling`, `BinMatrix`, `BinSpectrum`, `Decouple`, `DecoupleU`, `ApodisedCap` and `ApodisedCapSpectrum`, and are on the [Go page](go.md). The Ada names are in the package `Masked` and are on the [Ada page](ada.md). MATLAB has them as `ricemath.sht.<name>` and is on the [MATLAB page](../matlab.md). The Excel XLL add-in has them as `SHT.<NAME>` (for example `SHT.GRADIENT_FIELD`, and `SHT.LAPLACIAN_U` for a form with an uncertainty) and is on the [Excel XLL page](../excel-xll.md). A function that takes a call-back cannot be offered in either language; none of these functions takes one. The work-length functions are not UDFs: the XLL finds the length inside each call.
 
 A mask is a map of weights that is 0 where there is no data. The spectrum of the masked field mixes degrees. These functions build the mixing matrix of a mask, bin it and undo it. They cover scalar fields only. The mask spectrum `W(l)` is `(|a_l0|^2 + 2 sum_(m>0) |a_lm|^2) / (2 l + 1)` for the orthonormal coefficients of the mask, the same as [`power_spectrum`](#power_spectrum). A mask equal to 1 has `W(0) = 4 pi`. The expected spectrum of the masked field is `sum over l2 of M(l1, l2) C(l2)` with `M(l1, l2) = (2 l2 + 1) / (4 pi) sum over l3 of (2 l3 + 1) W(l3) (l1 l2 l3; 0 0 0)^2`.
 
@@ -983,5 +982,10 @@ print "(2f20.16)", cosines(1), weights(1)
 ```
   0.7745966692414834  0.5555555555555552
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
