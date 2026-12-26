@@ -128,13 +128,21 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo package --no-verify --allow-dirty --locked
+              # Expand the star only here: globs are on for the .crate search and the cd below.
+              set +f
               set -- target/package/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "FAILED: expected exactly one .crate file for $CRATE_NAME, found $#"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
+              set -f
               set -- $EXTRA_ARGS
-              (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release "$@")
+              set +f
+              (cd /tmp/unpacked/"$CRATE_NAME"-* || { echo "FAILED: unpacked folder for $CRATE_NAME not found"; exit 1; }; CARGO_TARGET_DIR=/work/target/package-test cargo test --release "$@")
+              set -f
+              set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "$@"
               for t in $(cd capi/tests && ls *.rs | sed "s/\.rs\$//"); do
                 cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test "$t" "$@"
@@ -161,6 +169,18 @@ jobs:
         with:
           tool: cross
       - run: cargo fetch --locked
+      - name: Register the QEMU emulators (binfmt)
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check the emulator version is 8 or later
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        shell: bash
+        run: |
+          out="$(docker run --rm --privileged tonistiigi/binfmt --version)" || { echo "FAILED: binfmt --version did not run"; exit 1; }
+          version="$(printf '%s\n' "$out" | grep -Eo '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1)"
+          if [ -z "$version" ]; then echo "FAILED: no emulator version found in: $out"; exit 1; fi
+          major="${version%%.*}"
+          if [ "$major" -lt 8 ]; then echo "FAILED: emulator major version $major is below 8"; exit 1; fi
+          echo "Emulator version $version registered"
       - name: Test the unpacked package under cross and QEMU
         shell: bash
         env:
@@ -169,7 +189,7 @@ jobs:
           read -r -a extra <<< "$EXTRA_ARGS"
           cargo package --no-verify --allow-dirty --locked
           crates=(target/package/"$CRATE_NAME"-*.crate)
-          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "FAILED: expected exactly one .crate file for $CRATE_NAME, found ${#crates[@]}"; exit 1; fi
           pkg_dir="$RUNNER_TEMP/unpacked"
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
