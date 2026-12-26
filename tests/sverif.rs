@@ -33,17 +33,10 @@ fn points(function: &str) -> Vec<(Vec<&'static str>, &'static str, f64)> {
     found
 }
 
-/// The point of finding F1: degree 4096, order 0, cosine near -1.
-#[cfg(test)]
-const F1_POINT: [&str; 3] = ["0", "4096", "-0.9999990463256836"];
-
 /// Replays `legendre_value` (D2.1) with the limit of tests/legendre.rs.
 #[cfg(test)]
 fn legendre_fresh<T: Float>() {
     for (a, value, scale) in points("legendre_value") {
-        if a == F1_POINT && T::EPSILON.to_f64() < 1e-10 {
-            continue; // SVERIF F1 has its own ignored test
-        }
         let m: usize = a[0].parse().unwrap();
         let degree: usize = a[1].parse().unwrap();
         let x = T::from_f64(a[2].parse().unwrap());
@@ -222,7 +215,6 @@ fn wigner_3j_forbidden_combinations() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: legendre_value(0, 4096, -0.9999990463256836) is 4e-11 off the oracle"]
 fn f1_legendre_value_near_the_pole_at_high_degree() {
     let want = 1.176_011_250_415_076_1_f64; // oracle, mpmath 50 digits, see fresh_points.tsv
     let got = legendre_value(0, 4096, -0.999_999_046_325_683_6_f64).unwrap();
