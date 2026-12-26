@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Alpine platform job finds the one `.crate` file with star expansion on (`set +f` before the search and the `cd`), and each failed check prints its reason. The emulated jobs register QEMU with `tonistiigi/binfmt --install all` and, for s390x and powerpc64le, fail unless the emulator major version is 8 or later. `tests/platform_workflow.rs` checks both (left out of the package by `Cargo.toml`).
 - The gate and the platform jobs test the unpacked crate package: `include` in `Cargo.toml` leaves out the repository tests `c_release_workflow`, `docs_power_limit`, `functions_page_intro`, `maven_workflow`, `nuget_workflow`, `release_files`, `validation_report_coverage`, `wheels_workflow` and `tests/bibliography`. They still run in `tools/gate.sh`, not on the platforms.
 - Register of sources and methods (`docs/bibliography/`, `docs/methods/`), `tools/bibliography.py --check` in the gate, a `# References` part in the rustdoc of each public function, and the owner's rule of 2026-12-25 about sources in `AGENTS.md`. No result changes.
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder has no function of the C header and no entry in the table (Ada has no real-field `synthesis`, `analysis` or `synthesis_at`; PARTIAL).
