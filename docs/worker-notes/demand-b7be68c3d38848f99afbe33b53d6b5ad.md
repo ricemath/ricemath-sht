@@ -1,0 +1,1 @@
+- Plan: fix Alpine set -f/set +f ordering and add exit reasons in .github/workflows/platform-tests.yml; add binfmt install and version-check steps for emulated jobs; add a Rust test under tests/ that runs the Alpine find snippet in a temp dir (0,1,2 crate files) and checks step order; update CHANGELOG.
