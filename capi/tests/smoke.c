@@ -543,10 +543,14 @@ int main(void)
     check_rm_sht_polar_f32();
     check_rm_sht_grid_scratch_len_f32();
     for (i = 0; i < 4; ++i) {
-        assert(test_thread_start(&threads[i]));
+        const int started = test_thread_start(&threads[i]);
+        assert(started);
+        (void)started;
     }
     for (i = 0; i < 4; ++i) {
-        assert(test_thread_join(threads[i]));
+        const int joined = test_thread_join(threads[i]);
+        assert(joined);
+        (void)joined;
     }
     return 0;
 }
