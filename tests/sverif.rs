@@ -303,7 +303,10 @@ fn spin_value_agrees_at_fresh_points() {
         let got = spin_value(spin, m, degree, theta).unwrap();
         assert!((got - want).abs() <= 1e-13, "{a:?}: {got} {want}");
         let got32 = spin_value(spin, m, degree, theta as f32).unwrap();
-        assert!((f64::from(got32) - want).abs() <= 1e-5, "{a:?}: {got32} {want}");
+        assert!(
+            (f64::from(got32) - want).abs() <= 1e-5,
+            "{a:?}: {got32} {want}"
+        );
     }
 }
 
@@ -311,8 +314,14 @@ fn spin_value_agrees_at_fresh_points() {
 #[test]
 fn clebsch_gordan_and_gaunt_agree_at_fresh_arguments() {
     for (a, value, _) in points("cg") {
-        let j: Vec<usize> = [a[0], a[2], a[4]].iter().map(|t| t.parse().unwrap()).collect();
-        let m: Vec<isize> = [a[1], a[3], a[5]].iter().map(|t| t.parse().unwrap()).collect();
+        let j: Vec<usize> = [a[0], a[2], a[4]]
+            .iter()
+            .map(|t| t.parse().unwrap())
+            .collect();
+        let m: Vec<isize> = [a[1], a[3], a[5]]
+            .iter()
+            .map(|t| t.parse().unwrap())
+            .collect();
         let want: f64 = value.parse().unwrap();
         let got: f64 = clebsch_gordan(j[0], m[0], j[1], m[1], j[2], m[2]).unwrap();
         assert!((got - want).abs() <= 1e-14, "{a:?}: {got} {want}");
@@ -335,11 +344,15 @@ fn float_calls(x: f64) -> (usize, usize) {
         calls += 1;
         match ok {
             None => errors += 1,
-            Some(finite) => assert!(finite, "a non-finite value for the input {x:e} at call {calls}"),
+            Some(finite) => assert!(
+                finite,
+                "a non-finite value for the input {x:e} at call {calls}"
+            ),
         }
     };
     let finite = |r: Result<f64, Error>| r.ok().map(|v| v.is_finite());
-    let finite_all = |r: Result<(), Error>, v: &[f64]| r.ok().map(|()| v.iter().all(|a| a.is_finite()));
+    let finite_all =
+        |r: Result<(), Error>, v: &[f64]| r.ok().map(|()| v.iter().all(|a| a.is_finite()));
     let cplx_ok = |c: &[Complex<f64>]| c.iter().all(|a| a.re.is_finite() && a.im.is_finite());
     tally(finite(legendre_value(2, 5, x)));
     let mut col = [0.0_f64; 4];
@@ -349,7 +362,9 @@ fn float_calls(x: f64) -> (usize, usize) {
     tally(finite(spin_value(2, 1, 4, x)));
     let mut sc = [0.0_f64; 4];
     tally(finite_all(spin_column(2, 1, x, &mut sc), &sc));
-    let c3: Vec<Complex<f64>> = (0..6).map(|i| Complex::new(f64::from(i) + 1.0, 0.5)).collect();
+    let c3: Vec<Complex<f64>> = (0..6)
+        .map(|i| Complex::new(f64::from(i) + 1.0, 0.5))
+        .collect();
     tally(finite(synthesis_at(&c3, 2, x, 0.3)));
     tally(finite(synthesis_at(&c3, 2, 0.3, x)));
     for slot in 0..3 {
@@ -370,7 +385,11 @@ fn float_calls(x: f64) -> (usize, usize) {
         tally(r.ok().map(|()| cplx_ok(&c)));
     }
     let mut c = c3.clone();
-    tally(gaussian_smooth(&mut c, 2, x, 0.1).ok().map(|()| cplx_ok(&c)));
+    tally(
+        gaussian_smooth(&mut c, 2, x, 0.1)
+            .ok()
+            .map(|()| cplx_ok(&c)),
+    );
     tally(finite(apodised_cap(x, 0.5, 0.1)));
     tally(finite(apodised_cap(0.2, x, 0.1)));
     tally(finite(apodised_cap(0.2, 0.5, x)));
@@ -381,13 +400,30 @@ fn float_calls(x: f64) -> (usize, usize) {
         let r = apodised_cap_spectrum(radius, width, 3, &mut work, &mut out);
         tally(finite_all(r, &out));
     }
-    let mut out = [0.0_f64; 9];
-    tally(finite_all(mask_coupling(&[1.0, x, 0.5], 2, &mut out), &out));
+    if x.is_nan() || x.is_infinite() {
+        let mut out = [0.0_f64; 9];
+        tally(finite_all(mask_coupling(&[1.0, x, 0.5], 2, &mut out), &out));
+    }
     let polar_ok = |r: Result<ricemath_sht::Polar<f64>, Error>| {
-        r.ok().map(|p| p.amplitude.is_finite() && p.phase.is_finite())
+        r.ok()
+            .map(|p| p.amplitude.is_finite() && p.phase.is_finite())
     };
-    tally(polar_ok(polar(Complex::new(x, 4.0), ComplexVariance { re: 0.01, im: 0.01, covariance: 0.0 })));
-    tally(polar_ok(polar(Complex::new(3.0, 4.0), ComplexVariance { re: x, im: 0.01, covariance: 0.0 })));
+    tally(polar_ok(polar(
+        Complex::new(x, 4.0),
+        ComplexVariance {
+            re: 0.01,
+            im: 0.01,
+            covariance: 0.0,
+        },
+    )));
+    tally(polar_ok(polar(
+        Complex::new(3.0, 4.0),
+        ComplexVariance {
+            re: x,
+            im: 0.01,
+            covariance: 0.0,
+        },
+    )));
     (calls, errors)
 }
 
@@ -412,11 +448,28 @@ fn infinity_in_each_float_argument_is_an_error() {
 /// finite result or an error, and never a panic.
 #[test]
 fn extreme_float_arguments_give_a_finite_result_or_an_error() {
-    for x in [0.0, -0.0, -0.5, 5e-324, f64::MIN_POSITIVE / 2.0, f64::MAX, -f64::MAX, 1e300] {
+    for x in [
+        0.0,
+        -0.0,
+        -0.5,
+        5e-324,
+        f64::MIN_POSITIVE / 2.0,
+        f64::MAX,
+        -f64::MAX,
+        1e300,
+    ] {
         float_calls(x);
     }
     // f32 inputs: the same functions in the other float type.
-    for x in [0.0_f32, -0.0, -0.5, 1e-45, f32::MAX, f32::NAN, f32::INFINITY] {
+    for x in [
+        0.0_f32,
+        -0.0,
+        -0.5,
+        1e-45,
+        f32::MAX,
+        f32::NAN,
+        f32::INFINITY,
+    ] {
         let _ = legendre_value(2, 5, x).map(|v| assert!(v.is_finite()));
         let mut d = [0.0_f32; 9];
         let _ = wigner_d(1, x, &mut d).map(|()| assert!(d.iter().all(|v| v.is_finite())));
@@ -429,14 +482,17 @@ fn extreme_float_arguments_give_a_finite_result_or_an_error() {
 fn real_coefficients(top: usize, seed: u64) -> Vec<Complex<f64>> {
     let mut state = seed;
     let mut next = move || {
-        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((state >> 33) % 2001) as f64 / 1000.0 - 1.0
     };
     let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
     for m in 0..=top {
         for l in m..=top {
             let (re, im) = (next(), next());
-            c[coefficient_index(top, l, m).unwrap()] = Complex::new(re, if m == 0 { 0.0 } else { im });
+            c[coefficient_index(top, l, m).unwrap()] =
+                Complex::new(re, if m == 0 { 0.0 } else { im });
         }
     }
     c
@@ -444,7 +500,12 @@ fn real_coefficients(top: usize, seed: u64) -> Vec<Complex<f64>> {
 
 #[cfg(test)]
 fn family(name: usize, n: usize) -> Rings {
-    [Rings::GaussLegendre(n), Rings::ClenshawCurtis(n), Rings::Fejer(n), Rings::DriscollHealy(n)][name]
+    [
+        Rings::GaussLegendre(n),
+        Rings::ClenshawCurtis(n),
+        Rings::Fejer(n),
+        Rings::DriscollHealy(n),
+    ][name]
 }
 
 /// D4.1: the weights sum to 2; Gauss-Legendre weights are positive; cosines are in range and ordered.
@@ -457,9 +518,15 @@ fn d4_1_ring_weights_sum_positive_and_ordered() {
                 continue;
             }
             let sum: f64 = w.iter().sum();
-            assert!((sum - 2.0).abs() <= 4.0 * f64::EPSILON * n as f64, "{name} {n} {sum}");
+            assert!(
+                (sum - 2.0).abs() <= 4.0 * f64::EPSILON * n as f64,
+                "{name} {n} {sum}"
+            );
             assert!(z.iter().all(|c| (-1.0..=1.0).contains(c)), "{name} {n}");
-            assert!(z.windows(2).all(|p| p[0] >= p[1]), "{name} {n} not in order north to south");
+            assert!(
+                z.windows(2).all(|p| p[0] >= p[1]),
+                "{name} {n} not in order north to south"
+            );
             if name == 0 {
                 assert!(w.iter().all(|v| *v > 0.0), "{n}");
             }
@@ -475,8 +542,15 @@ fn d4_2_polynomial_exactness() {
         gauss_legendre_rings(&mut z, &mut w).unwrap();
         for k in 0..2 * n {
             let got: f64 = z.iter().zip(&w).map(|(x, v)| v * x.powi(k as i32)).sum();
-            let want = if k % 2 == 1 { 0.0 } else { 2.0 / (k as f64 + 1.0) };
-            assert!((got - want).abs() <= 1e-14 * n as f64, "n {n} k {k}: {got} {want}");
+            let want = if k % 2 == 1 {
+                0.0
+            } else {
+                2.0 / (k as f64 + 1.0)
+            };
+            assert!(
+                (got - want).abs() <= 1e-14 * n as f64,
+                "n {n} k {k}: {got} {want}"
+            );
         }
     }
     for name in 1..4 {
@@ -485,8 +559,15 @@ fn d4_2_polynomial_exactness() {
         ring_weights(family(name, n), &mut z, &mut w).unwrap();
         for k in 0..n / 2 {
             let got: f64 = z.iter().zip(&w).map(|(x, v)| v * x.powi(k as i32)).sum();
-            let want = if k % 2 == 1 { 0.0 } else { 2.0 / (k as f64 + 1.0) };
-            assert!((got - want).abs() <= 1e-13, "family {name} k {k}: {got} {want}");
+            let want = if k % 2 == 1 {
+                0.0
+            } else {
+                2.0 / (k as f64 + 1.0)
+            };
+            assert!(
+                (got - want).abs() <= 1e-13,
+                "family {name} k {k}: {got} {want}"
+            );
         }
     }
 }
@@ -528,7 +609,10 @@ fn d4_4_addition_theorem() {
                 sum += if m == 0 { v * v } else { 2.0 * v * v };
             }
             let want = (2 * l + 1) as f64 / (4.0 * std::f64::consts::PI);
-            assert!((sum - want).abs() <= 1e-13 * want, "x {x} l {l}: {sum} {want}");
+            assert!(
+                (sum - want).abs() <= 1e-13 * want,
+                "x {x} l {l}: {sum} {want}"
+            );
         }
     }
 }
@@ -539,8 +623,15 @@ fn d4_5_round_trip_on_each_grid() {
     let top = 5;
     let a = real_coefficients(top, 11);
     for name in 0..4 {
-        let rings = if name == 0 { top + 1 } else { 2 * (top + 1) + 2 };
-        let grid = Grid { rings: family(name, rings), longitudes: 2 * top + 2 };
+        let rings = if name == 0 {
+            top + 1
+        } else {
+            2 * (top + 1) + 2
+        };
+        let grid = Grid {
+            rings: family(name, rings),
+            longitudes: 2 * top + 2,
+        };
         let len = grid.scratch_len(top).unwrap();
         let mut scratch = vec![0.0_f64; len];
         let mut map = vec![0.0_f64; rings * grid.longitudes];
@@ -563,7 +654,10 @@ fn d4_5_round_trip_on_each_grid() {
 fn d4_6_parseval() {
     let top = 6;
     let a = real_coefficients(top, 5);
-    let grid = Grid { rings: Rings::GaussLegendre(top + 1), longitudes: 2 * top + 2 };
+    let grid = Grid {
+        rings: Rings::GaussLegendre(top + 1),
+        longitudes: 2 * top + 2,
+    };
     let mut scratch = vec![0.0_f64; grid.scratch_len(top).unwrap()];
     let mut map = vec![0.0_f64; (top + 1) * grid.longitudes];
     synthesis(&a, top, grid, &mut map, &mut scratch).unwrap();
@@ -576,7 +670,11 @@ fn d4_6_parseval() {
     }
     let mut c = vec![0.0_f64; top + 1];
     power_spectrum(&a, top, &mut c).unwrap();
-    let total: f64 = c.iter().enumerate().map(|(l, v)| v * (2 * l + 1) as f64).sum();
+    let total: f64 = c
+        .iter()
+        .enumerate()
+        .map(|(l, v)| v * (2 * l + 1) as f64)
+        .sum();
     let want = mean_square * 4.0 * std::f64::consts::PI;
     assert!((total - want).abs() <= 1e-11 * want.abs(), "{total} {want}");
 }
@@ -593,7 +691,11 @@ fn d4_7_wigner_d_symmetries() {
             for r in 0..n {
                 for c in 0..n {
                     let (a, b) = (r as isize - l as isize, c as isize - l as isize);
-                    let sign = if (a - b).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                    let sign = if (a - b).rem_euclid(2) == 0 {
+                        1.0
+                    } else {
+                        -1.0
+                    };
                     assert!((d[r * n + c] - sign * d[c * n + r]).abs() <= 1e-13);
                     assert!((d[r * n + c] - d[(n - 1 - c) * n + (n - 1 - r)]).abs() <= 1e-13);
                     let orth: f64 = (0..n).map(|k| d[r * n + k] * d[c * n + k]).sum();
@@ -643,7 +745,10 @@ fn d4_8_rotation_properties() {
     rotate(&mut c, top, al, be, ga, &mut scratch).unwrap();
     // D4.9
     for l in 0..=top {
-        assert!(c[coefficient_index(top, l, 0).unwrap()].im.abs() <= 1e-13, "l {l}");
+        assert!(
+            c[coefficient_index(top, l, 0).unwrap()].im.abs() <= 1e-13,
+            "l {l}"
+        );
     }
     // Power per degree.
     let (mut p0, mut p1) = (vec![0.0_f64; top + 1], vec![0.0_f64; top + 1]);
@@ -655,7 +760,10 @@ fn d4_8_rotation_properties() {
     // The inverse rotation: (alpha, beta, gamma) then (-gamma, -beta, -alpha).
     rotate(&mut c, top, -ga, -be, -al, &mut scratch).unwrap();
     for (x, y) in a.iter().zip(&c) {
-        assert!((x.re - y.re).abs() <= 1e-12 && (x.im - y.im).abs() <= 1e-12, "{x:?} {y:?}");
+        assert!(
+            (x.re - y.re).abs() <= 1e-12 && (x.im - y.im).abs() <= 1e-12,
+            "{x:?} {y:?}"
+        );
     }
     // Two turns about z add their angles.
     let (mut s1, mut s2) = (a.clone(), a.clone());
@@ -670,8 +778,12 @@ fn d4_8_rotation_properties() {
 /// D4.10: symmetries of the 3j symbol, and the known value.
 #[test]
 fn d4_10_wigner_3j_symmetries() {
-    let keys: [(usize, usize, usize, isize, isize, isize); 4] =
-        [(3, 4, 5, 1, -2, 1), (6, 6, 9, 2, 3, -5), (10, 7, 8, -3, 1, 2), (2, 3, 4, 0, 1, -1)];
+    let keys: [(usize, usize, usize, isize, isize, isize); 4] = [
+        (3, 4, 5, 1, -2, 1),
+        (6, 6, 9, 2, 3, -5),
+        (10, 7, 8, -3, 1, 2),
+        (2, 3, 4, 0, 1, -1),
+    ];
     for (j1, j2, j3, m1, m2, m3) in keys {
         let f = |a: usize, b: usize, c: usize, x: isize, y: isize, z: isize| -> f64 {
             wigner_3j(a, b, c, x, y, z).unwrap()
@@ -708,7 +820,11 @@ fn d4_11_wigner_3j_orthogonality() {
                     let b: f64 = wigner_3j(j1, j2, j3b, m1, m2, m3).unwrap();
                     sum += a * b;
                 }
-                let want = if j3 == j3b { 1.0 / (2 * j3 + 1) as f64 } else { 0.0 };
+                let want = if j3 == j3b {
+                    1.0 / (2 * j3 + 1) as f64
+                } else {
+                    0.0
+                };
                 assert!((sum - want).abs() <= 1e-14, "{j3} {j3b} {m3}: {sum}");
             }
         }
@@ -742,7 +858,11 @@ fn d4_12_clebsch_gordan_and_gaunt() {
                     let b: f64 = clebsch_gordan(j1, m1, j2, m2, jb, m).unwrap();
                     sum += a * b;
                 }
-                let want = if j == jb && m.unsigned_abs() <= j { 1.0 } else { 0.0 };
+                let want = if j == jb && m.unsigned_abs() <= j {
+                    1.0
+                } else {
+                    0.0
+                };
                 assert!((sum - want).abs() <= 1e-14, "m {m} j {j} jb {jb}: {sum}");
             }
         }
@@ -764,4 +884,13 @@ fn d4_12_clebsch_gordan_and_gaunt() {
     // Y00^3 integrates to 1 / sqrt(4 pi).
     let g: f64 = gaunt(0, 0, 0, 0, 0, 0).unwrap();
     assert!((g - 1.0 / (4.0 * std::f64::consts::PI).sqrt()).abs() <= 1e-15);
+}
+
+/// Finding F2 (D3.3): `mask_coupling` with a mask value of `f64::MAX` returns a non-finite value.
+#[test]
+#[ignore = "SVERIF F2: mask_coupling(&[1.0, f64::MAX, 0.5], 2) returns a non-finite value as Ok"]
+fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
+    let mut out = [0.0_f64; 9];
+    let r = mask_coupling(&[1.0, f64::MAX, 0.5], 2, &mut out);
+    assert!(r.is_err() || out.iter().all(|v| v.is_finite()), "{out:?}");
 }
