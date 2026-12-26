@@ -44,7 +44,7 @@ def faults(label: str, text: str) -> list[str]:
 
 
 def user_pages() -> tuple[list[str], list[str]]:
-    """Return the pages to check (the needed pages and the page of each language folder) and the faults."""
+    """Return the pages to check and the faults of the needed pages and of each language page."""
     pages = list(NEEDED)
     out = []
     for folder, names in FOLDERS.items():
