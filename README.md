@@ -1,5 +1,7 @@
 # ricemath-sht
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sht/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sht/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sht/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sht/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sht/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sht/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sht/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sht/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sht/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-sht/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-sht/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sht/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sht/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sht/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/under-construction.md#vb)
+
 This library turns a map on a sphere, such as a map of the sky or of the Earth, into a short list of smooth wave patterns ([spherical harmonics](https://en.wikipedia.org/wiki/Spherical_harmonics)), and turns the patterns back into a map. It can also rotate the patterns, measure how strong each size of pattern is, and tell how uncertain each result is.
 
 It works with `f32` and `f64`, in `no_std` mode with no allocation, and gives the same bits on every platform through libm.
@@ -16,22 +18,44 @@ It works with `f32` and `f64`, in `no_std` mode with no allocation, and gives th
 
 See [docs/pages/functions.md](docs/pages/functions.md) for plain-word guides, drawings and details of each function.
 
-## Status
+## Install
+
+```
+cargo add ricemath-sht
+```
+
+No release is published yet, so the crate is not on crates.io. Use the repository until the first release.
+
+## Sources
 
 <!-- bibliography-counts -->Sources: 24 of 57 public functions have a complete source and method entry; 33 are open gaps, listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).<!-- /bibliography-counts -->
 
-Started. Nothing is published. `PLAN.md` lists the functions that follow.
+## Quick start
 
-## Example
+This program makes the rings of a Gauss-Legendre grid with two rings and prints each ring.
 
 ```rust
 use ricemath_sht::gauss_legendre_rings;
-let (mut z, mut w) = ([0.0_f64; 2], [0.0; 2]);
-gauss_legendre_rings(&mut z, &mut w).unwrap();
-assert!((w[0] - 1.0).abs() < 1e-15);
+
+fn main() {
+    let (mut z, mut w) = ([0.0_f64; 2], [0.0_f64; 2]);
+    gauss_legendre_rings(&mut z, &mut w).unwrap();
+    for i in 0..2 {
+        println!("ring {i}: z = {:.6}, weight = {:.6}", z[i], w[i]);
+    }
+}
+```
+
+It prints:
+
+```
+ring 0: z = 0.577350, weight = 1.000000
+ring 1: z = -0.577350, weight = 1.000000
 ```
 
 ## Functions
+
+The guide [docs/pages/functions.md](docs/pages/functions.md) explains each function in plain words.
 
 - `Grid`, `Rings`, `coefficient_index`, `synthesis_at`
 - `synthesis`, `analysis`, `synthesis_u`, `analysis_u` on Gauss-Legendre and equiangular grids
@@ -130,3 +154,20 @@ The Java package `com.ricemath.sht` is in [java/](java/README.md). It needs Java
 
 The Python package is in [python/](python/README.md). It has all Rust functions,
 private buffers and optional sample uncertainties. Its wheel holds the C library.
+
+## Release notes
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md). Changes of version 0.1.0:
+
+- Add vector harmonics, gradient, divergence, vertical curl, Laplacian and Gaussian smoothing on the sphere (Rust).
+- Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.
+- Add pyrmathsht for Python 3.10 or later, with no Python dependencies.
+- Add offline wheels with the C library, typed functions and structured errors.
+- Add four-thread fixture replay and uncertainty bit checks to the gate.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
