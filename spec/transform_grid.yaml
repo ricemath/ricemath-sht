@@ -15,7 +15,14 @@
   "range_note": "The imaginary part at order zero must be zero.",
   "citations": [
     {
-      "source": "PROVENANCE.md Methods: Driscoll and Healy 1994; Schaeffer 2013",
+      "source": "PROVENANCE.md Methods: Driscoll and Healy 1994",
+      "work": "driscoll1994",
+      "locator": "missing",
+      "read": "none"
+    },
+    {
+      "source": "PROVENANCE.md Methods: Schaeffer 2013",
+      "work": "schaeffer2013",
       "locator": "missing",
       "read": "none"
     }

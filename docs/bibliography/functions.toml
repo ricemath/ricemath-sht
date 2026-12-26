@@ -1,0 +1,265 @@
+# One table for each public function. See README.md for the keys.
+
+["Complex::new"]
+kind = "definition"
+method = "docs/methods/complex.md#complexnew"
+
+["legendre_column"]
+kind = "algorithm"
+method = "docs/methods/legendre.md#legendre_column"
+refs = [
+  { work = "schaeffer2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The code doc names no paper; the spec names Schaeffer 2013 (PROVENANCE.md). Recurrence and scaling are described in docs/methods/legendre.md."
+
+["legendre_value"]
+kind = "same-as"
+of = "legendre_column"
+
+["mask_coupling"]
+kind = "algorithm"
+method = "docs/methods/masked.md#mask_coupling"
+
+["bin_matrix"]
+kind = "derived"
+method = "docs/methods/masked.md#bin_matrix"
+
+["bin_spectrum"]
+kind = "definition"
+method = "docs/methods/masked.md#bin_spectrum"
+
+["decouple_work_len"]
+kind = "definition"
+method = "docs/methods/masked.md#decouple_work_len"
+
+["decouple"]
+kind = "algorithm"
+method = "docs/methods/masked.md#decouple"
+
+["decouple_u"]
+kind = "same-as"
+of = "decouple"
+
+["apodised_cap"]
+kind = "definition"
+method = "docs/methods/masked.md#apodised_cap"
+
+["apodised_cap_work_len"]
+kind = "definition"
+method = "docs/methods/masked.md#apodised_cap_work_len"
+
+["apodised_cap_spectrum"]
+kind = "algorithm"
+method = "docs/methods/masked.md#apodised_cap_spectrum"
+
+["gauss_legendre_rings"]
+kind = "algorithm"
+method = "docs/methods/quadrature.md#gauss_legendre_rings"
+
+["ring_weights"]
+kind = "algorithm"
+method = "docs/methods/rings.md#ring_weights"
+refs = [
+  { work = "driscoll1994", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["wigner_d"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#wigner_d"
+refs = [
+  { work = "goldberg1967", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec cites Goldberg 1967 as recalled; the code is a scaled recurrence (docs/methods/rotation.md)."
+
+["rotate"]
+kind = "algorithm"
+method = "docs/methods/rotation.md#rotate"
+refs = [
+  { work = "goldberg1967", locator = "missing", read = "none", role = "formula" },
+]
+
+["rotate_u"]
+kind = "same-as"
+of = "rotate"
+
+["power_spectrum"]
+kind = "definition"
+method = "docs/methods/rotation.md#power_spectrum"
+
+["power_spectrum_u"]
+kind = "same-as"
+of = "power_spectrum"
+
+["spin_value"]
+kind = "algorithm"
+method = "docs/methods/spin.md#spin_value"
+refs = [
+  { work = "goldberg1967", locator = "missing", read = "none", role = "formula" },
+]
+note = "The spec cites Goldberg 1967 as recalled; the code uses the d-function form in the module doc."
+
+["spin_column"]
+kind = "same-as"
+of = "spin_value"
+
+["equal_area_rings"]
+kind = "algorithm"
+method = "docs/methods/spin.md#equal_area_rings"
+refs = [
+  { work = "gorski2005", locator = "missing", read = "none", role = "constants" },
+]
+note = "The ring layout is named after Gorski et al. 2005 in the module doc; the paper was not read."
+
+["spin_scratch_len"]
+kind = "definition"
+method = "docs/methods/spin.md#spin_scratch_len"
+
+["equal_area_pixels"]
+kind = "definition"
+method = "docs/methods/spin.md#equal_area_pixels"
+refs = [
+  { work = "gorski2005", locator = "missing", read = "none", role = "see-also" },
+]
+
+["spin_coefficient_index"]
+kind = "definition"
+method = "docs/methods/spin.md#spin_coefficient_index"
+
+["spin_synthesis"]
+kind = "algorithm"
+method = "docs/methods/spin.md#spin_synthesis"
+
+["spin_analysis"]
+kind = "algorithm"
+method = "docs/methods/spin.md#spin_analysis"
+
+["spin_analysis_refined"]
+kind = "algorithm"
+method = "docs/methods/spin.md#spin_analysis_refined"
+
+["spin_synthesis_u"]
+kind = "same-as"
+of = "spin_synthesis"
+
+["spin_analysis_u"]
+kind = "same-as"
+of = "spin_analysis"
+
+["Grid::scratch_len"]
+kind = "definition"
+method = "docs/methods/transform.md#gridscratch_len"
+
+["coefficient_index"]
+kind = "definition"
+method = "docs/methods/transform.md#coefficient_index"
+
+["synthesis_at"]
+kind = "algorithm"
+method = "docs/methods/transform.md#synthesis_at"
+refs = [
+  { work = "schaeffer2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["synthesis"]
+kind = "algorithm"
+method = "docs/methods/transform.md#synthesis"
+refs = [
+  { work = "driscoll1994", locator = "missing", read = "none", role = "algorithm" },
+  { work = "schaeffer2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["analysis"]
+kind = "algorithm"
+method = "docs/methods/transform.md#analysis"
+refs = [
+  { work = "driscoll1994", locator = "missing", read = "none", role = "algorithm" },
+  { work = "schaeffer2013", locator = "missing", read = "none", role = "algorithm" },
+]
+
+["synthesis_u"]
+kind = "same-as"
+of = "synthesis"
+
+["analysis_u"]
+kind = "same-as"
+of = "analysis"
+
+["polar"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#polar"
+
+["vector_work_len"]
+kind = "definition"
+method = "docs/methods/vector.md#vector_work_len"
+
+["VectorBuffers::new"]
+kind = "definition"
+method = "docs/methods/vector.md#vectorbuffersnew"
+
+["Wind::new"]
+kind = "definition"
+method = "docs/methods/vector.md#windnew"
+
+["vector_synthesis"]
+kind = "textbook"
+method = "docs/methods/vector.md#vector_synthesis"
+
+["gradient_field"]
+kind = "same-as"
+of = "vector_synthesis"
+
+["vector_analysis"]
+kind = "textbook"
+method = "docs/methods/vector.md#vector_analysis"
+
+["divergence"]
+kind = "textbook"
+method = "docs/methods/vector.md#divergence"
+
+["vertical_curl"]
+kind = "textbook"
+method = "docs/methods/vector.md#vertical_curl"
+
+["laplacian"]
+kind = "derived"
+method = "docs/methods/vector.md#laplacian"
+
+["inverse_laplacian"]
+kind = "derived"
+method = "docs/methods/vector.md#inverse_laplacian"
+
+["gaussian_smooth"]
+kind = "derived"
+method = "docs/methods/vector.md#gaussian_smooth"
+
+["laplacian_u"]
+kind = "same-as"
+of = "laplacian"
+
+["inverse_laplacian_u"]
+kind = "same-as"
+of = "inverse_laplacian"
+
+["gaussian_smooth_u"]
+kind = "same-as"
+of = "gaussian_smooth"
+
+["wigner_3j"]
+kind = "algorithm"
+method = "docs/methods/wigner3j.md#wigner_3j"
+
+["wigner_3j_range"]
+kind = "definition"
+method = "docs/methods/wigner3j.md#wigner_3j_range"
+
+["wigner_3j_all"]
+kind = "same-as"
+of = "wigner_3j"
+
+["clebsch_gordan"]
+kind = "textbook"
+method = "docs/methods/wigner3j.md#clebsch_gordan"
+
+["gaunt"]
+kind = "textbook"
+method = "docs/methods/wigner3j.md#gaunt"

@@ -65,6 +65,11 @@ fn num(v: usize) -> f64 {
 /// assert!((m[0] - 1.0).abs() < 1e-14 && (m[3] - 1.0).abs() < 1e-14 && m[1].abs() < 1e-14);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#mask_coupling`.
+/// - Incomplete: formula stated in the module doc; the full derivation and a read source are missing.
 pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(), Error> {
     if top > TOP_MAX {
         return Err(bad("top", "must be at most 1023"));
@@ -141,6 +146,11 @@ fn pair(p: &[usize]) -> (usize, usize) {
 /// assert_eq!(k, [1.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#bin_matrix`.
+/// - Complete.
 pub fn bin_matrix<T: Float>(
     m: &[T],
     top: usize,
@@ -187,6 +197,11 @@ pub fn bin_matrix<T: Float>(
 /// assert_eq!(out, [2.0, 6.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#bin_spectrum`.
+/// - Complete.
 pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error> {
     let nb = edges_valid(edges, c.len())?;
     length("out", out.len(), nb)?;
@@ -199,6 +214,11 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 }
 
 /// The length of the `work` slice of [`decouple`] and [`decouple_u`] for `n` bins.
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#decouple_work_len`.
+/// - Complete.
 #[must_use]
 pub const fn decouple_work_len(n: usize) -> usize {
     2 * n * n
@@ -322,6 +342,11 @@ fn invert<T: Float>(k: &[T], n: usize, work: &mut [f64]) -> Result<(), Error> {
 /// assert!(decouple(&[1.0, 1.0, 1.0, 1.0], 2, &c, &mut work, &mut x).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#decouple`.
+/// - Incomplete: Gauss-Jordan solve; no source is named in the code.
 pub fn decouple<T: Float>(
     k: &[T],
     n: usize,
@@ -364,6 +389,11 @@ pub fn decouple<T: Float>(
 /// assert_eq!((x[0], u[0]), (2.0, 0.5));
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Same method as `decouple`.
+/// - Incomplete: same method as `decouple`, which is open.
 pub fn decouple_u<T: Float>(
     k: &[T],
     n: usize,
@@ -429,6 +459,11 @@ fn cap_value(theta: f64, r: f64, w: f64) -> f64 {
 /// assert!((v - 0.5).abs() < 1e-15);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#apodised_cap`.
+/// - Complete.
 pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error> {
     let t = theta.to_f64();
     if !theta.is_finite() || !(0.0..=PI).contains(&t) {
@@ -439,6 +474,11 @@ pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>
 }
 
 /// The length of the `work` slice of [`apodised_cap_spectrum`] for the top degree `top`.
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#apodised_cap_work_len`.
+/// - Complete.
 #[must_use]
 pub const fn apodised_cap_work_len(top: usize) -> usize {
     2 * (2 * top + 32) + 2 * (top + 1)
@@ -465,6 +505,11 @@ pub const fn apodised_cap_work_len(top: usize) -> usize {
 /// assert!((w[0] - 4.0 * core::f64::consts::PI).abs() < 1e-12 && w[1].abs() < 1e-12);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/masked.md#apodised_cap_spectrum`.
+/// - Incomplete: quadrature on the two pieces of the mask; no source is named in the code.
 pub fn apodised_cap_spectrum<T: Float>(
     radius: T,
     width: T,

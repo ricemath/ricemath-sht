@@ -34,6 +34,11 @@ use crate::{Error, Float};
 /// assert!((w[0] - 1.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/quadrature.md#gauss_legendre_rings`.
+/// - Incomplete: Newton iteration on the Legendre polynomial; no source is named in the code.
 pub fn gauss_legendre_rings<T: Float>(cosines: &mut [T], weights: &mut [T]) -> Result<(), Error> {
     let found = cosines.len();
     let n = match u16::try_from(found) {

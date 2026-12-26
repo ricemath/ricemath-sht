@@ -18,7 +18,8 @@
     {
       "source": "PROVENANCE.md Methods: Goldberg et al. 1967 (paper)",
       "locator": "missing",
-      "read": "none"
+      "read": "none",
+      "work": "goldberg1967"
     }
   ],
   "validation": [

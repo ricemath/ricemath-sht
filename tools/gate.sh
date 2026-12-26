@@ -20,6 +20,10 @@ python3 -I tools/check_language_functions.py --self-test
 step "spec files cover every public function (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "sources and methods register (standard-library check)"
+python3 -I tools/bibliography.py --check
+python3 -I -m unittest discover -s tests/bibliography
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

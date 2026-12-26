@@ -335,6 +335,11 @@ fn symbol(j: [usize; 3], m: [isize; 3]) -> f64 {
 /// assert!(ricemath_sht::wigner_3j::<f64>(1, 1, 0, 2, 0, -2).is_err());
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/wigner3j.md#wigner_3j`.
+/// - Incomplete: recurrence derived in no document; the module doc says no paper was read.
 pub fn wigner_3j<T: Float>(
     j1: usize,
     j2: usize,
@@ -366,6 +371,11 @@ pub fn wigner_3j<T: Float>(
 /// assert_eq!(ricemath_sht::wigner_3j_range(2, 3, 1, -1)?, (1, 5));
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/wigner3j.md#wigner_3j_range`.
+/// - Complete.
 pub fn wigner_3j_range(
     j1: usize,
     j2: usize,
@@ -403,6 +413,11 @@ pub fn wigner_3j_range(
 /// assert!((out[2] - (2.0_f64 / 15.0).sqrt()).abs() < 1e-14); // (1 1 2; 0 0 0)
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Same method as `wigner_3j`.
+/// - Incomplete: same method as `wigner_3j`, which is open.
 pub fn wigner_3j_all<T: Float>(
     j1: usize,
     j2: usize,
@@ -448,6 +463,11 @@ pub fn wigner_3j_all<T: Float>(
 /// assert!((v + 1.0 / 3.0_f64.sqrt()).abs() < 1e-14);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/wigner3j.md#clebsch_gordan`.
+/// - Incomplete: textbook relation to the 3j symbol; no source was read.
 pub fn clebsch_gordan<T: Float>(
     j1: usize,
     m1: isize,
@@ -499,6 +519,11 @@ pub fn clebsch_gordan<T: Float>(
 /// assert!((g - 1.0 / (4.0 * core::f64::consts::PI).sqrt()).abs() < 1e-15);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/wigner3j.md#gaunt`.
+/// - Incomplete: textbook relation to the 3j symbol; no source was read.
 pub fn gaunt<T: Float>(
     l1: usize,
     l2: usize,

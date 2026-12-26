@@ -334,6 +334,12 @@ fn walk(m: usize, count: usize, x: f64, sink: impl FnMut(usize, f64)) {
 /// assert!((out[1] - 0.488_602_511_902_919_9).abs() < 1e-15);
 /// assert!(ricemath_sht::legendre_column(0, 2.0, &mut out).is_err());
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/legendre.md#legendre_column`.
+/// - Schaeffer 2013 (algorithm; not read; locator missing).
+/// - Incomplete: recurrence and exponent scaling described, but no source was read; the named paper (Schaeffer 2013) was not read.
 pub fn legendre_column<T: Float>(m: usize, cosine: T, out: &mut [T]) -> Result<(), Error> {
     if out.is_empty() {
         return Err(Error::Length {
@@ -379,6 +385,11 @@ pub fn legendre_column<T: Float>(m: usize, cosine: T, out: &mut [T]) -> Result<(
 /// assert!((v + 0.345_494_149_471_335_5).abs() < 1e-15);
 /// assert!(ricemath_sht::legendre_value(2, 1, 0.0_f64).is_err());
 /// ```
+///
+/// # References
+///
+/// - Same method as `legendre_column`.
+/// - Incomplete: same method as `legendre_column`, which is open.
 pub fn legendre_value<T: Float>(m: usize, degree: usize, x: T) -> Result<T, Error> {
     if degree < m {
         return Err(Error::InvalidInput {

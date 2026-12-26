@@ -86,6 +86,12 @@ fn deviation<T: Float>(s: &[T], i: usize) -> f64 {
 /// assert_eq!(d, [1.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/rotation.md#wigner_d`.
+/// - Goldberg 1967 (formula; not read; locator missing).
+/// - Incomplete: Goldberg 1967 is named but not read; the recurrence is not derived.
 pub fn wigner_d<T: Float>(l: usize, beta: T, out: &mut [T]) -> Result<(), Error> {
     degree(l, "l", 1024)?;
     if !beta.is_finite() {
@@ -267,6 +273,12 @@ fn rotation_valid<T: Float>(
 /// assert_eq!(a[0].re, 2.0);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/rotation.md#rotate`.
+/// - Goldberg 1967 (formula; not read; locator missing).
+/// - Incomplete: Goldberg 1967 is named but not read; the rotation law is not derived.
 pub fn rotate<T: Float>(
     coefficients: &mut [Complex<T>],
     top: usize,
@@ -332,6 +344,11 @@ pub fn rotate<T: Float>(
 /// assert_eq!(u[0].re, 0.25);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Same method as `rotate`.
+/// - Incomplete: same method as `rotate`, which is open.
 pub fn rotate_u<T: Float>(
     coefficients: &mut [Complex<T>],
     std_dev: &[T],
@@ -397,6 +414,11 @@ pub fn rotate_u<T: Float>(
 /// assert_eq!(out, [4.0]);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/rotation.md#power_spectrum`.
+/// - Complete.
 pub fn power_spectrum<T: Float>(
     coefficients: &[Complex<T>],
     top: usize,
@@ -443,6 +465,11 @@ pub fn power_spectrum<T: Float>(
 /// assert_eq!((p[0], u[0], bias[0]), (4.0, 2.0, 0.25));
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Same method as `power_spectrum`.
+/// - Complete.
 pub fn power_spectrum_u<T: Float>(
     coefficients: &[Complex<T>],
     std_dev: &[T],

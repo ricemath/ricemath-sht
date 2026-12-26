@@ -36,6 +36,12 @@ use crate::{Error, Float, Rings, gauss_legendre_rings};
 /// assert!((w[1] - 4.0 / 3.0).abs() < 1e-15);
 /// # Ok::<(), ricemath_sht::Error>(())
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/rings.md#ring_weights`.
+/// - Driscoll 1994 (algorithm; not read; locator missing).
+/// - Incomplete: quadrature weights; Driscoll and Healy 1994 is named but not read.
 pub fn ring_weights<T: Float>(
     rings: Rings,
     cosines: &mut [T],

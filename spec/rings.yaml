@@ -17,7 +17,8 @@
     {
       "source": "PROVENANCE.md Methods: Driscoll and Healy 1994 (paper)",
       "locator": "missing",
-      "read": "none"
+      "read": "none",
+      "work": "driscoll1994"
     }
   ],
   "validation": [

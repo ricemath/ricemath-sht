@@ -18,6 +18,8 @@ See [docs/pages/functions.md](docs/pages/functions.md) for plain-word guides, dr
 
 ## Status
 
+<!-- bibliography-counts -->Sources: 24 of 57 public functions have a complete source and method entry; 33 are open gaps, listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).<!-- /bibliography-counts -->
+
 Started. Nothing is published. `PLAN.md` lists the functions that follow.
 
 ## Example
