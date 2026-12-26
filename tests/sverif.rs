@@ -151,7 +151,7 @@ fn legendre_value_at_the_poles_and_outside() {
         assert_eq!(legendre_value(3, 9, x).unwrap(), 0.0);
         assert!(legendre_value(0, 9, x).unwrap().is_finite());
     }
-    assert!(legendre_value(0, 3, 1.0000001_f64).is_err());
+    assert!(legendre_value(0, 3, 1.000_000_1_f64).is_err());
     assert!(legendre_value(0, 3, f64::NAN).is_err());
     assert!(legendre_value(0, 3, f64::INFINITY).is_err());
 }
@@ -224,7 +224,7 @@ fn wigner_3j_forbidden_combinations() {
 #[test]
 #[ignore = "SVERIF F1: legendre_value(0, 4096, -0.9999990463256836) is 4e-11 off the oracle"]
 fn f1_legendre_value_near_the_pole_at_high_degree() {
-    let want = 1.1760112504150761_f64; // oracle, mpmath 50 digits, see fresh_points.tsv
+    let want = 1.176_011_250_415_076_1_f64; // oracle, mpmath 50 digits, see fresh_points.tsv
     let got = legendre_value(0, 4096, -0.999_999_046_325_683_6_f64).unwrap();
     assert!(
         (got - want).abs() <= 32768.0 * f64::EPSILON * 1.654_849_846_412_855,
