@@ -36,7 +36,8 @@ fn step_text() -> Result<String, Box<dyn Error>> {
 fn run_step(name: &str, body: &str) -> Result<(bool, String), Box<dyn Error>> {
     use std::os::unix::fs::PermissionsExt;
 
-    let dir: PathBuf = std::env::temp_dir().join(format!("binfmt-step-{}-{name}", std::process::id()));
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("binfmt-step-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
     let docker = dir.join("docker");
     std::fs::write(&docker, format!("#!/bin/sh\n{body}\n"))?;
@@ -44,8 +45,15 @@ fn run_step(name: &str, body: &str) -> Result<(bool, String), Box<dyn Error>> {
     let script = dir.join("step.sh");
     std::fs::write(&script, step_text()?)?;
 
-    let path = format!("{}:{}", dir.display(), std::env::var("PATH").unwrap_or_default());
-    let output = Command::new("bash").arg(&script).env("PATH", path).output()?;
+    let path = format!(
+        "{}:{}",
+        dir.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let output = Command::new("bash")
+        .arg(&script)
+        .env("PATH", path)
+        .output()?;
     let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
     text.push_str(&String::from_utf8_lossy(&output.stderr));
     std::fs::remove_dir_all(&dir)?;

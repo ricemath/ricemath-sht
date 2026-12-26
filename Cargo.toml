@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["spherical-harmonics", "sht", "power-spectrum", "wigner", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sht"
-include = ["/src/**", "/tests/**", "!/tests/c_release_workflow.rs", "!/tests/docs_power_limit.rs", "!/tests/functions_page_intro.rs", "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/platform_workflow.rs", "!/tests/release_files.rs", "!/tests/validation_report_coverage.rs", "!/tests/wheels_workflow.rs", "!/tests/bibliography/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
+include = ["/src/**", "/tests/**", "!/tests/binfmt_version_step.rs", "!/tests/c_release_workflow.rs", "!/tests/docs_power_limit.rs", "!/tests/functions_page_intro.rs", "!/tests/maven_workflow.rs", "!/tests/nuget_workflow.rs", "!/tests/platform_workflow.rs", "!/tests/release_files.rs", "!/tests/validation_report_coverage.rs", "!/tests/wheels_workflow.rs", "!/tests/bibliography/**", "/examples/**", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md", "/CITATION.cff", "/Cargo.toml"]
 
 [lib]
 name = "ricemath_sht"
