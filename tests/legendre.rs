@@ -3,7 +3,46 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_sht::{Error, Float, legendre_column, legendre_value};
+use ricemath_sht::{Error, Float, MAX_DEGREE, legendre_column, legendre_value};
+
+#[test]
+fn zonal_values_at_both_poles_have_the_exact_normalization() {
+    for degree in [0, 1, 2, 4095, 4096, MAX_DEGREE] {
+        let n = f64::from(u32::try_from(degree).unwrap());
+        let want = ((2.0 * n + 1.0) / (4.0 * core::f64::consts::PI)).sqrt();
+        for x in [-1.0_f64, 1.0] {
+            let sign = if x < 0.0 && degree % 2 != 0 {
+                -1.0
+            } else {
+                1.0
+            };
+            let got = legendre_value(0, degree, x).unwrap();
+            assert!((got - sign * want).abs() <= 4.0 * f64::EPSILON * want);
+        }
+    }
+}
+
+#[test]
+fn zonal_low_degrees_agree_across_the_recurrence_boundary() {
+    for x in [
+        0.0_f64,
+        0.5 - f64::EPSILON,
+        0.5,
+        0.5 + f64::EPSILON,
+        1.0 - f64::EPSILON / 2.0,
+        1.0,
+    ] {
+        for cosine in [-x, x] {
+            let polynomials = [1.0, cosine, (3.0 * cosine * cosine - 1.0) / 2.0];
+            for (degree, value) in polynomials.into_iter().enumerate() {
+                let n = f64::from(u32::try_from(degree).unwrap());
+                let scale = ((2.0 * n + 1.0) / (4.0 * core::f64::consts::PI)).sqrt();
+                let got = legendre_value(0, degree, cosine).unwrap();
+                assert!((got - value * scale).abs() <= 4.0 * f64::EPSILON * scale);
+            }
+        }
+    }
+}
 
 /// The error limit of a fixture row: a multiple of epsilon times the scale.
 #[cfg(test)]
