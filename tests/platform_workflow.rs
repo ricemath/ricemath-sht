@@ -2,7 +2,7 @@
 //! and the emulated job registers an emulator of version 8 or later before the cross tests.
 #![cfg(test)]
 
-use std::error::Error;
+use core::error::Error;
 use std::path::Path;
 use std::process::Command;
 
@@ -89,9 +89,20 @@ fn emulator_is_registered_and_checked_before_the_cross_tests() -> TestResult {
     let version = job
         .find("tonistiigi/binfmt --version")
         .ok_or("the binfmt version step is missing")?;
-    let cross = job.find("cross test").ok_or("the cross test step is missing")?;
-    assert!(register < version, "install must come before the version check");
-    assert!(version < cross, "the version check must come before the tests");
-    assert!(job.contains("-lt 8"), "the version check must reject a major number below 8");
+    let cross = job
+        .find("cross test")
+        .ok_or("the cross test step is missing")?;
+    assert!(
+        register < version,
+        "install must come before the version check"
+    );
+    assert!(
+        version < cross,
+        "the version check must come before the tests"
+    );
+    assert!(
+        job.contains("-lt 8"),
+        "the version check must reject a major number below 8"
+    );
     Ok(())
 }
