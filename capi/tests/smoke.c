@@ -1,7 +1,11 @@
 /* Exercise every C export, then use four independent callers. */
 #include "ricemath_sht.h"
 #include <assert.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <pthread.h>
+#endif
 static void check_rm_sht_gauss_legendre_rings(void)
 {
     double cosines[2] = {0};
@@ -451,9 +455,36 @@ static void *thread_call(void *unused)
     check_rm_sht_grid_scratch_len();
     return NULL;
 }
+#ifdef _WIN32
+typedef HANDLE test_thread;
+static DWORD WINAPI thread_entry(LPVOID unused)
+{
+    (void)thread_call(unused);
+    return 0;
+}
+static int test_thread_start(test_thread *thread)
+{
+    *thread = CreateThread(NULL, 0, thread_entry, NULL, 0, NULL);
+    return *thread != NULL;
+}
+static int test_thread_join(test_thread thread)
+{
+    return WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0 && CloseHandle(thread) != 0;
+}
+#else
+typedef pthread_t test_thread;
+static int test_thread_start(test_thread *thread)
+{
+    return pthread_create(thread, NULL, thread_call, NULL) == 0;
+}
+static int test_thread_join(test_thread thread)
+{
+    return pthread_join(thread, NULL) == 0;
+}
+#endif
 int main(void)
 {
-    pthread_t threads[4];
+    test_thread threads[4];
     size_t i;
     check_rm_sht_gauss_legendre_rings();
     check_rm_sht_legendre_column();
@@ -512,10 +543,14 @@ int main(void)
     check_rm_sht_polar_f32();
     check_rm_sht_grid_scratch_len_f32();
     for (i = 0; i < 4; ++i) {
-        assert(pthread_create(&threads[i], NULL, thread_call, NULL) == 0);
+        const int started = test_thread_start(&threads[i]);
+        assert(started);
+        (void)started;
     }
     for (i = 0; i < 4; ++i) {
-        assert(pthread_join(threads[i], NULL) == 0);
+        const int joined = test_thread_join(threads[i]);
+        assert(joined);
+        (void)joined;
     }
     return 0;
 }
