@@ -182,7 +182,7 @@ def main() -> None:
         sys.path.insert(0, sys.argv[sys.argv.index("--upstream-src") + 1])
     upstream = scipy.__version__ if scipy is not None else "none"
     gf, gw = load("gen_fixtures"), load("gen_wigner")
-    setattr(mp.mp, "dps", 50)
+    mp.mp.dps = 50
     seen = fixture_keys()
     rows: list[str] = []
     drawn = [*legendre_rows(gf), *gauss_rows(gf), *ring_rows(), *wigner_rows(gw)]
