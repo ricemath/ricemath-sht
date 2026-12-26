@@ -396,6 +396,20 @@ fn float_calls(x: f64) -> (usize, usize) {
         };
         tally(r.ok().map(|()| cplx_ok(&c)));
     }
+    float_calls_masked(x, &mut tally);
+    (calls, errors)
+}
+
+/// The second half of `float_calls`: the width, radius and mask arguments.
+#[cfg(test)]
+fn float_calls_masked(x: f64, tally: &mut dyn FnMut(Option<bool>)) {
+    let finite = |r: Result<f64, Error>| r.ok().map(f64::is_finite);
+    let finite_all =
+        |r: Result<(), Error>, v: &[f64]| r.ok().map(|()| v.iter().all(|a| a.is_finite()));
+    let c3: Vec<Complex<f64>> = (0..6)
+        .map(|i| Complex::new(f64::from(i) + 1.0, 0.5))
+        .collect();
+    let cplx_ok = |c: &[Complex<f64>]| c.iter().all(|a| a.re.is_finite() && a.im.is_finite());
     let mut c = c3.clone();
     tally(
         gaussian_smooth(&mut c, 2, x, 0.1)
@@ -712,6 +726,14 @@ fn d4_7_wigner_d_symmetries() {
                 }
             }
         }
+    }
+}
+
+/// D4.7: d(0) is the identity and d(pi) is the reversal with sign.
+#[test]
+fn d4_7_wigner_d_at_zero_and_pi() {
+    for l in [1_usize, 2, 4, 7] {
+        let n = 2 * l + 1;
         let mut d = vec![0.0_f64; n * n];
         wigner_d(l, 0.0, &mut d).unwrap();
         for r in 0..n {
