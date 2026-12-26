@@ -90,7 +90,10 @@ fn gauss_legendre_agrees_at_fresh_counts() {
         let (mut z, mut w) = (vec![0.0_f32; n], vec![0.0_f32; n]);
         gauss_legendre_rings(&mut z, &mut w).unwrap();
         for (g, e) in z.iter().chain(&w).zip(&want) {
-            assert!((f64::from(*g) - e).abs() <= 8.0 * f64::from(f32::EPSILON), "{n} {g} {e}");
+            assert!(
+                (f64::from(*g) - e).abs() <= 8.0 * f64::from(f32::EPSILON),
+                "{n} {g} {e}"
+            );
         }
     }
 }
@@ -109,7 +112,10 @@ fn ring_fresh<T: Float>() {
         ring_weights(rings, &mut z, &mut w).unwrap();
         let want: Vec<f64> = common::list(value);
         for (g, e) in w.iter().zip(&want) {
-            assert!((g.to_f64() - e).abs() < 64.0 * T::EPSILON.to_f64(), "{a:?} {g} {e}");
+            assert!(
+                (g.to_f64() - e).abs() < 64.0 * T::EPSILON.to_f64(),
+                "{a:?} {g} {e}"
+            );
         }
     }
 }
@@ -129,7 +135,12 @@ fn wigner_3j_agrees_at_fresh_arguments() {
         let got: f64 = wigner_3j(j[0], j[1], j[2], m[0], m[1], m[2]).unwrap();
         assert!((got - want).abs() <= 1e-14, "{a:?}: {got} {want}");
         let got32: f32 = wigner_3j(j[0], j[1], j[2], m[0], m[1], m[2]).unwrap();
-        assert!((f64::from(got32) - want).abs() <= 4.0 * f64::from(f32::EPSILON) * want.abs().max(1e-30) + f64::from(f32::MIN_POSITIVE), "{a:?}");
+        assert!(
+            (f64::from(got32) - want).abs()
+                <= 4.0 * f64::from(f32::EPSILON) * want.abs().max(1e-30)
+                    + f64::from(f32::MIN_POSITIVE),
+            "{a:?}"
+        );
     }
 }
 
@@ -186,7 +197,10 @@ fn ring_weights_minimum_counts() {
             _ => 0,
         };
         let _ = n;
-        assert!(ring_weights(rings, &mut z[..0], &mut w[..0]).is_err(), "{rings:?}");
+        assert!(
+            ring_weights(rings, &mut z[..0], &mut w[..0]).is_err(),
+            "{rings:?}"
+        );
     }
     let (mut z, mut w) = ([0.0_f64; 3], [0.0_f64; 3]);
     ring_weights(Rings::ClenshawCurtis(3), &mut z, &mut w).unwrap();
@@ -201,7 +215,10 @@ fn wigner_3j_forbidden_combinations() {
     assert_eq!(wigner_3j::<f64>(1, 1, 1, 0, 0, 0), Ok(0.0));
     let known = wigner_3j::<f64>(1, 1, 0, 0, 0, 0).unwrap();
     assert!((known + 1.0 / 3.0_f64.sqrt()).abs() < 1e-15);
-    assert!(matches!(wigner_3j::<f64>(1, 1, 0, 2, 0, -2), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        wigner_3j::<f64>(1, 1, 0, 2, 0, -2),
+        Err(Error::InvalidInput { .. })
+    ));
 }
 
 #[test]
@@ -209,7 +226,10 @@ fn wigner_3j_forbidden_combinations() {
 fn f1_legendre_value_near_the_pole_at_high_degree() {
     let want = 1.1760112504150761_f64; // oracle, mpmath 50 digits, see fresh_points.tsv
     let got = legendre_value(0, 4096, -0.999_999_046_325_683_6_f64).unwrap();
-    assert!((got - want).abs() <= 32768.0 * f64::EPSILON * 1.654_849_846_412_855, "{got} {want}");
+    assert!(
+        (got - want).abs() <= 32768.0 * f64::EPSILON * 1.654_849_846_412_855,
+        "{got} {want}"
+    );
 }
 
 /// Keeps `rows` of the fixture reader in use: this file reads its own points.
