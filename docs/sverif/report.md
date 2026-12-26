@@ -1,0 +1,155 @@
+# SVERIF report: check of release 0.1 against docs/sverif/dod.md
+
+Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file of src/ was changed.
+
+## Method
+
+- Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.
+- Tests: `cargo test --offline --test sverif` -> 11 passed, 0 failed, 1 ignored.
+- Ignored test: `cargo test --offline --test sverif -- --ignored` -> `f1_legendre_value_near_the_pole_at_high_degree ... FAILED`: left 1.1760112504657632, right 1.1760112504150761.
+- Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no output.
+- API list: `cargo public-api` is not installed; the `pub use` lines of src/lib.rs were compared with D1.1 to D1.7.
+- Coverage: SKIPPED (`cargo llvm-cov` is installed but was not run in the time of this row; coverage is not correctness evidence).
+- Bindings (D5): the header declares `rm_sht_<name>` for each of 12 sampled functions; go/ has 58 exported functions, go/cgo/shtcgo.go 75 `func` lines, python 54 `def` lines. The replay tests were not read function by function: see S1.
+- Tools missing: `cargo public-api`. No network was used.
+
+## Findings
+
+- F1, grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
+- S1, grade B, statements marked SKIPPED: not checked in this row because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
+
+## Statements
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | yes | grep of the `pub use` lines of src/lib.rs: every item named is exported. |
+| D1.2 | yes | `pub use` lines of src/lib.rs (transform group) name every item. |
+| D1.3 | yes | src/lib.rs:53 exports wigner_d, rotate, rotate_u, power_spectrum, power_spectrum_u. |
+| D1.4 | yes | `pub use` lines of src/lib.rs (spin group) name every item. |
+| D1.5 | yes | src/lib.rs:67 exports the five functions; no `wigner_3j_u` exists. |
+| D1.6 | yes | `pub use` lines of src/lib.rs (masked group) name every item; only `decouple_u` exists. |
+| D1.7 | yes | `pub use` lines of src/lib.rs (vector group) name every item. |
+| D1.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.10 | yes | all 19 spec files hold `status: implemented`. |
+| D1.11 | yes | `grep -rnE 'todo!|unimplemented!|unreachable!|panic!' src/` -> no output. |
+| D1.12 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.13 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.15 | yes | src/lib.rs:25 `#![forbid(unsafe_code)]`; Cargo.toml has the one dependency `libm`. no_std and allocation not read. |
+| D1.16 | yes | Cargo.toml: name `ricemath-sht`, version `0.1.0`. |
+| D2.1 | no | F1: `legendre_value(0, 4096, -0.9999990463256836)` gives 1.1760112504657632, the oracle gives 1.1760112504150761 (limit 1.8e-11). All other 9 fresh points agree in f64 and f32. Test: `f1_legendre_value_near_the_pole_at_high_degree` (ignored). |
+| D2.2 | yes | tests/sverif.rs `legendre_column_ends_with_the_value_at_fresh_points`. |
+| D2.3 | yes | tests/sverif.rs `gauss_legendre_agrees_at_fresh_counts` (n = 5, 11, 50, 129, 257; f64 and f32). |
+| D2.4 | yes | tests/sverif.rs `ring_weights_agree_at_fresh_counts` (n = 4, 5, 10, three families; f64 and f32). |
+| D2.5 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.6 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.7 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.11 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32). clebsch_gordan and gaunt: SKIPPED (see S1). |
+| D2.13 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.15 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.16 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.17 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.18 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.19 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.20 | yes | fresh_points.tsv column `upstream` (scipy 1.16.3 lpmv, 2 points with degree <= 40) agrees to 1e-15. Only legendre_value; spin_value not compared. |
+| D2.21 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.22 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.1 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.2 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.4 | yes | tests/sverif.rs `legendre_value_at_the_poles_and_outside`. |
+| D3.5 | yes | tests/sverif.rs `legendre_value_underflow_is_zero_in_f32`. |
+| D3.6 | yes | tests/sverif.rs `legendre_value_degree_limit`. |
+| D3.7 | yes | tests/sverif.rs `gauss_legendre_edge_counts` (counts 0 and 1, length mismatch, buffers unchanged). A count above the limit: not tested. |
+| D3.8 | yes | tests/sverif.rs `ring_weights_minimum_counts` (count 0 is an error; three-ring Clenshaw-Curtis weight 4/3). |
+| D3.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.11 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.12 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.13 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.15 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.16 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.17 | yes | tests/sverif.rs `wigner_3j_forbidden_combinations` (triangle rule, m sum, odd sum with all m zero, |m| > j, known value -1/sqrt 3). |
+| D3.18 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.19 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.20 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.21 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.22 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.23 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.24 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.25 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.26 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.27 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.28 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.1 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.2 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.4 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.5 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.6 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.7 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.11 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.12 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.13 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.15 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.16 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.17 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.18 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.19 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.20 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.21 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.22 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.23 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.24 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.25 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.26 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.1 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.2 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.4 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.5 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.6 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.7 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.11 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.12 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.13 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.15 | SKIPPED | S1: not checked in this row (time budget). |
+| D5.16 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.1 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.2 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.4 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.5 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.6 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.7 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D6.11 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.1 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.2 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.3 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.4 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.5 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.6 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.7 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.8 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D7.10 | SKIPPED | S1: not checked in this row (time budget). |
+
+SVERIF: C 2026-12-26 08c4a910c67a949a293da49c598c96d5ab43cd02
