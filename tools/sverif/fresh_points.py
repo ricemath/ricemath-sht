@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 FIXTURES = ROOT / "tests" / "fixtures"
-RING_FAMILIES = ("clenshaw_curtis", "fejer", "driscoll_healy")
 
 
 def load(name: str) -> ModuleType:
@@ -72,7 +71,7 @@ def round32(a: object) -> object:
 
 def digits(v: object) -> str:
     """Give 17 significant digits."""
-    return mp.nstr(v, 17, min_fixed=-30, max_fixed=30)
+    return str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30))
 
 
 def joined(values: list[object]) -> str:
@@ -183,7 +182,7 @@ def main() -> None:
         sys.path.insert(0, sys.argv[sys.argv.index("--upstream-src") + 1])
     upstream = scipy.__version__ if scipy is not None else "none"
     gf, gw = load("gen_fixtures"), load("gen_wigner")
-    mp.mp.dps = 50
+    setattr(mp.mp, "dps", 50)
     seen = fixture_keys()
     rows: list[str] = []
     drawn = [*legendre_rows(gf), *gauss_rows(gf), *ring_rows(), *wigner_rows(gw)]
