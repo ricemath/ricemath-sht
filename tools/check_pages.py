@@ -6,8 +6,25 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARK = "<!-- user-page -->"
-# Pages that have the full user-page layout (mark, Languages line, footer).
-PAGES = ["fortran/README.md", "cobol/README.md"]
+NEEDED = ("README.md", "docs/pages/functions.md", "docs/pages/under-construction.md")
+FOLDERS = {
+    "capi": ("docs/c-api.md",),
+    "wasm": ("wasm/js/README.md",),
+    "python": ("python/README.md",),
+    "go": ("go/README.md",),
+    "ada": ("ada/README.md", "docs/ada.md"),
+    "r": ("r/README.md",),
+    "java": ("java/README.md",),
+    "csharp": ("csharp/README.md",),
+    "fortran": ("fortran/README.md",),
+    "cobol": ("cobol/README.md",),
+    "perl": ("perl/README.md", "docs/perl.md"),
+    "matlab": ("matlab/README.md", "docs/matlab.md"),
+    "excel": ("excel/README.md", "docs/excel.md"),
+    "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+}
+PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 UNDER_CONSTRUCTION = ROOT / "docs" / "pages" / "under-construction.md"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # Pages of a language that must name every function of docs/pages/functions.md.
@@ -17,21 +34,32 @@ ALIASES = {"scratch_len": "grid_scratch_len"}
 NOT_HERE = "Not in this language:"
 
 
-def check(rel: str) -> list[str]:
-    """Return the faults of one user page."""
-    errors = []
-    path = ROOT / rel
-    if not path.is_file():
-        return [f"{rel}: file is missing"]
-    text = path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    if text.count(MARK) != 1:
-        errors.append(f"{rel}: the mark {MARK} must appear exactly once")
-    if not any(line.startswith("Languages:") for line in lines[:6]):
-        errors.append(f"{rel}: no Languages line near the top")
-    if "Licence: MIT OR Apache-2.0." not in lines[-1:] + lines[-3:]:
-        errors.append(f"{rel}: no Licence footer at the end")
-    return errors
+def faults(label: str, text: str) -> list[str]:
+    """Return the faults of one page."""
+    out = [f"{label}: missing: {part}" for part in (MARK, *PARTS) if part not in text]
+    out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
+    if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
+        out.append(f"{label}: missing: ## Release notes")
+    return out
+
+
+def user_pages() -> tuple[list[str], list[str]]:
+    """Return the pages to check (the needed pages and the page of each language folder) and the faults."""
+    pages = list(NEEDED)
+    out = []
+    for folder, names in FOLDERS.items():
+        if (ROOT / folder).is_dir():
+            here = [name for name in names if (ROOT / name).is_file()]
+            pages += here[:1]
+            if not here:
+                out.append(f"{names[0]}: missing: the page of {folder}/")
+    for name in pages:
+        path = ROOT / name
+        if path.is_file():
+            out += faults(name, path.read_text(encoding="utf-8"))
+        else:
+            out.append(f"{name}: missing")
+    return pages, out
 
 
 def function_sections(text: str) -> dict[str, str]:
@@ -93,15 +121,17 @@ def self_test() -> int:
     assert len(check_functions("t.md", changed, functions)) == 1
     near = "### alpha_extra\n\n### beta\n"
     assert len(check_functions("t.md", near, functions)) == 1
+    page = "# t\n\n**Languages:** x\n\n## Release notes\n\n<!-- user-page -->\n"
+    found = faults("t.md", page)
+    assert any("justanyone.com" in line and line.startswith("t.md") for line in found)
+    assert any("LICENSE-MIT" in line for line in found)
     print("PAGES SELF-TEST OK")
     return 0
 
 
 def main() -> int:
     """Check all pages and return the exit code."""
-    errors = []
-    for rel in PAGES:
-        errors += check(rel)
+    pages, errors = user_pages()
     functions = function_sections(FUNCTIONS.read_text(encoding="utf-8"))
     for rel in FUNCTION_PAGES:
         page = ROOT / rel
@@ -116,7 +146,7 @@ def main() -> int:
                 )
     for e in errors:
         print(e)
-    print("PAGES OK" if not errors else "PAGES FAILED")
+    print(f"PAGES OK, {len(pages)} user pages" if not errors else "PAGES FAILED")
     return 1 if errors else 0
 
 

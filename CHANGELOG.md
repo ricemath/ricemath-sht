@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each user page has the mark, the language line, the footer and release notes. `README.md` has Install, Quick start, Functions and Release notes. New pages: `go/README.md` and `docs/pages/under-construction.md`. `tools/check_pages.py` checks the form of each page, and `tests/user_pages.rs` tests it.
 - The emulator version step reads the `binfmt --version` text from both standard output and standard error, and prints the whole text when no version is found. `tests/binfmt_version_step.rs` runs the step with stand-in `docker` programs (left out of the package by `Cargo.toml`). The C smoke program (`capi/tests/smoke.c`) uses Windows threads under `_WIN32` and pthreads elsewhere.
 - The Alpine platform job finds the one `.crate` file with star expansion on (`set +f` before the search and the `cd`), and each failed check prints its reason. The emulated jobs register QEMU with `tonistiigi/binfmt --install all` and, for s390x and powerpc64le, fail unless the emulator major version is 8 or later. `tests/platform_workflow.rs` checks both (left out of the package by `Cargo.toml`).
 - The gate and the platform jobs test the unpacked crate package: `include` in `Cargo.toml` leaves out the repository tests `c_release_workflow`, `docs_power_limit`, `functions_page_intro`, `maven_workflow`, `nuget_workflow`, `release_files`, `validation_report_coverage`, `wheels_workflow` and `tests/bibliography`. They still run in `tools/gate.sh`, not on the platforms.
