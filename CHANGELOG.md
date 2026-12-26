@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate and the platform jobs test the unpacked crate package: `include` in `Cargo.toml` leaves out the repository tests `c_release_workflow`, `docs_power_limit`, `functions_page_intro`, `maven_workflow`, `nuget_workflow`, `release_files`, `validation_report_coverage`, `wheels_workflow` and `tests/bibliography`. They still run in `tools/gate.sh`, not on the platforms.
 - Register of sources and methods (`docs/bibliography/`, `docs/methods/`), `tools/bibliography.py --check` in the gate, a `# References` part in the rustdoc of each public function, and the owner's rule of 2026-12-25 about sources in `AGENTS.md`. No result changes.
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder has no function of the C header and no entry in the table (Ada has no real-field `synthesis`, `analysis` or `synthesis_at`; PARTIAL).
 - The gate's Ada gnatcheck step now prints each finding (file, line, column, rule) from `gnatcheck.out` when gnatcheck fails, deletes the old `gnatcheck.out` first, and prints the gnatcheck output and the path it looked for when no finding is found.
