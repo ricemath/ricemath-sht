@@ -5,6 +5,7 @@
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
+GATE_ROOT=$PWD
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -169,6 +170,35 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "package test: the crate package is tested as the user gets it (no python3, node, git)"
+pkg_tmp=$(python3 -I -c 'import tempfile; print(tempfile.mkdtemp(prefix="sht-package-"))')
+pkg_bin="$pkg_tmp/bin"
+pkg_out="$pkg_tmp/test.log"
+mkdir -p "$pkg_bin" "$pkg_tmp/unpacked"
+for tool in cargo rustc cc gcc ld as ar; do
+  if tool_path=$(command -v "$tool"); then ln -s "$tool_path" "$pkg_bin/$tool"; fi
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_bin/$tool"
+  chmod +x "$pkg_bin/$tool"
+done
+cargo package --no-verify --allow-dirty --offline $J
+pkg_crates=(target/package/ricemath-sht-*.crate)
+if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "FAILED: expected exactly one .crate file"; exit 1; fi
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
+pkg_dirs=("$pkg_tmp"/unpacked/ricemath-sht-*)
+pkg_status=0
+(cd "${pkg_dirs[0]}" && PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$GATE_ROOT/target/package-test" \
+  cargo test --offline $J) > "$pkg_out" 2>&1 || pkg_status=$?
+if [ "$pkg_status" -ne 0 ]; then cat "$pkg_out"; python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; echo "FAILED: package tests"; exit 1; fi
+pkg_sum=$(python3 -I -c '
+import re, sys
+n = sum(int(m) for m in re.findall(r"^test result: ok\. (\d+) passed", open(sys.argv[1]).read(), re.M))
+print(n)' "$pkg_out")
+echo "package tests passed: $pkg_sum"
+python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"
+if [ "$pkg_sum" -eq 0 ]; then echo "FAILED: no package test ran"; exit 1; fi
 
 step "validation report is made again and equals docs/validation-report.json"
 mkdir -p target
