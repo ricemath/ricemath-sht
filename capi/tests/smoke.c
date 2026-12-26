@@ -1,7 +1,7 @@
 /* Exercise every C export, then use four independent callers. */
 #include "ricemath_sht.h"
 #include <assert.h>
-#if defined(_WIN32)
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <pthread.h>
@@ -455,7 +455,7 @@ static void *thread_call(void *unused)
     check_rm_sht_grid_scratch_len();
     return NULL;
 }
-#if defined(_WIN32)
+#ifdef _WIN32
 typedef HANDLE test_thread;
 static DWORD WINAPI thread_entry(LPVOID unused)
 {
