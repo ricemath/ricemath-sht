@@ -8,7 +8,6 @@ a vector), scale (size for an error limit) and upstream (a value, or `-`).
 """
 
 import importlib.util
-import random
 import struct
 import sys
 from datetime import UTC, datetime
@@ -16,6 +15,13 @@ from pathlib import Path
 from types import ModuleType
 
 import mpmath as mp
+
+try:
+    import scipy
+    import scipy.special as sp
+except ImportError:
+    scipy = None
+    sp = None
 
 ROOT = Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
@@ -75,7 +81,7 @@ def joined(values: list[object]) -> str:
 
 
 def legendre_rows(
-    gf: ModuleType, sp: ModuleType | None
+    gf: ModuleType,
 ) -> list[tuple[str, list[object], str, str, str]]:
     """Rows of legendre_value (m, degree, x): the main range, both ends of x, tiny values."""
     points = [
@@ -148,12 +154,19 @@ def ring_rows() -> list[tuple[str, list[object], str, str, str]]:
 
 def wigner_rows(gw: ModuleType) -> list[tuple[str, list[object], str, str, str]]:
     """Rows of wigner_3j: degrees above the fixtures, at the triangle ends."""
-    rng = random.Random(20261226)  # noqa: S311 (a fixed seed, not for security)
+    state = 20261226
+
+    def draw(low: int, high: int) -> int:
+        """Give a number from low to high with a fixed linear congruential sequence."""
+        nonlocal state
+        state = (state * 6364136223846793005 + 1442695040888963407) % 2**64
+        return low + (state >> 33) % (high - low + 1)
+
     rows = []
     while len(rows) < 30:
-        j1, j2 = rng.randint(9, 14), rng.randint(0, 14)
-        j3 = rng.choice([abs(j1 - j2), j1 + j2, rng.randint(abs(j1 - j2), j1 + j2)])
-        m1, m2 = rng.randint(-j1, j1), rng.randint(-j2, j2)
+        j1, j2 = draw(9, 14), draw(0, 14)
+        j3 = [abs(j1 - j2), j1 + j2, draw(abs(j1 - j2), j1 + j2)][draw(0, 2)]
+        m1, m2 = draw(-j1, j1), draw(-j2, j2)
         key = (j1, j2, j3, m1, m2, -m1 - m2)
         if abs(key[5]) > j3 or not gw.allowed(key):
             continue
@@ -168,18 +181,12 @@ def main() -> None:
     """Draw the points and write the file."""
     if "--upstream-src" in sys.argv:
         sys.path.insert(0, sys.argv[sys.argv.index("--upstream-src") + 1])
-    try:
-        import scipy  # route X when the package is there  # noqa: PLC0415
-        import scipy.special as sp  # noqa: PLC0415
-
-        upstream = scipy.__version__
-    except ImportError:
-        sp, upstream = None, "none"
+    upstream = scipy.__version__ if scipy is not None else "none"
     gf, gw = load("gen_fixtures"), load("gen_wigner")
     mp.mp.dps = 50
     seen = fixture_keys()
     rows: list[str] = []
-    drawn = [*legendre_rows(gf, sp), *gauss_rows(gf), *ring_rows(), *wigner_rows(gw)]
+    drawn = [*legendre_rows(gf), *gauss_rows(gf), *ring_rows(), *wigner_rows(gw)]
     for function, args, value, scale, up in drawn:
         if (function, *args) in seen or (function, *map(round32, args)) in seen:
             continue
