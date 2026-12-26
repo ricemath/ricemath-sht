@@ -175,7 +175,7 @@ jobs:
         if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
         shell: bash
         run: |
-          out="$(docker run --rm --privileged tonistiigi/binfmt --version)" || { echo "FAILED: binfmt --version did not run"; exit 1; }
+          out="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1)" || { echo "$out"; echo "FAILED: binfmt --version did not run"; exit 1; }
           version="$(printf '%s\n' "$out" | grep -Eo '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1)"
           if [ -z "$version" ]; then echo "FAILED: no emulator version found in: $out"; exit 1; fi
           major="${version%%.*}"
