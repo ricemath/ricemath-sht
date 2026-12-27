@@ -160,6 +160,8 @@ The findings below record the original check.
 | D7.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D7.10 | yes | tests/rotation.rs:356-366 `fixed_seed_power_monte_carlo` uses `seed = 17_u32` with a fixed LCG (1664525, 1013904223); tests/spin.rs:44 `random(seed)` takes a seed argument. The tolerance as a multiple of the sampling error was not read. |
 
+Recheck 2 (row SHT-SVERIF-FIX-R2-4-SKIPPED-BINDINGS, finding S1): D1.9, D1.12, D1.13, D1.14 and D5.1 to D7.10 now carry a result with a command and its output, or a test (`d1_9_d1_13_specs_name_the_public_functions_and_signatures` in tests/sverif.rs). Still SKIPPED in this part: D1.8 (no upstream copy offline), D5.13, D5.15, D6.3, D7.2, D7.7. Doc and test findings found by the checks, grade C: D6.2 (6 functions without example), D6.4, D6.5 (20 locators missing), D6.8, D6.9 (PLAN.md 4096 against README.md 16384), D6.10, D6.11, D7.4 (no error row in any fixture file); binding gaps: D5.4 (no `vectorWorkLen`, `decoupleWorkLen`, `apodisedCapWorkLen` in wasm), D5.9 (cgo has no vector, wigner3j or masked functions). The SKIPPED rows of D2, D3 and D4 are outside this row. S1 stays open for those rows.
+
 Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of this row.
 
 SVERIF: B 2026-12-27 80705cc39fd1f40c037a7e4daffa5f4dfa5be544
