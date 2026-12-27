@@ -904,6 +904,80 @@ fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
     assert!(r.is_err() || out.iter().all(|v| v.is_finite()), "{out:?}");
 }
 
+/// The text of a string field of a spec file (flat JSON), with `\n` and `\"` undone.
+#[cfg(test)]
+fn spec_field(text: &str, key: &str) -> String {
+    let start = text.find(&format!("\"{key}\": \"")).unwrap() + key.len() + 5;
+    let rest = &text[start..];
+    let mut end = 0;
+    let bytes = rest.as_bytes();
+    while bytes[end] != b'"' {
+        end += if bytes[end] == b'\\' { 2 } else { 1 };
+    }
+    rest[..end].replace("\\n", "\n").replace("\\\"", "\"")
+}
+
+/// D1.9 and D1.13: for each module, the spec functions are the `pub fn` of the module, and each
+/// spec signature is in the source (a trailing comma and line breaks do not count).
+#[test]
+fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
+    use std::collections::{BTreeMap, BTreeSet};
+    let root = env!("CARGO_MANIFEST_DIR");
+    if !std::path::Path::new(&format!("{root}/spec")).is_dir() {
+        return; // the packaged crate has no spec/ folder
+    }
+    let mut modules: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut checked = 0;
+    for entry in std::fs::read_dir(format!("{root}/spec")).unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let module = spec_field(&text, "module");
+        let list = &text[text.find("\"functions\": [").unwrap()..];
+        let list = &list[..list.find(']').unwrap()];
+        let names = list
+            .lines()
+            .skip(1)
+            .map(|l| l.trim().trim_matches(',').trim_matches('"'));
+        modules
+            .entry(module.clone())
+            .or_default()
+            .extend(names.filter(|n| !n.is_empty()).map(str::to_string));
+        let source = std::fs::read_to_string(format!("{root}/{module}")).unwrap();
+        let flat = source
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .replace(", )", ")")
+            .replace("( ", "(");
+        let sigs = spec_field(&text, "signatures").replace("\npub ", ";pub ");
+        for sig in sigs.split([';', '{']) {
+            let sig = sig.split_whitespace().collect::<Vec<_>>().join(" ");
+            let sig = sig.replace(", )", ")").replace("( ", "(");
+            let sig = sig.as_str();
+            if sig.is_empty() || sig.contains("(..)") {
+                continue; // bin_matrix is named in short form in the spec
+            }
+            assert!(flat.contains(sig), "{module}: {sig}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 50, "{checked}");
+    for (module, names) in &modules {
+        let source = std::fs::read_to_string(format!("{root}/{module}")).unwrap();
+        let public: BTreeSet<String> = source
+            .lines()
+            .filter_map(|l| {
+                let rest = l.trim_start().strip_prefix("pub ")?;
+                let rest = rest
+                    .strip_prefix("const ")
+                    .unwrap_or(rest)
+                    .strip_prefix("fn ")?;
+                Some(rest.split(['<', '(']).next().unwrap().to_string())
+            })
+            .collect();
+        assert_eq!(&public, names, "{module}");
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Row SHT-SVERIF-FIX-R2-3-SKIPPED-D4: statements D4.13 to D4.26 (finding S1).
 // ---------------------------------------------------------------------------------------------
