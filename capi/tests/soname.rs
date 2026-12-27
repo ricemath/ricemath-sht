@@ -10,6 +10,7 @@ const SHORT: &str = "libricemath_sht_capi.so";
 
 /// Finds the built shared library under `target/release/` or `target/debug/` above the test binary.
 /// The gate builds the release library before it runs the tests.
+#[cfg(test)]
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
     let found = exe
@@ -20,6 +21,7 @@ fn shared_library() -> PathBuf {
 }
 
 /// Runs `readelf -d` on a file and returns its standard output.
+#[cfg(test)]
 fn readelf(path: &std::path::Path) -> String {
     let out = Command::new("readelf")
         .arg("-d")
@@ -31,6 +33,7 @@ fn readelf(path: &std::path::Path) -> String {
 }
 
 /// Returns the names in the `NEEDED` lines of a `readelf -d` listing.
+#[cfg(test)]
 fn needed(listing: &str) -> Vec<String> {
     listing
         .lines()
@@ -40,6 +43,7 @@ fn needed(listing: &str) -> Vec<String> {
 }
 
 #[test]
+#[cfg(test)]
 fn soname_is_the_short_name() {
     let listing = readelf(&shared_library());
     let soname = listing
@@ -51,6 +55,7 @@ fn soname_is_the_short_name() {
 }
 
 #[test]
+#[cfg(test)]
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-check");
