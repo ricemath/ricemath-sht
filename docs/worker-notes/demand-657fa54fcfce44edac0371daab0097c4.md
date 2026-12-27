@@ -15,3 +15,4 @@ The main Rust suite and documentation tests passed, including the SVERIF tests. 
 The packaged-crate gate step is still running with no new output. No further edit is needed for the reported type error; wait for the gate result.
 All 199 packaged-crate tests passed and the validation report matches. The gate is running the no_std Rust suite; its completed tests pass.
 - 2026-12-27T13:25:50Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-657fa54fcfce44edac0371daab0097c4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+The no_std suite and all 25 Excel tests passed. The gate has reached Perl lint and binding checks. No new failure has appeared.
