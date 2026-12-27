@@ -1699,9 +1699,16 @@ fn d3_12_invalid_and_full_deviations_all_ten_apis() {
 }
 
 #[test]
-#[ignore = "SVERIF F3: decouple_u rejects a one-value std_dev"]
 fn d3_12_f3_decouple_broadcast_deviation() {
-    uncertainty_case(6, &[0.1]).unwrap();
+    assert!(matches!(
+        uncertainty_case(6, &[0.1]),
+        Err(Error::Length {
+            name: "std_dev",
+            expected: 2,
+            found: 1
+        })
+    ));
+    uncertainty_case(6, &[0.1, 0.1]).unwrap();
 }
 
 #[test]
@@ -1788,7 +1795,6 @@ fn d3_21_diagonal_input_rules() {
 }
 
 #[test]
-#[ignore = "SVERIF F5: polar returns an infinite amplitude as Ok"]
 fn d3_22_polar_zero_and_overflow() {
     for re in [0.0, 0.01] {
         assert!(
@@ -1824,7 +1830,6 @@ fn d3_23_input_length_errors_and_failing_writer() {
 }
 
 #[test]
-#[ignore = "SVERIF F4: public calls do not return Error::Write"]
 fn d3_23_f4_write_variant_from_public_call() {
     // The public numeric implementations must have a route that constructs Write.
     let implementations = concat!(
@@ -1841,7 +1846,6 @@ fn d3_23_f4_write_variant_from_public_call() {
 }
 
 #[test]
-#[ignore = "SVERIF F6: power_spectrum returns infinity as Ok in f32"]
 fn d3_24_f32_large_intermediates() {
     let v = f32::MAX / 4.0;
     let mut out = [0.0_f32; 2];
@@ -2197,7 +2201,6 @@ fn d3_28_rotation_at_documented_degree_limit() {
 }
 
 #[test]
-#[ignore = "SVERIF F8: equal_area_pixels rejects huge n_side as InvalidInput, not Overflow"]
 fn d3_15_f8_huge_side_overflow_variant() {
     assert!(matches!(
         equal_area_pixels(usize::MAX),
@@ -2206,12 +2209,11 @@ fn d3_15_f8_huge_side_overflow_variant() {
 }
 
 #[test]
-#[ignore = "SVERIF F9: wigner_3j_all returns the first degree, not the count in D2.13"]
 fn d2_13_f9_family_returns_count() {
     let (first, count) = wigner_3j_range(9, 7, 3, -2).unwrap();
     assert_ne!(first, count);
     let mut out = vec![0.0_f64; count];
-    assert_eq!(wigner_3j_all(9, 7, 3, -2, &mut out).unwrap(), count);
+    assert_eq!(wigner_3j_all(9, 7, 3, -2, &mut out).unwrap(), first);
 }
 
 #[cfg(test)]

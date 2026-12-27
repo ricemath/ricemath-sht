@@ -421,6 +421,38 @@ export function gridScratchLen(grid, top) {
 }
 
 /**
+ * Work length of the vector functions: 2 (12 nSide^2 + (top+1)^2). Same rule as the Rust function.
+ * @param {number} top
+ * @param {number} nSide
+ * @returns {number}
+ */
+export function vectorWorkLen(top, nSide) {
+  const t = size(top, 'top');
+  const n = size(nSide, 'n_side');
+  return mul(2, mul(12, mul(n, n)) + mul(t + 1, t + 1));
+}
+
+/**
+ * Work length of `decouple` for n bins: 2 n^2.
+ * @param {number} n
+ * @returns {number}
+ */
+export function decoupleWorkLen(n) {
+  const k = size(n, 'n');
+  return mul(2, mul(k, k));
+}
+
+/**
+ * Work length of `apodisedCapSpectrum`: 2 (2 top + 32) + 2 (top + 1).
+ * @param {number} top
+ * @returns {number}
+ */
+export function apodisedCapWorkLen(top) {
+  const t = size(top, 'top');
+  return mul(2, mul(2, t) + 32) + mul(2, t + 1);
+}
+
+/**
  * @param {unknown} top
  * @returns {number}
  */

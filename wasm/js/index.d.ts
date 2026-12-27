@@ -25,6 +25,9 @@ export function init(source?: WebAssembly.Module | BufferSource | Response | Pro
 
 export function gridScratchLen(grid: Grid, top: Count): number;
 export function spinScratchLen(top: Count): number;
+export function vectorWorkLen(top: Count, nSide: Count): number;
+export function decoupleWorkLen(n: Count): number;
+export function apodisedCapWorkLen(top: Count): number;
 export function gaussLegendreRings(count: Count): { cosines: Float64Array; weights: Float64Array };
 export function legendreColumn(m: Count, cosine: number, count: Count): Float64Array;
 export function legendreValue(m: Count, degree: Count, x: number): number;
