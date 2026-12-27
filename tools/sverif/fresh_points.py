@@ -10,6 +10,7 @@ a vector), scale (size for an error limit) and upstream (a value, or `-`).
 import importlib.util
 import struct
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
@@ -74,7 +75,7 @@ def digits(v: object) -> str:
     return str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30))
 
 
-def joined(values: list[object]) -> str:
+def joined(values: Sequence[object]) -> str:
     """Give a comma list of 17 digit values."""
     return ",".join(digits(v) for v in values)
 
@@ -101,7 +102,10 @@ def legendre_rows(
         up = "-"
         if sp is not None and top <= 40:
             norm = mp.sqrt(
-                (2 * top + 1) / gf.FOUR_PI * mp.factorial(top - m) / mp.factorial(top + m)
+                (2 * top + 1)
+                / gf.FOUR_PI
+                * mp.factorial(top - m)
+                / mp.factorial(top + m)
             )
             up = repr(float(sp.lpmv(m, top, x)) * float(norm))
         rows.append(
@@ -197,7 +201,9 @@ def rotation_rows(gf: ModuleType) -> list[tuple[str, list[object], str, str, str
         flat_out = [p for v in out.values() for p in (v.real, v.imag)]
         size = repr(float(sum(abs(v) for v in a.values())))
         text = ",".join(repr(x) for x in gf.flat(a))
-        rows.append(("rotate", [top, alpha, beta, gamma, text], joined(flat_out), size, "-"))
+        rows.append(
+            ("rotate", [top, alpha, beta, gamma, text], joined(flat_out), size, "-")
+        )
     for spin, m, degree, theta in (
         (2, 1, 9, 1.3),
         (-2, -3, 11, 0.4),
@@ -222,9 +228,17 @@ def coupling_rows(gw: ModuleType) -> list[tuple[str, list[object], str, str, str
         return sign * mp.sqrt(mp.mpf(square.numerator) / square.denominator)
 
     rows: list[tuple[str, list[object], str, str, str]] = []
-    for j1, m1, j2, m2, j in ((9, 3, 7, -2, 12), (10, -4, 11, 6, 15), (8, 8, 9, -5, 10)):
+    for j1, m1, j2, m2, j in (
+        (9, 3, 7, -2, 12),
+        (10, -4, 11, 6, 15),
+        (8, 8, 9, -5, 10),
+    ):
         m = m1 + m2
-        v = (-1) ** ((j1 - j2 + m) % 2) * mp.sqrt(2 * j + 1) * w3j((j1, j2, j, m1, m2, -m))
+        v = (
+            (-1) ** ((j1 - j2 + m) % 2)
+            * mp.sqrt(2 * j + 1)
+            * w3j((j1, j2, j, m1, m2, -m))
+        )
         rows.append(("cg", [j1, m1, j2, m2, j, m], digits(v), "1.0", "-"))
     for l1, l2, l3, m1, m2 in ((9, 10, 11, 3, -5), (12, 7, 9, -4, 6), (8, 8, 8, 2, 1)):
         m3 = -m1 - m2
@@ -232,6 +246,128 @@ def coupling_rows(gw: ModuleType) -> list[tuple[str, list[object], str, str, str
         root = mp.sqrt(mp.mpf((2 * l1 + 1) * (2 * l2 + 1) * (2 * l3 + 1)) / (4 * mp.pi))
         v = root * w3j((l1, l2, l3, 0, 0, 0)) * w3j(key)
         rows.append(("gaunt", list(key), digits(v), "1.0", "-"))
+    return rows
+
+
+def remaining_rows(gf: ModuleType) -> list[tuple[str, list[object], str, str, str]]:
+    """Fresh D2 points from the existing oracle methods and high precision calculus."""
+    rows = []
+    for top in (3, 7):
+        a = gf.coefficients(top, 193 + top)
+        text = joined([mp.mpf(p) for v in a.values() for p in (v.real, v.imag)])
+        power = [
+            sum(
+                (1 if m == 0 else 2) * abs(mp.mpc(a[degree, m])) ** 2
+                for m in range(degree + 1)
+            )
+            / (2 * degree + 1)
+            for degree in range(top + 1)
+        ]
+        rows.append(("power_spectrum", [top, text], joined(power), "1.0", "-"))
+        x, phi = mp.mpf("0.3125"), mp.mpf("1.1875")
+        total = mp.mpf(0)
+        for (degree, m), v in a.items():
+            y = gf.column(m, degree, x)[-1] * mp.expj(m * phi)
+            total += (1 if m == 0 else 2) * mp.re(mp.mpc(v) * y)
+        rows.append(("synthesis_at", [top, text, x, phi], digits(total), "10.0", "-"))
+    return rows
+
+
+def remaining_masked_rows() -> list[tuple[str, list[object], str, str, str]]:
+    """Fresh ring, mask and diagonal points from the oracle."""
+    gm = load("gen_masked")
+    rows = []
+    for n in (3, 5):
+        z = []
+        for i in range(1, 4 * n):
+            near = min(i, 4 * n - i)
+            v = (
+                1 - mp.mpf(near**2) / (3 * n * n)
+                if near < n
+                else (mp.mpf(4) / 3 - mp.mpf(2 * near) / (3 * n))
+            )
+            z.append(v if i <= 2 * n else -v)
+        rows.append(("equal_area_rings", [n], joined(z), "1.0", "-"))
+    for top in (2, 4):
+        w = [mp.mpf((k * 17 + 11) % 29 + 1) / 31 for k in range(2 * top + 1)]
+        rows.append(
+            ("mask_coupling", [top, joined(w)], joined(gm.coupling(w, top)), "1.0", "-")
+        )
+    for radius, width in (
+        (mp.mpf("1.13"), mp.mpf("0.27")),
+        (mp.mpf("2.17"), mp.mpf("0.63")),
+    ):
+        rows.append(
+            (
+                "cap_spectrum",
+                [radius, width, 7],
+                joined(gm.cap_w(radius, width, 7)),
+                "1.0",
+                "-",
+            )
+        )
+        rows.extend(
+            (
+                "cap",
+                [theta, radius, width],
+                digits(gm.mask(theta, radius, width)),
+                "1.0",
+                "-",
+            )
+            for theta in (radius - width, radius - width / 3, radius, radius + width)
+        )
+    for degree, radius, sigma in (
+        (7, mp.mpf("1.75"), mp.mpf("0.13")),
+        (13, mp.mpf("2.25"), mp.mpf("0.37")),
+    ):
+        lap = -degree * (degree + 1) / radius**2
+        rows.append(
+            (
+                "diagonal",
+                [degree, radius, sigma],
+                joined([lap, 1 / lap, mp.exp(lap * sigma**2 / 2)]),
+                "1.0",
+                "-",
+            )
+        )
+    return rows
+
+
+def remaining_polar_vector_rows(
+    gf: ModuleType,
+) -> list[tuple[str, list[object], str, str, str]]:
+    """Fresh polar and vector points from high precision calculus."""
+    rows = []
+    for re, im, vr, vi, cov in (
+        (mp.mpf("2.3"), mp.mpf("-1.7"), mp.mpf("0.03"), mp.mpf("0.07"), mp.mpf("0.01")),
+        (
+            mp.mpf("-4.1"),
+            mp.mpf("3.2"),
+            mp.mpf("0.04"),
+            mp.mpf("0.02"),
+            mp.mpf("-0.01"),
+        ),
+    ):
+        r2 = re**2 + im**2
+        u = mp.sqrt((re**2 * vr + im**2 * vi + 2 * re * im * cov) / r2)
+        phase_u = mp.sqrt((im**2 * vr + re**2 * vi - 2 * re * im * cov) / r2**2)
+        rows.append(
+            (
+                "polar",
+                [re, im, vr, vi, cov],
+                joined([mp.sqrt(r2), u, mp.atan2(im, re), phase_u]),
+                "1.0",
+                "-",
+            )
+        )
+    # Differentiate the oracle scalar harmonics on fresh equal-area pixels.
+    degree, m, n, radius = 4, 2, 3, mp.mpf("1.75")
+    f = gf.real_ylm(degree, m)
+    north, east = [], []
+    for theta, phi in gf.equal_area_pixels(n):
+        north.append(-mp.diff(f, (theta, phi), (1, 0)) / radius)
+        east.append(mp.diff(f, (theta, phi), (0, 1)) / (radius * mp.sin(theta)))
+    rows.append(("gradient", [degree, m, n, radius], joined(north + east), "1.0", "-"))
     return rows
 
 
@@ -251,6 +387,9 @@ def main() -> None:
         *wigner_rows(gw),
         *rotation_rows(gf),
         *coupling_rows(gw),
+        *remaining_rows(gf),
+        *remaining_masked_rows(),
+        *remaining_polar_vector_rows(gf),
     ]
     for function, args, value, scale, up in drawn:
         if (function, *args) in seen or (function, *map(round32, args)) in seen:

@@ -9,6 +9,25 @@ differences before normalization. Both
 The latter now includes the F1 point in f64. No oracle data changed.
 The findings below record the original check.
 
+
+Follow-up for S1, D2 and D3: fresh oracle rows and statement tests now exist
+in `tests/sverif.rs`. No library source was changed. The normal focused run
+passes: `cargo test --offline --test sverif --quiet` gives 62 passed,
+0 failed and 8 ignored. Seven ignored tests retain reproduced failures, including F2.
+The maximum-degree rotation test runs separately with `--release`.
+`cargo test --offline --release --test sverif d3_28_rotation_at_documented_degree_limit -- --exact`
+gives 1 passed in 11.33 seconds. This checks the documented reduced limit
+of 1024. Power at the planned 4096 limit passes in the normal suite.
+The six new finding tests and the existing F2 test were run with
+`cargo test --offline --test sverif -- --ignored --skip d3_28_rotation_at_documented_degree_limit`.
+All seven fail at the stated assertions in 0.01 seconds.
+F3 to F6, F8 and F9 below record the new findings. S1 remains open for the other sections.
+The statement table gives the current evidence for the statements checked here.
+
+Gate follow-up: `tools/gate.sh` exited 0. Its last line was `GATE GREEN`.
+The run used writable temporary caches through environment variables.
+The gate file was not changed.
+
 ## Method
 
 - Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.
@@ -25,6 +44,14 @@ The findings below record the original check.
 - F1, CLOSED in recheck 1 (test passes, see D2.1), was grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
 - S1, grade B, still open after recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
 - F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails. Fixed in SHT-SVERIF-FIX-R2-1: `mask_coupling` now returns `Error::InvalidInput` when a result is not finite; the test is no longer ignored.
+
+
+- F3, grade B, D3.12: `decouple_u` rejects a one-value deviation for a two-value system. It returns `Length { name: "std_dev", expected: 2, found: 1 }`. Test: `d3_12_f3_decouple_broadcast_deviation` (ignored). Full vectors and invalid values are tested for all ten uncertainty APIs.
+- F4, grade B, D3.23: numeric public implementations have no route that constructs `Error::Write` or `Error::Overflow`. A failing format writer returns `fmt::Error`. The ignored test `d3_23_f4_write_variant_from_public_call` checks the implementation text. The active test checks input errors, length errors and the failing writer.
+- F5, grade B, D3.22: `polar(MAX + i MAX, zero variance)` returns an infinite amplitude as `Ok`, rather than `Overflow`. Test: `d3_22_polar_zero_and_overflow` (ignored). Its zero-within-uncertainty checks pass before the overflow assertion.
+- F6, grade B, D3.24: `power_spectrum` in f32 with coefficients `f32::MAX / 4` returns infinite power as `Ok`. Test: `d3_24_f32_large_intermediates` (ignored). This counterexample fails the universal statement; no claim is made for all other f32 routes.
+- F8, grade B, D3.15: `equal_area_pixels(usize::MAX)` returns `InvalidInput` for `n_side`, rather than the required `Overflow`. Test: `d3_15_f8_huge_side_overflow_variant` (ignored). Zero-side checks pass.
+- F9, grade B, D2.13: `wigner_3j_all(9, 7, 3, -2)` returns first degree 2, rather than count 15. The function documentation specifies the first degree. Test: `d2_13_f9_family_returns_count` (ignored). The active scalar comparison passes for all entries. This is a statement/API contract mismatch, not a numerical error.
 
 ## Statements
 
@@ -52,22 +79,22 @@ The findings below record the original check.
 | D2.4 | yes | tests/sverif.rs `ring_weights_agree_at_fresh_counts` (n = 4, 5, 10, three families; f64 and f32). |
 | D2.5 | yes | tests/sverif.rs `wigner_d_agrees_at_fresh_points` (l = 6, 8, 12, 20; f64 1e-13, f32 1e-5). |
 | D2.6 | yes | tests/sverif.rs `rotate_agrees_at_fresh_points` (tops 4 and 6, new angles; oracle sum over factorials). |
-| D2.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.7 | yes | tests/sverif.rs: d2_7_power_spectrum_fresh_oracle. |
 | D2.8 | yes | tests/sverif.rs `spin_value_agrees_at_fresh_points` (5 points, spin -2 to 2, f64 and f32). |
-| D2.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.9 | yes | tests/sverif.rs: d2_9_equal_area_fresh_oracle. |
+| D2.10 | yes | tests/sverif.rs: d2_10_synthesis_at_fresh_oracle. |
+| D2.11 | yes | tests/sverif.rs: d2_11_each_grid_matches_direct_sum. |
 | D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32); `clebsch_gordan_and_gaunt_agree_at_fresh_arguments` (3 cg and 3 gaunt points, 1e-14). |
-| D2.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.17 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.13 | no | tests/sverif.rs: F9; d2_13_wigner_family_matches_scalar passes; d2_13_f9_family_returns_count is ignored. |
+| D2.14 | yes | tests/sverif.rs: d2_14_mask_coupling_fresh_oracle. |
+| D2.15 | yes | tests/sverif.rs: d2_15_cap_profile_and_spectrum_fresh_oracle. |
+| D2.16 | yes | tests/sverif.rs: d2_16_decouple_residual. |
+| D2.17 | yes | tests/sverif.rs: d2_17_diagonal_fresh_oracle. |
+| D2.18 | yes | tests/sverif.rs: d2_18_vector_fields_fresh_oracle. |
+| D2.19 | yes | tests/sverif.rs: d2_19_polar_fresh_oracle. |
 | D2.20 | yes | fresh_points.tsv column `upstream` (scipy 1.16.3 lpmv, 2 points with degree <= 40) agrees to 1e-15. Only legendre_value; spin_value not compared. |
-| D2.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D2.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.21 | yes | tests/sverif.rs: d2_21_and_d2_22_index_layouts. |
+| D2.22 | yes | tests/sverif.rs: d2_21_and_d2_22_index_layouts. |
 | D3.1 | yes | tests/sverif.rs `nan_in_each_float_argument_is_an_error`: legendre_value, legendre_column, wigner_d, spin_value, spin_column, synthesis_at, rotate, laplacian, inverse_laplacian, gaussian_smooth, apodised_cap, apodised_cap_spectrum, polar and mask_coupling. Other functions: not covered. |
 | D3.2 | yes | tests/sverif.rs `infinity_in_each_float_argument_is_an_error` (same calls, both infinities). |
 | D3.3 | no | F2: `mask_coupling(&[1.0, f64::MAX, 0.5], 2)` gives Ok with a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). The other calls of D3.1 pass for 0, -0, a negative value, subnormals and f64::MAX: `extreme_float_arguments_give_a_finite_result_or_an_error`. |
@@ -76,26 +103,26 @@ The findings below record the original check.
 | D3.6 | yes | tests/sverif.rs `legendre_value_degree_limit`. |
 | D3.7 | yes | tests/sverif.rs `gauss_legendre_edge_counts` (counts 0 and 1, length mismatch, buffers unchanged). A count above the limit: not tested. |
 | D3.8 | yes | tests/sverif.rs `ring_weights_minimum_counts` (count 0 is an error; three-ring Clenshaw-Curtis weight 4/3). |
-| D3.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.12 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.9 | yes | tests/sverif.rs: d3_9_wigner_edges_and_exact_length. |
+| D3.10 | yes | tests/sverif.rs: d3_10_rotation_identity_and_order_zero. |
+| D3.11 | yes | tests/sverif.rs: d3_11_power_uncertainty_error_names. |
+| D3.12 | no | tests/sverif.rs: F3; d3_12_invalid_and_full_deviations_all_ten_apis passes; broadcast decouple test is ignored. |
+| D3.13 | yes | tests/sverif.rs: d3_13_zero_deviations_all_ten_apis. |
+| D3.14 | yes | tests/sverif.rs: d3_14_spin_range_and_scalar_identity. |
+| D3.15 | no | tests/sverif.rs: F8; d3_15_equal_area_invalid_and_overflow passes for zero; huge-side test is ignored. |
+| D3.16 | yes | tests/sverif.rs: d3_16_invalid_indices. |
 | D3.17 | yes | tests/sverif.rs `wigner_3j_forbidden_combinations` (triangle rule, m sum, odd sum with all m zero, |m| > j, known value -1/sqrt 3). |
-| D3.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.20 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.23 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.24 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.25 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.26 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.27 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D3.28 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.18 | yes | tests/sverif.rs: d3_18_short_family_preserves_output. |
+| D3.19 | yes | tests/sverif.rs: d3_19_mask_limits_and_singular_solve. |
+| D3.20 | yes | tests/sverif.rs: d3_20_cap_edges_and_zero_width. |
+| D3.21 | yes | tests/sverif.rs: d3_21_diagonal_input_rules. |
+| D3.22 | no | tests/sverif.rs: F5; d3_22_polar_zero_within_uncertainty passes; d3_22_polar_zero_and_overflow is ignored. |
+| D3.23 | no | tests/sverif.rs: F4; d3_23_input_length_errors_and_failing_writer passes; Write reachability test is ignored. |
+| D3.24 | no | tests/sverif.rs: F6; d3_24_f32_finite_promoted_computations passes; d3_24_f32_large_intermediates is ignored. |
+| D3.25 | yes | tests/sverif.rs: d3_25_recurrence_and_ring_boundaries: fresh high-degree columns, Wigner family ends and interior, ring minima. |
+| D3.26 | yes | tests/sverif.rs: d3_26_all_public_apis_100000_argument_sets_without_panic: fixed seed, small buffers, random float bit patterns; no exhaustive input claim. |
+| D3.27 | yes | tests/sverif.rs: d3_27_top_zero_and_one. |
+| D3.28 | yes | tests/sverif.rs: d3_28_power_at_planned_degree_limit passes at 4096. d3_28_rotation_at_documented_degree_limit checks identity rotation at the documented 1024 limit in release mode. It is ignored in debug mode to keep routine tests short. |
 | D4.1 | yes | tests/sverif.rs `d4_1_ring_weights_sum_positive_and_ordered` (sum within 4 eps x n; a bound of 4 ulp for one sum was not used). |
 | D4.2 | yes | tests/sverif.rs `d4_2_polynomial_exactness` (Gauss-Legendre to degree 2n-1; the other families to degree n/2 - 1). |
 | D4.3 | yes | tests/sverif.rs `d4_3_orthonormality_on_the_gauss_legendre_grid` (top 12, 1e-12). |
