@@ -905,7 +905,6 @@ fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
     assert!(r.is_err() || out.iter().all(|v| v.is_finite()), "{out:?}");
 }
 
-<<<<<<< HEAD
 // D2 and D3 follow-up: each test names the statement that it checks.
 use ricemath_sht::{
     VectorBuffers, Wind, analysis_u, bin_matrix, bin_spectrum, decouple, decouple_u,
@@ -2300,7 +2299,9 @@ fn d4_17_spin_zero_equals_scalar_synthesis() {
             assert!(map[k].im.abs() <= 1e-11);
             k += 1;
         }
-=======
+    }
+}
+
 /// The text of a string field of a spec file (flat JSON), with `\n` and `\"` undone.
 #[cfg(test)]
 fn spec_field(text: &str, key: &str) -> String {
@@ -2372,6 +2373,5 @@ fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
             })
             .collect();
         assert_eq!(&public, names, "{module}");
->>>>>>> fe65b297c0b1651663bcc61fe2d85dc50900fdab
     }
 }

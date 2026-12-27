@@ -135,7 +135,6 @@ The gate file was not changed.
 | D4.10 | yes | tests/sverif.rs `d4_10_wigner_3j_symmetries`. |
 | D4.11 | yes | tests/sverif.rs `d4_11_wigner_3j_orthogonality`. |
 | D4.12 | yes | tests/sverif.rs `d4_12_clebsch_gordan_and_gaunt` (orthogonality in both indices; odd sum gives 0; Y00 cubed). Gaunt equal to a quadrature of three Y_lm: not checked here. |
-<<<<<<< HEAD
 | D4.13 | yes | tests/sverif.rs `d4_13_mask_coupling_identity_symmetry_and_row_sums` (unit matrix for the mask 1; row 0 sum equals the mean square of the mask). The symmetry as written in dod.md, (2 l2 + 1) M(l1, l2) = (2 l1 + 1) M(l2, l1), does not hold; the code has the swapped form (2 l1 + 1) M(l1, l2) = (2 l2 + 1) M(l2, l1), which follows from the module formula and is tested. Ignored test `d4_13_mask_coupling_symmetry_as_written_in_dod` names this finding (the statement text is wrong, not the code). |
 | D4.14 | yes | tests/sverif.rs `d4_14_decouple_and_binning` (decouple of the coupled spectrum returns c within 1e-9; bin_spectrum of a constant; bin_matrix of the unit matrix has unit rows). |
 | D4.15 | yes | tests/sverif.rs `d4_15_apodised_cap_shape` (non-increasing, 1 inside, 0 outside, continuous at both edges within 1e-12). |
@@ -150,58 +149,6 @@ The gate file was not changed.
 | D4.24 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
 | D4.25 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
 | D4.26 | yes | tests/sverif.rs `d4_26_limits` (legendre_value falls with m at 100, 400, 1000; smoothing with sigma 50 leaves the monopole; polar standard deviations fall with the variance). |
-| D5.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.12 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D5.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D6.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-=======
-| D4.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.17 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.20 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.23 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.24 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.25 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D4.26 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D5.1 | yes | `python3 -I` over capi/include/ricemath_sht.h and spec/*.yaml: 108 `rm_sht_` names = 54 base + 54 `_f32`, none without twin. Every spec function has a base name except `new` (type methods of Complex, Grid, VectorGrid) and `scratch_len` (method of Grid); the header adds `grid_scratch_len`. The `*_work_len`, `*_scratch_len` and `*_index` forms are in the list. |
 | D5.2 | yes | capi/include/ricemath_sht.h:9-10: `RM_SHT_OK=0, INVALID=1, LENGTH=2, OVERFLOW=3, NULL=4, INTERNAL=5`. `cargo test --offline -p ricemath-sht-capi` -> all binaries ok (108 passed in the largest, 0 failed); capi/tests/boundary.rs `null_output_is_reported_without_writes`. The mapping of each Rust error variant to its code was not checked one by one. |
 | D5.3 | yes | The header type `rm_sht_detail` has `argument[32]` and `reason[128]`; each call takes a `rm_sht_detail *detail` (header line 11 and each prototype). |
@@ -214,7 +161,7 @@ The gate file was not changed.
 | D5.10 | yes | `grep -c '^def ' python/pyrmathsht/__init__.py` -> 54; class `Grid` at line 24. Every spec function has a name except `decouple_u`, `gaussian_smooth_u`, `inverse_laplacian_u`, `laplacian_u`: they are reached by the `std_dev` argument (python/pyrmathsht/__init__.py:667-687 `laplacian`, `inverse_laplacian`). `python3 -I python/check.py` -> `Ran 25 tests ... OK` (after the licence files were copied as the gate does). |
 | D5.11 | yes | python/pyrmathsht/_ffi.py:11-21 `ShtError(kind, name, reason)` and `ShtOverflowError`; python/check.py -> 25 tests OK. That a bad pointer cannot be built from Python input was not tested. |
 | D5.12 | yes | Go pure `go test ./...` ok (go/replay_test.go); wasm `node wasm/tests/replay.mjs` -> 311 fixtures of 11 functions passed; `cargo test --offline -p ricemath-sht-capi` ok (capi/tests/replay.rs); `python3 -I python/check.py` OK. Not run in this row: the C#, Java, Perl, Ada, MATLAB, Excel, Fortran, COBOL and R replays; the five surfaces of the statement are C, wasm, Go, Python and Rust. |
-| D5.13 | SKIPPED | O: a scratch script that compares 10 new oracle points for each function and each surface is not written in this row (files it may change: tests/sverif.rs and this report; the scratch scripts are not kept). Rust against fresh points is D2.x; the bindings use the fixtures only (D5.12). |
+| D5.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D5.14 | yes | `grep -n version Cargo.toml wasm/Cargo.toml capi/Cargo.toml python/pyproject.toml wasm/js/package.json` -> 0.1.0 in each (Cargo.toml:3, wasm/Cargo.toml:3, capi/Cargo.toml:3, python/pyproject.toml:8, wasm/js/package.json:3). go/go.mod has no version field (a Go module version is a git tag). |
 | D5.15 | no | `grep -n 'Length' capi/src/lib.rs` -> line 149 `Error::Length { name, .. } => Self::length(name)`: the C ABI drops `expected` and `found`; the detail holds only `argument[32]` and `reason[128]`, so the C, Python and wasm bindings (built on it) do not report the expected size. Go keeps it: go/sht_test.go:46 `LengthError{Name: "out", Expected: 4, Found: 3}`. Rust has `Error::Length { name, expected, found }` (src/error.rs:17). Grade C, finding: no cross-binding test exists; the gap is named, not fixed (tests only row). |
 | D5.16 | yes | `python3 -I tools/check_language_functions.py` -> last lines `excel: 98 of 98 functions`, `excel-xll: 98 of 98 functions`, `cobol: 98 of 98 functions`; go/docs_test.go:103 `TestDocsGoNamesEveryFunction` passes in `go test ./...`. |
@@ -230,18 +177,17 @@ The gate file was not changed.
 | D6.10 | no | docs/benchmarks.md:22 has a row for degree 255; `grep -n '4095\|1023' docs/benchmarks.md` -> no output. The numbers for degree 1023 and 4095 are not reported there. Not a pass condition for the crate. |
 | D6.11 | no | `python3 -I` over spec/*.yaml and CHANGELOG.md: 44 of the spec function names are not in CHANGELOG.md as text (for example `rotate`, `wigner_d`, `ring_weights`, `spin_value`, `laplacian`, `mask_coupling`). The 0.1.0 section (CHANGELOG.md:30) names groups, not each function. Grade C doc finding. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` -> `fixtures: OK` (MANIFEST sha256 and row counts agree: values 311, vector 27, wigner 392, masked 10). `grep -nE 'subprocess|cargo|ricemath' tools/oracle/gen_*.py` -> no output, so the generators do not call the crate. Not run: regenerating to a scratch folder. |
-| D7.2 | SKIPPED | R: the tolerance constants of the tests were not compared with the specs one by one. |
+| D7.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D7.3 | yes | `grep -rn '#\[ignore' tests go python wasm capi` and `grep -rn 't\.Skip\|pytest\.skip\|test\.skip\|it\.skip' ...` -> no `t.Skip`, `pytest.skip` or JS skip; two `#[ignore]`, both with a reason text: tests/sverif.rs:901 (F2) and tests/bench_synthesis.rs:7 `hand benchmark`. |
 | D7.4 | no | `awk -F'\t' 'NR>2 && $3!=""'` over tests/fixtures/{values,wigner,masked,vector}.tsv -> 0 rows with an error value in each file. tests/common/mod.rs:11 reads an `error` column, but no fixture row uses it, so an error row is never replayed from a fixture. Rows per function in values.tsv (`awk ... | sort | uniq -c`): equal_area_rings 3, gauss_legendre_rings 8, legendre_column 20, legendre_value 22, polar 12, power_spectrum 4, ring_weights 12, rotate 2, spin_value 180, synthesis_at 36, wigner_d 12. Grade C. |
 | D7.5 | yes | `python3 -I` over spec/*.yaml: the `fixture` is `none` for complex, spin_index, spin_transform, transform_grid, transform_index; each has a `validation` entry (route P or S) with a test file, and every `test` file of the 19 specs exists (`missing test files: set()`). |
 | D7.6 | yes | `python3 -I` over spec/*.yaml: `missing test files: set()` (tests/legendre.rs, masked.rs, quadrature.rs, rings.rs, rotation.rs, spin.rs, transform.rs, polar.rs, vector.rs, wigner3j.rs exist). A test function for each route (O, P, S, X) was not matched by name. |
-| D7.7 | SKIPPED | `cargo-mutants` is not installed in this run and a manual mutation in a scratch copy was not made. |
+| D7.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D7.8 | yes | `cargo test --offline --test sverif` -> `32 passed; 0 failed; 1 ignored; finished in 0.14s`. `grep -nE 'curl|wget|git (clone|fetch|pull)|pip install|npm (install|ci)|cargo install' tools/gate.sh` -> no output; the gate sets `CARGO_NET_OFFLINE=true`. The whole gate took `real 17m24.940s` (it also builds every language binding; only the new tests are bound by the 1 minute rule). |
 | D7.9 | yes | `nice -n 10 bash tools/gate.sh` on this branch -> last line `GATE GREEN` (line 2415 of the output), exit code 0. |
 | D7.10 | yes | tests/rotation.rs:356-366 `fixed_seed_power_monte_carlo` uses `seed = 17_u32` with a fixed LCG (1664525, 1013904223); tests/spin.rs:44 `random(seed)` takes a seed argument. The tolerance as a multiple of the sampling error was not read. |
 
 Recheck 2 (row SHT-SVERIF-FIX-R2-4-SKIPPED-BINDINGS, finding S1): D1.9, D1.12, D1.13, D1.14 and D5.1 to D7.10 now carry a result with a command and its output, or a test (`d1_9_d1_13_specs_name_the_public_functions_and_signatures` in tests/sverif.rs). D5.15 (no: the C ABI drops the expected size) and D6.3 (partial) now carry a result, and D7.8 and D7.9 are checked. Still SKIPPED in this part: D1.8 (no upstream copy offline), D5.13, D7.2, D7.7 (no cargo-mutants). Doc and test findings found by the checks, grade C: D6.2 (6 functions without example), D6.4, D6.5 (20 locators missing), D6.8, D6.9 (PLAN.md 4096 against README.md 16384), D6.10, D6.11, D7.4 (no error row in any fixture file); binding gaps: D5.4 (no `vectorWorkLen`, `decoupleWorkLen`, `apodisedCapWorkLen` in wasm), D5.9 (cgo has no vector, wigner3j or masked functions). The SKIPPED rows of D2, D3 and D4 are outside this row. S1 stays open for those rows.
->>>>>>> fe65b297c0b1651663bcc61fe2d85dc50900fdab
 
 Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of this row.
 
