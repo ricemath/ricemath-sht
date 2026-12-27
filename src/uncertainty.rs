@@ -23,11 +23,6 @@ impl<T: Float> ComplexVariance<T> {
     };
 }
 
-/// Writes a value to a format writer. A writer error becomes [`Error::Write`].
-pub(crate) fn write_value<W: core::fmt::Write>(w: &mut W, v: f64) -> Result<(), Error> {
-    write!(w, "{v}").map_err(|_| Error::Write)
-}
-
 /// Amplitude and phase with their standard uncertainties.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[repr(C)]
@@ -40,6 +35,17 @@ pub struct Polar<T> {
     pub phase: T,
     /// The standard uncertainty of `phase` in radians.
     pub phase_std_dev: T,
+}
+
+/// Writes a polar value to a format writer. A writer error becomes [`Error::Write`].
+fn write_polar<T: Float, W: core::fmt::Write>(p: &Polar<T>, w: &mut W) -> Result<(), Error> {
+    write!(w, "{} {}", p.amplitude.to_f64(), p.phase.to_f64()).map_err(|_| Error::Write)
+}
+
+impl<T: Float> core::fmt::Display for Polar<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write_polar(self, f).map_err(|_| core::fmt::Error)
+    }
 }
 
 /// Turns a complex number and its variances into an amplitude and a phase, each with a standard
