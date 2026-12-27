@@ -110,13 +110,19 @@ fn emulator_is_registered_and_checked_before_the_cross_tests() -> TestResult {
 #[test]
 fn every_c_test_target_runs_in_each_platform_job() -> TestResult {
     let text = workflow_text()?;
-    let test_files = std::fs::read_dir(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/tests"),
-    )?
-    .filter_map(Result::ok)
-    .filter(|entry| entry.path().extension().is_some_and(|extension| extension == "rs"))
-    .count();
-    assert!(test_files > 0, "the C package must have integration test targets");
+    let test_files = std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/tests"))?
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            entry
+                .path()
+                .extension()
+                .is_some_and(|extension| extension == "rs")
+        })
+        .count();
+    assert!(
+        test_files > 0,
+        "the C package must have integration test targets"
+    );
 
     for name in ["native", "musl"] {
         let body = text
@@ -138,7 +144,9 @@ fn every_c_test_target_runs_in_each_platform_job() -> TestResult {
         .nth(1)
         .ok_or("the emulated job is missing")?;
     assert!(
-        emulated.contains("cross test --release --locked -j 2 --target \"$TARGET\" -p \"$C_LIBRARY_PACKAGE\""),
+        emulated.contains(
+            "cross test --release --locked -j 2 --target \"$TARGET\" -p \"$C_LIBRARY_PACKAGE\""
+        ),
         "emulated must run every C package test target under cross"
     );
     assert!(
