@@ -90,7 +90,6 @@ Each transform runs once. These times are observations, not pass conditions.
 All three degree measurements completed.
 
 The `main` function in `tests/transform.rs` is the standalone timing driver.
-The gate uses the test harness and does not call this function.
 Build the library with `cargo build --offline --release`. Compile the driver
 with `rustc --edition=2024 --cfg test -C opt-level=3 tests/transform.rs
 -o target/transform-timing`. Pass the release library

@@ -17,8 +17,8 @@ Status: it runs in 64-bit Excel for Windows only. The XLL is not signed and not 
 
 ## Install
 
-These are owner steps. The gate does not run them.
-The XLL is never signed (owner decision D55). Windows or Excel can mark a downloaded file as blocked.
+Do these steps by hand on your computer.
+The XLL is never signed. Windows or Excel can mark a downloaded file as blocked.
 
 1. Build the file: `target/xll/ricemath_sht.xll` (see Build).
 2. Copy the file to a trusted folder.
@@ -1783,7 +1783,7 @@ Read [c-api.md](c-api.md) for the C functions. Read [excel.md](excel.md) for the
 
 ## Build
 
-The gate builds the add-in. The output is `target/xll/ricemath_sht.xll`.
+Build the add-in. The output is `target/xll/ricemath_sht.xll`.
 
 1. `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-sht-capi`
 2. `x86_64-w64-mingw32-gcc ... -shared -static-libgcc excel-xll/src/xll.c <library> -o target/xll/ricemath_sht.xll`

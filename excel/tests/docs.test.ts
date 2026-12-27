@@ -60,16 +60,15 @@ await test("the document names every id of functions.json", async (): Promise<vo
 await test("the document has the sections and no TODO", async (): Promise<void> => {
   await Promise.resolve();
   for (const h of [
-    "Status",
     "Functions",
     "Errors",
     "How it works",
-    "Build and sideload",
-    "Lint and tests",
+    "Install",
     "Example",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`\n## ${h}\n`), `missing section ${h}`);
   }
-  assert.ok(doc.includes("owner steps"));
+  assert.ok(doc.includes("### Lint and tests"));
   assert.ok(!doc.includes("TODO"));
 });
