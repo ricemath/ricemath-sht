@@ -2,6 +2,13 @@
 
 Base commit: 08c4a910c67a949a293da49c598c96d5ab43cd02. Date: 2026-12-26. No file of src/ was changed.
 
+Follow-up for F1: The order-zero recurrence near a pole now tracks successive
+differences before normalization. Both
+`f1_legendre_value_near_the_pole_at_high_degree` and
+`legendre_value_agrees_at_fresh_points` pass in `tests/sverif.rs`.
+The latter now includes the F1 point in f64. No oracle data changed.
+The findings below record the original check.
+
 ## Method
 
 - Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.

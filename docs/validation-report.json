@@ -5,7 +5,7 @@
   {"name":"gauss_legendre_rings","type":"f32","rows":8,"error_rows":0,"worst":2.325e-1},
   {"name":"legendre_column","type":"f64","rows":20,"error_rows":0,"worst":1.000e1},
   {"name":"legendre_column","type":"f32","rows":20,"error_rows":0,"worst":4.947e-1},
-  {"name":"legendre_value","type":"f64","rows":22,"error_rows":0,"worst":1.331e4},
+  {"name":"legendre_value","type":"f64","rows":22,"error_rows":0,"worst":5.354e2},
   {"name":"legendre_value","type":"f32","rows":22,"error_rows":0,"worst":8.300e6},
   {"name":"polar","type":"f64","rows":12,"error_rows":0,"worst":1.038e-1},
   {"name":"polar","type":"f32","rows":12,"error_rows":0,"worst":2.578e-1},
