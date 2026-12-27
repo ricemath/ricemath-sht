@@ -8,13 +8,15 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_sht_capi.so";
 
-/// Finds the built shared library next to the test binary (`target/<profile>/`).
+/// Finds the built shared library under `target/release/` or `target/debug/` above the test binary.
+/// The gate builds the release library before it runs the tests.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap();
-    let profile_dir = exe.parent().unwrap().parent().unwrap();
-    let path = profile_dir.join(SHORT);
-    assert!(path.exists(), "missing {}", path.display());
-    path
+    let found = exe
+        .ancestors()
+        .flat_map(|dir| ["release", "debug"].map(|profile| dir.join(profile).join(SHORT)))
+        .find(|candidate| candidate.exists());
+    found.unwrap_or_else(|| panic!("no {SHORT} above {}", exe.display()))
 }
 
 /// Runs `readelf -d` on a file and returns its standard output.
