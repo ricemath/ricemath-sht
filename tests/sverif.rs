@@ -1981,7 +1981,6 @@ fn d3_28_power_at_planned_degree_limit() {
 // Row SHT-SVERIF-FIX-R2-3-SKIPPED-D4: statements D4.13 to D4.26 (finding S1).
 // ---------------------------------------------------------------------------------------------
 
-
 /// A cap mask spectrum for degrees 0 to `2 top`.
 #[cfg(test)]
 fn cap_spectrum(top: usize) -> Vec<f64> {
