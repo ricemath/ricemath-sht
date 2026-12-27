@@ -972,7 +972,7 @@ fn d2_11_each_grid_matches_direct_sum() {
                   Rings::Fejer(8), Rings::DriscollHealy(8)] {
         let n = if matches!(rings, Rings::ClenshawCurtis(_)) { 9 } else { 8 };
         let grid = Grid { rings, longitudes: 11 };
-        let mut work = vec![0.0; rings.scratch_len(top, 11)];
+        let mut work = vec![0.0; grid.scratch_len(top).unwrap()];
         let mut map = vec![0.0; n*11];
         synthesis(&a, top, grid, &mut map, &mut work).unwrap();
         let (mut z, mut w) = (vec![0.0; n], vec![0.0; n]);
@@ -994,7 +994,7 @@ fn d2_13_wigner_family_matches_scalar() {
         let mut out = vec![0.0; hi-lo+1];
         assert_eq!(wigner_3j_all(j1, j2, m1, m2, &mut out).unwrap(), out.len());
         for (i, v) in out.iter().enumerate() {
-            let want = wigner_3j(j1, j2, lo+i, m1, m2, -m1-m2).unwrap();
+            let want = wigner_3j::<f64>(j1, j2, lo+i, m1, m2, -m1-m2).unwrap();
             assert!((v-want).abs() < 1e-14);
         }
     }
@@ -1110,5 +1110,332 @@ fn d2_21_and_d2_22_index_layouts() {
             assert_eq!(spin_coefficient_index(top,l,i32::try_from(m).unwrap()),Ok(next)); next += 1;
         }}
         assert_eq!(next,(top+1).pow(2));
+    }
+}
+
+#[cfg(test)]
+fn argument_error<T>(result: Result<T, Error>, want: &str) {
+    match result {
+        Err(Error::InvalidInput {name,..} | Error::Length {name,..}) => assert_eq!(name,want),
+        _ => panic!("expected error for {want}"),
+    }
+}
+
+#[test]
+fn d3_9_wigner_edges_and_exact_length() {
+    for n in [0,8,10] {
+        argument_error(wigner_d(1,0.3,&mut vec![0.0;n]),"out");
+    }
+    for beta in [0.0,core::f64::consts::PI,-core::f64::consts::PI,
+                 2.0*core::f64::consts::PI, f64::MAX] {
+        let mut d = [0.0;49];
+        wigner_d(3,beta,&mut d).unwrap();
+        assert!(d.iter().all(|v| v.is_finite()));
+        for i in 0..7 { for j in 0..7 {
+            let dot: f64 = (0..7).map(|k| d[i*7+k]*d[j*7+k]).sum();
+            assert!((dot-if i==j {1.0} else {0.0}).abs() < 1e-13,"beta {beta}");
+        }}
+    }
+}
+
+#[test]
+fn d3_10_rotation_identity_and_order_zero() {
+    let a = fresh_complex(points("power_spectrum")[0].0[1]);
+    let mut c = a.clone();
+    let mut work = [0.0;57];
+    rotate(&mut c,3,0.0,0.0,0.0,&mut work).unwrap();
+    for (g,w) in c.iter().zip(&a) {
+        assert!((g.re-w.re).abs() <= f64::EPSILON*w.re.abs());
+        assert!((g.im-w.im).abs() <= f64::EPSILON*w.im.abs());
+    }
+    c[0].im = 0.1;
+    argument_error(rotate(&mut c,3,0.0,0.0,0.0,&mut work),"coefficients");
+}
+
+#[test]
+fn d3_11_power_uncertainty_error_names() {
+    let a = [Complex::new(1.0,0.0);3];
+    for (top,nc,no,ns,nu,nb,want) in [
+        (4097,3,2,1,2,2,"top"), (1,2,2,1,2,2,"coefficients"),
+        (1,3,1,1,2,2,"out"), (1,3,2,0,2,2,"std_dev"),
+        (1,3,2,1,1,2,"uncertainty"), (1,3,2,1,2,1,"noise_bias")
+    ] {
+        argument_error(power_spectrum_u(&a[..nc],&vec![0.0;ns],top,
+                       &mut vec![0.0;no],&mut vec![0.0;nu],&mut vec![0.0;nb]),want);
+    }
+}
+
+/// Sample component counts for the ten uncertainty APIs.
+#[cfg(test)]
+fn uncertainty_samples(which: usize) -> usize {
+    [6,6,6,6,8,24,2,6,6,6][which]
+}
+
+/// Exercise one API and compare its value bits and zero uncertainty on success.
+#[cfg(test)]
+fn uncertainty_case(which: usize, dev: &[f64]) -> Result<(),Error> {
+    let a = [Complex::new(1.0,0.0);3];
+    let mut c = a;
+    let mut cv = [ComplexVariance::ZERO;3];
+    let mut scratch = [0.0;128];
+    match which {
+        0|1 => scalar_uncertainty_case(which,dev),
+        2 => {
+            let mut plain = a;
+            rotate(&mut plain,1,0.3,0.7,-0.2,&mut scratch).unwrap();
+            rotate_u(&mut c,dev,1,0.3,0.7,-0.2,&mut cv,&mut scratch)?;
+            assert_eq!(c,plain);
+            if dev.iter().all(|x| *x==0.0) { assert_eq!(cv,[ComplexVariance::ZERO;3]); }
+            Ok(())
+        }
+        3 => {
+            let (mut out,mut u,mut bias,mut plain) = ([0.0;2],[0.0;2],[0.0;2],[0.0;2]);
+            power_spectrum(&a,1,&mut plain).unwrap();
+            power_spectrum_u(&a,dev,1,&mut out,&mut u,&mut bias)?;
+            assert_eq!(out,plain);
+            if dev.iter().all(|x| *x==0.0) { assert_eq!((u,bias),([0.0;2],[0.0;2])); }
+            Ok(())
+        }
+        4|5 => spin_uncertainty_case(which,dev),
+        6 => {
+            let k = [2.0,0.1,0.2,3.0];
+            let (mut out,mut u,mut plain) = ([0.0;2],[0.0;2],[0.0;2]);
+            decouple(&k,2,&[1.0,2.0],&mut scratch,&mut plain).unwrap();
+            decouple_u(&k,2,&[1.0,2.0],dev,&mut scratch,&mut out,&mut u)?;
+            assert_eq!(out,plain);
+            if dev.iter().all(|x| *x==0.0) { assert_eq!(u,[0.0;2]); }
+            Ok(())
+        }
+        _ => {
+            let mut plain = a;
+            match which {
+                7 => laplacian(&mut plain,1,1.7),
+                8 => inverse_laplacian(&mut plain,1,1.7),
+                _ => gaussian_smooth(&mut plain,1,1.7,0.2),
+            }.unwrap();
+            match which {
+                7 => laplacian_u(&mut c,dev,1,1.7,&mut cv),
+                8 => inverse_laplacian_u(&mut c,dev,1,1.7,&mut cv),
+                _ => gaussian_smooth_u(&mut c,dev,1,1.7,0.2,&mut cv),
+            }?;
+            assert_eq!(c,plain);
+            if dev.iter().all(|x| *x==0.0) { assert_eq!(cv,[ComplexVariance::ZERO;3]); }
+            Ok(())
+        }
+    }
+}
+
+#[cfg(test)]
+fn scalar_uncertainty_case(which: usize, dev: &[f64]) -> Result<(),Error> {
+    let grid = Grid {rings:Rings::GaussLegendre(2),longitudes:3};
+    let mut scratch = vec![0.0;grid.scratch_len(1).unwrap()];
+    let a = [Complex::new(1.0,0.0);3];
+    let mut map = [0.0;6];
+    synthesis(&a,1,grid,&mut map,&mut scratch).unwrap();
+    if which==0 {
+        let (mut out,mut u) = ([0.0;6],[0.0;6]);
+        synthesis_u(&a,dev,1,grid,&mut out,&mut u,&mut scratch)?;
+        assert_eq!(out,map);
+        if dev.iter().all(|x| *x==0.0) { assert_eq!(u,[0.0;6]); }
+    } else {
+        let (mut plain,mut out) = (a,a);
+        let mut u = [ComplexVariance::ZERO;3];
+        analysis(&map,grid,1,&mut plain,&mut scratch).unwrap();
+        analysis_u(&map,dev,grid,1,&mut out,&mut u,&mut scratch)?;
+        assert_eq!(out,plain);
+        if dev.iter().all(|x| *x==0.0) { assert_eq!(u,[ComplexVariance::ZERO;3]); }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+fn spin_uncertainty_case(which: usize, dev: &[f64]) -> Result<(),Error> {
+    let a = [Complex::new(1.0,0.0);4];
+    let mut scratch = vec![0.0;spin_scratch_len(1)];
+    let mut map = [Complex::new(0.0,0.0);12];
+    spin_synthesis(0,&a,1,1,&mut map,&mut scratch).unwrap();
+    if which==4 {
+        let mut out = map;
+        let mut u = [ComplexVariance::ZERO;12];
+        spin_synthesis_u(0,&a,dev,1,1,&mut out,&mut u,&mut scratch)?;
+        assert_eq!(out,map);
+        if dev.iter().all(|x| *x==0.0) { assert_eq!(u,[ComplexVariance::ZERO;12]); }
+    } else {
+        let (mut plain,mut out) = (a,a);
+        let mut u = [ComplexVariance::ZERO;4];
+        spin_analysis(0,&map,1,1,&mut plain,&mut scratch).unwrap();
+        spin_analysis_u(0,&map,dev,1,1,&mut out,&mut u,&mut scratch)?;
+        assert_eq!(out,plain);
+        if dev.iter().all(|x| *x==0.0) { assert_eq!(u,[ComplexVariance::ZERO;4]); }
+    }
+    Ok(())
+}
+
+#[test]
+fn d3_12_invalid_and_full_deviations_all_ten_apis() {
+    for which in 0..10 {
+        for bad in [-1.0,f64::NAN,f64::INFINITY,f64::NEG_INFINITY] {
+            let mut dev = vec![0.1;uncertainty_samples(which)];
+            let last = dev.len()-1;
+            dev[last] = bad;
+            argument_error(uncertainty_case(which,&dev),"std_dev");
+        }
+        uncertainty_case(which,&vec![0.1;uncertainty_samples(which)]).unwrap();
+        if which!=6 { uncertainty_case(which,&[0.1]).unwrap(); }
+    }
+}
+
+#[test]
+fn d3_12_f3_decouple_broadcast_deviation() {
+    uncertainty_case(6,&[0.1]).unwrap();
+}
+
+#[test]
+fn d3_13_zero_deviations_all_ten_apis() {
+    for which in 0..10 {
+        uncertainty_case(which,&vec![0.0;uncertainty_samples(which)]).unwrap();
+    }
+}
+
+#[test]
+fn d3_14_spin_range_and_scalar_identity() {
+    for spin in [-3,3,i32::MIN,i32::MAX] {
+        argument_error(spin_value(spin,0,2,0.7),"spin");
+    }
+    for l in 0..9 { for m in 0..=l {
+        let theta = 0.7_f64;
+        let spin = spin_value(0,i32::try_from(m).unwrap(),l,theta).unwrap();
+        let scalar = legendre_value(m,l,theta.cos()).unwrap();
+        assert!((spin-scalar).abs() < 1e-13);
+    }}
+    assert!(spin_value(1,4,2,0.7).is_err());
+}
+
+#[test]
+fn d3_15_equal_area_invalid_and_overflow() {
+    argument_error(equal_area_rings::<f64>(0,&mut []),"n_side");
+    argument_error(equal_area_pixels(0),"n_side");
+    assert!(matches!(equal_area_pixels(usize::MAX),Err(Error::Overflow {..})));
+}
+
+#[test]
+fn d3_16_invalid_indices() {
+    argument_error(coefficient_index(2,1,2),"m");
+    argument_error(coefficient_index(2,3,0),"l");
+    for m in [-2,2,i32::MIN,i32::MAX] {
+        assert!(spin_coefficient_index(2,1,m).is_err());
+    }
+}
+
+#[test]
+fn d3_18_short_family_preserves_output() {
+    let (lo,hi) = wigner_3j_range(9,7,3,-2).unwrap();
+    let mut out = vec![7.0;hi-lo];
+    assert!(matches!(wigner_3j_all(9,7,3,-2,&mut out),
+        Err(Error::Length {expected,..}) if expected==hi-lo+1));
+    assert!(out.iter().all(|v| *v==7.0));
+}
+
+#[test]
+fn d3_19_mask_limits_and_singular_solve() {
+    argument_error(mask_coupling::<f64>(&[],1024,&mut []),"top");
+    argument_error(apodised_cap_spectrum(1.0,0.2,2047,&mut [],&mut []),"top");
+    let mut out = [7.0;2];
+    assert!(decouple(&[1.0;4],2,&[1.0;2],&mut [0.0;8],&mut out).is_err());
+    assert!(out.iter().all(|x| x.is_finite()));
+}
+
+#[test]
+fn d3_20_cap_edges_and_zero_width() {
+    for width in [0.0,0.3] {
+        for theta in [0.0,1.1-width,1.1,1.1+width,core::f64::consts::PI] {
+            let want = if theta<=1.1-width {1.0} else {0.0};
+            assert_eq!(apodised_cap(theta,1.1,width),Ok(want));
+        }
+    }
+}
+
+#[test]
+fn d3_21_diagonal_input_rules() {
+    for radius in [0.0,-0.0,-1.0] {
+        let mut c = [Complex::new(1.0,0.0);3];
+        argument_error(laplacian(&mut c,1,radius),"radius");
+        argument_error(inverse_laplacian(&mut c,1,radius),"radius");
+        argument_error(gaussian_smooth(&mut c,1,radius,0.1),"radius");
+    }
+    let mut c = [Complex::new(1.0,0.0);3];
+    argument_error(gaussian_smooth(&mut c,1,1.0,-0.1),"sigma");
+    inverse_laplacian(&mut c,1,1.0).unwrap();
+    assert_eq!(c[0],Complex::new(0.0,0.0));
+}
+
+#[test]
+fn d3_22_polar_zero_and_overflow() {
+    for re in [0.0,0.01] {
+        assert!(polar(Complex::new(re,0.0),ComplexVariance {re:1.0,im:1.0,covariance:0.0}).is_err());
+    }
+    let huge = polar(Complex::new(f64::MAX,f64::MAX),ComplexVariance::ZERO);
+    assert!(matches!(huge,Err(Error::Overflow {..})));
+}
+
+#[test]
+fn d3_23_error_variants_and_failing_writer() {
+    struct FailingWriter;
+    impl Write for FailingWriter {
+        fn write_str(&mut self,_: &str) -> core::fmt::Result { Err(core::fmt::Error) }
+    }
+    use core::fmt::Write;
+    let invalid = equal_area_pixels(0).unwrap_err();
+    let length = wigner_d(1,0.0,&mut [0.0;8]).unwrap_err();
+    let overflow = equal_area_pixels(usize::MAX).unwrap_err();
+    assert!(matches!(invalid,Error::InvalidInput {..}));
+    assert!(matches!(length,Error::Length {..}));
+    assert!(matches!(overflow,Error::Overflow {..}));
+    assert!(write!(FailingWriter,"{invalid}").is_err());
+}
+
+#[test]
+fn d3_23_f4_write_variant_from_public_call() {
+    // Display propagates fmt::Error; it does not return the crate's Write variant.
+    let result = equal_area_pixels(usize::MAX);
+    assert_eq!(result,Err(Error::Write));
+}
+
+#[test]
+fn d3_24_f32_large_intermediates() {
+    let v = f32::MAX/4.0;
+    let mut out = [0.0_f32;2];
+    let a = [Complex::new(v,0.0);3];
+    match power_spectrum(&a,1,&mut out) {
+        Ok(()) => assert!(out.iter().all(|x| x.is_finite())),
+        Err(e) => assert!(matches!(e,Error::Overflow {..})),
+    }
+    let huge = polar(Complex::new(v,v),ComplexVariance::ZERO).unwrap();
+    assert!(huge.amplitude.is_finite());
+    let got = spin_value(2,1,40,0.37_f32).unwrap();
+    let want = spin_value(2,1,40,f64::from(0.37_f32)).unwrap();
+    assert!((f64::from(got)-want).abs() < 1e-5);
+}
+
+#[test]
+fn d3_25_recurrence_and_ring_boundaries() {
+    // The fresh high-degree columns cross the 2^256 scaling boundaries.
+    legendre_fresh::<f64>();
+    legendre_fresh::<f32>();
+    for m in [0,5,10] {
+        let (lo,hi) = wigner_3j_range(10,10,m,-m).unwrap();
+        let mut out = vec![0.0;hi-lo+1];
+        wigner_3j_all(10,10,m,-m,&mut out).unwrap();
+        for (i,x) in out.iter().enumerate() {
+            let want = wigner_3j::<f64>(10,10,lo+i,m,-m,0).unwrap();
+            assert!((x-want).abs() < 1e-14);
+        }
+    }
+    for rings in [Rings::GaussLegendre(1),Rings::Fejer(1),
+                  Rings::ClenshawCurtis(2),Rings::DriscollHealy(2)] {
+        let n = if matches!(rings,Rings::ClenshawCurtis(_)|Rings::DriscollHealy(_)) {2} else {1};
+        let (mut z,mut w) = (vec![0.0;n],vec![0.0;n]);
+        ring_weights(rings,&mut z,&mut w).unwrap();
+        assert!((w.iter().sum::<f64>()-2.0).abs()<1e-14);
     }
 }
