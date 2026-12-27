@@ -1011,7 +1011,7 @@ fn d2_13_wigner_family_matches_scalar() {
     for (j1, j2, m1, m2) in [(9, 7, 3, -2), (11, 6, -4, 1), (0, 8, 0, -5)] {
         let (lo, hi) = wigner_3j_range(j1, j2, m1, m2).unwrap();
         let mut out = vec![0.0; hi];
-        assert_eq!(wigner_3j_all(j1, j2, m1, m2, &mut out).unwrap(), out.len());
+        assert_eq!(wigner_3j_all(j1, j2, m1, m2, &mut out).unwrap(), lo);
         for (i, v) in out.iter().enumerate() {
             let want = wigner_3j::<f64>(j1, j2, lo + i, m1, m2, -m1 - m2).unwrap();
             assert!((v - want).abs() < 1e-14);
