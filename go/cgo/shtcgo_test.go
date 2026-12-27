@@ -648,3 +648,19 @@ func BenchmarkRingWeightsCgo(b *testing.B) { benchRingWeights(b, RingWeights) }
 func BenchmarkLegendreColumnGo(b *testing.B) { benchLegendreColumn(b, sht.LegendreColumn[float64]) }
 
 func BenchmarkLegendreColumnCgo(b *testing.B) { benchLegendreColumn(b, LegendreColumn) }
+
+// TestWorkLenMatchesPureGo checks that the C library gives the work lengths of package sht.
+func TestWorkLenMatchesPureGo(t *testing.T) {
+	if got, want := VectorWorkLen(3, 2), sht.VectorWorkLen(3, 2); got != want {
+		t.Fatalf("VectorWorkLen = %d, want %d", got, want)
+	}
+	if got, want := DecoupleWorkLen(5), sht.DecoupleWorkLen(5); got != want {
+		t.Fatalf("DecoupleWorkLen = %d, want %d", got, want)
+	}
+	if got, want := ApodisedCapWorkLen(10), sht.ApodisedCapWorkLen(10); got != want {
+		t.Fatalf("ApodisedCapWorkLen = %d, want %d", got, want)
+	}
+	if VectorWorkLenF32(3, 2) != VectorWorkLen(3, 2) || DecoupleWorkLenF32(5) != 50 || ApodisedCapWorkLenF32(10) != ApodisedCapWorkLen(10) {
+		t.Fatal("float32 forms differ")
+	}
+}
