@@ -898,7 +898,6 @@ fn d4_12_clebsch_gordan_and_gaunt() {
 
 /// Finding F2 (D3.3): `mask_coupling` with a mask value of `f64::MAX` returns a non-finite value.
 #[test]
-#[ignore = "SVERIF F2: mask_coupling(&[1.0, f64::MAX, 0.5], 2) returns a non-finite value as Ok"]
 fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
     let mut out = [0.0_f64; 9];
     let r = mask_coupling(&[1.0, f64::MAX, 0.5], 2, &mut out);

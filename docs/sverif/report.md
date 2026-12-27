@@ -24,7 +24,7 @@ The findings below record the original check.
 
 - F1, CLOSED in recheck 1 (test passes, see D2.1), was grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
 - S1, grade B, still open after recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
-- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails (`cargo test --offline --test sverif -- --ignored` -> FAILED at tests/sverif.rs:905); stays open, grade B.
+- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails. Fixed in SHT-SVERIF-FIX-R2-1: `mask_coupling` now returns `Error::InvalidInput` when a result is not finite; the test is no longer ignored.
 
 ## Statements
 
