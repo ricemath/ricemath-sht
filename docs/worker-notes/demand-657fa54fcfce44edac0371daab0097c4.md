@@ -28,3 +28,5 @@ About five minutes remain in the session budget. All task work, focused tests, r
 Go race tests and benchmarks passed. The gate has moved to cross builds for its five target platforms. The remaining work is gate validation only; no task source or test change is pending.
 All Go cross builds passed. The gate reached Ada and passed its build with warnings as errors. Ada formatting and its remaining checks are running; the task tests need no further edits.
 Ada formatting and lint passed. GNATprove proved all 17 checks. Ada AUnit tests are running. The full gate has reported no failing test since the temporary-cache adjustment.
+Ada passed all 57 AUnit tests. MATLAB generated-file checks and all three language lint checks passed. The gate is checking the MEX gateway and runtime tests before its final status.
+Complete: tools/gate.sh exited 0 with GATE GREEN. SVERIF has 62 active passes, six new recorded findings, and a passing release check at rotation degree 1024. No library, protected fixture or gate source changed.

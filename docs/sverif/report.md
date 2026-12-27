@@ -24,6 +24,10 @@ All seven fail at the stated assertions in 0.01 seconds.
 F3 to F6, F8 and F9 below record the new findings. S1 remains open for the other sections.
 The statement table gives the current evidence for the statements checked here.
 
+Gate follow-up: `tools/gate.sh` exited 0. Its last line was `GATE GREEN`.
+The run used writable temporary caches through environment variables.
+The gate file was not changed.
+
 ## Method
 
 - Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.
