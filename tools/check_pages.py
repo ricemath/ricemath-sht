@@ -23,12 +23,17 @@ FOLDERS = {
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
 }
+# Pages of the languages that have no package yet. Each has its own folder and page.
+PREPARING = ("kotlin", "php", "swift", "vb")
+IN_PREPARATION = "<!-- package: in preparation -->"
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 UNDER_CONSTRUCTION = ROOT / "docs" / "pages" / "under-construction.md"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # Pages of a language that must name every function of docs/pages/functions.md.
 FUNCTION_PAGES = ["python/README.md", "r/README.md", "cobol/README.md"]
+# Pages that name every function once the line IN_PREPARATION is gone.
+PREPARING_PAGES = [f"{folder}/README.md" for folder in PREPARING]
 # Names that a language page gives under another name.
 ALIASES = {"scratch_len": "grid_scratch_len"}
 NOT_HERE = "Not in this language:"
@@ -53,6 +58,8 @@ def user_pages() -> tuple[list[str], list[str]]:
             pages += here[:1]
             if not here:
                 out.append(f"{names[0]}: missing: the page of {folder}/")
+    for folder in PREPARING:
+        pages.append(f"{folder}/README.md")
     for name in pages:
         path = ROOT / name
         if path.is_file():
@@ -108,6 +115,15 @@ def check_functions(rel: str, text: str, functions: dict[str, str]) -> list[str]
     return errors
 
 
+def preparing_faults(pages: dict[str, str], functions: dict[str, str]) -> list[str]:
+    """Return the function faults of the pages of languages that are no longer in preparation."""
+    out: list[str] = []
+    for rel, text in pages.items():
+        if IN_PREPARATION not in text:
+            out += check_functions(rel, text, functions)
+    return out
+
+
 def self_test() -> int:
     """Check that the function check passes a good page and fails a bad one."""
     functions = {"alpha": "It does a.", "beta": "It does b."}
@@ -125,6 +141,9 @@ def self_test() -> int:
     found = faults("t.md", page)
     assert any("justanyone.com" in line and line.startswith("t.md") for line in found)
     assert any("LICENSE-MIT" in line for line in found)
+    done = "# t\n\nNo function here.\n"
+    assert len(preparing_faults({"kotlin/README.md": done}, functions)) == len(functions)
+    assert not preparing_faults({"kotlin/README.md": IN_PREPARATION + "\n" + done}, functions)
     print("PAGES SELF-TEST OK")
     return 0
 
@@ -144,6 +163,11 @@ def main() -> int:
                 errors.append(
                     f"docs/pages/under-construction.md: section for {language} must be removed"
                 )
+    errors += preparing_faults(
+        {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in PREPARING_PAGES
+         if (ROOT / rel).is_file()},
+        functions,
+    )
     for e in errors:
         print(e)
     print(f"PAGES OK, {len(pages)} user pages" if not errors else "PAGES FAILED")
