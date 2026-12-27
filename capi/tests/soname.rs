@@ -43,7 +43,6 @@ fn needed(listing: &str) -> Vec<String> {
 }
 
 #[test]
-#[cfg(test)]
 fn soname_is_the_short_name() {
     let listing = readelf(&shared_library());
     let soname = listing
@@ -55,7 +54,6 @@ fn soname_is_the_short_name() {
 }
 
 #[test]
-#[cfg(test)]
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-check");
