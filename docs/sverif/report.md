@@ -42,8 +42,10 @@ The gate file was not changed.
 ## Findings
 
 - F1, CLOSED in recheck 1 (test passes, see D2.1), was grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
-- S1, grade B, still open after recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
-- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails. Fixed in SHT-SVERIF-FIX-R2-1: `mask_coupling` now returns `Error::InvalidInput` when a result is not finite; the test is no longer ignored.
+- S1, grade B, still open after recheck 2 (D1.8, D5.13, D7.2, D7.7 stay SKIPPED: no upstream copy offline, no cargo-mutants; before that: recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.)
+- S2, grade C, doc and test findings of recheck 2 (statements D6.2, D6.4, D6.5, D6.8, D6.9, D6.10, D6.11, D7.4): see the Recheck 2 paragraph below the table. Open; no ignored test turns on them.
+- S3, grade C, binding gaps of recheck 2 (D5.4: no `vectorWorkLen`, `decoupleWorkLen`, `apodisedCapWorkLen` in wasm; D5.9: cgo has no vector, wigner3j or masked functions). Open; no ignored test turns on them.
+- F2, CLOSED in recheck 2 (yes: `cargo test --offline --test sverif` -> `71 passed; 0 failed; 8 ignored`, and `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` is no longer ignored and passes), was grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails. Fixed in SHT-SVERIF-FIX-R2-1: `mask_coupling` now returns `Error::InvalidInput` when a result is not finite; the test is no longer ignored.
 
 
 - F3, grade B, D3.12: `decouple_u` rejects a one-value deviation for a two-value system. It returns `Length { name: "std_dev", expected: 2, found: 1 }`. Test: `d3_12_f3_decouple_broadcast_deviation` (ignored). Full vectors and invalid values are tested for all ten uncertainty APIs.
@@ -191,4 +193,6 @@ Recheck 2 (row SHT-SVERIF-FIX-R2-4-SKIPPED-BINDINGS, finding S1): D1.9, D1.12, D
 
 Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of this row.
 
-SVERIF: B 2026-12-27 80705cc39fd1f40c037a7e4daffa5f4dfa5be544
+Recheck 2 (this row): the tests of tests/sverif.rs give 71 passed, 0 failed, 8 ignored. F2 closed. F3, F4, F5, F6, F8, F9 (grade B), S1 (B), S2 and S3 (C) stay open; the ignored tests name F3 to F6, F8, F9, and S1 (D3.28, D4.13). The lowest open grade is C. No code was changed in this row.
+
+SVERIF: C 2026-12-27 d8aa8d91265c09229aa3b89a30931386271e1650
