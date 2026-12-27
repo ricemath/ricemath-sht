@@ -214,7 +214,8 @@ def table_row(key: str, group: list[Method], words: dict[str, str]) -> str:
     forms += [f"float: `{m.name}`" for m in group if m is not first]
     names = ", ".join(p.name for p in first.params)
     inputs = "; ".join(f"`{p.name}`: {p.doc}" for p in first.params) or "none"
-    result = f"`{kotlin_type(first.returns)}`. {first.result_doc}"
+    shown = kotlin_type(first.returns).removeprefix("JavaSht.")
+    result = f"`{shown}`. {first.result_doc}"
     what = words.get(key) or first.summary
     return f"| `{key}({names})` | {what} | {'; '.join(forms)} | {inputs} | {result} |"
 
