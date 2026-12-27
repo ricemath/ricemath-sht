@@ -1229,10 +1229,9 @@ fn d4_26_limits() {
     assert!(last < 1e-6);
 }
 
-/// Finding D4.13 text: the statement writes the symmetry as (2 l2 + 1) M(l1, l2) = (2 l1 + 1)
-/// M(l2, l1). The code (and the Hivon convention) gives the other way round.
+/// D4.13 text: the statement writes the symmetry as (2 l1 + 1) M(l1, l2) = (2 l2 + 1)
+/// M(l2, l1), the same as the code and the Hivon convention.
 #[test]
-#[ignore = "SVERIF S1/D4.13: dod.md writes the M symmetry with l1 and l2 swapped; the code has (2 l1 + 1) M(l1, l2) = (2 l2 + 1) M(l2, l1)"]
 fn d4_13_mask_coupling_symmetry_as_written_in_dod() {
     let top = 6;
     let n = top + 1;
@@ -1241,8 +1240,8 @@ fn d4_13_mask_coupling_symmetry_as_written_in_dod() {
     mask_coupling(&w, top, &mut m).unwrap();
     for l1 in 0..n {
         for l2 in 0..n {
-            let a = fl(2 * l2 + 1) * m[l1 * n + l2];
-            let b = fl(2 * l1 + 1) * m[l2 * n + l1];
+            let a = fl(2 * l1 + 1) * m[l1 * n + l2];
+            let b = fl(2 * l2 + 1) * m[l2 * n + l1];
             assert!(
                 (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-3),
                 "{l1} {l2}"

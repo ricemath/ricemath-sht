@@ -144,7 +144,7 @@ fn pair(p: &[usize]) -> (usize, usize) {
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `top` (above 1023) or `edges` (fewer than 2, not strictly
-/// rising, or a last edge above `top + 1`). [`Error::Length`] naming `m` or `out`.
+/// rising, or a last edge above `top + 1`). [`Error::Length`] naming `m` or `out`. `out` is unchanged on an error.
 ///
 /// # Examples
 /// ```
@@ -197,7 +197,7 @@ pub fn bin_matrix<T: Float>(
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `edges` (fewer than 2, not strictly rising, or a last edge
-/// above `c.len()`). [`Error::Length`] naming `out`.
+/// above `c.len()`). [`Error::Length`] naming `out`. `out` is unchanged on an error.
 ///
 /// # Examples
 /// ```
@@ -223,6 +223,12 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 }
 
 /// The length of the `work` slice of [`decouple`] and [`decouple_u`] for `n` bins.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_sht::decouple_work_len(3), 18);
+/// ```
 ///
 /// # References
 ///
@@ -389,6 +395,7 @@ pub fn decouple<T: Float>(
 /// # Errors
 /// The errors of [`decouple`], and [`Error::InvalidInput`] naming `std_dev` for a value that is
 /// not finite or is negative, and [`Error::Length`] naming `std_dev` or `uncertainty`.
+/// `out` and `uncertainty` are unchanged on an error.
 ///
 /// # Examples
 /// ```
@@ -483,6 +490,13 @@ pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>
 }
 
 /// The length of the `work` slice of [`apodised_cap_spectrum`] for the top degree `top`.
+///
+/// # Examples
+///
+/// ```
+/// // 2 * (2 * 4 + 32) + 2 * (4 + 1) = 90
+/// assert_eq!(ricemath_sht::apodised_cap_work_len(4), 90);
+/// ```
 ///
 /// # References
 ///

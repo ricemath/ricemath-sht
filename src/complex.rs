@@ -23,6 +23,14 @@ impl<T: Float> Complex<T> {
 
     /// The number `re + i im`.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sht::Complex;
+    /// let z = Complex::new(1.0_f64, -2.0);
+    /// assert_eq!((z.re, z.im), (1.0, -2.0));
+    /// ```
+    ///
     /// # References
     ///
     /// - Method in `docs/methods/complex.md#complexnew`.
