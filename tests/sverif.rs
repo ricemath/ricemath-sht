@@ -1153,3 +1153,80 @@ fn d4_13_mask_coupling_symmetry_as_written_in_dod() {
         }
     }
 }
+
+use ricemath_sht::{
+    equal_area_pixels, equal_area_rings, spin_coefficient_index, spin_scratch_len, spin_synthesis,
+};
+
+/// D4.16: the equal-area rings: pixel count, symmetry about the equator, pixel area.
+#[test]
+fn d4_16_equal_area_grid() {
+    for n_side in [1_usize, 2, 3, 4, 8] {
+        let rings = 4 * n_side - 1;
+        let mut out = vec![0.0_f64; 3 * rings];
+        equal_area_rings(n_side, &mut out).unwrap();
+        let total: f64 = (0..rings).map(|r| out[3 * r + 1]).sum();
+        assert_eq!(total, fl(12 * n_side * n_side), "{n_side}");
+        assert_eq!(equal_area_pixels(n_side).unwrap(), 12 * n_side * n_side);
+        for r in 0..rings {
+            let q = rings - 1 - r;
+            assert!((out[3 * r] + out[3 * q]).abs() <= 1e-15, "{n_side} {r}: z");
+            assert_eq!(out[3 * r + 1], out[3 * q + 1], "{n_side} {r}: count");
+        }
+        // Equal area: the area of the band between the edges of ring r is 2 pi dz and is
+        // shared by the pixels of the ring; for the equatorial belt (constant dz = 2/(3 n))
+        // each pixel has 4 pi / (12 n^2).
+        let area = 4.0 * core::f64::consts::PI / fl(12 * n_side * n_side);
+        for r in n_side..(3 * n_side - 1) {
+            let dz = (out[3 * (r - 1)] - out[3 * (r + 1)]) / 2.0;
+            let per_pixel = 2.0 * core::f64::consts::PI * dz / out[3 * r + 1];
+            assert!((per_pixel - area).abs() <= 1e-12, "{n_side} {r}");
+        }
+    }
+}
+
+/// D4.17: spin 0 synthesis of a real field equals the scalar synthesis at the pixel centres.
+#[test]
+fn d4_17_spin_zero_equals_scalar_synthesis() {
+    let (top, n_side) = (4_usize, 4_usize);
+    let mut real = vec![Complex::new(0.0_f64, 0.0); (top + 1) * (top + 2) / 2];
+    let mut spin = vec![Complex::new(0.0_f64, 0.0); (top + 1) * (top + 1)];
+    for l in 0..=top {
+        for m in 0..=l {
+            let c = Complex::new(
+                fl(l * 3 + m) * 0.1 - 0.7,
+                if m == 0 {
+                    0.0
+                } else {
+                    fl(l) * 0.2 - fl(m) * 0.15
+                },
+            );
+            real[coefficient_index(top, l, m).unwrap()] = c;
+            let mi = i32::try_from(m).unwrap();
+            spin[spin_coefficient_index(top, l, mi).unwrap()] = c;
+            if m > 0 {
+                let sign = if m % 2 == 0 { 1.0 } else { -1.0 };
+                spin[spin_coefficient_index(top, l, -mi).unwrap()] =
+                    Complex::new(sign * c.re, -sign * c.im);
+            }
+        }
+    }
+    let pixels = equal_area_pixels(n_side).unwrap();
+    let mut map = vec![Complex::new(0.0_f64, 0.0); pixels];
+    let mut scratch = vec![0.0_f64; spin_scratch_len(top)];
+    spin_synthesis(0, &spin, top, n_side, &mut map, &mut scratch).unwrap();
+    let rings = 4 * n_side - 1;
+    let mut layout = vec![0.0_f64; 3 * rings];
+    equal_area_rings(n_side, &mut layout).unwrap();
+    let mut k = 0;
+    for r in 0..rings {
+        let count = layout[3 * r + 1] as usize;
+        for j in 0..count {
+            let lon = layout[3 * r + 2] + core::f64::consts::TAU * fl(j) / fl(count);
+            let want = synthesis_at(&real, top, lon, layout[3 * r]).unwrap();
+            assert!((map[k].re - want).abs() <= 1e-11, "ring {r} pixel {j}");
+            assert!(map[k].im.abs() <= 1e-11);
+            k += 1;
+        }
+    }
+}
