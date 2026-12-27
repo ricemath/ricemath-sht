@@ -314,6 +314,12 @@ fn check_side(n_side: usize) -> Result<(), Error> {
 /// It is the spin counterpart of [`Grid::scratch_len`](crate::Grid::scratch_len). Use it with
 /// [`spin_synthesis`](crate::spin_synthesis) and [`spin_analysis`](crate::spin_analysis).
 ///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_sht::spin_scratch_len(4), 23);
+/// ```
+///
 /// # References
 ///
 /// - Method in `docs/methods/spin.md#spin_scratch_len`.

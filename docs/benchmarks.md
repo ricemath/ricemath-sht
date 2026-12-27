@@ -25,4 +25,6 @@ Repeated runs of both builds gave ratios between 0.9 and 1.1. The kernel is well
 times as fast, so it was not kept. Most of the time is not in the recurrence chain: the table
 coefficients, the per-degree sums and the Fourier step take a large share.
 
+Single run of the one-ring code, `f64`, on the same machine (`tests/bench_synthesis.rs`): top degree 1023 took 4.6 s (5.1 s in an earlier run), and top degree 4095 took 302 s. These numbers are not a pass condition.
+
 No vector kernel is planned for this function.

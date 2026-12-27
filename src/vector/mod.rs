@@ -134,6 +134,16 @@ pub struct VectorBuffers<'a, T> {
 impl<'a, T> VectorBuffers<'a, T> {
     /// Groups the two buffers.
     ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sht::{Complex, VectorBuffers};
+    /// let mut work = [Complex::new(0.0_f64, 0.0); 2];
+    /// let mut scratch = [0.0_f64; 3];
+    /// let b = VectorBuffers::new(&mut work, &mut scratch);
+    /// assert_eq!((b.work.len(), b.scratch.len()), (2, 3));
+    /// ```
+    ///
     /// # References
     ///
     /// - Method in `docs/methods/vector.md#vectorbuffersnew`.
@@ -155,6 +165,16 @@ pub struct Wind<'a, T> {
 
 impl<'a, T> Wind<'a, T> {
     /// Groups the two components.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_sht::Wind;
+    /// let n = [1.0_f64, 2.0];
+    /// let e = [3.0_f64, 4.0];
+    /// let w = Wind::new(&n, &e);
+    /// assert_eq!((w.north[1], w.east[0]), (2.0, 3.0));
+    /// ```
     ///
     /// # References
     ///
@@ -507,7 +527,7 @@ pub fn vector_analysis<T: Float>(
 /// [`vertical_curl`] gives the other part. Use [`synthesis`](crate::synthesis) for a map.
 ///
 /// # Errors
-/// The errors of [`vector_analysis`], with `Length` for `out`.
+/// The errors of [`vector_analysis`], with `Length` for `out`. `out` is unchanged on an error.
 ///
 /// # Examples
 ///
@@ -555,7 +575,7 @@ pub fn divergence<T: Float>(
 /// [`divergence`] gives the other part.
 ///
 /// # Errors
-/// The errors of [`divergence`].
+/// The errors of [`divergence`]. `out` is unchanged on an error.
 ///
 /// # Examples
 ///
