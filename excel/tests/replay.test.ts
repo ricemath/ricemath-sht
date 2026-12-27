@@ -22,7 +22,16 @@ const ROWS = readFixtures(
 );
 
 /** Wrapper members that have no custom function, by a rule of this row. */
-const EXEMPT = ["ShtError", "gridScratchLen", "init", "initSync", "memoryBytes"];
+const EXEMPT = [
+  "ShtError",
+  "gridScratchLen",
+  "vectorWorkLen",
+  "decoupleWorkLen",
+  "apodisedCapWorkLen",
+  "init",
+  "initSync",
+  "memoryBytes",
+];
 /** Names of this row that the wrapper does not give. The wrapper gives all of them. */
 const UNBOUND: string[] = [];
 
