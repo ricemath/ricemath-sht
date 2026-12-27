@@ -1703,7 +1703,11 @@ fn d3_12_invalid_and_full_deviations_all_ten_apis() {
 fn d3_12_f3_decouple_broadcast_deviation() {
     assert!(matches!(
         uncertainty_case(6, &[0.1]),
-        Err(Error::Length { name: "std_dev", expected: 2, found: 1 })
+        Err(Error::Length {
+            name: "std_dev",
+            expected: 2,
+            found: 1
+        })
     ));
     uncertainty_case(6, &[0.1, 0.1]).unwrap();
 }
