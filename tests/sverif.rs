@@ -7,8 +7,8 @@
 mod common;
 
 use ricemath_sht::{
-    gauss_legendre_rings, legendre_column, legendre_value, ring_weights, wigner_3j, Error, Float,
-    Rings, MAX_DEGREE,
+    Error, Float, MAX_DEGREE, Rings, gauss_legendre_rings, legendre_column, legendre_value,
+    ring_weights, wigner_3j,
 };
 
 /// The generated points.
@@ -233,10 +233,10 @@ const _: fn(&str) -> Vec<common::Row> = common::rows;
 // ---------------------------------------------------------------------------------------------
 
 use ricemath_sht::{
-    analysis, apodised_cap, apodised_cap_spectrum, apodised_cap_work_len, clebsch_gordan,
-    coefficient_index, gaunt, gaussian_smooth, inverse_laplacian, laplacian, mask_coupling, polar,
-    power_spectrum, rotate, spin_column, spin_value, synthesis, synthesis_at, wigner_d, Complex,
-    ComplexVariance, Grid,
+    Complex, ComplexVariance, Grid, analysis, apodised_cap, apodised_cap_spectrum,
+    apodised_cap_work_len, clebsch_gordan, coefficient_index, gaunt, gaussian_smooth,
+    inverse_laplacian, laplacian, mask_coupling, polar, power_spectrum, rotate, spin_column,
+    spin_value, synthesis, synthesis_at, wigner_d,
 };
 
 /// A small count as a float.
@@ -738,11 +738,7 @@ fn d4_7_wigner_d_at_zero_and_pi() {
             for c in 0..n {
                 // The reversal with sign: d(pi) has only the entries (a, -a), each (-1)^(l - a).
                 let want = if c == n - 1 - r {
-                    if r % 2 == 0 {
-                        1.0
-                    } else {
-                        -1.0
-                    }
+                    if r % 2 == 0 { 1.0 } else { -1.0 }
                 } else {
                     0.0
                 };
@@ -910,12 +906,12 @@ fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
 
 // D2 and D3 follow-up: each test names the statement that it checks.
 use ricemath_sht::{
-    analysis_u, bin_matrix, bin_spectrum, decouple, decouple_u, decouple_work_len, divergence,
-    equal_area_pixels, equal_area_rings, gaussian_smooth_u, gradient_field, inverse_laplacian_u,
-    laplacian_u, power_spectrum_u, rotate_u, spin_analysis, spin_analysis_refined, spin_analysis_u,
-    spin_coefficient_index, spin_scratch_len, spin_synthesis, spin_synthesis_u, synthesis_u,
-    vector_analysis, vector_synthesis, vector_work_len, vertical_curl, wigner_3j_all,
-    wigner_3j_range, VectorBuffers, Wind,
+    VectorBuffers, Wind, analysis_u, bin_matrix, bin_spectrum, decouple, decouple_u,
+    decouple_work_len, divergence, equal_area_pixels, equal_area_rings, gaussian_smooth_u,
+    gradient_field, inverse_laplacian_u, laplacian_u, power_spectrum_u, rotate_u, spin_analysis,
+    spin_analysis_refined, spin_analysis_u, spin_coefficient_index, spin_scratch_len,
+    spin_synthesis, spin_synthesis_u, synthesis_u, vector_analysis, vector_synthesis,
+    vector_work_len, vertical_curl, wigner_3j_all, wigner_3j_range,
 };
 
 #[cfg(test)]
@@ -1167,10 +1163,11 @@ fn d4_21_inverse_laplacian_and_smoothing() {
     }
     let mut same = a.clone();
     gaussian_smooth(&mut same, top, 1.0, 0.0).unwrap();
-    assert!(same
-        .iter()
-        .zip(&a)
-        .all(|(x, y)| (x.re - y.re).abs() <= 0.0 && (x.im - y.im).abs() <= 0.0));
+    assert!(
+        same.iter()
+            .zip(&a)
+            .all(|(x, y)| (x.re - y.re).abs() <= 0.0 && (x.im - y.im).abs() <= 0.0)
+    );
     // Power per degree does not grow with sigma.
     let mut previous = vec![f64::MAX; top + 1];
     for sigma in [0.0, 0.1, 0.3, 0.7, 1.5] {
@@ -1208,9 +1205,11 @@ fn d4_26_limits() {
     let mut s = vec![Complex::new(1.0_f64, 0.0); count];
     gaussian_smooth(&mut s, top, 1.0, 50.0).unwrap();
     assert_eq!((s[0].re, s[0].im), (1.0, 0.0));
-    assert!(s[1..]
-        .iter()
-        .all(|c| c.re.abs() < 1e-12 && c.im.abs() < 1e-12));
+    assert!(
+        s[1..]
+            .iter()
+            .all(|c| c.re.abs() < 1e-12 && c.im.abs() < 1e-12)
+    );
     // The polar standard deviations go to 0 with the variance.
     let mut last = f64::MAX;
     for k in 1..8 {
@@ -1793,15 +1792,17 @@ fn d3_21_diagonal_input_rules() {
 #[ignore = "SVERIF F5: polar returns an infinite amplitude as Ok"]
 fn d3_22_polar_zero_and_overflow() {
     for re in [0.0, 0.01] {
-        assert!(polar(
-            Complex::new(re, 0.0),
-            ComplexVariance {
-                re: 1.0,
-                im: 1.0,
-                covariance: 0.0
-            }
-        )
-        .is_err());
+        assert!(
+            polar(
+                Complex::new(re, 0.0),
+                ComplexVariance {
+                    re: 1.0,
+                    im: 1.0,
+                    covariance: 0.0
+                }
+            )
+            .is_err()
+        );
     }
     let huge = polar(Complex::new(f64::MAX, f64::MAX), ComplexVariance::ZERO);
     assert!(matches!(huge, Err(Error::Overflow { .. })));
@@ -2225,15 +2226,17 @@ fn complex_bits(values: &[Complex<f64>]) -> Vec<(u64, u64)> {
 #[test]
 fn d3_22_polar_zero_within_uncertainty() {
     for re in [0.0, 0.01] {
-        assert!(polar(
-            Complex::new(re, 0.0),
-            ComplexVariance {
-                re: 1.0,
-                im: 1.0,
-                covariance: 0.0
-            }
-        )
-        .is_err());
+        assert!(
+            polar(
+                Complex::new(re, 0.0),
+                ComplexVariance {
+                    re: 1.0,
+                    im: 1.0,
+                    covariance: 0.0
+                }
+            )
+            .is_err()
+        );
     }
 }
 
