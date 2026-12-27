@@ -26,3 +26,4 @@ XLL static checks passed. The Wine harness printed a long Wayland socket-path di
 The Wine harness passed 442 checks and replayed all 311 rows with no differences. Go lint passed with zero issues. The gate is running Go race tests and benchmarks; no task changes remain.
 About five minutes remain in the session budget. All task work, focused tests, release degree-limit test and source checks are complete. The unchanged gate is still in Go race tests; await its result and record the final gate status.
 Go race tests and benchmarks passed. The gate has moved to cross builds for its five target platforms. The remaining work is gate validation only; no task source or test change is pending.
+All Go cross builds passed. The gate reached Ada and passed its build with warnings as errors. Ada formatting and its remaining checks are running; the task tests need no further edits.
