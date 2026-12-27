@@ -435,6 +435,11 @@ pub fn power_spectrum<T: Float>(
             }
         }
         *v = T::from_f64(sum / num(2 * l + 1));
+        if !v.to_f64().is_finite() {
+            return Err(Error::Overflow {
+                function: "power_spectrum",
+            });
+        }
     }
     Ok(())
 }

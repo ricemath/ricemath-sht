@@ -23,6 +23,11 @@ impl<T: Float> ComplexVariance<T> {
     };
 }
 
+/// Writes a value to a format writer. A writer error becomes [`Error::Write`].
+pub(crate) fn write_value<W: core::fmt::Write>(w: &mut W, v: f64) -> Result<(), Error> {
+    write!(w, "{v}").map_err(|_| Error::Write)
+}
+
 /// Amplitude and phase with their standard uncertainties.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[repr(C)]
@@ -86,6 +91,9 @@ pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Resul
     let half = T::from_f64(0.5);
     let largest = (re + im) * half + ((re - im) * half).hypot(covariance);
     let amplitude = value.re.hypot(value.im);
+    if !amplitude.is_finite() {
+        return Err(Error::Overflow { function: "polar" });
+    }
     if amplitude * amplitude <= largest {
         return Err(Error::InvalidInput {
             name: "value",

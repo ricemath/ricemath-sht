@@ -350,6 +350,11 @@ pub const fn spin_scratch_len(top: usize) -> usize {
 /// - Gorski 2005 (see-also; not read; locator missing).
 /// - Complete.
 pub fn equal_area_pixels(n_side: usize) -> Result<usize, Error> {
+    if n_side > LIMIT {
+        return Err(Error::Overflow {
+            function: "equal_area_pixels",
+        });
+    }
     check_side(n_side)?;
     Ok(12 * n_side * n_side)
 }
