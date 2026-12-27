@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C shared library finds its own name, not the build folder: a program that uses it on another Mac or Linux machine starts when the library is in a standard folder or in an rpath folder.
 - `NOTICE` carries the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate with `--check`). The wheel, the npm package and the Go module carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE` equal to the root files. `libm` is MIT only.
 - Run every C integration test target in native, Alpine and emulated platform jobs, with a workflow check for new targets.
 - Each user page has the mark, the language line, the footer and release notes. `README.md` has Install, Quick start, Functions and Release notes. New pages: `go/README.md` and `docs/pages/under-construction.md`. `tools/check_pages.py` checks the form of each page, and `tests/user_pages.rs` tests it.

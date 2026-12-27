@@ -18,6 +18,7 @@ The example prints `index=4`.
 The static library needs the platform system libraries.
 Use the shared library with `-L target/release -lricemath_sht_capi`.
 Set the platform library search path when using the shared library.
+The shared library names itself by its short name (`libricemath_sht_capi.so` on Linux, `@rpath/libricemath_sht_capi.dylib` on macOS). A program finds it through an rpath or a standard folder, not through the build folder.
 
 ## Prebuilt archives
 
