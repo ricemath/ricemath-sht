@@ -18,13 +18,12 @@ fn shared_library() -> PathBuf {
         .status()
         .unwrap();
     assert!(status.success(), "cargo build failed");
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("..")
-                .join("target")
-        });
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
+    };
     let lib = target.join("debug").join(SHORT);
     assert!(lib.exists(), "no {} after the build", lib.display());
     lib
