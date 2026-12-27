@@ -25,6 +25,7 @@ Read `PLAN.md` first.
    `src/lib.rs`, `src/float.rs` when it needs one more operation, private helper modules in `src/`, the function list of `README.md` and `CHANGELOG.md`. A row text can name more files.
 2. A new file goes in a folder, not in the repository root. At most 30 new files in a row.
 3. Start with the failing test.
+4. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 
 ## 4. Quality
 

@@ -9,3 +9,7 @@ __pycache__/
 .ruff_cache/
 octave-workspace
 ada/*/obj/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
