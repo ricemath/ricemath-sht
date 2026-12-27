@@ -20,3 +20,4 @@ The packaged crate passed 199 tests, and the regenerated validation report match
 All requested tests and report updates are written. The full gate is still running the no-default-features suite; later binding checks remain in the declared gate. Continue without changing the gate or any library code.
 The final-source SVERIF suite also passed in no-default-features mode: 62 passed and eight ignored. Normal and release checks remain below one minute. Continue the unchanged gate through the remaining binding steps.
 Host no_std tests, Rust documentation and the microcontroller build passed. Excel lint, manifest, build and all 25 custom-function tests passed. The gate is now checking Perl; all task files remain complete and unchanged.
+Perl passed all 571 tests. The Windows C library and XLL cross build passed; the gate is continuing through XLL and later bindings. No change is needed in the task implementation.
