@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 
@@ -25,6 +26,9 @@ def main() -> int:
             assert any(name.endswith("/py.typed") for name in names)
             assert any(name.endswith("/LICENSE-MIT") for name in names)
             assert any(name.endswith("/LICENSE-APACHE") for name in names)
+            for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                member = next(n for n in names if n.endswith("/licenses/" + licence))
+                assert wheel.read(member) == (ROOT / licence).read_bytes(), licence
             assert any(name.endswith((".so", ".dll", ".dylib")) for name in names)
             wheel.extractall(directory)
         sys.path.insert(0, directory)

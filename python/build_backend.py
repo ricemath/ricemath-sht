@@ -91,7 +91,7 @@ def _write_wheel(wheel_directory: str, release: str, library: str, content: byte
         if path.suffix == ".py" or path.name == "py.typed"
     }
     files["pyrmathsht/_lib/" + library] = content
-    for license_file in ("LICENSE-MIT", "LICENSE-APACHE"):
+    for license_file in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         files[dist + "/licenses/" + license_file] = (HERE / license_file).read_bytes()
     metadata = (
         f"Metadata-Version: 2.4\nName: pyrmathsht\nVersion: {release}\n"
