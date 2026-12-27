@@ -5,10 +5,17 @@
 Office.js custom functions for the `ricemath-sht` library.
 The functions run in the Excel formula engine of a worksheet through a WebAssembly module.
 
-## Status
+## Install
 
 Nothing is published. There is no AppSource entry and no npm package.
-The XLL add-in (`excel-xll/`) follows as a separate chain.
+The XLL add-in (`excel-xll/`) is a separate add-in.
+Do these steps by hand on your computer.
+The URLs in the manifest are placeholders.
+
+1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
+2. Serve `target/excel/dist` over HTTPS on `localhost:3000`.
+3. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose `excel/manifest.xml`.
+4. The online `office-addin-manifest validate` is a check that you can run.
 
 ## Functions
 
@@ -92,31 +99,6 @@ Other exceptions are not changed. They show the failure of the add-in itself.
 - `excel/generated/functions.json` is made from the JSDoc of `excel/src/functions.ts`. Do not edit it by hand.
 - The calculation is done in Rust. The TypeScript code only changes the shape of the data.
 
-## Build and sideload
-
-These are owner steps. The gate does not run them.
-The URLs in the manifest are placeholders.
-
-1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
-2. Serve `target/excel/dist` over HTTPS on `localhost:3000`.
-3. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose `excel/manifest.xml`.
-4. The online `office-addin-manifest validate` is a check for the owner.
-
-## Lint and tests
-
-The gate runs these Excel steps: the check of `functions.json`, `tsc --strict`, `eslint` with `typescript-eslint`, `prettier --check`, the manifest check, the Node tests over the wasm module, and the add-in build.
-Install the host tools with:
-
-```text
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-Write a lint exception only in this form:
-
-```text
-// eslint-disable-next-line <rule> -- <reason>
-```
-
 ## Example
 
 The example loads the wasm module from its first argument.
@@ -187,6 +169,23 @@ console.log(rows.join("\n"));
 ## Release notes
 
 No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+### Lint and tests
+
+The gate runs these Excel steps: the check of `functions.json`, `tsc --strict`, `eslint` with `typescript-eslint`, `prettier --check`, the manifest check, the Node tests over the wasm module, and the add-in build.
+Install the host tools with:
+
+```text
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+Write a lint exception only in this form:
+
+```text
+// eslint-disable-next-line <rule> -- <reason>
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -14,7 +14,7 @@ gcc -std=c99 -I capi/include capi/tests/example.c \
 ./example
 ~~~
 
-The example prints `index=4`. The gate checks this output.
+The example prints `index=4`.
 The static library needs the platform system libraries.
 Use the shared library with `-L target/release -lricemath_sht_capi`.
 Set the platform library search path when using the shared library.
@@ -481,11 +481,8 @@ Normal calls allocate no memory.
 The boundary catches Rust unwinding panics and returns status 5.
 Keep the default unwind panic strategy for this containment.
 Concurrent calls must use separate mutable storage.
-The gate runs four concurrent C callers.
 
 ## Complete example
-
-The gate checks this text against capi/tests/example.c.
 
 ~~~c
 #include "ricemath_sht.h"
