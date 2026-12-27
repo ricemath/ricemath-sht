@@ -63,6 +63,8 @@ The guide [docs/pages/functions.md](docs/pages/functions.md) explains each funct
 - `wigner_d`, `rotate`, `rotate_u`, `power_spectrum`, `power_spectrum_u`
 - `spin_value`, `spin_column`, `equal_area_rings`, `equal_area_pixels`, `spin_coefficient_index`, `spin_scratch_len`, `spin_synthesis`, `spin_analysis`, `spin_analysis_refined`, `spin_synthesis_u`, `spin_analysis_u`
 - `mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple`, `decouple_u`, `apodised_cap`, `apodised_cap_spectrum` (power spectrum of a masked scalar field)
+- `apodised_cap_work_len`, `decouple_work_len`
+- `vector_synthesis`, `vector_analysis`, `gradient_field`, `divergence`, `vertical_curl`, `laplacian`, `inverse_laplacian`, `gaussian_smooth` (and the `_u` forms of the last three), `vector_work_len`
 - `wigner_3j`, `wigner_3j_range`, `wigner_3j_all`, `clebsch_gordan`, `gaunt` (integer degrees through 1023)
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`

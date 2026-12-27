@@ -29,6 +29,7 @@
 
 ## 0.1.0 - 2026-12-24
 
+- The public functions of this release, in the order of the specs in `spec/`: `new`, `legendre_column`, `legendre_value`, `mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple_work_len`, `decouple`, `decouple_u`, `apodised_cap`, `apodised_cap_work_len`, `apodised_cap_spectrum`, `gauss_legendre_rings`, `ring_weights`, `power_spectrum`, `power_spectrum_u`, `rotate`, `rotate_u`, `wigner_d`, `equal_area_rings`, `equal_area_pixels`, `spin_scratch_len`, `spin_coefficient_index`, `spin_synthesis`, `spin_analysis`, `spin_analysis_refined`, `spin_synthesis_u`, `spin_analysis_u`, `spin_column`, `spin_value`, `synthesis`, `analysis`, `synthesis_u`, `analysis_u`, `coefficient_index`, `scratch_len`, `synthesis_at`, `polar`, `vector_work_len`, `vector_synthesis`, `gradient_field`, `vector_analysis`, `divergence`, `vertical_curl`, `laplacian`, `inverse_laplacian`, `gaussian_smooth`, `laplacian_u`, `inverse_laplacian_u`, `gaussian_smooth_u`, `wigner_3j`, `wigner_3j_range`, `wigner_3j_all`, `clebsch_gordan`, `gaunt`.
 - Add vector harmonics, gradient, divergence, vertical curl, Laplacian and Gaussian smoothing on the sphere (Rust).
 - Add prebuilt C library archives for six platforms, with one SHA256SUMS file for each release.
 - Add pyrmathsht for Python 3.10 or later, with no Python dependencies.
