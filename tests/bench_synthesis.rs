@@ -6,7 +6,7 @@ use std::time::Instant;
 #[test]
 #[ignore = "hand benchmark"]
 fn time_synthesis() {
-    for top in [63_usize, 255, 1023] {
+    for top in [63_usize, 255, 1023, 4095] {
         let grid = Grid {
             rings: Rings::GaussLegendre(top + 1),
             longitudes: 2 * top + 1,
