@@ -23,7 +23,7 @@ Signatures are the short form: a function that can fail gives `Result<_, Error>`
 
 ## Limits of the scope
 
-No map files, no plots, no threads, no maps with a cut sky. Each library has its own private FFT: no library of this family depends on another. The degree limit for Legendre functions and scalar transforms is 16384. The limit for Wigner matrices and rotations is 1024. The limit for spin functions and `n_side` is 4096. `README.md` gives the same limits.
+No map files, no plots, no threads, no maps with a cut sky. Each library has its own private FFT: no library of this family depends on another. The largest degree is 4096 in f64; when the accuracy does not hold there, the limit goes to 1024 and the documents say so.
 
 ## Design
 
