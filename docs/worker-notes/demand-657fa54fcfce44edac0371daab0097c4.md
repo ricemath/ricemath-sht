@@ -9,3 +9,4 @@ Ran the seven ignored finding tests explicitly. Each reproduces its documented f
 Bibliography and whitespace checks pass. The gate passed Java and is running C# build, format, and binding tests. The advisory test-line count does not justify removing statement coverage.
 - 2026-12-27T13:19:46Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-657fa54fcfce44edac0371daab0097c4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 C# build passed with zero warnings and errors. C# replay, precision, errors, loader, and four-thread tests also passed. Continue waiting for the complete gate.
+The gate passed C# and R and reached the main Rust tests. No new failure has appeared. Continue through the remaining gate stages.
