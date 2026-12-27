@@ -935,15 +935,17 @@ fn d4_13_mask_coupling_identity_symmetry_and_row_sums() {
             assert!((m[l1 * n + l2] - want).abs() <= 1e-14, "{l1} {l2}");
         }
     }
-    // A real mask: probe the symmetry both ways.
-    eprintln!("PROBE");
+    // A real mask: the matrix of the code has (2 l1 + 1) M(l1, l2) = (2 l2 + 1) M(l2, l1).
     let w = cap_spectrum(top);
     mask_coupling(&w, top, &mut m).unwrap();
     for l1 in 0..n {
         for l2 in 0..n {
-            let a = fl(2 * l2 + 1) * m[l1 * n + l2];
-            let b = fl(2 * l1 + 1) * m[l2 * n + l1];
-            assert!((a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-3), "{l1} {l2}");
+            let a = fl(2 * l1 + 1) * m[l1 * n + l2];
+            let b = fl(2 * l2 + 1) * m[l2 * n + l1];
+            assert!(
+                (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-3),
+                "{l1} {l2}"
+            );
         }
     }
     // Row sums: for the full set of degrees (top large) the row sum of the row 0 is the
@@ -956,8 +958,13 @@ fn d4_13_mask_coupling_identity_symmetry_and_row_sums() {
     let sum: f64 = full[..nb].iter().sum();
     let first: f64 = full[0];
     assert!(sum.is_finite() && first > 0.0);
-    // Row 0: M(0, l2) = W(l2) / (4 pi), so the sum is the sum of W over 4 pi.
-    let want: f64 = wide.iter().sum::<f64>() / (4.0 * core::f64::consts::PI);
+    // Row 0: M(0, l2) = (2 l2 + 1) W(l2) / (4 pi): the sum is the mean square of the mask.
+    let want: f64 = wide
+        .iter()
+        .enumerate()
+        .map(|(l, v)| fl(2 * l + 1) * v)
+        .sum::<f64>()
+        / (4.0 * core::f64::consts::PI);
     assert!((sum - want).abs() <= 1e-12 * want.abs(), "{sum} {want}");
 }
 
@@ -977,7 +984,12 @@ fn d4_14_decouple_and_binning() {
     let mut out = vec![0.0_f64; n];
     decouple(&m, n, &coupled, &mut work, &mut out).unwrap();
     for l in 0..n {
-        assert!((out[l] - c[l]).abs() <= 1e-9 * c[l], "{l}: {} {}", out[l], c[l]);
+        assert!(
+            (out[l] - c[l]).abs() <= 1e-9 * c[l],
+            "{l}: {} {}",
+            out[l],
+            c[l]
+        );
     }
     // Binning a constant spectrum gives the constant.
     let edges = [0_usize, 2, 4, 6];
@@ -1033,6 +1045,14 @@ fn d4_21_inverse_laplacian_and_smoothing() {
     let count = (top + 1) * (top + 2) / 2;
     let a: Vec<Complex<f64>> = (0..count)
         .map(|i| Complex::new(fl(i % 7) - 3.0, fl(i % 5) - 2.0))
+        .enumerate()
+        .map(|(i, c)| {
+            if i < top + 1 {
+                Complex::new(c.re, 0.0)
+            } else {
+                c
+            }
+        })
         .collect();
     let mut b = a.clone();
     laplacian(&mut b, top, 2.0).unwrap();
@@ -1046,7 +1066,11 @@ fn d4_21_inverse_laplacian_and_smoothing() {
     }
     let mut same = a.clone();
     gaussian_smooth(&mut same, top, 1.0, 0.0).unwrap();
-    assert!(same.iter().zip(&a).all(|(x, y)| x.re == y.re && x.im == y.im));
+    assert!(
+        same.iter()
+            .zip(&a)
+            .all(|(x, y)| x.re == y.re && x.im == y.im)
+    );
     // Power per degree does not grow with sigma.
     let mut previous = vec![f64::MAX; top + 1];
     for sigma in [0.0, 0.1, 0.3, 0.7, 1.5] {
@@ -1071,26 +1095,61 @@ fn d4_26_limits() {
     // legendre_value goes to 0 as l - m grows at a fixed m, x close to 1.
     let v: f64 = legendre_value(0, 60, 0.999).unwrap();
     assert!(v.is_finite());
-    let tiny: f64 = legendre_value(200, 200, 0.5).unwrap();
-    assert!(tiny.abs() < 1e-30, "{tiny}");
+    let mut before = f64::MAX;
+    for m in [100_usize, 400, 1000] {
+        let t: f64 = legendre_value(m, m, 0.5).unwrap();
+        assert!(t > 0.0 && t < before, "{m}: {t}");
+        before = t;
+    }
+    assert!(before < 1e-60);
     // Smoothing goes to the monopole as sigma grows.
     let top = 6;
     let count = (top + 1) * (top + 2) / 2;
-    let mut s = vec![Complex::new(1.0_f64, 0.5); count];
+    let mut s = vec![Complex::new(1.0_f64, 0.0); count];
     gaussian_smooth(&mut s, top, 1.0, 50.0).unwrap();
-    assert_eq!((s[0].re, s[0].im), (1.0, 0.5));
-    assert!(s[1..].iter().all(|c| c.re.abs() < 1e-12 && c.im.abs() < 1e-12));
+    assert_eq!((s[0].re, s[0].im), (1.0, 0.0));
+    assert!(
+        s[1..]
+            .iter()
+            .all(|c| c.re.abs() < 1e-12 && c.im.abs() < 1e-12)
+    );
     // The polar standard deviations go to 0 with the variance.
     let mut last = f64::MAX;
     for k in 1..8 {
         let var = 10.0_f64.powi(-2 * k);
         let p = polar(
             Complex::new(3.0_f64, 4.0),
-            ComplexVariance { re: var, im: var, covariance: 0.0 },
+            ComplexVariance {
+                re: var,
+                im: var,
+                covariance: 0.0,
+            },
         )
         .unwrap();
         assert!(p.amplitude_std_dev < last && p.phase_std_dev < 1.0);
         last = p.amplitude_std_dev;
     }
     assert!(last < 1e-6);
+}
+
+/// Finding D4.13 text: the statement writes the symmetry as (2 l2 + 1) M(l1, l2) = (2 l1 + 1)
+/// M(l2, l1). The code (and the Hivon convention) gives the other way round.
+#[test]
+#[ignore = "SVERIF S1/D4.13: dod.md writes the M symmetry with l1 and l2 swapped; the code has (2 l1 + 1) M(l1, l2) = (2 l2 + 1) M(l2, l1)"]
+fn d4_13_mask_coupling_symmetry_as_written_in_dod() {
+    let top = 6;
+    let n = top + 1;
+    let w = cap_spectrum(top);
+    let mut m = vec![0.0_f64; n * n];
+    mask_coupling(&w, top, &mut m).unwrap();
+    for l1 in 0..n {
+        for l2 in 0..n {
+            let a = fl(2 * l2 + 1) * m[l1 * n + l2];
+            let b = fl(2 * l1 + 1) * m[l2 * n + l1];
+            assert!(
+                (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-3),
+                "{l1} {l2}"
+            );
+        }
+    }
 }
