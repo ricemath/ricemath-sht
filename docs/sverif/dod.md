@@ -111,7 +111,7 @@ Check classes: O = fresh oracle point (mpmath, 50 digits, not in tests/fixtures/
 | D4.10 | Wigner 3j symmetries: even permutation of columns keeps the value, odd permutation gives (-1)^(j1+j2+j3); sign change of all m gives the same factor; known values (for example (1 1 0; 0 0 0) = -1/sqrt 3). | spec/wigner3j.yaml | P; O |
 | D4.11 | Wigner 3j orthogonality: sum over m1, m2 of (2 j3 + 1) 3j 3j = delta; sum over j3 of (2 j3 + 1) f^2 = 1 for the family. | spec/wigner3j.yaml formula | P |
 | D4.12 | Clebsch-Gordan orthogonality in both indices; Gaunt coefficient equals the integral of three Y_lm over the sphere (oracle quadrature) and vanishes for odd l1+l2+l3. | spec/wigner3j.yaml | P; O |
-| D4.13 | Mask coupling with the mask 1 (only W(0) non-zero) gives the identity matrix; the matrix has the symmetry (2 l2 + 1) M(l1, l2) = (2 l1 + 1) M(l2, l1); each row sum matches the mask power. | spec/masked.yaml validation | P |
+| D4.13 | Mask coupling with the mask 1 (only W(0) non-zero) gives the identity matrix; the matrix has the symmetry (2 l1 + 1) M(l1, l2) = (2 l2 + 1) M(l2, l1); each row sum matches the mask power. | spec/masked.yaml validation | P |
 | D4.14 | `decouple(mask_coupling(w), mask_coupling(w) * c)` returns c; `bin_spectrum` of a constant spectrum is the constant; `bin_matrix` rows have unit weight per bin. | spec/masked.yaml | P |
 | D4.15 | `apodised_cap` is non-increasing in theta, equals 1 inside the cap and 0 outside, and is continuous at the edges. | spec/masked.yaml | P |
 | D4.16 | Equal-area grid: all pixels have equal area (4 pi / (12 n_side^2)); the rings are symmetric about the equator; total pixel count equals the sum of ring lengths. | spec/spin_equal_area.yaml | P |
