@@ -71,7 +71,7 @@ def kotlin_type(java: str) -> str:
 
 def snake(camel: str) -> str:
     """Return the snake case form of a camel case name."""
-    return re.sub(r"(?<=[a-z0-9])([A-Z])", lambda m: "_" + m.group(1).lower(), camel).lower()
+    return re.sub(r"(?<=[a-z])([A-Z0-9])", lambda m: "_" + m.group(1), camel).lower()
 
 
 def camel(name: str) -> str:
@@ -184,11 +184,8 @@ def kotlin_source(methods: list[Method]) -> str:
 
 
 def group_key(name: str) -> str:
-    """Return the C name that a Java method name shares with its float and uncertain forms."""
-    base = name[:-3] if name.endswith("F32") else name
-    if base.endswith("U") and len(base) > 1 and base[-2].islower():
-        base = base[:-1]
-    return snake(base)
+    """Return the C name that a Java method name shares with its float form."""
+    return snake(name.removesuffix("F32"))
 
 
 def plain_words(path: Path) -> dict[str, str]:
@@ -211,11 +208,10 @@ def signature(method: Method) -> str:
 
 def table_row(key: str, group: list[Method], words: dict[str, str]) -> str:
     """Return one line of the function table."""
-    plain = [m for m in group if not m.is_float and not m.name.endswith(("U", "F32"))]
+    plain = [m for m in group if not m.is_float and not m.name.endswith("F32")]
     first = plain[0] if plain else group[0]
     forms = [signature(first)]
-    forms += [f"float: `{m.name}`" for m in group if m.is_float and m.name != first.name]
-    forms += [f"uncertain: `{m.name}`" for m in group if m.name.endswith("U") and not m.is_float]
+    forms += [f"float: `{m.name}`" for m in group if m is not first]
     names = ", ".join(p.name for p in first.params)
     inputs = "; ".join(f"`{p.name}`: {p.doc}" for p in first.params) or "none"
     result = f"`{kotlin_type(first.returns)}`. {first.result_doc}"
