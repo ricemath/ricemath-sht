@@ -176,6 +176,65 @@ def wigner_rows(gw: ModuleType) -> list[tuple[str, list[object], str, str, str]]
     return rows
 
 
+def rotation_rows(gf: ModuleType) -> list[tuple[str, list[object], str, str, str]]:
+    """Rows of wigner_d (degree, beta), rotate (top, angles, a) and spin_value at new points."""
+    rows: list[tuple[str, list[object], str, str, str]] = []
+    for degree, beta in ((8, 0.9), (12, 1.7), (20, 3.0), (6, 0.3)):
+        span = range(-degree, degree + 1)
+        values = [gf.small_d(degree, a, b, mp.mpf(beta)) for a in span for b in span]
+        rows.append(("wigner_d", [degree, beta], joined(values), "1.0", "-"))
+    for top, (alpha, beta, gamma) in ((4, (1.1, 0.7, 2.3)), (6, (-0.4, 2.6, 0.9))):
+        a = gf.coefficients(top, 70 + top)
+        out = {}
+        for degree, m in a:
+            total = mp.mpc(0)
+            for k in range(-degree, degree + 1):
+                v = mp.mpc(a[degree, abs(k)])
+                v = v if k >= 0 else (-1) ** k * mp.conj(v)
+                turn = mp.expj(-(m * mp.mpf(alpha) + k * mp.mpf(gamma)))
+                total += turn * gf.small_d(degree, m, k, mp.mpf(beta)) * v
+            out[degree, m] = total
+        flat_out = [p for v in out.values() for p in (v.real, v.imag)]
+        size = repr(float(sum(abs(v) for v in a.values())))
+        text = ",".join(repr(x) for x in gf.flat(a))
+        rows.append(("rotate", [top, alpha, beta, gamma, text], joined(flat_out), size, "-"))
+    for spin, m, degree, theta in (
+        (2, 1, 9, 1.3),
+        (-2, -3, 11, 0.4),
+        (1, 0, 6, 2.8),
+        (-1, 5, 8, 1.9),
+        (0, 2, 13, 0.6),
+    ):
+        v = gf.small_d(degree, m, -spin, mp.mpf(theta))
+        v *= (-1) ** spin * mp.sqrt((2 * degree + 1) / gf.FOUR_PI)
+        rows.append(("spin_value", [spin, m, degree, theta], digits(v), "1.0", "-"))
+    return rows
+
+
+def coupling_rows(gw: ModuleType) -> list[tuple[str, list[object], str, str, str]]:
+    """Rows of clebsch_gordan and gaunt at new arguments (exact 3j symbols)."""
+
+    def w3j(key: tuple[int, ...]) -> object:
+        """Give the exact 3j symbol."""
+        if not gw.allowed(key):
+            return mp.mpf(0)
+        sign, square = gw.exact(key)
+        return sign * mp.sqrt(mp.mpf(square.numerator) / square.denominator)
+
+    rows: list[tuple[str, list[object], str, str, str]] = []
+    for j1, m1, j2, m2, j in ((9, 3, 7, -2, 12), (10, -4, 11, 6, 15), (8, 8, 9, -5, 10)):
+        m = m1 + m2
+        v = (-1) ** ((j1 - j2 + m) % 2) * mp.sqrt(2 * j + 1) * w3j((j1, j2, j, m1, m2, -m))
+        rows.append(("cg", [j1, m1, j2, m2, j, m], digits(v), "1.0", "-"))
+    for l1, l2, l3, m1, m2 in ((9, 10, 11, 3, -5), (12, 7, 9, -4, 6), (8, 8, 8, 2, 1)):
+        m3 = -m1 - m2
+        key = (l1, l2, l3, m1, m2, m3)
+        root = mp.sqrt(mp.mpf((2 * l1 + 1) * (2 * l2 + 1) * (2 * l3 + 1)) / (4 * mp.pi))
+        v = root * w3j((l1, l2, l3, 0, 0, 0)) * w3j(key)
+        rows.append(("gaunt", list(key), digits(v), "1.0", "-"))
+    return rows
+
+
 def main() -> None:
     """Draw the points and write the file."""
     if "--upstream-src" in sys.argv:
@@ -185,7 +244,14 @@ def main() -> None:
     mp.mp.dps = 50
     seen = fixture_keys()
     rows: list[str] = []
-    drawn = [*legendre_rows(gf), *gauss_rows(gf), *ring_rows(), *wigner_rows(gw)]
+    drawn = [
+        *legendre_rows(gf),
+        *gauss_rows(gf),
+        *ring_rows(),
+        *wigner_rows(gw),
+        *rotation_rows(gf),
+        *coupling_rows(gw),
+    ]
     for function, args, value, scale, up in drawn:
         if (function, *args) in seen or (function, *map(round32, args)) in seen:
             continue
