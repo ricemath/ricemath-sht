@@ -10,6 +10,7 @@ a vector), scale (size for an error limit) and upstream (a value, or `-`).
 import importlib.util
 import struct
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
@@ -74,7 +75,7 @@ def digits(v: object) -> str:
     return str(mp.nstr(v, 17, min_fixed=-30, max_fixed=30))
 
 
-def joined(values: list[object]) -> str:
+def joined(values: Sequence[object]) -> str:
     """Give a comma list of 17 digit values."""
     return ",".join(digits(v) for v in values)
 
