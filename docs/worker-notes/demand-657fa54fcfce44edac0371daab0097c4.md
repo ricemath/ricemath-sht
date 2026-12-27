@@ -5,3 +5,4 @@ Keep the task plan and numerical fixture values unchanged by hand.
 Reproduced the pyright error. Changed joined to accept a read-only Sequence; runtime values stay the same. Next run type checks, statement tests, and the gate.
 Pyright reports zero errors and Ruff passes. The focused SVERIF suite passes: 62 passed, 8 ignored, 7.07 seconds. The full gate and release maximum-degree test are running.
 The release maximum-degree rotation test passes in 12.76 seconds. The gate has passed Rust lint, C, WebAssembly, and Python checks and is proceeding through the bindings.
+Ran the seven ignored finding tests explicitly. Each reproduces its documented failure (F2, F3, F4, F5, F6, F8, F9). Keep them ignored as the task requires; no library fix is in scope.
