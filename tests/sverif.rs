@@ -904,3 +904,211 @@ fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
     let r = mask_coupling(&[1.0, f64::MAX, 0.5], 2, &mut out);
     assert!(r.is_err() || out.iter().all(|v| v.is_finite()), "{out:?}");
 }
+
+// D2 and D3 follow-up: each test names the statement that it checks.
+use ricemath_sht::{
+    VectorBuffers, Wind, analysis_u, bin_matrix, bin_spectrum, decouple, decouple_u,
+    decouple_work_len, divergence, equal_area_pixels, equal_area_rings, gaussian_smooth_u,
+    gradient_field, inverse_laplacian_u, laplacian_u, power_spectrum_u, rotate_u,
+    spin_analysis, spin_analysis_refined, spin_analysis_u, spin_coefficient_index,
+    spin_scratch_len, spin_synthesis, spin_synthesis_u, synthesis_u, vector_analysis,
+    vector_synthesis, vector_work_len, vertical_curl, wigner_3j_all, wigner_3j_range,
+};
+
+#[cfg(test)]
+fn fresh_complex(text: &str) -> Vec<Complex<f64>> {
+    values(text).chunks_exact(2).map(|p| Complex::new(p[0], p[1])).collect()
+}
+
+#[cfg(test)]
+fn fresh_close(got: &[f64], want: &[f64], tolerance: f64) {
+    assert_eq!(got.len(), want.len());
+    for (i, (g, w)) in got.iter().zip(want).enumerate() {
+        assert!((g - w).abs() <= tolerance, "index {i}: {g} != {w}");
+    }
+}
+
+#[test]
+fn d2_7_power_spectrum_fresh_oracle() {
+    // The documented C_l divides the real-map squared norm by 2l+1.
+    assert!(include_str!("../src/rotation.rs").contains("2 l + 1"));
+    for (a, v, _) in points("power_spectrum") {
+        let top = a[0].parse().unwrap();
+        let mut out = vec![0.0; top + 1];
+        power_spectrum(&fresh_complex(a[1]), top, &mut out).unwrap();
+        fresh_close(&out, &values(v), 1e-13);
+    }
+}
+
+#[test]
+fn d2_9_equal_area_fresh_oracle() {
+    for (a, v, _) in points("equal_area_rings") {
+        let n: usize = a[0].parse().unwrap();
+        let mut out = vec![0.0; 4*n-1];
+        equal_area_rings(n, &mut out).unwrap();
+        fresh_close(&out, &values(v), 8.0*f64::EPSILON);
+        assert_eq!(equal_area_pixels(n), Ok(12*n*n));
+    }
+}
+
+#[test]
+fn d2_10_synthesis_at_fresh_oracle() {
+    for (a, v, scale) in points("synthesis_at") {
+        let got = synthesis_at(&fresh_complex(a[1]), a[0].parse().unwrap(),
+                               a[3].parse().unwrap(), a[2].parse().unwrap()).unwrap();
+        fresh_close(&[got], &values(v), 4096.0*f64::EPSILON*scale);
+    }
+    let got = synthesis_at(&[Complex::new(1.0, 0.0)], 0, 1.3, -0.2).unwrap();
+    assert!((got - 1.0/(4.0*core::f64::consts::PI).sqrt()).abs() < f64::EPSILON);
+}
+
+#[test]
+fn d2_11_each_grid_matches_direct_sum() {
+    let (_, v, _) = points("power_spectrum").remove(0);
+    assert!(!v.is_empty());
+    let a = fresh_complex(points("power_spectrum")[0].0[1]);
+    let top = 3;
+    for rings in [Rings::GaussLegendre(8), Rings::ClenshawCurtis(9),
+                  Rings::Fejer(8), Rings::DriscollHealy(8)] {
+        let n = if matches!(rings, Rings::ClenshawCurtis(_)) { 9 } else { 8 };
+        let grid = Grid { rings, longitudes: 11 };
+        let mut work = vec![0.0; rings.scratch_len(top, 11)];
+        let mut map = vec![0.0; n*11];
+        synthesis(&a, top, grid, &mut map, &mut work).unwrap();
+        let (mut z, mut w) = (vec![0.0; n], vec![0.0; n]);
+        ring_weights(rings, &mut z, &mut w).unwrap();
+        for (i, x) in z.iter().enumerate() {
+            for j in 0..11 {
+                let phi = 2.0*core::f64::consts::PI*fl(j)/11.0;
+                let want = synthesis_at(&a, top, phi, *x).unwrap();
+                assert!((map[i*11+j]-want).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+#[test]
+fn d2_13_wigner_family_matches_scalar() {
+    for (j1, j2, m1, m2) in [(9, 7, 3, -2), (11, 6, -4, 1), (0, 8, 0, -5)] {
+        let (lo, hi) = wigner_3j_range(j1, j2, m1, m2).unwrap();
+        let mut out = vec![0.0; hi-lo+1];
+        assert_eq!(wigner_3j_all(j1, j2, m1, m2, &mut out).unwrap(), out.len());
+        for (i, v) in out.iter().enumerate() {
+            let want = wigner_3j(j1, j2, lo+i, m1, m2, -m1-m2).unwrap();
+            assert!((v-want).abs() < 1e-14);
+        }
+    }
+}
+
+#[test]
+fn d2_14_mask_coupling_fresh_oracle() {
+    for (a, v, _) in points("mask_coupling") {
+        let top: usize = a[0].parse().unwrap();
+        let mut out = vec![0.0; (top+1).pow(2)];
+        mask_coupling(&values(a[1]), top, &mut out).unwrap();
+        fresh_close(&out, &values(v), 1e-12);
+    }
+}
+
+#[test]
+fn d2_15_cap_profile_and_spectrum_fresh_oracle() {
+    for (a, v, _) in points("cap") {
+        let args: Vec<f64> = a.iter().map(|s| s.parse().unwrap()).collect();
+        fresh_close(&[apodised_cap(args[0], args[1], args[2]).unwrap()], &values(v), 1e-14);
+    }
+    for (a, v, _) in points("cap_spectrum") {
+        let top: usize = a[2].parse().unwrap();
+        let mut out = vec![0.0; top+1];
+        let mut work = vec![0.0; apodised_cap_work_len(top)];
+        apodised_cap_spectrum(a[0].parse().unwrap(), a[1].parse().unwrap(), top, &mut work, &mut out).unwrap();
+        fresh_close(&out, &values(v), 1e-10);
+    }
+}
+
+#[test]
+fn d2_16_decouple_residual() {
+    for n in [3, 5, 7] {
+        let k: Vec<f64> = (0..n*n).map(|i| if i/n == i%n { 4.0 } else { fl((i*17+3)%11)/31.0 }).collect();
+        let c: Vec<f64> = (0..n).map(|i| fl((i*7+5)%13)/9.0).collect();
+        let mut work = vec![0.0; decouple_work_len(n)];
+        let mut out = vec![0.0; n];
+        decouple(&k, n, &c, &mut work, &mut out).unwrap();
+        for (i, row) in k.chunks_exact(n).enumerate() {
+            let got: f64 = row.iter().zip(&out).map(|(a,b)| a*b).sum();
+            assert!((got-c[i]).abs() < 1e-12);
+        }
+    }
+}
+
+#[test]
+fn d2_17_diagonal_fresh_oracle() {
+    for (a, v, _) in points("diagonal") {
+        let l: usize = a[0].parse().unwrap();
+        let radius: f64 = a[1].parse().unwrap();
+        let sigma: f64 = a[2].parse().unwrap();
+        for (which, want) in values(v).iter().enumerate() {
+            let mut c = vec![Complex::new(1.0, 0.0); (l+1)*(l+2)/2];
+            match which {
+                0 => laplacian(&mut c, l, radius),
+                1 => inverse_laplacian(&mut c, l, radius),
+                _ => gaussian_smooth(&mut c, l, radius, sigma),
+            }.unwrap();
+            assert!((c[l].re-want).abs() < 4096.0*f64::EPSILON*want.abs().max(1.0));
+            if which == 1 { assert_eq!(c[0], Complex::new(0.0,0.0)); }
+        }
+    }
+}
+
+#[test]
+fn d2_18_vector_fields_fresh_oracle() {
+    for (a, v, _) in points("gradient") {
+        let l: usize = a[0].parse().unwrap();
+        let m = a[1].parse().unwrap();
+        let n: usize = a[2].parse().unwrap();
+        let radius = a[3].parse().unwrap();
+        let zero = Complex::new(0.0, 0.0);
+        let mut c = vec![zero; (l+1)*(l+2)/2];
+        c[coefficient_index(l,l,m).unwrap()] = Complex::new(1.0,0.0);
+        let none = vec![zero; c.len()];
+        let (mut north, mut east) = (vec![0.0;12*n*n],vec![0.0;12*n*n]);
+        let mut work = vec![zero;vector_work_len(l,n)];
+        let mut scratch = vec![0.0;spin_scratch_len(l)];
+        gradient_field(&c,l,radius,n,&mut north,&mut east,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+        let want = values(v);
+        fresh_close(&north, &want[..north.len()], 4096.0*f64::EPSILON);
+        fresh_close(&east, &want[north.len()..], 4096.0*f64::EPSILON);
+        vector_synthesis(&c,&none,l,radius,n,&mut north,&mut east,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+        fresh_close(&north, &want[..north.len()], 4096.0*f64::EPSILON);
+        fresh_close(&east, &want[north.len()..], 4096.0*f64::EPSILON);
+        vector_synthesis(&none,&c,l,radius,n,&mut north,&mut east,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+        // r cross grad T turns the gradient through a right angle.
+        let turned: Vec<f64> = want[north.len()..].iter().map(|x| -x).collect();
+        fresh_close(&north, &turned, 4096.0*f64::EPSILON);
+        fresh_close(&east, &want[..north.len()], 4096.0*f64::EPSILON);
+    }
+}
+
+#[test]
+fn d2_19_polar_fresh_oracle() {
+    for (a, v, _) in points("polar") {
+        let x: Vec<f64> = a.iter().map(|s| s.parse().unwrap()).collect();
+        let got = polar(Complex::new(x[0],x[1]),ComplexVariance {re:x[2],im:x[3],covariance:x[4]}).unwrap();
+        fresh_close(&[got.amplitude,got.amplitude_std_dev,got.phase,got.phase_std_dev], &values(v), 1e-14);
+    }
+}
+
+#[test]
+fn d2_21_and_d2_22_index_layouts() {
+    for top in [0,1,7,19] {
+        let mut next = 0;
+        for m in 0..=top { for l in m..=top {
+            assert_eq!(coefficient_index(top,l,m),Ok(next)); next += 1;
+        }}
+        assert_eq!(next,(top+1)*(top+2)/2);
+        next = 0;
+        for m in -si(top)..=si(top) { for l in m.unsigned_abs()..=top {
+            assert_eq!(spin_coefficient_index(top,l,i32::try_from(m).unwrap()),Ok(next)); next += 1;
+        }}
+        assert_eq!(next,(top+1).pow(2));
+    }
+}
