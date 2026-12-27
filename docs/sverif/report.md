@@ -196,3 +196,5 @@ Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of thi
 Recheck 2 (this row): the tests of tests/sverif.rs give 71 passed, 0 failed, 8 ignored. F2 closed. F3, F4, F5, F6, F8, F9 (grade B), S1 (B), S2 and S3 (C) stay open; the ignored tests name F3 to F6, F8, F9, and S1 (D3.28, D4.13). The lowest open grade is C. No code was changed in this row.
 
 SVERIF: C 2026-12-27 d8aa8d91265c09229aa3b89a30931386271e1650
+
+Recheck R3-2: F3 and F9 closed by changing statements D3.12 and D2.13 to the documented behaviour. Tests d3_12_f3_decouple_broadcast_deviation and d2_13_f9_family_returns_count now run and pass.

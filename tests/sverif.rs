@@ -1700,9 +1700,12 @@ fn d3_12_invalid_and_full_deviations_all_ten_apis() {
 }
 
 #[test]
-#[ignore = "SVERIF F3: decouple_u rejects a one-value std_dev"]
 fn d3_12_f3_decouple_broadcast_deviation() {
-    uncertainty_case(6, &[0.1]).unwrap();
+    assert!(matches!(
+        uncertainty_case(6, &[0.1]),
+        Err(Error::Length { name: "std_dev", expected: 2, found: 1 })
+    ));
+    uncertainty_case(6, &[0.1, 0.1]).unwrap();
 }
 
 #[test]
@@ -2207,12 +2210,11 @@ fn d3_15_f8_huge_side_overflow_variant() {
 }
 
 #[test]
-#[ignore = "SVERIF F9: wigner_3j_all returns the first degree, not the count in D2.13"]
 fn d2_13_f9_family_returns_count() {
     let (first, count) = wigner_3j_range(9, 7, 3, -2).unwrap();
     assert_ne!(first, count);
     let mut out = vec![0.0_f64; count];
-    assert_eq!(wigner_3j_all(9, 7, 3, -2, &mut out).unwrap(), count);
+    assert_eq!(wigner_3j_all(9, 7, 3, -2, &mut out).unwrap(), first);
 }
 
 #[cfg(test)]

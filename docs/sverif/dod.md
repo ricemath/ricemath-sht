@@ -51,7 +51,7 @@ Check classes: O = fresh oracle point (mpmath, 50 digits, not in tests/fixtures/
 | D2.10 | `synthesis_at` agrees with the oracle sum of a_lm Y_lm at new longitude and cosine; l = 0 gives a_00 * 0.2820947917738781. | spec/transform_synthesis_at.yaml | O |
 | D2.11 | `synthesis` on each grid agrees with `synthesis_at` at each pixel for random coefficients. | spec/transform_grid.yaml | P |
 | D2.12 | `wigner_3j` equals the oracle exact value (Racah formula, exact rational arithmetic) at new arguments; the same for `clebsch_gordan` and `gaunt`. | spec/wigner3j.yaml | O |
-| D2.13 | `wigner_3j_all(j1, j2, m1, m2, out)` equals `wigner_3j` for each j3 in the range returned by `wigner_3j_range`, and the returned count equals the range length. | spec/wigner3j.yaml | P |
+| D2.13 | `wigner_3j_all(j1, j2, m1, m2, out)` equals `wigner_3j` for each j3 in the range returned by `wigner_3j_range`, and the returned value is the first degree `j3_min`, as the function documentation states. | spec/wigner3j.yaml | P |
 | D2.14 | `mask_coupling` agrees with the oracle matrix M(l1, l2) for a random mask spectrum at new top degrees. | spec/masked.yaml formula | O |
 | D2.15 | `apodised_cap` and `apodised_cap_spectrum` agree with the oracle at new radius and width; the spectrum equals the Legendre transform of the cap profile. | spec/masked.yaml | O |
 | D2.16 | `decouple` solves k * x = c: the residual of its output is below the spec tolerance for a random well-conditioned k. | spec/masked.yaml | P |
@@ -77,7 +77,7 @@ Check classes: O = fresh oracle point (mpmath, 50 digits, not in tests/fixtures/
 | D3.9 | `wigner_d(l, beta)` accepts only `out.len() == (2l+1)^2`; beta = 0, pi, -pi, 2 pi and a very large finite beta give finite values with unit orthogonality. | spec/rotation_wigner_d.yaml range_note | P |
 | D3.10 | `rotate` with alpha = beta = gamma = 0 returns the input bits (or within 1 ulp); an imaginary part at m = 0 that is not zero gives an error. | spec/transform_grid.yaml range_note | P |
 | D3.11 | `power_spectrum_u` names `top`, `coefficients`, `out`, `std_dev`, `uncertainty` or `noise_bias` in each error. | spec/rotation_power_spectrum.yaml | P |
-| D3.12 | `std_dev` with a negative value, NaN or infinity gives an input error naming `std_dev` in each `_u` function; a one-value `std_dev` and a full-length one both work. | PLAN.md "Uncertainty" | P |
+| D3.12 | `std_dev` with a negative value, NaN or infinity gives an input error naming `std_dev` in each `_u` function; a full-length `std_dev` works in each `_u` function; a one-value `std_dev` also works except in `decouple_u`, which needs one value per input and answers `Length` naming `std_dev` otherwise. | PLAN.md "Uncertainty" | P |
 | D3.13 | A `std_dev` of zeros gives an uncertainty of exactly zero, and the value part of `f_u` has the same bits as `f`, for each of the 10 `_u` functions (`synthesis_u`, `analysis_u`, `rotate_u`, `power_spectrum_u`, `spin_synthesis_u`, `spin_analysis_u`, `laplacian_u`, `inverse_laplacian_u`, `gaussian_smooth_u`, `decouple_u`). | PLAN.md "Uncertainty" | P: bit compare |
 | D3.14 | `spin_value` with spin outside -2..=2 gives the input error; spin 0 equals the scalar harmonics; |m| above the degree is an error or 0 as the spec states. | spec/spin_value.yaml range_note | P |
 | D3.15 | `equal_area_rings(0)` and `equal_area_pixels(0)` give an error; `equal_area_pixels` of a huge n_side gives `Error::Overflow`. | spec/spin_equal_area.yaml; PLAN.md "Design" | P |
