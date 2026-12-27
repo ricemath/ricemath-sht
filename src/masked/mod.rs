@@ -53,7 +53,7 @@ fn num(v: usize) -> f64 {
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `top` when it is above 1023, and `w` when it is empty or has a
-/// value that is not finite or is negative. [`Error::Length`] naming `out`. `out` is unchanged on
+/// value that is not finite or is negative, or when a result is not finite. [`Error::Length`] naming `out`. `out` is unchanged on
 /// an error.
 ///
 /// # Examples
@@ -80,25 +80,34 @@ pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(),
     let n = top + 1;
     length("out", out.len(), n * n)?;
     let mut buf = [0.0_f64; 2 * TOP_MAX + 1];
-    for l1 in 0..n {
-        for l2 in l1..n {
-            let Some(family) = buf.get_mut(..2 * l1 + 1) else {
-                return Err(bad("top", "must be at most 1023"));
-            };
-            let first = wigner_3j_all(l1, l2, 0, 0, family)?;
-            let mut sum = 0.0;
-            for (i, f) in family.iter().enumerate() {
-                let l3 = first + i;
-                let wl = w.get(l3).map_or(0.0, |v| v.to_f64());
-                sum += (2.0 * num(l3) + 1.0) * wl * f * f;
-            }
-            let upper = (2.0 * num(l2) + 1.0) / (4.0 * PI) * sum;
-            let lower = (2.0 * num(l1) + 1.0) / (4.0 * PI) * sum;
-            if let Some(o) = out.get_mut(l1 * n + l2) {
-                *o = T::from_f64(upper);
-            }
-            if let Some(o) = out.get_mut(l2 * n + l1) {
-                *o = T::from_f64(lower);
+    // Pass 0 checks that each value is finite and writes nothing; pass 1 writes.
+    for pass in 0..2 {
+        for l1 in 0..n {
+            for l2 in l1..n {
+                let Some(family) = buf.get_mut(..2 * l1 + 1) else {
+                    return Err(bad("top", "must be at most 1023"));
+                };
+                let first = wigner_3j_all(l1, l2, 0, 0, family)?;
+                let mut sum = 0.0;
+                for (i, f) in family.iter().enumerate() {
+                    let l3 = first + i;
+                    let wl = w.get(l3).map_or(0.0, |v| v.to_f64());
+                    sum += (2.0 * num(l3) + 1.0) * wl * f * f;
+                }
+                let upper = (2.0 * num(l2) + 1.0) / (4.0 * PI) * sum;
+                let lower = (2.0 * num(l1) + 1.0) / (4.0 * PI) * sum;
+                if pass == 0 {
+                    if !upper.is_finite() || !lower.is_finite() {
+                        return Err(bad("w", "gives a coupling value that is not finite"));
+                    }
+                    continue;
+                }
+                if let Some(o) = out.get_mut(l1 * n + l2) {
+                    *o = T::from_f64(upper);
+                }
+                if let Some(o) = out.get_mut(l2 * n + l1) {
+                    *o = T::from_f64(lower);
+                }
             }
         }
     }
