@@ -10,8 +10,10 @@
 //
 // With CGO_ENABLED=0 only this package comment is built, and the package has no function.
 //
-// The package covers each Rust function that the header capi/include/ricemath_sht.h declares:
-// 28 C functions, each with a float64 form and a float32 form, which has the suffix F32. The names,
+// The package covers 28 C functions of the header capi/include/ricemath_sht.h and the three work
+// length functions (VectorWorkLen, DecoupleWorkLen, ApodisedCapWorkLen), each with a float64 form and a
+// float32 form, which has the suffix F32. It has no vector, wigner3j or masked function other than
+// those three: use package sht for them. The names,
 // arguments and results are those of package sht, and the types (Complex, ComplexVariance, Polar,
 // Rings, Grid, RefineBuffers) are the types of package sht. The method Grid.ScratchLen of package
 // sht is the function GridScratchLen here. SpinScratchLen gives -1 when the C library reports an

@@ -84,6 +84,9 @@ invalid degree must not be below m
 | `initSync(source)`, `init(source?)` | the wasm bytes or module | nothing. Call once, first. |
 | `gridScratchLen(grid, top)` | grid, top degree | the work length for the grid |
 | `spinScratchLen(top)` | top degree | the work length for spin fields |
+| `vectorWorkLen(top, nSide)` | top degree, HEALPix side | the work length of the vector functions |
+| `decoupleWorkLen(n)` | bin count | the work length of `decouple` |
+| `apodisedCapWorkLen(top)` | top degree | the work length of `apodisedCapSpectrum` |
 | `gaussLegendreRings(count)` | ring count | `{ cosines, weights }` |
 | `legendreColumn(m, cosine, count)` | order, cosine, length | normalised Legendre values for degrees `m` on |
 | `legendreValue(m, degree, x)` | order, degree, cosine | one normalised Legendre value |

@@ -8,11 +8,7 @@ const header = readFileSync(new URL('../../capi/include/ricemath_sht.h', import.
 const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 
 /** C names (without rm_sht_) that the package does not export, each with its reason. */
-const EXCEPTIONS = {
-  vector_work_len: 'the package computes the work size inside the call',
-  decouple_work_len: 'the package computes the work size inside the call',
-  apodised_cap_work_len: 'the package computes the work size inside the call',
-};
+const EXCEPTIONS = {};
 
 /** Gives the names of the C functions that a module object lacks. */
 export function missing(module, text = header) {
@@ -30,4 +26,7 @@ assert.deepEqual(missing(sht), [], 'functions of the C header that the package l
 const copy = { ...sht };
 delete copy.wigner3jAll;
 assert.deepEqual(missing(copy), ['wigner_3j_all']);
+assert.equal(sht.vectorWorkLen(3, 2), 2 * (12 * 4 + 16));
+assert.equal(sht.decoupleWorkLen(5), 50);
+assert.equal(sht.apodisedCapWorkLen(10), 2 * 52 + 22);
 console.log('coverage ok');

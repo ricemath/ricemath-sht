@@ -979,3 +979,95 @@ func GridScratchLenF32(grid sht.Grid, top int) (int, error) {
 	}
 	return int(res), nil
 }
+
+// VectorWorkLen is the Rust function vector_work_len with float64 values. It gives -1 when the C library reports an error.
+func VectorWorkLen(top int, nSide int) int {
+	var res C.size_t
+	args := C.rm_sht_vector_work_len_args{
+		top:    size(top),
+		n_side: size(nSide),
+		out:    sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_vector_work_len(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
+
+// DecoupleWorkLen is the Rust function decouple_work_len with float64 values. It gives -1 when the C library reports an error.
+func DecoupleWorkLen(n int) int {
+	var res C.size_t
+	args := C.rm_sht_decouple_work_len_args{
+		n:   size(n),
+		out: sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_decouple_work_len(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
+
+// ApodisedCapWorkLen is the Rust function apodised_cap_work_len with float64 values. It gives -1 when the C library reports an error.
+func ApodisedCapWorkLen(top int) int {
+	var res C.size_t
+	args := C.rm_sht_apodised_cap_work_len_args{
+		top: size(top),
+		out: sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_apodised_cap_work_len(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
+
+// VectorWorkLenF32 is the Rust function vector_work_len with float32 values. It gives -1 when the C library reports an error.
+func VectorWorkLenF32(top int, nSide int) int {
+	var res C.size_t
+	args := C.rm_sht_vector_work_len_f32_args{
+		top:    size(top),
+		n_side: size(nSide),
+		out:    sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_vector_work_len_f32(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
+
+// DecoupleWorkLenF32 is the Rust function decouple_work_len with float32 values. It gives -1 when the C library reports an error.
+func DecoupleWorkLenF32(n int) int {
+	var res C.size_t
+	args := C.rm_sht_decouple_work_len_f32_args{
+		n:   size(n),
+		out: sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_decouple_work_len_f32(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
+
+// ApodisedCapWorkLenF32 is the Rust function apodised_cap_work_len with float32 values. It gives -1 when the C library reports an error.
+func ApodisedCapWorkLenF32(top int) int {
+	var res C.size_t
+	args := C.rm_sht_apodised_cap_work_len_f32_args{
+		top: size(top),
+		out: sizeOut(&res),
+	}
+	var detail C.rm_sht_detail
+	status := C.rm_sht_apodised_cap_work_len_f32(args, &detail)
+	if check(status, &detail) != nil {
+		return -1
+	}
+	return int(res)
+}
