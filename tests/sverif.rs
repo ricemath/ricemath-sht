@@ -1304,7 +1304,7 @@ fn uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
             let mut plain = a;
             rotate(&mut plain, 1, 0.3, 0.7, -0.2, &mut scratch).unwrap();
             rotate_u(&mut c, dev, 1, 0.3, 0.7, -0.2, &mut cv, &mut scratch)?;
-            assert_eq!(c, plain);
+            assert_eq!(complex_bits(&c), complex_bits(&plain));
             if dev.iter().all(|x| *x == 0.0) {
                 assert_eq!(cv, [ComplexVariance::ZERO; 3]);
             }
@@ -1314,7 +1314,7 @@ fn uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
             let (mut out, mut u, mut bias, mut plain) = ([0.0; 2], [0.0; 2], [0.0; 2], [0.0; 2]);
             power_spectrum(&a, 1, &mut plain).unwrap();
             power_spectrum_u(&a, dev, 1, &mut out, &mut u, &mut bias)?;
-            assert_eq!(out, plain);
+            assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
             if dev.iter().all(|x| *x == 0.0) {
                 assert_eq!((u, bias), ([0.0; 2], [0.0; 2]));
             }
@@ -1326,7 +1326,7 @@ fn uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
             let (mut out, mut u, mut plain) = ([0.0; 2], [0.0; 2], [0.0; 2]);
             decouple(&k, 2, &[1.0, 2.0], &mut scratch[..8], &mut plain).unwrap();
             decouple_u(&k, 2, &[1.0, 2.0], dev, &mut scratch[..8], &mut out, &mut u)?;
-            assert_eq!(out, plain);
+            assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
             if dev.iter().all(|x| *x == 0.0) {
                 assert_eq!(u, [0.0; 2]);
             }
@@ -1345,7 +1345,7 @@ fn uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
                 8 => inverse_laplacian_u(&mut c, dev, 1, 1.7, &mut cv),
                 _ => gaussian_smooth_u(&mut c, dev, 1, 1.7, 0.2, &mut cv),
             }?;
-            assert_eq!(c, plain);
+            assert_eq!(complex_bits(&c), complex_bits(&plain));
             if dev.iter().all(|x| *x == 0.0) {
                 assert_eq!(cv, [ComplexVariance::ZERO; 3]);
             }
@@ -1367,7 +1367,7 @@ fn scalar_uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
     if which == 0 {
         let (mut out, mut u) = ([0.0; 6], [0.0; 6]);
         synthesis_u(&a, dev, 1, grid, &mut out, &mut u, &mut scratch)?;
-        assert_eq!(out, map);
+        assert_eq!(out.map(f64::to_bits), map.map(f64::to_bits));
         if dev.iter().all(|x| *x == 0.0) {
             assert_eq!(u, [0.0; 6]);
         }
@@ -1376,7 +1376,7 @@ fn scalar_uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
         let mut u = [ComplexVariance::ZERO; 3];
         analysis(&map, grid, 1, &mut plain, &mut scratch).unwrap();
         analysis_u(&map, dev, grid, 1, &mut out, &mut u, &mut scratch)?;
-        assert_eq!(out, plain);
+        assert_eq!(complex_bits(&out), complex_bits(&plain));
         if dev.iter().all(|x| *x == 0.0) {
             assert_eq!(u, [ComplexVariance::ZERO; 3]);
         }
@@ -1394,7 +1394,7 @@ fn spin_uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
         let mut out = map;
         let mut u = [ComplexVariance::ZERO; 12];
         spin_synthesis_u(0, &a, dev, 1, 1, &mut out, &mut u, &mut scratch)?;
-        assert_eq!(out, map);
+        assert_eq!(complex_bits(&out), complex_bits(&map));
         if dev.iter().all(|x| *x == 0.0) {
             assert_eq!(u, [ComplexVariance::ZERO; 12]);
         }
@@ -1403,7 +1403,7 @@ fn spin_uncertainty_case(which: usize, dev: &[f64]) -> Result<(), Error> {
         let mut u = [ComplexVariance::ZERO; 4];
         spin_analysis(0, &map, 1, 1, &mut plain, &mut scratch).unwrap();
         spin_analysis_u(0, &map, dev, 1, 1, &mut out, &mut u, &mut scratch)?;
-        assert_eq!(out, plain);
+        assert_eq!(complex_bits(&out), complex_bits(&plain));
         if dev.iter().all(|x| *x == 0.0) {
             assert_eq!(u, [ComplexVariance::ZERO; 4]);
         }
@@ -1566,6 +1566,7 @@ fn d3_23_f4_write_variant_from_public_call() {
         include_str!("../src/wigner3j/mod.rs")
     );
     assert!(implementations.contains("Error::Write"));
+    assert!(implementations.contains("Error::Overflow"));
 }
 
 #[test]
@@ -1578,6 +1579,11 @@ fn d3_24_f32_large_intermediates() {
         Ok(()) => assert!(out.iter().all(|x| x.is_finite())),
         Err(e) => assert!(matches!(e, Error::Overflow { .. })),
     }
+}
+
+#[test]
+fn d3_24_f32_finite_promoted_computations() {
+    let v = f32::MAX / 4.0;
     let huge = polar(Complex::new(v, v), ComplexVariance::ZERO).unwrap();
     assert!(huge.amplitude.is_finite());
     let got = spin_value(2, 1, 40, 0.37_f32).unwrap();
@@ -1921,4 +1927,40 @@ fn d2_13_f9_family_returns_count() {
     assert_ne!(first, count);
     let mut out = vec![0.0_f64; count];
     assert_eq!(wigner_3j_all(9, 7, 3, -2, &mut out).unwrap(), count);
+}
+
+#[cfg(test)]
+fn complex_bits(values: &[Complex<f64>]) -> Vec<(u64, u64)> {
+    values
+        .iter()
+        .map(|v| (v.re.to_bits(), v.im.to_bits()))
+        .collect()
+}
+
+#[test]
+fn d3_22_polar_zero_within_uncertainty() {
+    for re in [0.0, 0.01] {
+        assert!(
+            polar(
+                Complex::new(re, 0.0),
+                ComplexVariance {
+                    re: 1.0,
+                    im: 1.0,
+                    covariance: 0.0
+                }
+            )
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn d3_28_power_at_planned_degree_limit() {
+    let top = MAX_DEGREE;
+    let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
+    c[top] = Complex::new(1.0, 0.0);
+    let mut out = vec![0.0; top + 1];
+    power_spectrum(&c, top, &mut out).unwrap();
+    assert_eq!(out[top], 1.0 / fl(2 * top + 1));
+    assert!(out[..top].iter().all(|x| x.to_bits() == 0));
 }
