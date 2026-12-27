@@ -22,9 +22,9 @@ The findings below record the original check.
 
 ## Findings
 
-- F1, grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
-- S1, grade B, statements marked SKIPPED: not checked in this row because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
-- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored).
+- F1, CLOSED in recheck 1 (test passes, see D2.1), was grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
+- S1, grade B, still open after recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.
+- F2, grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails (`cargo test --offline --test sverif -- --ignored` -> FAILED at tests/sverif.rs:905); stays open, grade B.
 
 ## Statements
 
@@ -37,37 +37,37 @@ The findings below record the original check.
 | D1.5 | yes | src/lib.rs:67 exports the five functions; no `wigner_3j_u` exists. |
 | D1.6 | yes | `pub use` lines of src/lib.rs (masked group) name every item; only `decouple_u` exists. |
 | D1.7 | yes | `pub use` lines of src/lib.rs (vector group) name every item. |
-| D1.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D1.9 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D1.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D1.10 | yes | all 19 spec files hold `status: implemented`. |
 | D1.11 | yes | `grep -rnE 'todo!|unimplemented!|unreachable!|panic!' src/` -> no output. |
-| D1.12 | SKIPPED | S1: not checked in this row (time budget). |
-| D1.13 | SKIPPED | S1: not checked in this row (time budget). |
-| D1.14 | SKIPPED | S1: not checked in this row (time budget). |
+| D1.12 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D1.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D1.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D1.15 | yes | src/lib.rs:25 `#![forbid(unsafe_code)]`; Cargo.toml has the one dependency `libm`. no_std and allocation not read. |
 | D1.16 | yes | Cargo.toml: name `ricemath-sht`, version `0.1.0`. |
-| D2.1 | no | F1: `legendre_value(0, 4096, -0.9999990463256836)` gives 1.1760112504657632, the oracle gives 1.1760112504150761 (limit 1.8e-11). All other 9 fresh points agree in f64 and f32. Test: `f1_legendre_value_near_the_pole_at_high_degree` (ignored). |
+| D2.1 | yes | F1 closed: `f1_legendre_value_near_the_pole_at_high_degree` and `legendre_value_agrees_at_fresh_points` pass (`cargo test --offline --test sverif` -> 31 passed, 0 failed, 1 ignored). |
 | D2.2 | yes | tests/sverif.rs `legendre_column_ends_with_the_value_at_fresh_points`. |
 | D2.3 | yes | tests/sverif.rs `gauss_legendre_agrees_at_fresh_counts` (n = 5, 11, 50, 129, 257; f64 and f32). |
 | D2.4 | yes | tests/sverif.rs `ring_weights_agree_at_fresh_counts` (n = 4, 5, 10, three families; f64 and f32). |
 | D2.5 | yes | tests/sverif.rs `wigner_d_agrees_at_fresh_points` (l = 6, 8, 12, 20; f64 1e-13, f32 1e-5). |
 | D2.6 | yes | tests/sverif.rs `rotate_agrees_at_fresh_points` (tops 4 and 6, new angles; oracle sum over factorials). |
-| D2.7 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D2.8 | yes | tests/sverif.rs `spin_value_agrees_at_fresh_points` (5 points, spin -2 to 2, f64 and f32). |
-| D2.9 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.10 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.11 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32); `clebsch_gordan_and_gaunt_agree_at_fresh_arguments` (3 cg and 3 gaunt points, 1e-14). |
-| D2.13 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.14 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.15 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.16 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.17 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.18 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
-| D2.19 | SKIPPED | S1: no test was written in row SHT-SVERIF-FIX-2 (time budget). Open for a later row. |
+| D2.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.17 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D2.20 | yes | fresh_points.tsv column `upstream` (scipy 1.16.3 lpmv, 2 points with degree <= 40) agrees to 1e-15. Only legendre_value; spin_value not compared. |
-| D2.21 | SKIPPED | S1: not checked in this row (time budget). |
-| D2.22 | SKIPPED | S1: not checked in this row (time budget). |
+| D2.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D2.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D3.1 | yes | tests/sverif.rs `nan_in_each_float_argument_is_an_error`: legendre_value, legendre_column, wigner_d, spin_value, spin_column, synthesis_at, rotate, laplacian, inverse_laplacian, gaussian_smooth, apodised_cap, apodised_cap_spectrum, polar and mask_coupling. Other functions: not covered. |
 | D3.2 | yes | tests/sverif.rs `infinity_in_each_float_argument_is_an_error` (same calls, both infinities). |
 | D3.3 | no | F2: `mask_coupling(&[1.0, f64::MAX, 0.5], 2)` gives Ok with a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). The other calls of D3.1 pass for 0, -0, a negative value, subnormals and f64::MAX: `extreme_float_arguments_give_a_finite_result_or_an_error`. |
@@ -76,26 +76,26 @@ The findings below record the original check.
 | D3.6 | yes | tests/sverif.rs `legendre_value_degree_limit`. |
 | D3.7 | yes | tests/sverif.rs `gauss_legendre_edge_counts` (counts 0 and 1, length mismatch, buffers unchanged). A count above the limit: not tested. |
 | D3.8 | yes | tests/sverif.rs `ring_weights_minimum_counts` (count 0 is an error; three-ring Clenshaw-Curtis weight 4/3). |
-| D3.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.10 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.11 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.12 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.13 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.14 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.15 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.16 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.12 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D3.17 | yes | tests/sverif.rs `wigner_3j_forbidden_combinations` (triangle rule, m sum, odd sum with all m zero, |m| > j, known value -1/sqrt 3). |
-| D3.18 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.19 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.20 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.21 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.22 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.23 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.24 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.25 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.26 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.27 | SKIPPED | S1: not checked in this row (time budget). |
-| D3.28 | SKIPPED | S1: not checked in this row (time budget). |
+| D3.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.20 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.23 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.24 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.25 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.26 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.27 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D3.28 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D4.1 | yes | tests/sverif.rs `d4_1_ring_weights_sum_positive_and_ordered` (sum within 4 eps x n; a bound of 4 ulp for one sum was not used). |
 | D4.2 | yes | tests/sverif.rs `d4_2_polynomial_exactness` (Gauss-Legendre to degree 2n-1; the other families to degree n/2 - 1). |
 | D4.3 | yes | tests/sverif.rs `d4_3_orthonormality_on_the_gauss_legendre_grid` (top 12, 1e-12). |
@@ -108,56 +108,58 @@ The findings below record the original check.
 | D4.10 | yes | tests/sverif.rs `d4_10_wigner_3j_symmetries`. |
 | D4.11 | yes | tests/sverif.rs `d4_11_wigner_3j_orthogonality`. |
 | D4.12 | yes | tests/sverif.rs `d4_12_clebsch_gordan_and_gaunt` (orthogonality in both indices; odd sum gives 0; Y00 cubed). Gaunt equal to a quadrature of three Y_lm: not checked here. |
-| D4.13 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.14 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.15 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.16 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.17 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.18 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.19 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.20 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.21 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.22 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.23 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.24 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.25 | SKIPPED | S1: not checked in this row (time budget). |
-| D4.26 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.1 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.2 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.3 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.4 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.5 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.6 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.7 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.10 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.11 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.12 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.13 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.14 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.15 | SKIPPED | S1: not checked in this row (time budget). |
-| D5.16 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.1 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.2 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.3 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.4 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.5 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.6 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.7 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.10 | SKIPPED | S1: not checked in this row (time budget). |
-| D6.11 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.1 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.2 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.3 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.4 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.5 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.6 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.7 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.8 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.9 | SKIPPED | S1: not checked in this row (time budget). |
-| D7.10 | SKIPPED | S1: not checked in this row (time budget). |
+| D4.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.17 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.18 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.19 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.20 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.21 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.22 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.23 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.24 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.25 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D4.26 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.12 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.14 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.15 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D5.16 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D6.11 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.1 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.3 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.4 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.5 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.6 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.8 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.9 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
+| D7.10 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 
-SVERIF: C 2026-12-26 08c4a910c67a949a293da49c598c96d5ab43cd02
+Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of this row.
+
+SVERIF: B 2026-12-27 80705cc39fd1f40c037a7e4daffa5f4dfa5be544
