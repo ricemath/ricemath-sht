@@ -527,7 +527,7 @@ pub fn vector_analysis<T: Float>(
 /// [`vertical_curl`] gives the other part. Use [`synthesis`](crate::synthesis) for a map.
 ///
 /// # Errors
-/// The errors of [`vector_analysis`], with `Length` for `out`.
+/// The errors of [`vector_analysis`], with `Length` for `out`. `out` is unchanged on an error.
 ///
 /// # Examples
 ///
@@ -575,7 +575,7 @@ pub fn divergence<T: Float>(
 /// [`divergence`] gives the other part.
 ///
 /// # Errors
-/// The errors of [`divergence`].
+/// The errors of [`divergence`]. `out` is unchanged on an error.
 ///
 /// # Examples
 ///
