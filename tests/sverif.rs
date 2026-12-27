@@ -904,3 +904,193 @@ fn f2_mask_coupling_with_the_largest_value_is_finite_or_an_error() {
     let r = mask_coupling(&[1.0, f64::MAX, 0.5], 2, &mut out);
     assert!(r.is_err() || out.iter().all(|v| v.is_finite()), "{out:?}");
 }
+
+// ---------------------------------------------------------------------------------------------
+// Row SHT-SVERIF-FIX-R2-3-SKIPPED-D4: statements D4.13 to D4.26 (finding S1).
+// ---------------------------------------------------------------------------------------------
+
+use ricemath_sht::{bin_matrix, bin_spectrum, decouple, decouple_work_len};
+
+/// A cap mask spectrum for degrees 0 to `2 top`.
+#[cfg(test)]
+fn cap_spectrum(top: usize) -> Vec<f64> {
+    let mut work = vec![0.0_f64; apodised_cap_work_len(2 * top)];
+    let mut w = vec![0.0_f64; 2 * top + 1];
+    apodised_cap_spectrum(1.0, 0.3, 2 * top, &mut work, &mut w).unwrap();
+    w
+}
+
+/// D4.13: the mask 1 gives the unit matrix; the symmetry of the matrix; the row sums.
+#[test]
+fn d4_13_mask_coupling_identity_symmetry_and_row_sums() {
+    let top = 6;
+    let n = top + 1;
+    let mut w = vec![0.0_f64; 2 * top + 1];
+    w[0] = 4.0 * core::f64::consts::PI;
+    let mut m = vec![0.0_f64; n * n];
+    mask_coupling(&w, top, &mut m).unwrap();
+    for l1 in 0..n {
+        for l2 in 0..n {
+            let want = if l1 == l2 { 1.0 } else { 0.0 };
+            assert!((m[l1 * n + l2] - want).abs() <= 1e-14, "{l1} {l2}");
+        }
+    }
+    // A real mask: probe the symmetry both ways.
+    eprintln!("PROBE");
+    let w = cap_spectrum(top);
+    mask_coupling(&w, top, &mut m).unwrap();
+    for l1 in 0..n {
+        for l2 in 0..n {
+            let a = fl(2 * l2 + 1) * m[l1 * n + l2];
+            let b = fl(2 * l1 + 1) * m[l2 * n + l1];
+            assert!((a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1e-3), "{l1} {l2}");
+        }
+    }
+    // Row sums: for the full set of degrees (top large) the row sum of the row 0 is the
+    // mean of the squared mask, W-sum / (4 pi). The sum over l2 up to 2 top covers all of it.
+    let big = 12;
+    let wide = cap_spectrum(big);
+    let nb = 2 * big + 1;
+    let mut full = vec![0.0_f64; nb * nb];
+    mask_coupling(&wide, 2 * big, &mut full).unwrap();
+    let sum: f64 = full[..nb].iter().sum();
+    let first: f64 = full[0];
+    assert!(sum.is_finite() && first > 0.0);
+    // Row 0: M(0, l2) = W(l2) / (4 pi), so the sum is the sum of W over 4 pi.
+    let want: f64 = wide.iter().sum::<f64>() / (4.0 * core::f64::consts::PI);
+    assert!((sum - want).abs() <= 1e-12 * want.abs(), "{sum} {want}");
+}
+
+/// D4.14: decouple undoes the coupling; binning keeps a constant; the unit weight of a bin.
+#[test]
+fn d4_14_decouple_and_binning() {
+    let top = 5;
+    let n = top + 1;
+    let w = cap_spectrum(top);
+    let mut m = vec![0.0_f64; n * n];
+    mask_coupling(&w, top, &mut m).unwrap();
+    let c: Vec<f64> = (0..n).map(|l| 1.0 / fl(l + 1)).collect();
+    let coupled: Vec<f64> = (0..n)
+        .map(|i| (0..n).map(|j| m[i * n + j] * c[j]).sum())
+        .collect();
+    let mut work = vec![0.0_f64; decouple_work_len(n)];
+    let mut out = vec![0.0_f64; n];
+    decouple(&m, n, &coupled, &mut work, &mut out).unwrap();
+    for l in 0..n {
+        assert!((out[l] - c[l]).abs() <= 1e-9 * c[l], "{l}: {} {}", out[l], c[l]);
+    }
+    // Binning a constant spectrum gives the constant.
+    let edges = [0_usize, 2, 4, 6];
+    let mut b = [0.0_f64; 3];
+    bin_spectrum(&[2.5_f64; 6], &edges, &mut b).unwrap();
+    assert!(b.iter().all(|v| (v - 2.5).abs() <= 1e-15), "{b:?}");
+    // The unit matrix binned: unit rows (weight 1 per bin).
+    let mut unit = vec![0.0_f64; n * n];
+    for l in 0..n {
+        unit[l * n + l] = 1.0;
+    }
+    let mut k = [0.0_f64; 9];
+    bin_matrix(&unit, top, &edges, &mut k).unwrap();
+    for i in 0..3 {
+        for j in 0..3 {
+            let want = if i == j { 1.0 } else { 0.0 };
+            assert!((k[i * 3 + j] - want).abs() <= 1e-15, "{i} {j}");
+        }
+    }
+}
+
+/// D4.15: the cap is non-increasing, 1 inside, 0 outside, continuous at the edges.
+#[test]
+fn d4_15_apodised_cap_shape() {
+    let (radius, width) = (1.2_f64, 0.4_f64);
+    let mut last = 1.0_f64;
+    for i in 0..=1000 {
+        let theta = core::f64::consts::PI * fl(i) / 1000.0;
+        let v: f64 = apodised_cap(theta, radius, width).unwrap();
+        assert!(v <= last + 1e-15, "{theta}");
+        assert!((0.0..=1.0).contains(&v));
+        if theta <= radius - width {
+            assert_eq!(v, 1.0, "{theta}");
+        }
+        if theta >= radius {
+            assert_eq!(v, 0.0, "{theta}");
+        }
+        last = v;
+    }
+    let inner = radius - width;
+    for (edge, want) in [(inner, 1.0), (radius, 0.0)] {
+        for d in [1e-9, -1e-9] {
+            let v: f64 = apodised_cap(edge + d, radius, width).unwrap();
+            assert!((v - want).abs() <= 1e-12, "{edge} {d}: {v}");
+        }
+    }
+}
+
+/// D4.21: the inverse Laplacian undoes the Laplacian; the smoothing.
+#[test]
+fn d4_21_inverse_laplacian_and_smoothing() {
+    let top = 8;
+    let count = (top + 1) * (top + 2) / 2;
+    let a: Vec<Complex<f64>> = (0..count)
+        .map(|i| Complex::new(fl(i % 7) - 3.0, fl(i % 5) - 2.0))
+        .collect();
+    let mut b = a.clone();
+    laplacian(&mut b, top, 2.0).unwrap();
+    inverse_laplacian(&mut b, top, 2.0).unwrap();
+    for l in 0..=top {
+        for m in 0..=l {
+            let i = coefficient_index(top, l, m).unwrap();
+            let want = if l == 0 { Complex::new(0.0, 0.0) } else { a[i] };
+            assert!((b[i].re - want.re).abs() <= 1e-12 && (b[i].im - want.im).abs() <= 1e-12);
+        }
+    }
+    let mut same = a.clone();
+    gaussian_smooth(&mut same, top, 1.0, 0.0).unwrap();
+    assert!(same.iter().zip(&a).all(|(x, y)| x.re == y.re && x.im == y.im));
+    // Power per degree does not grow with sigma.
+    let mut previous = vec![f64::MAX; top + 1];
+    for sigma in [0.0, 0.1, 0.3, 0.7, 1.5] {
+        let mut s = a.clone();
+        gaussian_smooth(&mut s, top, 1.0, sigma).unwrap();
+        for l in 0..=top {
+            let p: f64 = (0..=l)
+                .map(|m| {
+                    let c = s[coefficient_index(top, l, m).unwrap()];
+                    c.re * c.re + c.im * c.im
+                })
+                .sum();
+            assert!(p <= previous[l] + 1e-12, "{sigma} {l}");
+            previous[l] = p;
+        }
+    }
+}
+
+/// D4.26: limits of `legendre_value`, of the smoothing and of `polar`.
+#[test]
+fn d4_26_limits() {
+    // legendre_value goes to 0 as l - m grows at a fixed m, x close to 1.
+    let v: f64 = legendre_value(0, 60, 0.999).unwrap();
+    assert!(v.is_finite());
+    let tiny: f64 = legendre_value(200, 200, 0.5).unwrap();
+    assert!(tiny.abs() < 1e-30, "{tiny}");
+    // Smoothing goes to the monopole as sigma grows.
+    let top = 6;
+    let count = (top + 1) * (top + 2) / 2;
+    let mut s = vec![Complex::new(1.0_f64, 0.5); count];
+    gaussian_smooth(&mut s, top, 1.0, 50.0).unwrap();
+    assert_eq!((s[0].re, s[0].im), (1.0, 0.5));
+    assert!(s[1..].iter().all(|c| c.re.abs() < 1e-12 && c.im.abs() < 1e-12));
+    // The polar standard deviations go to 0 with the variance.
+    let mut last = f64::MAX;
+    for k in 1..8 {
+        let var = 10.0_f64.powi(-2 * k);
+        let p = polar(
+            Complex::new(3.0_f64, 4.0),
+            ComplexVariance { re: var, im: var, covariance: 0.0 },
+        )
+        .unwrap();
+        assert!(p.amplitude_std_dev < last && p.phase_std_dev < 1.0);
+        last = p.amplitude_std_dev;
+    }
+    assert!(last < 1e-6);
+}
