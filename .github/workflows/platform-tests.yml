@@ -72,9 +72,7 @@ jobs:
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
           cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "${extra[@]}"
-          for t in $(cd capi/tests && ls *.rs | sed 's/\.rs$//'); do
-            cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test "$t" "${extra[@]}"
-          done
+          cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" "${extra[@]}"
       - name: Build C library
         run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
@@ -144,9 +142,7 @@ jobs:
               set -- $EXTRA_ARGS
               set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib "$@"
-              for t in $(cd capi/tests && ls *.rs | sed "s/\.rs\$//"); do
-                cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test "$t" "$@"
-              done
+              cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" "$@"
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
@@ -194,3 +190,11 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$CRATE_NAME"-* && CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" "${extra[@]}")
+      - name: Test all C library targets under cross and QEMU
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          read -r -a extra <<< "$EXTRA_ARGS"
+          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/capi-test" \
+            cross test --release --locked -j 2 --target "$TARGET" -p "$C_LIBRARY_PACKAGE" "${extra[@]}"
