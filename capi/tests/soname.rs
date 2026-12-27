@@ -8,16 +8,22 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_sht_capi.so";
 
-/// Finds the built shared library under `target/release/` or `target/debug/` above the test binary.
-/// The gate builds the release library before it runs the tests.
+/// Builds the shared library with `cargo build --offline -p CRATE` and returns its path in the
+/// target folder (`CARGO_TARGET_DIR` when it is set). `cargo test` alone does not build a cdylib,
+/// and an old file can remain in target/ from before a change, so the test builds it itself.
 #[cfg(test)]
 fn shared_library() -> PathBuf {
-    let exe = std::env::current_exe().unwrap();
-    let found = exe
-        .ancestors()
-        .flat_map(|dir| ["release", "debug"].map(|profile| dir.join(profile).join(SHORT)))
-        .find(|candidate| candidate.exists());
-    found.unwrap_or_else(|| panic!("no {SHORT} above {}", exe.display()))
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", env!("CARGO_PKG_NAME")])
+        .status()
+        .unwrap();
+    assert!(status.success(), "cargo build failed");
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+    let lib = target.join("debug").join(SHORT);
+    assert!(lib.exists(), "no {} after the build", lib.display());
+    lib
 }
 
 /// Runs `readelf -d` on a file and returns its standard output.
