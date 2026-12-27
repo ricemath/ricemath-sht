@@ -42,18 +42,18 @@ The gate file was not changed.
 ## Findings
 
 - F1, CLOSED in recheck 1 (test passes, see D2.1), was grade C, statement D2.1: wrong result near a range end (x close to -1, degree 4096, m = 0). Input: m=0, degree=4096, x=-0.9999990463256836 (f64). Expected 1.1760112504150761 (mpmath, 50 digits, recurrence of tools/oracle/gen_fixtures.py `column`). Actual 1.1760112504657632 (relative error 4.3e-11; route limit 32768 eps x scale = 1.2e-11). Test: `f1_legendre_value_near_the_pole_at_high_degree`.
-- S1, grade B, still open after recheck 2 (D1.8, D5.13, D7.2, D7.7 stay SKIPPED: no upstream copy offline, no cargo-mutants; before that: recheck 1 (mpmath 1.3.0 and tools/oracle/ are available, so the tool is not the reason; no test exists): statements marked SKIPPED were not checked because of the 40 minute budget (no tool was missing except `cargo public-api`). Each is open for a later row.)
-- S2, grade C, doc and test findings of recheck 2 (statements D6.2, D6.4, D6.5, D6.8, D6.9, D6.10, D6.11, D7.4): see the Recheck 2 paragraph below the table. Open; no ignored test turns on them.
-- S3, grade C, binding gaps of recheck 2. Part closed (row SHT-SVERIF-FIX-R3-4-BINDING-GAPS): wasm now exports `vectorWorkLen`, `decoupleWorkLen`, `apodisedCapWorkLen` (wasm/js/index.js; `node wasm/tests/coverage.mjs` -> `coverage ok`), and cgo has `VectorWorkLen`, `DecoupleWorkLen`, `ApodisedCapWorkLen` (+F32; `go test ./cgo -run WorkLen` -> ok). Still open: cgo has no vector, wigner3j or masked function bodies; go/cgo/doc.go now says so.
+- S1, grade B, still open after recheck 3. D1.8, D5.13, D7.2, D7.7 stay SKIPPED: no upstream copy offline, no cargo-mutants, and no test for them in tests/sverif.rs (mpmath is not the missing tool). D4.18 to D4.20 and D4.22 to D4.25 have no test. The D4.13 text finding is closed. The one ignored test, `d3_28_rotation_at_documented_degree_limit`, is ignored only in a debug build; `cargo test --offline --release --test sverif d3_28_rotation_at_documented_degree_limit -- --exact` -> `1 passed` in 8.36 s.
+- S2, CLOSED in recheck 3 for D6.2 and D6.4 to D6.11 (rows now yes with evidence, fixed by R3-3). Still open from it: D7.4 (no error row in any fixture file), grade C, as S4.
+- S3, grade C, binding gaps of recheck 2. Part closed (row SHT-SVERIF-FIX-R3-4-BINDING-GAPS): wasm now exports `vectorWorkLen`, `decoupleWorkLen`, `apodisedCapWorkLen` (wasm/js/index.js; `node wasm/tests/coverage.mjs` -> `coverage ok`), and cgo has `VectorWorkLen`, `DecoupleWorkLen`, `ApodisedCapWorkLen` (+F32; `go test ./cgo -run WorkLen` -> ok). Still open: cgo has no vector, wigner3j or masked function bodies; go/cgo/doc.go now says so. Recheck 3: unchanged, still open (grade C).
 - F2, CLOSED in recheck 2 (yes: `cargo test --offline --test sverif` -> `71 passed; 0 failed; 8 ignored`, and `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` is no longer ignored and passes), was grade B, statement D3.3: `mask_coupling(&[1.0, f64::MAX, 0.5], 2, out)` returns Ok and writes a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). Recheck 1: still fails. Fixed in SHT-SVERIF-FIX-R2-1: `mask_coupling` now returns `Error::InvalidInput` when a result is not finite; the test is no longer ignored.
 
 
-- F3, grade B, D3.12: `decouple_u` rejects a one-value deviation for a two-value system. It returns `Length { name: "std_dev", expected: 2, found: 1 }`. Test: `d3_12_f3_decouple_broadcast_deviation` (ignored). Full vectors and invalid values are tested for all ten uncertainty APIs.
-- F4, grade B, D3.23: numeric public implementations have no route that constructs `Error::Write` or `Error::Overflow`. A failing format writer returns `fmt::Error`. The ignored test `d3_23_f4_write_variant_from_public_call` checks the implementation text. The active test checks input errors, length errors and the failing writer.
-- F5, grade B, D3.22: `polar(MAX + i MAX, zero variance)` returns an infinite amplitude as `Ok`, rather than `Overflow`. Test: `d3_22_polar_zero_and_overflow` (ignored). Its zero-within-uncertainty checks pass before the overflow assertion.
-- F6, grade B, D3.24: `power_spectrum` in f32 with coefficients `f32::MAX / 4` returns infinite power as `Ok`. Test: `d3_24_f32_large_intermediates` (ignored). This counterexample fails the universal statement; no claim is made for all other f32 routes.
-- F8, grade B, D3.15: `equal_area_pixels(usize::MAX)` returns `InvalidInput` for `n_side`, rather than the required `Overflow`. Test: `d3_15_f8_huge_side_overflow_variant` (ignored). Zero-side checks pass.
-- F9, grade B, D2.13: `wigner_3j_all(9, 7, 3, -2)` returns first degree 2, rather than count 15. The function documentation specifies the first degree. Test: `d2_13_f9_family_returns_count` (ignored). The active scalar comparison passes for all entries. This is a statement/API contract mismatch, not a numerical error.
+- F3, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D3.12: `decouple_u` rejects a one-value deviation for a two-value system. It returns `Length { name: "std_dev", expected: 2, found: 1 }`. Test: `d3_12_f3_decouple_broadcast_deviation` (ignored). Full vectors and invalid values are tested for all ten uncertainty APIs.
+- F4, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D3.23: numeric public implementations have no route that constructs `Error::Write` or `Error::Overflow`. A failing format writer returns `fmt::Error`. The ignored test `d3_23_f4_write_variant_from_public_call` checks the implementation text. The active test checks input errors, length errors and the failing writer.
+- F5, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D3.22: `polar(MAX + i MAX, zero variance)` returns an infinite amplitude as `Ok`, rather than `Overflow`. Test: `d3_22_polar_zero_and_overflow` (ignored). Its zero-within-uncertainty checks pass before the overflow assertion.
+- F6, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D3.24: `power_spectrum` in f32 with coefficients `f32::MAX / 4` returns infinite power as `Ok`. Test: `d3_24_f32_large_intermediates` (ignored). This counterexample fails the universal statement; no claim is made for all other f32 routes.
+- F8, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D3.15: `equal_area_pixels(usize::MAX)` returns `InvalidInput` for `n_side`, rather than the required `Overflow`. Test: `d3_15_f8_huge_side_overflow_variant` (ignored). Zero-side checks pass.
+- F9, CLOSED in recheck 3 (yes: the named test passes without ignore in `cargo test --offline --test sverif`; fixed by R3-1 and R3-2). Original text: grade B, D2.13: `wigner_3j_all(9, 7, 3, -2)` returns first degree 2, rather than count 15. The function documentation specifies the first degree. Test: `d2_13_f9_family_returns_count` (ignored). The active scalar comparison passes for all entries. This is a statement/API contract mismatch, not a numerical error.
 
 ## Statements
 
@@ -87,7 +87,7 @@ The gate file was not changed.
 | D2.10 | yes | tests/sverif.rs: d2_10_synthesis_at_fresh_oracle. |
 | D2.11 | yes | tests/sverif.rs: d2_11_each_grid_matches_direct_sum. |
 | D2.12 | yes | tests/sverif.rs `wigner_3j_agrees_at_fresh_arguments` (30 points, degrees 9 to 14, f64 and f32); `clebsch_gordan_and_gaunt_agree_at_fresh_arguments` (3 cg and 3 gaunt points, 1e-14). |
-| D2.13 | no | tests/sverif.rs: F9; d2_13_wigner_family_matches_scalar passes; d2_13_f9_family_returns_count is ignored. |
+| D2.13 | yes | `cargo test --offline --test sverif` -> `d2_13_f9_family_returns_count ... ok` (statement now matches the documented first-degree result; no ignore). |
 | D2.14 | yes | tests/sverif.rs: d2_14_mask_coupling_fresh_oracle. |
 | D2.15 | yes | tests/sverif.rs: d2_15_cap_profile_and_spectrum_fresh_oracle. |
 | D2.16 | yes | tests/sverif.rs: d2_16_decouple_residual. |
@@ -99,7 +99,7 @@ The gate file was not changed.
 | D2.22 | yes | tests/sverif.rs: d2_21_and_d2_22_index_layouts. |
 | D3.1 | yes | tests/sverif.rs `nan_in_each_float_argument_is_an_error`: legendre_value, legendre_column, wigner_d, spin_value, spin_column, synthesis_at, rotate, laplacian, inverse_laplacian, gaussian_smooth, apodised_cap, apodised_cap_spectrum, polar and mask_coupling. Other functions: not covered. |
 | D3.2 | yes | tests/sverif.rs `infinity_in_each_float_argument_is_an_error` (same calls, both infinities). |
-| D3.3 | no | F2: `mask_coupling(&[1.0, f64::MAX, 0.5], 2)` gives Ok with a non-finite value. Test: `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error` (ignored). The other calls of D3.1 pass for 0, -0, a negative value, subnormals and f64::MAX: `extreme_float_arguments_give_a_finite_result_or_an_error`. |
+| D3.3 | yes | `cargo test --offline --test sverif` -> `f2_mask_coupling_with_the_largest_value_is_finite_or_an_error ... ok` (no ignore). |
 | D3.4 | yes | tests/sverif.rs `legendre_value_at_the_poles_and_outside`. |
 | D3.5 | yes | tests/sverif.rs `legendre_value_underflow_is_zero_in_f32`. |
 | D3.6 | yes | tests/sverif.rs `legendre_value_degree_limit`. |
@@ -108,19 +108,19 @@ The gate file was not changed.
 | D3.9 | yes | tests/sverif.rs: d3_9_wigner_edges_and_exact_length. |
 | D3.10 | yes | tests/sverif.rs: d3_10_rotation_identity_and_order_zero. |
 | D3.11 | yes | tests/sverif.rs: d3_11_power_uncertainty_error_names. |
-| D3.12 | no | tests/sverif.rs: F3; d3_12_invalid_and_full_deviations_all_ten_apis passes; broadcast decouple test is ignored. |
+| D3.12 | yes | `d3_12_f3_decouple_broadcast_deviation ... ok` and `d3_12_invalid_and_full_deviations_all_ten_apis ... ok` (no ignore). |
 | D3.13 | yes | tests/sverif.rs: d3_13_zero_deviations_all_ten_apis. |
 | D3.14 | yes | tests/sverif.rs: d3_14_spin_range_and_scalar_identity. |
-| D3.15 | no | tests/sverif.rs: F8; d3_15_equal_area_invalid_and_overflow passes for zero; huge-side test is ignored. |
+| D3.15 | yes | `d3_15_f8_huge_side_overflow_variant ... ok` (no ignore). |
 | D3.16 | yes | tests/sverif.rs: d3_16_invalid_indices. |
 | D3.17 | yes | tests/sverif.rs `wigner_3j_forbidden_combinations` (triangle rule, m sum, odd sum with all m zero, |m| > j, known value -1/sqrt 3). |
 | D3.18 | yes | tests/sverif.rs: d3_18_short_family_preserves_output. |
 | D3.19 | yes | tests/sverif.rs: d3_19_mask_limits_and_singular_solve. |
 | D3.20 | yes | tests/sverif.rs: d3_20_cap_edges_and_zero_width. |
 | D3.21 | yes | tests/sverif.rs: d3_21_diagonal_input_rules. |
-| D3.22 | no | tests/sverif.rs: F5; d3_22_polar_zero_within_uncertainty passes; d3_22_polar_zero_and_overflow is ignored. |
-| D3.23 | no | tests/sverif.rs: F4; d3_23_input_length_errors_and_failing_writer passes; Write reachability test is ignored. |
-| D3.24 | no | tests/sverif.rs: F6; d3_24_f32_finite_promoted_computations passes; d3_24_f32_large_intermediates is ignored. |
+| D3.22 | yes | `d3_22_polar_zero_and_overflow ... ok` (no ignore). |
+| D3.23 | yes | `d3_23_f4_write_variant_from_public_call ... ok` (no ignore). |
+| D3.24 | yes | `d3_24_f32_large_intermediates ... ok` (no ignore). |
 | D3.25 | yes | tests/sverif.rs: d3_25_recurrence_and_ring_boundaries: fresh high-degree columns, Wigner family ends and interior, ring minima. |
 | D3.26 | yes | tests/sverif.rs: d3_26_all_public_apis_100000_argument_sets_without_panic: fixed seed, small buffers, random float bit patterns; no exhaustive input claim. |
 | D3.27 | yes | tests/sverif.rs: d3_27_top_zero_and_one. |
@@ -195,8 +195,11 @@ Recheck 1: F1 closed. F2 and S1 stay open (grade B). Gate: see the commit of thi
 
 Recheck 2 (this row): the tests of tests/sverif.rs give 71 passed, 0 failed, 8 ignored. F2 closed. F3, F4, F5, F6, F8, F9 (grade B), S1 (B), S2 and S3 (C) stay open; the ignored tests name F3 to F6, F8, F9, and S1 (D3.28, D4.13). The lowest open grade is C. No code was changed in this row.
 
-SVERIF: C 2026-12-27 d8aa8d91265c09229aa3b89a30931386271e1650
 
 Fix R3-1: F4, F5, F6 and F8 are closed. `polar` and `power_spectrum` return `Overflow` for a non-finite result, `equal_area_pixels` returns `Overflow` when `12 * n_side^2` does not fit, and `Display` of `Polar` has a route that constructs `Error::Write`. The four tests are no longer ignored.
 
 Recheck R3-2: F3 and F9 closed by changing statements D3.12 and D2.13 to the documented behaviour. Tests d3_12_f3_decouple_broadcast_deviation and d2_13_f9_family_returns_count now run and pass.
+
+Recheck 3 (row SHT-SVERIF-4-RECHECK-3): `cargo test --offline --test sverif` -> `78 passed; 0 failed; 1 ignored`. F3, F4, F5, F6, F8, F9 closed (the rows D2.13, D3.3, D3.12, D3.15, D3.22 to D3.24 are now yes). S2 closed except D7.4. S1 (B), S3 (C: cgo has no vector, wigner3j or masked functions), D5.15 (C) and D7.4 (C) stay open. SKIPPED statements D1.8, D5.13, D7.2, D7.7 are not checkable here: no upstream function list, no cargo-mutants. mpmath imports with `python3 -I`. No code was changed in this row. The lowest open grade is C.
+
+SVERIF: C 2026-12-27 5611aa62dd05660e08c100a50043865c2524e912
