@@ -12,7 +12,8 @@ The findings below record the original check.
 
 Follow-up for S1, D2 and D3: fresh oracle rows and statement tests now exist
 in `tests/sverif.rs`. No library source was changed. The normal focused run
-passes. Eight ignored tests retain reproduced failures, including F2.
+passes: `cargo test --offline --test sverif --quiet` gives 62 passed,
+0 failed and 8 ignored. Eight ignored tests retain reproduced failures, including F2.
 F3 to F9 below record the new findings. S1 remains open for the other sections.
 The statement table gives the current evidence for the statements checked here.
 
@@ -105,13 +106,13 @@ The statement table gives the current evidence for the statements checked here.
 | D3.19 | yes | tests/sverif.rs: d3_19_mask_limits_and_singular_solve. |
 | D3.20 | yes | tests/sverif.rs: d3_20_cap_edges_and_zero_width. |
 | D3.21 | yes | tests/sverif.rs: d3_21_diagonal_input_rules. |
-| D3.22 | no | tests/sverif.rs: F5; d3_22_polar_zero_and_overflow is ignored. |
+| D3.22 | no | tests/sverif.rs: F5; d3_22_polar_zero_within_uncertainty passes; d3_22_polar_zero_and_overflow is ignored. |
 | D3.23 | no | tests/sverif.rs: F4; d3_23_input_length_errors_and_failing_writer passes; Write reachability test is ignored. |
-| D3.24 | no | tests/sverif.rs: F6; d3_24_f32_large_intermediates is ignored. |
+| D3.24 | no | tests/sverif.rs: F6; d3_24_f32_finite_promoted_computations passes; d3_24_f32_large_intermediates is ignored. |
 | D3.25 | yes | tests/sverif.rs: d3_25_recurrence_and_ring_boundaries: fresh high-degree columns, Wigner family ends and interior, ring minima. |
 | D3.26 | yes | tests/sverif.rs: d3_26_all_public_apis_100000_argument_sets_without_panic: fixed seed, small buffers, random float bit patterns; no exhaustive input claim. |
 | D3.27 | yes | tests/sverif.rs: d3_27_top_zero_and_one. |
-| D3.28 | no | tests/sverif.rs: F7; d3_28_f7_planned_rotation_degree_limit is ignored. |
+| D3.28 | no | tests/sverif.rs: F7; d3_28_power_at_planned_degree_limit passes at 4096; d3_28_f7_planned_rotation_degree_limit is ignored. |
 | D4.1 | yes | tests/sverif.rs `d4_1_ring_weights_sum_positive_and_ordered` (sum within 4 eps x n; a bound of 4 ulp for one sum was not used). |
 | D4.2 | yes | tests/sverif.rs `d4_2_polynomial_exactness` (Gauss-Legendre to degree 2n-1; the other families to degree n/2 - 1). |
 | D4.3 | yes | tests/sverif.rs `d4_3_orthonormality_on_the_gauss_legendre_grid` (top 12, 1e-12). |

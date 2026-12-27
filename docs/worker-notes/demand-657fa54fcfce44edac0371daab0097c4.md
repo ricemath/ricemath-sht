@@ -8,3 +8,4 @@ The focused run confirmed finite-value and contract findings. Corrected ring tri
 The first gate stopped at an unused test variable, now fixed. The oracle generator is still computing vector derivatives; the focused run must wait for its new output before final evidence.
 All seven new ignored tests were run and failed at their intended assertions. Updated the report with F3–F9 and statement evidence. Normal verification now has 59 passing tests and eight ignored findings, including the existing F2.
 The gate passed Rust lint and C checks, then stopped at the read-only npm cache. Restarted with temporary writable caches. Added strict value-bit comparisons and a separate power-spectrum test at the planned maximum degree.
+The focused suite passed all 62 active tests; eight findings stay ignored. The gate passed wasm packaging, Python checks and Java checks with writable caches. Reduced the maximum-degree test to the plan's explicit 4096 for lower runtime and memory.
