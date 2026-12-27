@@ -6,3 +6,4 @@ Read D2 and D3 statements and existing oracle methods. Add independent oracle ro
 Generated fresh oracle rows and added D2 tests plus D3.9–D3.25 tests. The first compile found test API mismatches; correct those before the focused run.
 The focused run confirmed finite-value and contract findings. Corrected ring triples and Wigner first-degree/count semantics; retain failing statement tests with finding IDs. Run the gate next.
 The first gate stopped at an unused test variable, now fixed. The oracle generator is still computing vector derivatives; the focused run must wait for its new output before final evidence.
+All seven new ignored tests were run and failed at their intended assertions. Updated the report with F3–F9 and statement evidence. Normal verification now has 59 passing tests and eight ignored findings, including the existing F2.
