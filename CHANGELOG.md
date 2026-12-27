@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `NOTICE` carries the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate with `--check`). The wheel, the npm package and the Go module carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE` equal to the root files. `libm` is MIT only.
 - Run every C integration test target in native, Alpine and emulated platform jobs, with a workflow check for new targets.
 - Each user page has the mark, the language line, the footer and release notes. `README.md` has Install, Quick start, Functions and Release notes. New pages: `go/README.md` and `docs/pages/under-construction.md`. `tools/check_pages.py` checks the form of each page, and `tests/user_pages.rs` tests it.
 - The emulator version step reads the `binfmt --version` text from both standard output and standard error, and prints the whole text when no version is found. `tests/binfmt_version_step.rs` runs the step with stand-in `docker` programs (left out of the package by `Cargo.toml`). The C smoke program (`capi/tests/smoke.c`) uses Windows threads under `_WIN32` and pthreads elsewhere.

@@ -26,6 +26,9 @@ const r = sht.gaussLegendreRings(4);
 console.log(r.weights.length);`;
   const printed = execFileSync('node', ['--input-type=module', '-e', script], { cwd: site, encoding: 'utf8' });
   assert.equal(printed.trim(), '4');
+  for (const f of ['NOTICE', 'LICENSE-MIT', 'LICENSE-APACHE']) {
+    assert.equal(readFileSync(join(site, 'node_modules/@ricemath/sht', f), 'utf8'), readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), f);
+  }
   const manifest = JSON.parse(readFileSync(join(site, 'node_modules/@ricemath/sht/package.json'), 'utf8'));
   assert.equal(manifest.name, '@ricemath/sht');
 });

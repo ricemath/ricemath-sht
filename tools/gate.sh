@@ -23,6 +23,9 @@ python3 -I tools/check_specs.py
 
 step "sources and methods register (standard-library check)"
 python3 -I tools/bibliography.py --check
+
+step "third-party notices (standard-library check)"
+python3 -I tools/third_party_notices.py --check
 python3 -I -m unittest discover -s tests/bibliography
 
 step "cargo fmt --check"
@@ -74,6 +77,7 @@ node --test wasm/tests/package.mjs
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "Python package lint and offline wheel tests"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 if have ruff; then ruff check python; fi
 if have mypy; then mypy python/pyrmathsht; fi
 python3 -I python/check.py
