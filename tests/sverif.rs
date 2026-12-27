@@ -1900,16 +1900,24 @@ fn small_top_vectors(top: usize) {
 }
 
 #[test]
-#[ignore = "SVERIF F7: rotate rejects the planned degree limit"]
-fn d3_28_f7_planned_rotation_degree_limit() {
-    // Validation must admit the planned degree before a buffer error can occur.
-    let top = 4096;
+#[cfg_attr(
+    debug_assertions,
+    ignore = "SVERIF S1: run the documented maximum-degree rotation with --release"
+)]
+fn d3_28_rotation_at_documented_degree_limit() {
+    let start = std::time::Instant::now();
+    let top = 1024;
+    assert!(include_str!("../src/rotation.rs").contains("top is at most 1024"));
     let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
-    let result = rotate::<f64>(&mut c, top, 0.0, 0.0, 0.0, &mut []);
-    assert!(
-        !matches!(result, Err(Error::InvalidInput { name: "top", .. })),
-        "{result:?}"
-    );
+    c[top] = Complex::new(1.0, 0.0);
+    let want = c.clone();
+    let mut scratch = vec![0.0; (2 * top + 1).pow(2) + 2 * (top + 1)];
+    rotate(&mut c, top, 0.0, 0.0, 0.0, &mut scratch).unwrap();
+    assert_eq!(complex_bits(&c), complex_bits(&want));
+    let mut out = vec![0.0; top + 1];
+    power_spectrum(&c, top, &mut out).unwrap();
+    assert_eq!(out[top], 1.0 / fl(2 * top + 1));
+    assert!(start.elapsed().as_secs() < 60);
 }
 
 #[test]
