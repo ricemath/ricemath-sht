@@ -15,6 +15,9 @@ in `tests/sverif.rs`. No library source was changed. The normal focused run
 passes: `cargo test --offline --test sverif --quiet` gives 62 passed,
 0 failed and 8 ignored. Seven ignored tests retain reproduced failures, including F2.
 The maximum-degree rotation test runs separately with `--release`.
+`cargo test --offline --release --test sverif d3_28_rotation_at_documented_degree_limit -- --exact`
+gives 1 passed in 11.33 seconds. This checks the documented reduced limit
+of 1024. Power at the planned 4096 limit passes in the normal suite.
 F3 to F6, F8 and F9 below record the new findings. S1 remains open for the other sections.
 The statement table gives the current evidence for the statements checked here.
 
@@ -112,7 +115,7 @@ The statement table gives the current evidence for the statements checked here.
 | D3.25 | yes | tests/sverif.rs: d3_25_recurrence_and_ring_boundaries: fresh high-degree columns, Wigner family ends and interior, ring minima. |
 | D3.26 | yes | tests/sverif.rs: d3_26_all_public_apis_100000_argument_sets_without_panic: fixed seed, small buffers, random float bit patterns; no exhaustive input claim. |
 | D3.27 | yes | tests/sverif.rs: d3_27_top_zero_and_one. |
-| D3.28 | checked separately | tests/sverif.rs: d3_28_power_at_planned_degree_limit passes at 4096. d3_28_rotation_at_documented_degree_limit checks identity rotation at the documented 1024 limit in release mode. It is ignored in debug mode to keep routine tests short. |
+| D3.28 | yes | tests/sverif.rs: d3_28_power_at_planned_degree_limit passes at 4096. d3_28_rotation_at_documented_degree_limit checks identity rotation at the documented 1024 limit in release mode. It is ignored in debug mode to keep routine tests short. |
 | D4.1 | yes | tests/sverif.rs `d4_1_ring_weights_sum_positive_and_ordered` (sum within 4 eps x n; a bound of 4 ulp for one sum was not used). |
 | D4.2 | yes | tests/sverif.rs `d4_2_polynomial_exactness` (Gauss-Legendre to degree 2n-1; the other families to degree n/2 - 1). |
 | D4.3 | yes | tests/sverif.rs `d4_3_orthonormality_on_the_gauss_legendre_grid` (top 12, 1e-12). |
