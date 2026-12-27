@@ -37,6 +37,17 @@ pub struct Polar<T> {
     pub phase_std_dev: T,
 }
 
+/// Writes a polar value to a format writer. A writer error becomes [`Error::Write`].
+fn write_polar<T: Float, W: core::fmt::Write>(p: &Polar<T>, w: &mut W) -> Result<(), Error> {
+    write!(w, "{} {}", p.amplitude.to_f64(), p.phase.to_f64()).map_err(|_| Error::Write)
+}
+
+impl<T: Float> core::fmt::Display for Polar<T> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write_polar(self, f).map_err(|_| core::fmt::Error)
+    }
+}
+
 /// Turns a complex number and its variances into an amplitude and a phase, each with a standard
 /// uncertainty. Use it to read one coefficient as a size and an angle.
 ///
@@ -86,6 +97,9 @@ pub fn polar<T: Float>(value: Complex<T>, variance: ComplexVariance<T>) -> Resul
     let half = T::from_f64(0.5);
     let largest = (re + im) * half + ((re - im) * half).hypot(covariance);
     let amplitude = value.re.hypot(value.im);
+    if !amplitude.is_finite() {
+        return Err(Error::Overflow { function: "polar" });
+    }
     if amplitude * amplitude <= largest {
         return Err(Error::InvalidInput {
             name: "value",

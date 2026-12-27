@@ -197,4 +197,6 @@ Recheck 2 (this row): the tests of tests/sverif.rs give 71 passed, 0 failed, 8 i
 
 SVERIF: C 2026-12-27 d8aa8d91265c09229aa3b89a30931386271e1650
 
+Fix R3-1: F4, F5, F6 and F8 are closed. `polar` and `power_spectrum` return `Overflow` for a non-finite result, `equal_area_pixels` returns `Overflow` when `12 * n_side^2` does not fit, and `Display` of `Polar` has a route that constructs `Error::Write`. The four tests are no longer ignored.
+
 Recheck R3-2: F3 and F9 closed by changing statements D3.12 and D2.13 to the documented behaviour. Tests d3_12_f3_decouple_broadcast_deviation and d2_13_f9_family_returns_count now run and pass.
