@@ -924,6 +924,9 @@ fn spec_field(text: &str, key: &str) -> String {
 fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
     use std::collections::{BTreeMap, BTreeSet};
     let root = env!("CARGO_MANIFEST_DIR");
+    if !std::path::Path::new(&format!("{root}/spec")).is_dir() {
+        return; // the packaged crate has no spec/ folder
+    }
     let mut modules: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut checked = 0;
     for entry in std::fs::read_dir(format!("{root}/spec")).unwrap() {
@@ -931,13 +934,21 @@ fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
         let module = spec_field(&text, "module");
         let list = &text[text.find("\"functions\": [").unwrap()..];
         let list = &list[..list.find(']').unwrap()];
-        let names = list.lines().skip(1).map(|l| l.trim().trim_matches(',').trim_matches('"'));
+        let names = list
+            .lines()
+            .skip(1)
+            .map(|l| l.trim().trim_matches(',').trim_matches('"'));
         modules
             .entry(module.clone())
             .or_default()
             .extend(names.filter(|n| !n.is_empty()).map(str::to_string));
         let source = std::fs::read_to_string(format!("{root}/{module}")).unwrap();
-        let flat = source.split_whitespace().collect::<Vec<_>>().join(" ").replace(", )", ")").replace("( ", "(");
+        let flat = source
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .replace(", )", ")")
+            .replace("( ", "(");
         let sigs = spec_field(&text, "signatures").replace("\npub ", ";pub ");
         for sig in sigs.split([';', '{']) {
             let sig = sig.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -957,7 +968,10 @@ fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
             .lines()
             .filter_map(|l| {
                 let rest = l.trim_start().strip_prefix("pub ")?;
-                let rest = rest.strip_prefix("const ").unwrap_or(rest).strip_prefix("fn ")?;
+                let rest = rest
+                    .strip_prefix("const ")
+                    .unwrap_or(rest)
+                    .strip_prefix("fn ")?;
                 Some(rest.split(['<', '(']).next().unwrap().to_string())
             })
             .collect();
