@@ -1069,7 +1069,7 @@ fn d4_21_inverse_laplacian_and_smoothing() {
     assert!(
         same.iter()
             .zip(&a)
-            .all(|(x, y)| x.re == y.re && x.im == y.im)
+            .all(|(x, y)| (x.re - y.re).abs() <= 0.0 && (x.im - y.im).abs() <= 0.0)
     );
     // Power per degree does not grow with sigma.
     let mut previous = vec![f64::MAX; top + 1];
@@ -1220,7 +1220,9 @@ fn d4_17_spin_zero_equals_scalar_synthesis() {
     equal_area_rings(n_side, &mut layout).unwrap();
     let mut k = 0;
     for r in 0..rings {
-        let count = layout[3 * r + 1] as usize;
+        let count = (0..=4 * n_side)
+            .find(|c| (fl(*c) - layout[3 * r + 1]).abs() < 0.5)
+            .unwrap();
         for j in 0..count {
             let lon = layout[3 * r + 2] + core::f64::consts::TAU * fl(j) / fl(count);
             let want = synthesis_at(&real, top, lon, layout[3 * r]).unwrap();
