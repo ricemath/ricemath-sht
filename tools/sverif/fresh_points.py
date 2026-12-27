@@ -305,16 +305,16 @@ def remaining_masked_rows() -> list[tuple[str, list[object], str, str, str]]:
                 "-",
             )
         )
-        for theta in (radius - width, radius - width / 3, radius, radius + width):
-            rows.append(
-                (
-                    "cap",
-                    [theta, radius, width],
-                    digits(gm.mask(theta, radius, width)),
-                    "1.0",
-                    "-",
-                )
+        rows.extend(
+            (
+                "cap",
+                [theta, radius, width],
+                digits(gm.mask(theta, radius, width)),
+                "1.0",
+                "-",
             )
+            for theta in (radius - width, radius - width / 3, radius, radius + width)
+        )
     for degree, radius, sigma in (
         (7, mp.mpf("1.75"), mp.mpf("0.13")),
         (13, mp.mpf("2.25"), mp.mpf("0.37")),
