@@ -562,17 +562,19 @@ Output:
 
 Every function of the Rust crate is in this package. The `_u` forms of the Laplacian, smoothing and `decouple` are the `std_dev` form of the plain function.
 
-## Check
+## Release notes
+
+No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+### Check
 
 Run `tools/gate.sh` from the repository. It builds the wheel offline and tests
 its contents in an isolated directory. Tests replay the generated fixtures on
 four threads, check all public functions, and compare uncertainty bits with
 the C exports. They also compare exact variance with a direct kernel sum.
 No fixture is edited by these checks.
-
-## Release notes
-
-No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
