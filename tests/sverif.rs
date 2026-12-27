@@ -1789,7 +1789,6 @@ fn d3_21_diagonal_input_rules() {
 }
 
 #[test]
-#[ignore = "SVERIF F5: polar returns an infinite amplitude as Ok"]
 fn d3_22_polar_zero_and_overflow() {
     for re in [0.0, 0.01] {
         assert!(
@@ -1825,7 +1824,6 @@ fn d3_23_input_length_errors_and_failing_writer() {
 }
 
 #[test]
-#[ignore = "SVERIF F4: public calls do not return Error::Write"]
 fn d3_23_f4_write_variant_from_public_call() {
     // The public numeric implementations must have a route that constructs Write.
     let implementations = concat!(
@@ -1842,7 +1840,6 @@ fn d3_23_f4_write_variant_from_public_call() {
 }
 
 #[test]
-#[ignore = "SVERIF F6: power_spectrum returns infinity as Ok in f32"]
 fn d3_24_f32_large_intermediates() {
     let v = f32::MAX / 4.0;
     let mut out = [0.0_f32; 2];
@@ -2198,7 +2195,6 @@ fn d3_28_rotation_at_documented_degree_limit() {
 }
 
 #[test]
-#[ignore = "SVERIF F8: equal_area_pixels rejects huge n_side as InvalidInput, not Overflow"]
 fn d3_15_f8_huge_side_overflow_variant() {
     assert!(matches!(
         equal_area_pixels(usize::MAX),
