@@ -18,6 +18,9 @@ The maximum-degree rotation test runs separately with `--release`.
 `cargo test --offline --release --test sverif d3_28_rotation_at_documented_degree_limit -- --exact`
 gives 1 passed in 11.33 seconds. This checks the documented reduced limit
 of 1024. Power at the planned 4096 limit passes in the normal suite.
+The six new finding tests and the existing F2 test were run with
+`cargo test --offline --test sverif -- --ignored --skip d3_28_rotation_at_documented_degree_limit`.
+All seven fail at the stated assertions in 0.01 seconds.
 F3 to F6, F8 and F9 below record the new findings. S1 remains open for the other sections.
 The statement table gives the current evidence for the statements checked here.
 
