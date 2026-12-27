@@ -22,3 +22,4 @@ The Wine warning was non-fatal: XLL passed 442 checks and 311 replay rows. Go fo
 Go race-detector tests and benchmark checks passed. The gate is now running cross-build checks. Continue to the final bindings.
 - 2026-12-27T13:30:55Z launcher: no commit for 60 s; 881 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-657fa54fcfce44edac0371daab0097c4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Go cross-builds passed. Ada build, formatting, lint, and all 17 proof checks passed. The gate is running Ada AUnit tests.
+Finished: tools/gate.sh exited 0 with last line GATE GREEN. Pyright reports zero errors, Ruff passes, SVERIF has 62 passed and 8 ignored, and the release degree-limit test passed. All seven ignored findings reproduce their recorded failures.
