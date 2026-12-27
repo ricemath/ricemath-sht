@@ -1439,3 +1439,159 @@ fn d3_25_recurrence_and_ring_boundaries() {
         assert!((w.iter().sum::<f64>()-2.0).abs()<1e-14);
     }
 }
+
+/// Small buffers force validation before any large transform work in the fuzz route.
+#[cfg(test)]
+fn fuzz_scalar_apis(top: usize, x: f64, m: i32) {
+    let mut r = [0.0_f64;1];
+    let mut c = [Complex::new(x,0.0);1];
+    let mut v = [ComplexVariance::ZERO;1];
+    let grid = Grid {rings:Rings::GaussLegendre(top),longitudes:top};
+    let _ = grid.scratch_len(top);
+    let _ = coefficient_index(top,top,m.unsigned_abs() as usize);
+    let _ = legendre_value(0,top,x);
+    let _ = legendre_column(0,x,&mut r);
+    let _ = gauss_legendre_rings(&mut r,&mut [0.0]);
+    let _ = ring_weights(grid.rings,&mut r,&mut [0.0]);
+    let _ = synthesis_at(&c,top,x,x);
+    let _ = synthesis(&c,top,grid,&mut r,&mut []);
+    let _ = analysis(&r,grid,top,&mut c,&mut []);
+    let _ = synthesis_u(&c,&[x],top,grid,&mut r,&mut [0.0],&mut []);
+    let _ = analysis_u(&r,&[x],grid,top,&mut c,&mut v,&mut []);
+    let _ = wigner_d(top,x,&mut r);
+    let _ = rotate(&mut c,top,x,x,x,&mut []);
+    let _ = rotate_u(&mut c,&[x],top,x,x,x,&mut v,&mut []);
+    let _ = power_spectrum(&c,top,&mut r);
+    let _ = power_spectrum_u(&c,&[x],top,&mut r,&mut [0.0],&mut [0.0]);
+    let _ = polar(c[0],ComplexVariance {re:x,im:x,covariance:x});
+    let _ = wigner_3j::<f64>(top,top,top,si(top),si(top),-2*si(top));
+    let _ = wigner_3j_range(top,top,si(top),0);
+    let _ = wigner_3j_all(top,top,si(top),0,&mut r);
+    let _ = clebsch_gordan::<f64>(top,0,top,0,top,0);
+    let _ = gaunt::<f64>(top,top,top,0,0,0);
+}
+
+#[cfg(test)]
+fn fuzz_spin_apis(top: usize, x: f64, spin: i32) {
+    let c = [Complex::new(x,0.0);1];
+    let mut out = c;
+    let mut v = [ComplexVariance::ZERO;1];
+    let _ = spin_column(spin,0,x,&mut [0.0]);
+    let _ = spin_value(spin,0,top,x);
+    let _ = equal_area_rings(top,&mut [0.0_f64]);
+    let _ = equal_area_pixels(top);
+    let _ = spin_coefficient_index(top,top,spin);
+    let _ = spin_scratch_len(top);
+    let _ = spin_synthesis(spin,&c,top,top,&mut out,&mut []);
+    let _ = spin_analysis(spin,&c,top,top,&mut out,&mut []);
+    let _ = spin_synthesis_u(spin,&c,&[x],top,top,&mut out,&mut v,&mut []);
+    let _ = spin_analysis_u(spin,&c,&[x],top,top,&mut out,&mut v,&mut []);
+    let _ = spin_analysis_refined(spin,&c,top,top,1,&mut out,ricemath_sht::RefineBuffers {
+        residual:&mut [Complex::new(0.0,0.0)],delta:&mut [Complex::new(0.0,0.0)],scratch:&mut []});
+}
+
+#[cfg(test)]
+fn fuzz_masked_vector_apis(top: usize, x: f64) {
+    let c = [Complex::new(x,0.0);1];
+    let mut out = c;
+    let mut variance = [ComplexVariance::ZERO;1];
+    let mut r = [0.0;1];
+    let _ = mask_coupling(&[x],top,&mut r);
+    let _ = bin_matrix(&[x],top,&[0,1],&mut r);
+    let _ = bin_spectrum(&[x],&[0,1],&mut r);
+    let _ = decouple_work_len(top);
+    let _ = decouple(&[x],top,&[x],&mut [],&mut r);
+    let _ = decouple_u(&[x],top,&[x],&[x],&mut [],&mut r,&mut [0.0]);
+    let _ = apodised_cap(x,x,x);
+    let _ = apodised_cap_work_len(top);
+    let _ = apodised_cap_spectrum(x,x,top,&mut [],&mut r);
+    let _ = vector_work_len(top,top);
+    let _ = gradient_field(&c,top,x,top,&mut r,&mut [0.0],VectorBuffers::new(&mut [],&mut []));
+    let _ = vector_synthesis(&c,&c,top,x,top,&mut r,&mut [0.0],VectorBuffers::new(&mut [],&mut []));
+    let _ = vector_analysis(Wind::new(&[x],&[x]),top,top,x,1,&mut out,
+                &mut [Complex::new(0.0,0.0)],VectorBuffers::new(&mut [],&mut []));
+    let _ = divergence(Wind::new(&[x],&[x]),top,top,x,1,&mut out,VectorBuffers::new(&mut [],&mut []));
+    let _ = vertical_curl(Wind::new(&[x],&[x]),top,top,x,1,&mut out,VectorBuffers::new(&mut [],&mut []));
+    let _ = laplacian(&mut out,top,x);
+    let _ = inverse_laplacian(&mut out,top,x);
+    let _ = gaussian_smooth(&mut out,top,x,x);
+    let _ = laplacian_u(&mut out,&[x],top,x,&mut variance);
+    let _ = inverse_laplacian_u(&mut out,&[x],top,x,&mut variance);
+    let _ = gaussian_smooth_u(&mut out,&[x],top,x,x,&mut variance);
+}
+
+#[test]
+fn d3_26_all_public_apis_100000_argument_sets_without_panic() {
+    let start = std::time::Instant::now();
+    let mut state = 193_u64;
+    for _ in 0..100_000 {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let top = usize::try_from(state%7).unwrap();
+        let x = f64::from_bits(state);
+        let m = i32::try_from((state>>32)%9).unwrap()-4;
+        fuzz_scalar_apis(top,x,m);
+        fuzz_spin_apis(top,x,m);
+        fuzz_masked_vector_apis(top,x);
+    }
+    assert!(start.elapsed().as_secs()<60);
+}
+
+#[test]
+fn d3_27_top_zero_and_one() {
+    for top in [0,1] {
+        for which in 0..10 {
+            if top==1 { uncertainty_case(which,&vec![0.0;uncertainty_samples(which)]).unwrap(); }
+        }
+        small_top_transforms(top);
+        small_top_vectors(top);
+    }
+}
+
+#[cfg(test)]
+fn small_top_transforms(top: usize) {
+    let zero = Complex::new(0.0,0.0);
+    let mut a = vec![zero;(top+1)*(top+2)/2];
+    let grid = Grid {rings:Rings::GaussLegendre(2),longitudes:3};
+    let mut scratch = [0.0;128];
+    let mut map = [0.0;6];
+    synthesis(&a,top,grid,&mut map,&mut scratch).unwrap();
+    analysis(&map,grid,top,&mut a,&mut scratch).unwrap();
+    synthesis_at(&a,top,0.3,0.7).unwrap();
+    rotate(&mut a,top,0.2,0.3,0.4,&mut scratch).unwrap();
+    power_spectrum(&a,top,&mut vec![0.0;top+1]).unwrap();
+    let mut c = vec![zero;(top+1).pow(2)];
+    let mut smap = [zero;12];
+    for spin in -2..=2 {
+        spin_synthesis(spin,&c,top,1,&mut smap,&mut scratch).unwrap();
+        spin_analysis(spin,&smap,1,top,&mut c,&mut scratch).unwrap();
+        spin_analysis_refined(spin,&smap,1,top,1,&mut c,ricemath_sht::RefineBuffers {
+            residual:&mut [zero;12],delta:&mut vec![zero;(top+1).pow(2)],scratch:&mut scratch}).unwrap();
+    }
+}
+
+#[cfg(test)]
+fn small_top_vectors(top: usize) {
+    let zero = Complex::new(0.0,0.0);
+    let a = vec![zero;(top+1)*(top+2)/2];
+    let (mut north,mut east) = ([0.0;12],[0.0;12]);
+    let mut work = vec![zero;vector_work_len(top,1)];
+    let mut scratch = [0.0;128];
+    gradient_field(&a,top,1.0,1,&mut north,&mut east,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+    vector_synthesis(&a,&a,top,1.0,1,&mut north,&mut east,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+    let mut g = a.clone();
+    let mut c = a.clone();
+    vector_analysis(Wind::new(&north,&east),1,top,1.0,1,&mut g,&mut c,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+    divergence(Wind::new(&north,&east),1,top,1.0,1,&mut g,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+    vertical_curl(Wind::new(&north,&east),1,top,1.0,1,&mut c,VectorBuffers::new(&mut work,&mut scratch)).unwrap();
+    laplacian(&mut g,top,1.0).unwrap();
+    inverse_laplacian(&mut g,top,1.0).unwrap();
+    gaussian_smooth(&mut g,top,1.0,0.2).unwrap();
+    assert!(g.iter().chain(&c).all(|v| *v==zero));
+}
+
+#[test]
+fn d3_28_f5_planned_rotation_degree_limit() {
+    // Validation must admit the planned degree before a buffer error can occur.
+    let result = rotate::<f64>(&mut [],MAX_DEGREE,0.0,0.0,0.0,&mut []);
+    assert!(!matches!(result,Err(Error::InvalidInput {name:"top",..})),"{result:?}");
+}
