@@ -155,9 +155,13 @@ def kotlin_function(method: Method) -> str:
     for p in method.params:
         extra = " The default is 1.0, the unit sphere." if default_of(p) else ""
         lines.append(f" * @param {p.name} {p.doc}{extra}")
-    lines.append(f" * @return {method.result_doc}")
-    lines.append(" * @throws ShtException when the library rejects an input")
-    lines.append(" */")
+    lines.extend(
+        (
+            f" * @return {method.result_doc}",
+            " * @throws ShtException when the library rejects an input",
+            " */",
+        )
+    )
     args = ", ".join(f"{p.name}: {p.kotlin}{default_of(p)}" for p in method.params)
     call = ", ".join(p.name for p in method.params)
     lines.append(
