@@ -1903,8 +1903,9 @@ fn small_top_vectors(top: usize) {
 #[ignore = "SVERIF F7: rotate rejects the planned degree limit"]
 fn d3_28_f7_planned_rotation_degree_limit() {
     // Validation must admit the planned degree before a buffer error can occur.
-    let mut c = vec![Complex::new(0.0, 0.0); (MAX_DEGREE + 1) * (MAX_DEGREE + 2) / 2];
-    let result = rotate::<f64>(&mut c, MAX_DEGREE, 0.0, 0.0, 0.0, &mut []);
+    let top = 4096;
+    let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
+    let result = rotate::<f64>(&mut c, top, 0.0, 0.0, 0.0, &mut []);
     assert!(
         !matches!(result, Err(Error::InvalidInput { name: "top", .. })),
         "{result:?}"
@@ -1956,7 +1957,7 @@ fn d3_22_polar_zero_within_uncertainty() {
 
 #[test]
 fn d3_28_power_at_planned_degree_limit() {
-    let top = MAX_DEGREE;
+    let top = 4096;
     let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
     c[top] = Complex::new(1.0, 0.0);
     let mut out = vec![0.0; top + 1];
