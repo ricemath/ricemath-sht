@@ -932,11 +932,17 @@ fn d1_9_d1_13_specs_name_the_public_functions_and_signatures() {
         let list = &text[text.find("\"functions\": [").unwrap()..];
         let list = &list[..list.find(']').unwrap()];
         let names = list.lines().skip(1).map(|l| l.trim().trim_matches(',').trim_matches('"'));
-        modules.entry(module.clone()).or_default().extend(names.map(str::to_string));
+        modules
+            .entry(module.clone())
+            .or_default()
+            .extend(names.filter(|n| !n.is_empty()).map(str::to_string));
         let source = std::fs::read_to_string(format!("{root}/{module}")).unwrap();
-        let flat = source.split_whitespace().collect::<Vec<_>>().join(" ").replace(", )", ")");
-        for sig in spec_field(&text, "signatures").split(['\n', ';']) {
-            let sig = sig.trim().trim_end_matches('{').trim();
+        let flat = source.split_whitespace().collect::<Vec<_>>().join(" ").replace(", )", ")").replace("( ", "(");
+        let sigs = spec_field(&text, "signatures").replace("\npub ", ";pub ");
+        for sig in sigs.split([';', '{']) {
+            let sig = sig.split_whitespace().collect::<Vec<_>>().join(" ");
+            let sig = sig.replace(", )", ")").replace("( ", "(");
+            let sig = sig.as_str();
             if sig.is_empty() || sig.contains("(..)") {
                 continue; // bin_matrix is named in short form in the spec
             }
