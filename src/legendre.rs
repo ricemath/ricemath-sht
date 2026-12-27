@@ -202,7 +202,7 @@ fn run(
     coef: impl Fn(usize, f64) -> (f64, f64),
     mut sink: impl FnMut(usize, f64),
 ) {
-    if m == 0 && x.abs() > 0.5 {
+    if m == 0 && x.abs() > 1.0 - 1.0 / 1024.0 {
         run_zonal(count, x, sink);
         return;
     }

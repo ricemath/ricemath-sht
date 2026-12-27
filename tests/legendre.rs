@@ -24,11 +24,12 @@ fn zonal_values_at_both_poles_have_the_exact_normalization() {
 
 #[test]
 fn zonal_low_degrees_agree_across_the_recurrence_boundary() {
+    let boundary = 1.0 - 1.0 / 1024.0;
     for x in [
         0.0_f64,
-        0.5 - f64::EPSILON,
-        0.5,
-        0.5 + f64::EPSILON,
+        boundary - f64::EPSILON,
+        boundary,
+        boundary + f64::EPSILON,
         1.0 - f64::EPSILON / 2.0,
         1.0,
     ] {

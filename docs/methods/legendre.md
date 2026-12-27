@@ -10,7 +10,7 @@ Range and errors: `InvalidInput` names `cosine`, `m` or `out`; `Length` names an
 
 ### Order zero near a pole
 
-For `m = 0` and `abs(x) > 1/2`, use unnormalized values first.
+For `m = 0` and `abs(x) > 1 - 2^-10`, use unnormalized values first.
 Set `t = abs(x)`, `p_0 = 1`, and `d_0 = 0`.
 The difference is `d_l = p_l - p_(l-1)`.
 The order-zero three-term recurrence above gives
@@ -22,7 +22,8 @@ normalization coefficients over all degrees.
 Normalize each output by `sqrt(2*l+1)/sqrt(4*pi)`.
 For negative `x`, apply the parity factor `(-1)^l`.
 At either pole, the difference stays zero.
-The switch at `1/2` keeps `abs(t-1) < 1/2` on this route.
+The switch at `1 - 2^-10` keeps `abs(t-1) < 2^-10` on this route.
+It limits the changed calculation to the region near a pole.
 The column, scalar, and table routes use the same calculation.
 Tests in `tests/legendre.rs` check both poles and low degrees at the switch.
 The fresh oracle points and the degree-4096 pole regression are in `tests/sverif.rs`.
