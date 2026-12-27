@@ -12,3 +12,4 @@ C# build passed with zero warnings and errors. C# replay, precision, errors, loa
 The gate passed C# and R and reached the main Rust tests. No new failure has appeared. Continue through the remaining gate stages.
 - 2026-12-27T13:22:18Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-657fa54fcfce44edac0371daab0097c4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 The main Rust suite and documentation tests passed, including the SVERIF tests. The gate is now checking the crate package before the remaining language bindings.
+The packaged-crate gate step is still running with no new output. No further edit is needed for the reported type error; wait for the gate result.
