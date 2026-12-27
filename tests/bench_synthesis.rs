@@ -6,7 +6,7 @@ use std::time::Instant;
 #[test]
 #[ignore = "hand benchmark"]
 fn time_synthesis() {
-    for top in [63_usize, 255] {
+    for top in [63_usize, 255, 1023, 4095] {
         let grid = Grid {
             rings: Rings::GaussLegendre(top + 1),
             longitudes: 2 * top + 1,
@@ -17,9 +17,14 @@ fn time_synthesis() {
         let mut map = vec![0.0_f64; (top + 1) * (2 * top + 1)];
         let mut scratch = vec![0.0_f64; grid.scratch_len(top).unwrap()];
         synthesis(&a, top, grid, &mut map, &mut scratch).unwrap();
-        let reps = if top == 63 { 40 } else { 5 };
+        let reps = match top {
+            63 => 40,
+            255 => 5,
+            _ => 1,
+        };
+        let runs = if top > 255 { 1 } else { 5 };
         let mut best = f64::MAX;
-        for _ in 0..5 {
+        for _ in 0..runs {
             let t = Instant::now();
             for _ in 0..reps {
                 synthesis(&a, top, grid, &mut map, &mut scratch).unwrap();
