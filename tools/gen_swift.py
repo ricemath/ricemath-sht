@@ -374,14 +374,15 @@ def bridge_source() -> str:
             swift, cname, fields = shapes[kind]
             c_swift = ", ".join(f"{camel(f)}: $0.{f}" for f in fields)
             s_args = ", ".join(f"{f}: $0.{camel(f)}" for f in fields)
-            parts.extend(
-                (
-                    f"func toC(_ values: [{swift}<{flt}>]) -> [{cname}{sfx}] {{\n"
-                    f"    values.map {{ {cname}{sfx}({s_args}) }}\n}}\n",
-                    f"func fromC(_ values: [{cname}{sfx}]) -> [{swift}<{flt}>] {{\n"
-                    f"    values.map {{ {swift}<{flt}>({c_swift}) }}\n}}\n",
-                )
+            to_c = (
+                f"func toC(_ values: [{swift}<{flt}>]) -> [{cname}{sfx}] {{\n"
+                f"    values.map {{ {cname}{sfx}({s_args}) }}\n}}\n"
             )
+            from_c = (
+                f"func fromC(_ values: [{cname}{sfx}]) -> [{swift}<{flt}>] {{\n"
+                f"    values.map {{ {swift}<{flt}>({c_swift}) }}\n}}\n"
+            )
+            parts.extend((to_c, from_c))
     return "\n".join(parts)
 
 
