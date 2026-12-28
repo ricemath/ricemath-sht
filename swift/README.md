@@ -2,6 +2,113 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-sht/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sht/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sht/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sht/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sht/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sht/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sht/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sht/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-sht/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-sht/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-sht/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-sht/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sht/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sht/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sht/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-sht/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-sht/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-sht/blob/main/vb/README.md)
 
+This library does spherical harmonic transforms. It turns a map on a sphere into
+coefficients and back. It also rotates coefficients, computes the power at each degree,
+and carries the uncertainty of your samples through each step. The Swift package
+`RiceMathSht` calls the ricemath-sht C library. It has no other dependency.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+The package is not in a Swift package index. Use it from the source, as below.
+
+## Install
+
+1. Build the C library with cargo, in the root of the repository:
+
+   ```text
+   cargo build --release -p ricemath-sht-capi
+   ```
+
+   This makes `target/release/libricemath_sht_capi.so`.
+
+2. Add the `swift/` folder as a path dependency in the `Package.swift` of your program:
+
+   ```swift
+   dependencies: [.package(path: "path/to/ricemath-sht/swift")],
+   targets: [.executableTarget(name: "App", dependencies: [
+       .product(name: "RiceMathSht", package: "swift")])]
+   ```
+
+3. Tell the linker where the C library is, when you build and when you run:
+
+   ```text
+   swift build -Xlinker -L -Xlinker /path/to/target/release -Xlinker -rpath -Xlinker /path/to/target/release
+   ```
+
+## Example
+
+```swift
+import RiceMathSht
+
+let index = try coefficientIndex(top: 2, l: 2, m: 1)
+print("index=\(index)")
+var power = [0.0]
+try powerSpectrum(coefficients: [Complex(re: 1.0625, im: 0.0)], top: 0, out: &power)
+print("power=\(power[0])")
+```
+
+Output:
+
+```text
+index=4
+power=1.12890625
+```
+
+## Rules for all functions
+
+- Angles are in radians. Cosines are dimensionless.
+- A function that fills an array takes it as an `inout` argument. You give the array its length.
+  The C library checks the length. A scratch or work array has its own length function,
+  for example `gridScratchLen`.
+- A function with one number as its result, such as a length or an index, returns an `Int`.
+- A complex number is `Complex<Double>` or `Complex<Float>`. A variance is `ComplexVariance`.
+  It has the variance of the real part, the variance of the imaginary part and the covariance.
+- Coefficients of a real map use order first, then degree. Their count is `(top+1)*(top+2)/2`.
+  Spin coefficients use signed orders. Their count is `(top+1)*(top+1)`.
+- Each function has a `Double` form. Where it has a `Float` value or array, the `Float` form
+  has the same name. Where it has none, the `Float` form has the name of the `Double` form
+  and `F32` at the end.
+- A function keeps no memory after it returns. It is safe to call from many threads.
+
+## Errors
+
+A rejected input throws a `ShtError`. It has a `kind` (`.invalid`, `.length`, `.overflow`,
+`.nullBuffer` or `.internal`), an `argument` that names the argument, and a `reason`.
+The process goes on. The library never gives a status number.
+
+```swift
+do {
+    var map = [Double](repeating: 0, count: 10)
+    var scratch = [Double](repeating: 0, count: 100)
+    let grid = Grid(family: .gaussLegendre, count: 2, longitudes: 5)
+    let coefficients = [Complex<Double>](repeating: Complex(re: 0, im: 0), count: 2)
+    try synthesis(coefficients: coefficients, top: 1, grid: grid, map: &map, scratch: &scratch)
+} catch let error as ShtError {
+    print(error.kind, error.argument, error.reason)
+}
+```
+
+Output:
+
+```text
+length coefficients wrong buffer length
+```
+
+## Results with a standard deviation
+
+A function with `U` at the end of its name (for example `synthesisU`) takes a `stdDev` array.
+Give one value for all samples, or one value for each part of each sample.
+It gives the result and its uncertainty in separate arrays. Zero deviations give zero
+uncertainty, and the values are the same as for the plain function.
+`polar` gives a `PolarResult` with an amplitude, a phase and the standard deviation of each.
+It throws `.invalid` when a value is zero within its uncertainty, because it has no phase then.
+`powerSpectrumU` also gives `noiseBias`, an exact additive bias of the noise.
+
+## Functions
+
+Each line has the C name, the Swift call with its argument labels, the inputs with their units,
+and the result with its unit. The `Float` form shares the line of the `Double` form.
+Each call is a function of the module `RiceMathSht`. Each call throws `ShtError`.
+
 <!-- functions:start -->
 | C name | Swift call | Inputs | Result |
 | --- | --- | --- | --- |
