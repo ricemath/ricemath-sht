@@ -59,7 +59,7 @@ final class ReplayTests: XCTestCase {
             uncertainty: &uncertainty, scratch: &scratch)
         XCTAssertEqual(map, map2)
         XCTAssertEqual(uncertainty, [Double](repeating: 0, count: 10))
-        var back = [Complex<Double>](repeating: Complex(re: 0, im: 0), count: 6)
+        var back = [Complex<Double>](repeating: Complex(re: 0, im: 0), count: 3)
         try analysis(map: map, grid: grid, top: 1, coefficients: &back, scratch: &scratch)
         for (x, y) in zip(back, coefficients) {
             XCTAssertEqual(x.re, y.re, accuracy: 1e-12)
