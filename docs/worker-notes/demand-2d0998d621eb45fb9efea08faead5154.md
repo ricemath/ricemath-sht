@@ -1,0 +1,1 @@
+Plan: vb/ projects (Example, Tests as plain program), Directory.Build.props, gate.sh, README page. Reuse csharp fixtures values.tsv. Run gate and check_pages.
