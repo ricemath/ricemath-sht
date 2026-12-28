@@ -32,7 +32,14 @@ fn workflow_uploads_the_artifact_and_never_publishes() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("name: nuget-package"));
     assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
-    for word in ["nuget push", "NUGET_API_KEY", "secrets.", "environment:", "id-token", "curl"] {
+    for word in [
+        "nuget push",
+        "NUGET_API_KEY",
+        "secrets.",
+        "environment:",
+        "id-token",
+        "curl",
+    ] {
         assert!(!text.contains(word), "{word}");
     }
     assert!(text.contains("contents: read"));
