@@ -88,8 +88,8 @@ final class Library
             return;
         }
         $kind = ErrorKind::fromStatus($status);
-        $argument = self::bytes($ffi, $detail->argument);
-        $reason = self::bytes($ffi, $detail->reason);
+        $argument = self::bytes($detail->argument, 32);
+        $reason = self::bytes($detail->reason, 128);
         throw new ShtException($kind, $argument, $reason);
     }
 
@@ -109,9 +109,18 @@ final class Library
         }
     }
 
-    private static function bytes(\FFI $ffi, \FFI\CData $field): string
+    /** Read a zero-ended byte array. A cast to char* crashes PHP 8.5. */
+    private static function bytes(\FFI\CData $field, int $limit): string
     {
-        return \FFI::string($ffi->cast($ffi->type('char*'), $field));
+        $out = '';
+        for ($i = 0; $i < $limit; $i++) {
+            $byte = $field[$i];
+            if ($byte === 0) {
+                break;
+            }
+            $out .= chr($byte);
+        }
+        return $out;
     }
 
     private static function open(string $decl): \FFI
