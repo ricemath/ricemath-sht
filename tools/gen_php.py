@@ -13,7 +13,7 @@ NATIVE = ROOT / "php" / "src" / "Native.php"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
-SCALARS = {"int32_t", "size_t", "double", "float", "uint8_t"}
+SCALARS = {"int32_t", "size_t", "double", "float", "uint8_t", "ptrdiff_t"}
 FUNC = re.compile(
     r"^int32_t (rm_sht_[A-Za-z0-9_]+)\(([A-Za-z0-9_]+) args, rm_sht_detail \*detail\);$"
 )
