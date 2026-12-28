@@ -245,8 +245,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -299,8 +299,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -391,8 +391,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -424,7 +424,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -443,8 +443,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -584,8 +584,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -600,8 +600,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -633,8 +633,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -690,8 +690,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -727,7 +727,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -746,8 +746,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -782,8 +782,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -815,8 +815,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -835,8 +835,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -887,8 +887,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1213,8 +1213,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1231,8 +1231,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -1264,7 +1264,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['map'] = Library::readBack($bufMap, $nMap, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1284,8 +1284,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -1302,8 +1302,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1335,7 +1335,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1355,8 +1355,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -1374,8 +1374,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1390,8 +1390,8 @@ final class Native
         $madeResidual = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['residual']
         );
         $bufResidual = $madeResidual[0];
@@ -1406,8 +1406,8 @@ final class Native
         $madeDelta = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['delta']
         );
         $bufDelta = $madeDelta[0];
@@ -1439,9 +1439,9 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_refined($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
-        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['residual'] = Library::readBack($bufResidual, $nResidual, 're,im');
+        $back['delta'] = Library::readBack($bufDelta, $nDelta, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1461,8 +1461,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1495,8 +1495,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -1511,8 +1511,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -1544,8 +1544,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['map'] = Library::readBack($bufMap, $nMap, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1565,8 +1565,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -1599,8 +1599,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1615,8 +1615,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -1648,8 +1648,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1665,13 +1665,16 @@ final class Native
         $ffi = Library::ffi();
         $args = $ffi->new('rm_sht_polar_args');
         $back = [];
+        $args->value->re = $in['value']['re'];
         $args->value->im = $in['value']['im'];
+        $args->variance->re = $in['variance']['re'];
+        $args->variance->im = $in['variance']['im'];
         $args->variance->covariance = $in['variance']['covariance'];
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_polar_result',
-            1,
-            'phase_std_dev',
+            4,
+            'amplitude,amplitude_std_dev,phase,phase_std_dev',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -1687,7 +1690,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_polar($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
+        $back['out'] = Library::readBack($bufOut, $nOut, 'amplitude,amplitude_std_dev,phase,phase_std_dev');
         return $back;
     }
 
@@ -1781,8 +1784,8 @@ final class Native
         $madeGradient = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['gradient']
         );
         $bufGradient = $madeGradient[0];
@@ -1797,8 +1800,8 @@ final class Native
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['curl']
         );
         $bufCurl = $madeCurl[0];
@@ -1848,8 +1851,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -1883,7 +1886,7 @@ final class Native
         Library::check($ffi, $status, $detail);
         $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $back['east'] = Library::readBack($bufEast, $nEast, '');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -1902,8 +1905,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -1953,8 +1956,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -1988,7 +1991,7 @@ final class Native
         Library::check($ffi, $status, $detail);
         $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $back['east'] = Library::readBack($bufEast, $nEast, '');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -2043,8 +2046,8 @@ final class Native
         $madeGradient = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['gradient']
         );
         $bufGradient = $madeGradient[0];
@@ -2059,8 +2062,8 @@ final class Native
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['curl']
         );
         $bufCurl = $madeCurl[0];
@@ -2075,8 +2078,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -2108,9 +2111,9 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
-        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 're,im');
+        $back['curl'] = Library::readBack($bufCurl, $nCurl, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -2165,8 +2168,8 @@ final class Native
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -2181,8 +2184,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -2214,8 +2217,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_divergence($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['out'] = Library::readBack($bufOut, $nOut, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -2270,8 +2273,8 @@ final class Native
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -2286,8 +2289,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -2319,8 +2322,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vertical_curl($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['out'] = Library::readBack($bufOut, $nOut, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -2339,8 +2342,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2358,7 +2361,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -2376,8 +2379,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2395,7 +2398,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -2413,8 +2416,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2433,7 +2436,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -2451,8 +2454,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2485,8 +2488,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -2502,8 +2505,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
@@ -2521,8 +2524,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2555,8 +2558,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -2572,8 +2575,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
@@ -2591,8 +2594,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -2626,8 +2629,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -2643,8 +2646,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
@@ -3655,8 +3658,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -3709,8 +3712,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -3801,8 +3804,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -3834,7 +3837,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -3853,8 +3856,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -3994,8 +3997,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4010,8 +4013,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -4043,8 +4046,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4100,8 +4103,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4137,7 +4140,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4156,8 +4159,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4192,8 +4195,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -4225,8 +4228,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4245,8 +4248,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4297,8 +4300,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4623,8 +4626,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4641,8 +4644,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -4674,7 +4677,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['map'] = Library::readBack($bufMap, $nMap, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4694,8 +4697,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -4712,8 +4715,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4745,7 +4748,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4765,8 +4768,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -4784,8 +4787,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4800,8 +4803,8 @@ final class Native
         $madeResidual = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['residual']
         );
         $bufResidual = $madeResidual[0];
@@ -4816,8 +4819,8 @@ final class Native
         $madeDelta = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['delta']
         );
         $bufDelta = $madeDelta[0];
@@ -4849,9 +4852,9 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_refined_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
-        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['residual'] = Library::readBack($bufResidual, $nResidual, 're,im');
+        $back['delta'] = Library::readBack($bufDelta, $nDelta, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4871,8 +4874,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -4905,8 +4908,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -4921,8 +4924,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -4954,8 +4957,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['map'] = Library::readBack($bufMap, $nMap, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -4975,8 +4978,8 @@ final class Native
         $madeMap = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['map']
         );
         $bufMap = $madeMap[0];
@@ -5009,8 +5012,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5025,8 +5028,8 @@ final class Native
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['variance']
         );
         $bufVariance = $madeVariance[0];
@@ -5058,8 +5061,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 're,im,covariance');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5075,13 +5078,16 @@ final class Native
         $ffi = Library::ffi();
         $args = $ffi->new('rm_sht_polar_f32_args');
         $back = [];
+        $args->value->re = $in['value']['re'];
         $args->value->im = $in['value']['im'];
+        $args->variance->re = $in['variance']['re'];
+        $args->variance->im = $in['variance']['im'];
         $args->variance->covariance = $in['variance']['covariance'];
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_polar_result_f32',
-            1,
-            'phase_std_dev',
+            4,
+            'amplitude,amplitude_std_dev,phase,phase_std_dev',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -5097,7 +5103,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_polar_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
+        $back['out'] = Library::readBack($bufOut, $nOut, 'amplitude,amplitude_std_dev,phase,phase_std_dev');
         return $back;
     }
 
@@ -5191,8 +5197,8 @@ final class Native
         $madeGradient = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['gradient']
         );
         $bufGradient = $madeGradient[0];
@@ -5207,8 +5213,8 @@ final class Native
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['curl']
         );
         $bufCurl = $madeCurl[0];
@@ -5258,8 +5264,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -5293,7 +5299,7 @@ final class Native
         Library::check($ffi, $status, $detail);
         $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $back['east'] = Library::readBack($bufEast, $nEast, '');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5312,8 +5318,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5363,8 +5369,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -5398,7 +5404,7 @@ final class Native
         Library::check($ffi, $status, $detail);
         $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $back['east'] = Library::readBack($bufEast, $nEast, '');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5453,8 +5459,8 @@ final class Native
         $madeGradient = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['gradient']
         );
         $bufGradient = $madeGradient[0];
@@ -5469,8 +5475,8 @@ final class Native
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['curl']
         );
         $bufCurl = $madeCurl[0];
@@ -5485,8 +5491,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -5518,9 +5524,9 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
-        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 're,im');
+        $back['curl'] = Library::readBack($bufCurl, $nCurl, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5575,8 +5581,8 @@ final class Native
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -5591,8 +5597,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -5624,8 +5630,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_divergence_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['out'] = Library::readBack($bufOut, $nOut, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5680,8 +5686,8 @@ final class Native
         $madeOut = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['out']
         );
         $bufOut = $madeOut[0];
@@ -5696,8 +5702,8 @@ final class Native
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['work']
         );
         $bufWork = $madeWork[0];
@@ -5729,8 +5735,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vertical_curl_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['out'] = Library::readBack($bufOut, $nOut, 're,im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 're,im');
         $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
@@ -5749,8 +5755,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5768,7 +5774,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -5786,8 +5792,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5805,7 +5811,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -5823,8 +5829,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5843,7 +5849,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
         return $back;
     }
 
@@ -5861,8 +5867,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5895,8 +5901,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -5912,8 +5918,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
@@ -5931,8 +5937,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -5965,8 +5971,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -5982,8 +5988,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
@@ -6001,8 +6007,8 @@ final class Native
         $madeCoefficients = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
-            1,
-            'im',
+            2,
+            're,im',
             $in['coefficients']
         );
         $bufCoefficients = $madeCoefficients[0];
@@ -6036,8 +6042,8 @@ final class Native
         $madeUncertainty = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
-            1,
-            'covariance',
+            3,
+            're,im,covariance',
             $in['uncertainty']
         );
         $bufUncertainty = $madeUncertainty[0];
@@ -6053,8 +6059,8 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 're,im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 're,im,covariance');
         return $back;
     }
 
