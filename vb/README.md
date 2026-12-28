@@ -39,8 +39,7 @@ Imports RiceMath.Sht
 Module Example
     Sub Main()
         Console.WriteLine("index=" & Sht.CoefficientIndex(2, 2, 1))
-        Dim power As Double() = Sht.PowerSpectrum(New ReadOnlySpan(Of Double)(New Double() {1.0625, 0.0}), 0)
-        Console.WriteLine("power=" & power(0))
+        Console.WriteLine("pixels=" & Sht.EqualAreaPixels(2))
     End Sub
 End Module
 ```
@@ -49,7 +48,7 @@ Output:
 
 ```text
 index=4
-power=1.12890625
+pixels=48
 ```
 
 This example uses only functions that take numbers.
@@ -71,7 +70,7 @@ reason. The process goes on.
 
 ```vb
 Try
-    Sht.Synthesis(New ReadOnlySpan(Of Double)(New Double(1) {}), 1, New Grid(GridFamily.GaussLegendre, 2, 5))
+    Sht.LegendreValue(-1, 0, 0.0)
 Catch e As ShtException
     Console.WriteLine(e.Kind.ToString() & " " & e.Argument & " " & e.Reason)
 End Try
@@ -80,23 +79,22 @@ End Try
 Output:
 
 ```text
-Length coefficients wrong buffer length
+Invalid m reason
 ```
 
 ## Results with a standard deviation
 
-A function with `U` at the end of its name takes the argument `stdDev`. Give one value for
-all samples, or one value for each part of each sample. It returns `Uncertain`: `Value` is
-the result, as the plain function gives it, and `Uncertainty` is its standard uncertainty.
-For complex results, `Uncertainty` holds the variance of the real part, the variance of the
-imaginary part and the covariance. `PowerSpectrumU` returns `PowerSpectrum` with the fields
-`Power`, `Uncertainty` and `NoiseBias`. `Polar` returns `PolarResult` with the fields
-`Amplitude`, `AmplitudeStdDev`, `Phase` and `PhaseStdDev`.
+A function with `U` at the end of its name gives a result with a standard uncertainty
+(`Uncertain`, `PowerSpectrum` or `PolarResult`). Each such function takes a `ReadOnlySpan`
+argument for `stdDev`. Visual Basic does not support `ReadOnlySpan` types, and the assembly
+has no array form. So Visual Basic cannot call these functions now. The rows of the table
+say which calls this concerns. C# and F# can call them: see [C# and .NET](../csharp/README.md).
 
 ## Functions
 
-The table has one line for each function. It gives the call in `RiceMath.Sht`. Each call
-has the `Single` form that the C# page describes. The C# page [C# and .NET](../csharp/README.md)
+The table has one line for each function. It gives the call in `RiceMath.Sht`. A call that
+takes a `ReadOnlySpan` is marked: Visual Basic cannot call it. Each other call has the
+`Single` form that the C# page describes. The C# page [C# and .NET](../csharp/README.md)
 has the argument types of each call.
 
 | Function | What it does | Visual Basic call |

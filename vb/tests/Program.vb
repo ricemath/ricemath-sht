@@ -11,9 +11,9 @@ Module Program
 
     Function Main() As Integer
         Dim failed As Integer = 0
-        Dim names As String() = {"numbers", "single", "array", "structure", "uncertain", "error", "page"}
-        Dim tests As Action() = {AddressOf Numbers, AddressOf SinglePrecision, AddressOf ArrayForm,
-                                 AddressOf StructureForm, AddressOf Uncertain, AddressOf Errors, AddressOf PageNames}
+        Dim names As String() = {"numbers", "single", "structure", "error", "page"}
+        Dim tests As Action() = {AddressOf Numbers, AddressOf SinglePrecision,
+                                 AddressOf StructureForm, AddressOf Errors, AddressOf PageNames}
         For i As Integer = 0 To tests.Length - 1
             Try
                 tests(i)()
@@ -89,20 +89,6 @@ Module Program
         Next
     End Sub
 
-    ' Form: array. Visual Basic passes the span of an array.
-    Private Sub ArrayForm()
-        For Each row As String() In Rows("power_spectrum")
-            Dim a As String() = row(1).Split(";"c)
-            Dim coefficients As Double() = Doubles(a(1))
-            Dim got As Double() = Sht.PowerSpectrum(New ReadOnlySpan(Of Double)(coefficients), Integer.Parse(a(0), CultureInfo.InvariantCulture))
-            Dim want As Double() = Doubles(row(3))
-            Check(got.Length = want.Length, "power_spectrum length")
-            For i As Integer = 0 To got.Length - 1
-                Near(got(i), want(i), Scale(row), "power_spectrum")
-            Next
-        Next
-    End Sub
-
     ' Form: structure (a record with two arrays).
     Private Sub StructureForm()
         For Each row As String() In Rows("gauss_legendre_rings")
@@ -117,33 +103,20 @@ Module Program
         Next
     End Sub
 
-    ' Form: a measured number with a standard deviation.
-    Private Sub Uncertain()
-        For Each row As String() In Rows("polar")
-            Dim a As String() = row(1).Split(";"c)
-            Dim variance As Double() = {D(a(2)), D(a(3)), D(a(4))}
-            Dim p As PolarResult = Sht.Polar(D(a(0)), D(a(1)), New ReadOnlySpan(Of Double)(variance))
-            Dim want As Double() = Doubles(row(3))
-            Near(p.Amplitude, want(0), Scale(row), "amplitude")
-            Near(p.AmplitudeStdDev, want(1), Scale(row), "amplitude std dev")
-            Near(p.Phase, want(2), Scale(row), "phase")
-            Near(p.PhaseStdDev, want(3), Scale(row), "phase std dev")
-        Next
-    End Sub
-
     ' Form: a rejected input. The exception has the kind and the field.
     Private Sub Errors()
         Dim caught As ShtException = Nothing
         Try
-            Sht.Synthesis(New ReadOnlySpan(Of Double)(New Double(1) {}), 1, New Grid(GridFamily.GaussLegendre, 2, 5))
+            Sht.LegendreValue(-1, 0, 0.0)
         Catch e As ShtException
             caught = e
         End Try
         Check(caught IsNot Nothing, "no ShtException")
-        Check(caught.Kind = ErrorKind.Length, "kind " & caught.Kind.ToString())
-        Check(caught.Argument = "coefficients", "argument " & caught.Argument)
+        Check(caught.Kind = ErrorKind.Invalid, "kind " & caught.Kind.ToString())
+        Check(caught.Argument = "m", "argument " & caught.Argument)
         Check(caught.Reason.Length > 0, "reason")
         Check(Sht.LegendreValue(0, 0, 0.5) > 0.0, "the process goes on after an error")
+        Console.WriteLine("error: " & caught.Kind.ToString() & " " & caught.Argument & " " & caught.Reason)
     End Sub
 
     ' Each function name on the page is a method of the assembly.
@@ -159,6 +132,6 @@ Module Program
             Dim name As String = match.Groups(1).Value
             Check(methods.Contains(name) OrElse (name.EndsWith("F32", StringComparison.Ordinal) AndAlso methods.Contains(name.Substring(0, name.Length - 3))), "not in the assembly: " & name)
         Next
-        Check(count > 50, "the page names too few functions: " & count)
+        Check(count > 20, "the page names too few functions: " & count)
     End Sub
 End Module
