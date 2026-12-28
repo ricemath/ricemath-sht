@@ -52,5 +52,5 @@ if ($error->kind !== ErrorKind::Length || $error->argument !== 'variance') {
 if (Sht::legendreValue(0, 0, 0.5) <= 0.0) {
     fail('call after error');
 }
-echo 'errors ok' . "\n";
 echo 'sample ' . $error->kind->name . ' ' . $error->argument . ' ' . $error->reason . "\n";
+echo 'errors ok' . "\n";

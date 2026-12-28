@@ -156,7 +156,8 @@ An output buffer is the number of elements.
 A grid is `kind`, `count` and `longitudes`.
 The method returns the output lists.
 `Sht` wraps the calls in the example.
-The float form and the uncertain form share the line of the function.
+The float form shares the line of the function.
+The uncertain form has its own line.
 A bulk call and a batch call each have a line.
 
 <!-- functions:begin -->
