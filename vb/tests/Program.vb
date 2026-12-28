@@ -47,7 +47,7 @@ Module Program
     Private Function Rows(name As String) As List(Of String())
         Dim found As New List(Of String())
         For Each line As String In File.ReadAllLines("tests/fixtures/values.tsv")
-            If line.StartsWith(name & vbTab, StringComparison.Ordinal) Then found.Add(line.Split(vbTab(0)))
+            If line.StartsWith(name & vbTab, StringComparison.Ordinal) Then found.Add(line.Split(ControlChars.Tab))
         Next
         Check(found.Count > 0, "no fixture row for " & name)
         Return found
