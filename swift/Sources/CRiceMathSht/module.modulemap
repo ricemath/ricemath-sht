@@ -1,0 +1,5 @@
+module CRiceMathSht [system] {
+    header "../../../capi/include/ricemath_sht.h"
+    link "ricemath_sht_capi"
+    export *
+}
