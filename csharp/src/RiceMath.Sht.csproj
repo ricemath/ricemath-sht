@@ -14,8 +14,8 @@
     <PackageTags>spherical-harmonics;sht;uncertainty</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- NativeStage: a folder with one subfolder for each runtime id; its files go to runtimes/<rid>/native/. -->
-    <NativeStage></NativeStage>
+    <!-- NativeDir: a folder with <rid>/native/<file> for each platform; the files go to runtimes/<rid>/native/<file>. -->
+    <NativeDir></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
