@@ -5,6 +5,10 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gen_kotlin import camel
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_sht.h"
@@ -64,19 +68,13 @@ class Param:
     after: list[str]
 
 
-def camel(name: str) -> str:
-    """Return the lower camel case form of a snake case name."""
-    head, *rest = name.split("_")
-    return head + "".join(part.capitalize() for part in rest)
-
-
 def parse_header(text: str) -> list[Func]:
     """Return the functions of the header in the order of the header."""
     structs: dict[str, list[Field]] = {}
     pattern = r"typedef struct \{\n((?:    .*\n)+?)\} (\w+_args);"
     for match in re.finditer(pattern, text):
         fields = re.findall(r"^\s+(\w+) (\w+);$", match.group(1), re.MULTILINE)
-        structs[match.group(2)] = [Field(c, n) for c, n in fields]
+        structs[match.group(2)] = list(starmap(Field, fields))
     found = re.finditer(r"^int32_t (rm_sht_\w+)\((\w+_args) args", text, re.MULTILINE)
     return [Func(m.group(1), structs[m.group(2)]) for m in found]
 
@@ -180,8 +178,12 @@ def emit(fn: Func, name: str, params: list[Param], *, sole: bool) -> str:
     for p in params:
         lines += [pad + line for line in p.prep]
     call_args = ", ".join(f"{f.name}: {p.value}" for f, p in zip(fn.fields, params, strict=True))
-    lines.append(pad + "var detail = rm_sht_detail()")
-    lines.append(pad + f"let status = {fn.name}({fn.name}_args({call_args}), &detail)")
+    lines.extend(
+        (
+            pad + "var detail = rm_sht_detail()",
+            pad + f"let status = {fn.name}({fn.name}_args({call_args}), &detail)",
+        )
+    )
     lines.append(pad + "try shtCheck(status, detail)")
     for p in params:
         lines += [pad + line for line in p.after]
@@ -372,13 +374,13 @@ def bridge_source() -> str:
             swift, cname, fields = shapes[kind]
             c_swift = ", ".join(f"{camel(f)}: $0.{f}" for f in fields)
             s_args = ", ".join(f"{f}: $0.{camel(f)}" for f in fields)
-            parts.append(
-                f"func toC(_ values: [{swift}<{flt}>]) -> [{cname}{sfx}] {{\n"
-                f"    values.map {{ {cname}{sfx}({s_args}) }}\n}}\n"
-            )
-            parts.append(
-                f"func fromC(_ values: [{cname}{sfx}]) -> [{swift}<{flt}>] {{\n"
-                f"    values.map {{ {swift}<{flt}>({c_swift}) }}\n}}\n"
+            parts.extend(
+                (
+                    f"func toC(_ values: [{swift}<{flt}>]) -> [{cname}{sfx}] {{\n"
+                    f"    values.map {{ {cname}{sfx}({s_args}) }}\n}}\n",
+                    f"func fromC(_ values: [{cname}{sfx}]) -> [{swift}<{flt}>] {{\n"
+                    f"    values.map {{ {swift}<{flt}>({c_swift}) }}\n}}\n",
+                )
             )
     return "\n".join(parts)
 
