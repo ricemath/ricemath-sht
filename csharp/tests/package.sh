@@ -22,8 +22,8 @@ STAGE="${NATIVE_STAGE:-$PWD/target/csharp/native}"
 if [ -z "${NATIVE_STAGE:-}" ]; then
   mkdir -p "$STAGE"
   find "$STAGE" -mindepth 1 -delete
-  mkdir -p "$STAGE/$RID"
-  cp "target/release/$FILE" "$STAGE/$RID/$FILE"
+  mkdir -p "$STAGE/$RID/native"
+  cp "target/release/$FILE" "$STAGE/$RID/native/$FILE"
 fi
 PKG="$PWD/target/csharp/pkg"
 mkdir -p "$PKG"
@@ -32,7 +32,7 @@ mkdir -p "$PWD/target/csharp/packages"
 find "$PWD/target/csharp/packages" -mindepth 1 -delete
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NUGET_PACKAGES="$PWD/target/csharp/packages"
 unset RICEMATH_SHT_LIB
-dotnet pack csharp/src/RiceMath.Sht.csproj -c Release -nologo -v q -p:NativeStage="$STAGE" -o "$PKG"
+dotnet pack csharp/src/RiceMath.Sht.csproj -c Release -nologo -v q -p:NativeDir="$STAGE" -o "$PKG"
 test -f "$PKG/RiceMath.Sht.$version.nupkg" || { echo "ERROR: the package version differs from Cargo.toml ($version)"; exit 1; }
 python3 - "$PKG/RiceMath.Sht.$version.nupkg" "$version" "$RID" "$FILE" <<'PY'
 import re, sys, zipfile
