@@ -38,7 +38,6 @@ final class Native
             $args->cosines->ptr = $ffi->cast($ptrCosines, null);
         }
         $args->cosines->len = $nCosines;
-        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
         $madeWeights = Library::alloc(
             $ffi,
             'double',
@@ -55,11 +54,12 @@ final class Native
             $args->weights->ptr = $ffi->cast($ptrWeights, null);
         }
         $args->weights->len = $nWeights;
-        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gauss_legendre_rings($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
+        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         return $back;
     }
 
@@ -92,11 +92,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_legendre_column($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -130,11 +130,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_legendre_value($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -168,7 +168,6 @@ final class Native
             $args->cosines->ptr = $ffi->cast($ptrCosines, null);
         }
         $args->cosines->len = $nCosines;
-        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
         $madeWeights = Library::alloc(
             $ffi,
             'double',
@@ -185,11 +184,12 @@ final class Native
             $args->weights->ptr = $ffi->cast($ptrWeights, null);
         }
         $args->weights->len = $nWeights;
-        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_ring_weights($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
+        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         return $back;
     }
 
@@ -223,11 +223,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_coefficient_index($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -277,11 +277,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis_at($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -332,7 +332,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, '');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -349,11 +348,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, '');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -404,7 +404,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -421,11 +420,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -492,7 +492,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'double',
@@ -509,7 +508,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -526,11 +524,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -597,7 +597,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
@@ -614,7 +613,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -631,11 +629,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -668,11 +668,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_d($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -703,7 +703,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->alpha = $in['alpha'];
         $args->beta = $in['beta'];
@@ -724,11 +723,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -759,7 +759,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'double',
@@ -796,7 +795,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -813,11 +811,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -865,11 +865,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_power_spectrum($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -933,7 +933,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'double',
@@ -950,7 +949,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $madeNoiseBias = Library::alloc(
             $ffi,
             'double',
@@ -967,11 +965,13 @@ final class Native
             $args->noise_bias->ptr = $ffi->cast($ptrNoiseBias, null);
         }
         $args->noise_bias->len = $nNoiseBias;
-        $back['noise_bias'] = Library::readBack($bufNoiseBias, $nNoiseBias, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_power_spectrum_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
+        $back['noise_bias'] = Library::readBack($bufNoiseBias, $nNoiseBias, '');
         return $back;
     }
 
@@ -1005,11 +1005,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_column($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1044,11 +1044,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_value($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1080,11 +1080,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_equal_area_rings($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1116,11 +1116,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_scratch_len($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1152,11 +1152,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_equal_area_pixels($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1190,11 +1190,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_coefficient_index($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1244,7 +1244,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1261,11 +1260,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1315,7 +1315,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1332,11 +1331,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1387,7 +1387,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeResidual = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -1404,7 +1403,6 @@ final class Native
             $args->residual->ptr = $ffi->cast($ptrResidual, null);
         }
         $args->residual->len = $nResidual;
-        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
         $madeDelta = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -1421,7 +1419,6 @@ final class Native
             $args->delta->ptr = $ffi->cast($ptrDelta, null);
         }
         $args->delta->len = $nDelta;
-        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1438,11 +1435,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_refined($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
+        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1508,7 +1508,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
@@ -1525,7 +1524,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1542,11 +1540,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1612,7 +1612,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance',
@@ -1629,7 +1628,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1646,11 +1644,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1683,11 +1683,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_polar($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
         return $back;
     }
 
@@ -1722,11 +1722,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_grid_scratch_len($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1759,11 +1759,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_work_len($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -1829,7 +1829,6 @@ final class Native
             $args->north->ptr = $ffi->cast($ptrNorth, null);
         }
         $args->north->len = $nNorth;
-        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $madeEast = Library::alloc(
             $ffi,
             'double',
@@ -1846,7 +1845,6 @@ final class Native
             $args->east->ptr = $ffi->cast($ptrEast, null);
         }
         $args->east->len = $nEast;
-        $back['east'] = Library::readBack($bufEast, $nEast, '');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -1863,7 +1861,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1880,11 +1877,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_synthesis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
+        $back['east'] = Library::readBack($bufEast, $nEast, '');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -1934,7 +1934,6 @@ final class Native
             $args->north->ptr = $ffi->cast($ptrNorth, null);
         }
         $args->north->len = $nNorth;
-        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $madeEast = Library::alloc(
             $ffi,
             'double',
@@ -1951,7 +1950,6 @@ final class Native
             $args->east->ptr = $ffi->cast($ptrEast, null);
         }
         $args->east->len = $nEast;
-        $back['east'] = Library::readBack($bufEast, $nEast, '');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -1968,7 +1966,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -1985,11 +1982,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gradient_field($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
+        $back['east'] = Library::readBack($bufEast, $nEast, '');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -2056,7 +2056,6 @@ final class Native
             $args->gradient->ptr = $ffi->cast($ptrGradient, null);
         }
         $args->gradient->len = $nGradient;
-        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -2073,7 +2072,6 @@ final class Native
             $args->curl->ptr = $ffi->cast($ptrCurl, null);
         }
         $args->curl->len = $nCurl;
-        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -2090,7 +2088,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -2107,11 +2104,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_analysis($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
+        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -2178,7 +2178,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -2195,7 +2194,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -2212,11 +2210,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_divergence($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -2283,7 +2283,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex',
@@ -2300,7 +2299,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'double',
@@ -2317,11 +2315,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vertical_curl($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -2352,13 +2352,13 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -2389,13 +2389,13 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -2426,7 +2426,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $args->sigma = $in['sigma'];
@@ -2434,6 +2433,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -2464,7 +2464,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'double',
@@ -2499,11 +2498,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -2534,7 +2534,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'double',
@@ -2569,11 +2568,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -2604,7 +2604,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'double',
@@ -2640,11 +2639,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -2681,11 +2681,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -2720,11 +2720,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j_range($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -2759,7 +2759,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeFirst = Library::alloc(
             $ffi,
             'size_t',
@@ -2776,11 +2775,12 @@ final class Native
             $args->first->ptr = $ffi->cast($ptrFirst, null);
         }
         $args->first->len = $nFirst;
-        $back['first'] = Library::readBack($bufFirst, $nFirst, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j_all($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['first'] = Library::readBack($bufFirst, $nFirst, '');
         return $back;
     }
 
@@ -2817,11 +2817,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_clebsch_gordan($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -2858,11 +2858,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaunt($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -2910,11 +2910,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_mask_coupling($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -2978,11 +2978,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_bin_matrix($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3045,11 +3045,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_bin_spectrum($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3081,11 +3081,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple_work_len($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3149,7 +3149,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'double',
@@ -3166,11 +3165,12 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3250,7 +3250,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'double',
@@ -3267,7 +3266,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'double',
@@ -3284,11 +3282,13 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple_u($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         return $back;
     }
 
@@ -3322,11 +3322,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3358,11 +3358,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap_work_len($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3396,7 +3396,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'double',
@@ -3413,11 +3412,12 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap_spectrum($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3448,7 +3448,6 @@ final class Native
             $args->cosines->ptr = $ffi->cast($ptrCosines, null);
         }
         $args->cosines->len = $nCosines;
-        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
         $madeWeights = Library::alloc(
             $ffi,
             'float',
@@ -3465,11 +3464,12 @@ final class Native
             $args->weights->ptr = $ffi->cast($ptrWeights, null);
         }
         $args->weights->len = $nWeights;
-        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gauss_legendre_rings_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
+        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         return $back;
     }
 
@@ -3502,11 +3502,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_legendre_column_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3540,11 +3540,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_legendre_value_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3578,7 +3578,6 @@ final class Native
             $args->cosines->ptr = $ffi->cast($ptrCosines, null);
         }
         $args->cosines->len = $nCosines;
-        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
         $madeWeights = Library::alloc(
             $ffi,
             'float',
@@ -3595,11 +3594,12 @@ final class Native
             $args->weights->ptr = $ffi->cast($ptrWeights, null);
         }
         $args->weights->len = $nWeights;
-        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_ring_weights_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['cosines'] = Library::readBack($bufCosines, $nCosines, '');
+        $back['weights'] = Library::readBack($bufWeights, $nWeights, '');
         return $back;
     }
 
@@ -3633,11 +3633,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_coefficient_index_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3687,11 +3687,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis_at_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -3742,7 +3742,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, '');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -3759,11 +3758,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, '');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -3814,7 +3814,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -3831,11 +3830,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -3902,7 +3902,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'float',
@@ -3919,7 +3918,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -3936,11 +3934,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_synthesis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4007,7 +4007,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
@@ -4024,7 +4023,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4041,11 +4039,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_analysis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4078,11 +4078,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_d_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4113,7 +4113,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->alpha = $in['alpha'];
         $args->beta = $in['beta'];
@@ -4134,11 +4133,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4169,7 +4169,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'float',
@@ -4206,7 +4205,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4223,11 +4221,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_rotate_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4275,11 +4275,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_power_spectrum_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4343,7 +4343,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'float',
@@ -4360,7 +4359,6 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $madeNoiseBias = Library::alloc(
             $ffi,
             'float',
@@ -4377,11 +4375,13 @@ final class Native
             $args->noise_bias->ptr = $ffi->cast($ptrNoiseBias, null);
         }
         $args->noise_bias->len = $nNoiseBias;
-        $back['noise_bias'] = Library::readBack($bufNoiseBias, $nNoiseBias, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_power_spectrum_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
+        $back['noise_bias'] = Library::readBack($bufNoiseBias, $nNoiseBias, '');
         return $back;
     }
 
@@ -4415,11 +4415,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_column_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4454,11 +4454,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_value_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4490,11 +4490,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_equal_area_rings_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4526,11 +4526,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_scratch_len_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4562,11 +4562,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_equal_area_pixels_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4600,11 +4600,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_coefficient_index_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -4654,7 +4654,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4671,11 +4670,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4725,7 +4725,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4742,11 +4741,12 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4797,7 +4797,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeResidual = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -4814,7 +4813,6 @@ final class Native
             $args->residual->ptr = $ffi->cast($ptrResidual, null);
         }
         $args->residual->len = $nResidual;
-        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
         $madeDelta = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -4831,7 +4829,6 @@ final class Native
             $args->delta->ptr = $ffi->cast($ptrDelta, null);
         }
         $args->delta->len = $nDelta;
-        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4848,11 +4845,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_refined_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['residual'] = Library::readBack($bufResidual, $nResidual, 'im');
+        $back['delta'] = Library::readBack($bufDelta, $nDelta, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -4918,7 +4918,6 @@ final class Native
             $args->map->ptr = $ffi->cast($ptrMap, null);
         }
         $args->map->len = $nMap;
-        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
@@ -4935,7 +4934,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -4952,11 +4950,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_synthesis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['map'] = Library::readBack($bufMap, $nMap, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5022,7 +5022,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeVariance = Library::alloc(
             $ffi,
             'rm_sht_complexvariance_f32',
@@ -5039,7 +5038,6 @@ final class Native
             $args->variance->ptr = $ffi->cast($ptrVariance, null);
         }
         $args->variance->len = $nVariance;
-        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5056,11 +5054,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_spin_analysis_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['variance'] = Library::readBack($bufVariance, $nVariance, 'covariance');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5093,11 +5093,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_polar_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'phase_std_dev');
         return $back;
     }
 
@@ -5132,11 +5132,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_grid_scratch_len_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -5169,11 +5169,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_work_len_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -5239,7 +5239,6 @@ final class Native
             $args->north->ptr = $ffi->cast($ptrNorth, null);
         }
         $args->north->len = $nNorth;
-        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $madeEast = Library::alloc(
             $ffi,
             'float',
@@ -5256,7 +5255,6 @@ final class Native
             $args->east->ptr = $ffi->cast($ptrEast, null);
         }
         $args->east->len = $nEast;
-        $back['east'] = Library::readBack($bufEast, $nEast, '');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5273,7 +5271,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5290,11 +5287,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_synthesis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
+        $back['east'] = Library::readBack($bufEast, $nEast, '');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5344,7 +5344,6 @@ final class Native
             $args->north->ptr = $ffi->cast($ptrNorth, null);
         }
         $args->north->len = $nNorth;
-        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
         $madeEast = Library::alloc(
             $ffi,
             'float',
@@ -5361,7 +5360,6 @@ final class Native
             $args->east->ptr = $ffi->cast($ptrEast, null);
         }
         $args->east->len = $nEast;
-        $back['east'] = Library::readBack($bufEast, $nEast, '');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5378,7 +5376,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5395,11 +5392,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gradient_field_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['north'] = Library::readBack($bufNorth, $nNorth, '');
+        $back['east'] = Library::readBack($bufEast, $nEast, '');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5466,7 +5466,6 @@ final class Native
             $args->gradient->ptr = $ffi->cast($ptrGradient, null);
         }
         $args->gradient->len = $nGradient;
-        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
         $madeCurl = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5483,7 +5482,6 @@ final class Native
             $args->curl->ptr = $ffi->cast($ptrCurl, null);
         }
         $args->curl->len = $nCurl;
-        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5500,7 +5498,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5517,11 +5514,14 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vector_analysis_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['gradient'] = Library::readBack($bufGradient, $nGradient, 'im');
+        $back['curl'] = Library::readBack($bufCurl, $nCurl, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5588,7 +5588,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5605,7 +5604,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5622,11 +5620,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_divergence_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5693,7 +5693,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
         $madeWork = Library::alloc(
             $ffi,
             'rm_sht_complex_f32',
@@ -5710,7 +5709,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
         $madeScratch = Library::alloc(
             $ffi,
             'float',
@@ -5727,11 +5725,13 @@ final class Native
             $args->scratch->ptr = $ffi->cast($ptrScratch, null);
         }
         $args->scratch->len = $nScratch;
-        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_vertical_curl_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, 'im');
+        $back['work'] = Library::readBack($bufWork, $nWork, 'im');
+        $back['scratch'] = Library::readBack($bufScratch, $nScratch, '');
         return $back;
     }
 
@@ -5762,13 +5762,13 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -5799,13 +5799,13 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -5836,7 +5836,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $args->top = $in['top'];
         $args->radius = $in['radius'];
         $args->sigma = $in['sigma'];
@@ -5844,6 +5843,7 @@ final class Native
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         return $back;
     }
 
@@ -5874,7 +5874,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'float',
@@ -5909,11 +5908,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_laplacian_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -5944,7 +5944,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'float',
@@ -5979,11 +5978,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_inverse_laplacian_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -6014,7 +6014,6 @@ final class Native
             $args->coefficients->ptr = $ffi->cast($ptrCoefficients, null);
         }
         $args->coefficients->len = $nCoefficients;
-        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
         $madeStdDev = Library::alloc(
             $ffi,
             'float',
@@ -6050,11 +6049,12 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaussian_smooth_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['coefficients'] = Library::readBack($bufCoefficients, $nCoefficients, 'im');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, 'covariance');
         return $back;
     }
 
@@ -6091,11 +6091,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6130,11 +6130,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j_range_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6169,7 +6169,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeFirst = Library::alloc(
             $ffi,
             'size_t',
@@ -6186,11 +6185,12 @@ final class Native
             $args->first->ptr = $ffi->cast($ptrFirst, null);
         }
         $args->first->len = $nFirst;
-        $back['first'] = Library::readBack($bufFirst, $nFirst, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_wigner_3j_all_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['first'] = Library::readBack($bufFirst, $nFirst, '');
         return $back;
     }
 
@@ -6227,11 +6227,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_clebsch_gordan_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6268,11 +6268,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_gaunt_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6320,11 +6320,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_mask_coupling_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6388,11 +6388,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_bin_matrix_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6455,11 +6455,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_bin_spectrum_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6491,11 +6491,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple_work_len_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6559,7 +6559,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'float',
@@ -6576,11 +6575,12 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6660,7 +6660,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'float',
@@ -6677,7 +6676,6 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $madeUncertainty = Library::alloc(
             $ffi,
             'float',
@@ -6694,11 +6692,13 @@ final class Native
             $args->uncertainty->ptr = $ffi->cast($ptrUncertainty, null);
         }
         $args->uncertainty->len = $nUncertainty;
-        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_decouple_u_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
+        $back['uncertainty'] = Library::readBack($bufUncertainty, $nUncertainty, '');
         return $back;
     }
 
@@ -6732,11 +6732,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6768,11 +6768,11 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap_work_len_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 
@@ -6806,7 +6806,6 @@ final class Native
             $args->work->ptr = $ffi->cast($ptrWork, null);
         }
         $args->work->len = $nWork;
-        $back['work'] = Library::readBack($bufWork, $nWork, '');
         $madeOut = Library::alloc(
             $ffi,
             'float',
@@ -6823,11 +6822,12 @@ final class Native
             $args->out->ptr = $ffi->cast($ptrOut, null);
         }
         $args->out->len = $nOut;
-        $back['out'] = Library::readBack($bufOut, $nOut, '');
         $detail = $ffi->new('rm_sht_detail');
         $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \FFI::addr($detail));
         $status = $ffi->rm_sht_apodised_cap_spectrum_f32($args, $detailPtr);
         Library::check($ffi, $status, $detail);
+        $back['work'] = Library::readBack($bufWork, $nWork, '');
+        $back['out'] = Library::readBack($bufOut, $nOut, '');
         return $back;
     }
 }

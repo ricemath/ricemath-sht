@@ -266,7 +266,7 @@ def suffix(name: str) -> str:
 def php_span(field: Field) -> list[str]:
     """Return the PHP lines that bind one buffer field."""
     suf = suffix(field.name)
-    lines = [
+    return [
         f"        $made{suf} = Library::alloc(",
         "            $ffi,",
         f"            '{field.element}',",
@@ -284,19 +284,22 @@ def php_span(field: Field) -> list[str]:
         "        }",
         f"        $args->{field.name}->len = $n{suf};",
     ]
-    if field.output:
-        lines.append(
-            "        $back['"
-            + field.name
-            + "'] = Library::readBack($buf"
-            + suf
-            + ", $n"
-            + suf
-            + ", '"
-            + field.members
-            + "');"
-        )
-    return lines
+
+
+def php_read(field: Field) -> str:
+    """Return the PHP line that copies one output buffer after the call."""
+    suf = suffix(field.name)
+    return (
+        "        $back['"
+        + field.name
+        + "'] = Library::readBack($buf"
+        + suf
+        + ", $n"
+        + suf
+        + ", '"
+        + field.members
+        + "');"
+    )
 
 
 def php_struct(field: Field) -> list[str]:
@@ -335,10 +338,10 @@ def php_method(api: Api) -> str:
             "        $detailPtr = $ffi->cast($ffi->type('rm_sht_detail*'), \\FFI::addr($detail));",
             f"        $status = $ffi->{api.c_name}($args, $detailPtr);",
             "        Library::check($ffi, $status, $detail);",
-            "        return $back;",
-            "    }",
         )
     )
+    lines.extend(php_read(field) for field in api.fields if field.output)
+    lines.extend(("        return $back;", "    }"))
     return "\n".join(lines)
 
 
