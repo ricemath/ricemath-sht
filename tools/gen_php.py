@@ -15,7 +15,7 @@ BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 SCALARS = {"int32_t", "size_t", "double", "float", "uint8_t"}
 FUNC = re.compile(
-    r"^int32_t (rm_sht_[A-Za-z0-9_]+) \(([A-Za-z0-9_]+) args, rm_sht_detail \*detail\);$"
+    r"^int32_t (rm_sht_[A-Za-z0-9_]+)\(([A-Za-z0-9_]+) args, rm_sht_detail \*detail\);$"
 )
 STRUCT = re.compile(r"^typedef struct \{ (.*) \} ([A-Za-z_]\w*);$")
 
@@ -52,7 +52,7 @@ class Doc:
 
 def prepare(text: str) -> str:
     """Return header text with comments and preprocessor lines removed."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
     kept: list[str] = []
     for line in text.splitlines():
@@ -161,24 +161,53 @@ def is_span(fields: list[tuple[str, str]]) -> bool:
     return [item[1] for item in fields] == ["ptr", "len"]
 
 
-def span_field(type_name: str, name: str, pointer: str, structs: dict[str, list[tuple[str, str]]]) -> Field:
+def span_field(
+    type_name: str,
+    name: str,
+    pointer: str,
+    structs: dict[str, list[tuple[str, str]]],
+) -> Field:
     """Return a buffer field."""
     output = "const" not in pointer
     element = pointer.replace("const", "").replace("*", "").strip()
     if element in {"double", "float", "size_t"}:
-        return Field(type_name, name, output, element, 1, "", "span")
+        return Field(
+            type_name=type_name,
+            name=name,
+            output=output,
+            element=element,
+            width=1,
+            members="",
+            kind="span",
+        )
     inner = structs.get(element)
     if inner is None:
         message = "unknown element " + element
         raise SystemExit(message)
     members = ",".join(item[1] for item in inner)
-    return Field(type_name, name, output, element, len(inner), members, "span")
+    return Field(
+        type_name=type_name,
+        name=name,
+        output=output,
+        element=element,
+        width=len(inner),
+        members=members,
+        kind="span",
+    )
 
 
 def classify(type_name: str, name: str, structs: dict[str, list[tuple[str, str]]]) -> Field:
     """Return the PHP kind of one argument field."""
     if type_name in SCALARS:
-        return Field(type_name, name, False, "", 0, "", "scalar")
+        return Field(
+            type_name=type_name,
+            name=name,
+            output=False,
+            element="",
+            width=0,
+            members="",
+            kind="scalar",
+        )
     fields = structs.get(type_name)
     if fields is None:
         message = "unknown type " + type_name
@@ -186,7 +215,15 @@ def classify(type_name: str, name: str, structs: dict[str, list[tuple[str, str]]
     if is_span(fields):
         return span_field(type_name, name, fields[0][0], structs)
     members = ",".join(item[1] for item in fields)
-    return Field(type_name, name, False, type_name, len(fields), members, "struct")
+    return Field(
+        type_name=type_name,
+        name=name,
+        output=False,
+        element=type_name,
+        width=len(fields),
+        members=members,
+        kind="struct",
+    )
 
 
 def apis(items: list[str], structs: dict[str, list[tuple[str, str]]]) -> list[Api]:
@@ -248,16 +285,26 @@ def php_span(field: Field) -> list[str]:
         f"        $args->{field.name}->len = $n{suf};",
     ]
     if field.output:
-        lines.append(f"        $back['{field.name}'] = Library::readBack($buf{suf}, $n{suf}, '{field.members}');")
+        lines.append(
+            "        $back['"
+            + field.name
+            + "'] = Library::readBack($buf"
+            + suf
+            + ", $n"
+            + suf
+            + ", '"
+            + field.members
+            + "');"
+        )
     return lines
 
 
 def php_struct(field: Field) -> list[str]:
     """Return the PHP lines that copy one struct field."""
-    lines: list[str] = []
-    for member in field.members.split(","):
-        lines.append(f"        $args->{field.name}->{member} = $in['{field.name}']['{member}'];")
-    return lines
+    return [
+        f"        $args->{field.name}->{member} = $in['{field.name}']['{member}'];"
+        for member in field.members.split(",")
+    ]
 
 
 def php_method(api: Api) -> str:
@@ -330,7 +377,7 @@ def declarations_text(items: list[str]) -> str:
 
 def line_value(text: str, label: str) -> str:
     """Return the text after one bold label, or an empty string."""
-    match = re.search(r"^\*\*" + re.escape(label) + r":\*\* (.*)$", text, re.M)
+    match = re.search(r"^\*\*" + re.escape(label) + r":\*\* (.*)$", text, re.MULTILINE)
     if match is None:
         return ""
     return match.group(1).strip()
@@ -377,15 +424,15 @@ def cell(text: str) -> str:
     return " ".join(text.replace("|", "/").split())
 
 
-def fallback(fields: tuple[Field, ...], output: bool) -> str:
+def fallback(fields: tuple[Field, ...], *, want_output: bool) -> str:
     """Return a short input or result line from the C fields."""
-    names = [f"`{field.name}`" for field in fields if field.output is output]
+    names = [f"`{field.name}`" for field in fields if field.output is want_output]
     if not names:
         return "none"
     return ", ".join(names)
 
 
-def row_plain(base: str, doc: Doc, has_f32: bool, groups: set[str]) -> str:
+def row_plain(base: str, doc: Doc, groups: set[str], *, has_f32: bool) -> str:
     """Return the words of one table row, including the shared forms."""
     plain = doc.plain or "It calls the C library."
     if has_f32:
@@ -399,18 +446,25 @@ def row_plain(base: str, doc: Doc, has_f32: bool, groups: set[str]) -> str:
     return plain
 
 
-def one_row(base: str, fields: tuple[Field, ...], has_f32: bool, docs: dict[str, Doc], groups: set[str]) -> str:
+def one_row(
+    base: str,
+    fields: tuple[Field, ...],
+    docs: dict[str, Doc],
+    groups: set[str],
+    *,
+    has_f32: bool,
+) -> str:
     """Return one function-table line."""
     doc = docs.get(base, Doc("", "", ""))
-    inputs = doc.inputs or fallback(fields, False)
-    result = doc.result or fallback(fields, True)
+    inputs = doc.inputs or fallback(fields, want_output=False)
+    result = doc.result or fallback(fields, want_output=True)
     parts = [
         "| `",
         base,
         "(",
         signature(fields),
         ")` | ",
-        cell(row_plain(base, doc, has_f32, groups)),
+        cell(row_plain(base, doc, groups, has_f32=has_f32)),
         " | ",
         cell(inputs),
         " | ",
@@ -434,7 +488,9 @@ def table(found: list[Api], docs: dict[str, Doc]) -> str:
         else:
             groups[base] = (groups[base][0], True)
     names = set(groups)
-    rows = [one_row(base, groups[base][0], groups[base][1], docs, names) for base in order]
+    rows = [
+        one_row(base, groups[base][0], docs, names, has_f32=groups[base][1]) for base in order
+    ]
     head = [
         "| Function | What it does | Inputs | Result |",
         "| --- | --- | --- | --- |",
