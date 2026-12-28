@@ -149,8 +149,12 @@ def struct_fields(body: str) -> list[tuple[str, str]]:
             continue
         type_name, name = one_member(chunks[0])
         found.append((type_name, name))
-        for extra in chunks[1:]:
-            found.append((type_name, one_member(type_name + " " + extra)[1]))
+        found.extend(
+            [
+                (type_name, one_member(type_name + " " + extra)[1])
+                for extra in chunks[1:]
+            ]
+        )
     return found
 
 
