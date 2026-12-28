@@ -79,7 +79,7 @@ End Try
 Output:
 
 ```text
-Invalid m reason
+Invalid m out of range
 ```
 
 ## Results with a standard deviation
