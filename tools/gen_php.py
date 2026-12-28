@@ -131,18 +131,26 @@ def header_items() -> list[str]:
     return unique(items)
 
 
+def one_member(piece: str) -> tuple[str, str]:
+    """Return the type text and the name of one declarator."""
+    match = re.match(r"^(.*?)([A-Za-z_]\w*)(?:\[\d+\])?$", piece.strip())
+    if match is None or match.group(1).strip() == "":
+        message = "cannot read struct member " + piece
+        raise SystemExit(message)
+    return match.group(1).strip(), match.group(2)
+
+
 def struct_fields(body: str) -> list[tuple[str, str]]:
     """Return the type and name of each member in a struct body."""
     found: list[tuple[str, str]] = []
     for part in body.split(";"):
-        piece = part.strip()
-        if not piece:
+        chunks = [chunk.strip() for chunk in part.split(",") if chunk.strip()]
+        if not chunks:
             continue
-        match = re.match(r"^(.*?)([A-Za-z_]\w*)(?:\[\d+\])?$", piece)
-        if match is None:
-            message = "cannot read struct member " + piece
-            raise SystemExit(message)
-        found.append((match.group(1).strip(), match.group(2)))
+        type_name, name = one_member(chunks[0])
+        found.append((type_name, name))
+        for extra in chunks[1:]:
+            found.append((type_name, one_member(type_name + " " + extra)[1]))
     return found
 
 
