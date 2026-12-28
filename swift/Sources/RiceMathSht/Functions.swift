@@ -122,7 +122,7 @@ public func synthesisU(coefficients: [Complex<Double>], stdDev: [Double], top: I
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_synthesis_u(rm_sht_synthesis_u_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), map: rm_sht_output_real(ptr: mapP, len: map.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_synthesis_u(rm_sht_synthesis_u_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), map: rm_sht_output_real(ptr: mapP, len: map.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = shtRead(mapP, map.count)
     uncertainty = shtRead(uncertaintyP, uncertainty.count)
@@ -143,7 +143,7 @@ public func analysisU(map: [Double], stdDev: [Double], grid: Grid, top: Int, coe
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_analysis_u(rm_sht_analysis_u_args(map: rm_sht_input_real(ptr: UnsafePointer(mapP), len: map.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_analysis_u(rm_sht_analysis_u_args(map: rm_sht_input_real(ptr: UnsafePointer(mapP), len: map.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -187,7 +187,7 @@ public func rotateU(coefficients: inout [Complex<Double>], stdDev: [Double], top
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_rotate_u(rm_sht_rotate_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, alpha: alpha, beta: beta, gamma: gamma, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_rotate_u(rm_sht_rotate_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, alpha: alpha, beta: beta, gamma: gamma, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -221,7 +221,7 @@ public func powerSpectrumU(coefficients: [Complex<Double>], stdDev: [Double], to
     let noiseBiasP = shtAlloc(noiseBias)
     defer { noiseBiasP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_power_spectrum_u(rm_sht_power_spectrum_u_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, out: rm_sht_output_real(ptr: outP, len: out.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count), noiseBias: rm_sht_output_real(ptr: noiseBiasP, len: noiseBias.count)), &detail)
+    let status = rm_sht_power_spectrum_u(rm_sht_power_spectrum_u_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, out: rm_sht_output_real(ptr: outP, len: out.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count), noise_bias: rm_sht_output_real(ptr: noiseBiasP, len: noiseBias.count)), &detail)
     try shtCheck(status, detail)
     out = shtRead(outP, out.count)
     uncertainty = shtRead(uncertaintyP, uncertainty.count)
@@ -256,7 +256,7 @@ public func equalAreaRings(nSide: Int, out: inout [Double]) throws {
     let outP = shtAlloc(out)
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_equal_area_rings(rm_sht_equal_area_rings_args(nSide: nSide, out: rm_sht_output_real(ptr: outP, len: out.count)), &detail)
+    let status = rm_sht_equal_area_rings(rm_sht_equal_area_rings_args(n_side: nSide, out: rm_sht_output_real(ptr: outP, len: out.count)), &detail)
     try shtCheck(status, detail)
     out = shtRead(outP, out.count)
 }
@@ -278,7 +278,7 @@ public func equalAreaPixels(nSide: Int) throws -> Int {
     let outP = shtAlloc([0])
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_equal_area_pixels(rm_sht_equal_area_pixels_args(nSide: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
+    let status = rm_sht_equal_area_pixels(rm_sht_equal_area_pixels_args(n_side: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
     try shtCheck(status, detail)
     return shtRead(outP, 1)[0]
 }
@@ -304,7 +304,7 @@ public func spinSynthesis(spin: Int32, coefficients: [Complex<Double>], top: Int
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_synthesis(rm_sht_spin_synthesis_args(spin: spin, coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, nSide: nSide, map: rm_sht_output_complex(ptr: mapP, len: map.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_synthesis(rm_sht_spin_synthesis_args(spin: spin, coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, n_side: nSide, map: rm_sht_output_complex(ptr: mapP, len: map.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = fromC(shtRead(mapP, map.count))
     scratch = shtRead(scratchP, scratch.count)
@@ -320,7 +320,7 @@ public func spinAnalysis(spin: Int32, map: [Complex<Double>], nSide: Int, top: I
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis(rm_sht_spin_analysis_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), nSide: nSide, top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis(rm_sht_spin_analysis_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), n_side: nSide, top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     scratch = shtRead(scratchP, scratch.count)
@@ -340,7 +340,7 @@ public func spinAnalysisRefined(spin: Int32, map: [Complex<Double>], nSide: Int,
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis_refined(rm_sht_spin_analysis_refined_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), nSide: nSide, top: top, iterations: iterations, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), residual: rm_sht_output_complex(ptr: residualP, len: residual.count), delta: rm_sht_output_complex(ptr: deltaP, len: delta.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis_refined(rm_sht_spin_analysis_refined_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), n_side: nSide, top: top, iterations: iterations, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), residual: rm_sht_output_complex(ptr: residualP, len: residual.count), delta: rm_sht_output_complex(ptr: deltaP, len: delta.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     residual = fromC(shtRead(residualP, residual.count))
@@ -362,7 +362,7 @@ public func spinSynthesisU(spin: Int32, coefficients: [Complex<Double>], stdDev:
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_synthesis_u(rm_sht_spin_synthesis_u_args(spin: spin, coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, nSide: nSide, map: rm_sht_output_complex(ptr: mapP, len: map.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_synthesis_u(rm_sht_spin_synthesis_u_args(spin: spin, coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, n_side: nSide, map: rm_sht_output_complex(ptr: mapP, len: map.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = fromC(shtRead(mapP, map.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -383,7 +383,7 @@ public func spinAnalysisU(spin: Int32, map: [Complex<Double>], stdDev: [Double],
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis_u(rm_sht_spin_analysis_u_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), nSide: nSide, top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis_u(rm_sht_spin_analysis_u_args(spin: spin, map: rm_sht_input_complex(ptr: UnsafePointer(mapP), len: map.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), n_side: nSide, top: top, coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -418,7 +418,7 @@ public func vectorWorkLen(top: Int, nSide: Int) throws -> Int {
     let outP = shtAlloc([0])
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_work_len(rm_sht_vector_work_len_args(top: top, nSide: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
+    let status = rm_sht_vector_work_len(rm_sht_vector_work_len_args(top: top, n_side: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
     try shtCheck(status, detail)
     return shtRead(outP, 1)[0]
 }
@@ -439,7 +439,7 @@ public func vectorSynthesis(gradient: [Complex<Double>], curl: [Complex<Double>]
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_synthesis(rm_sht_vector_synthesis_args(gradient: rm_sht_input_complex(ptr: UnsafePointer(gradientP), len: gradient.count), curl: rm_sht_input_complex(ptr: UnsafePointer(curlP), len: curl.count), top: top, radius: radius, nSide: nSide, north: rm_sht_output_real(ptr: northP, len: north.count), east: rm_sht_output_real(ptr: eastP, len: east.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vector_synthesis(rm_sht_vector_synthesis_args(gradient: rm_sht_input_complex(ptr: UnsafePointer(gradientP), len: gradient.count), curl: rm_sht_input_complex(ptr: UnsafePointer(curlP), len: curl.count), top: top, radius: radius, n_side: nSide, north: rm_sht_output_real(ptr: northP, len: north.count), east: rm_sht_output_real(ptr: eastP, len: east.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     north = shtRead(northP, north.count)
     east = shtRead(eastP, east.count)
@@ -461,7 +461,7 @@ public func gradientField(coefficients: [Complex<Double>], top: Int, radius: Dou
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_gradient_field(rm_sht_gradient_field_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, radius: radius, nSide: nSide, north: rm_sht_output_real(ptr: northP, len: north.count), east: rm_sht_output_real(ptr: eastP, len: east.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_gradient_field(rm_sht_gradient_field_args(coefficients: rm_sht_input_complex(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, radius: radius, n_side: nSide, north: rm_sht_output_real(ptr: northP, len: north.count), east: rm_sht_output_real(ptr: eastP, len: east.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     north = shtRead(northP, north.count)
     east = shtRead(eastP, east.count)
@@ -485,7 +485,7 @@ public func vectorAnalysis(north: [Double], east: [Double], nSide: Int, top: Int
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_analysis(rm_sht_vector_analysis_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, gradient: rm_sht_output_complex(ptr: gradientP, len: gradient.count), curl: rm_sht_output_complex(ptr: curlP, len: curl.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vector_analysis(rm_sht_vector_analysis_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, gradient: rm_sht_output_complex(ptr: gradientP, len: gradient.count), curl: rm_sht_output_complex(ptr: curlP, len: curl.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     gradient = fromC(shtRead(gradientP, gradient.count))
     curl = fromC(shtRead(curlP, curl.count))
@@ -507,7 +507,7 @@ public func divergence(north: [Double], east: [Double], nSide: Int, top: Int, ra
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_divergence(rm_sht_divergence_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex(ptr: outP, len: out.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_divergence(rm_sht_divergence_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex(ptr: outP, len: out.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     out = fromC(shtRead(outP, out.count))
     work = fromC(shtRead(workP, work.count))
@@ -528,7 +528,7 @@ public func verticalCurl(north: [Double], east: [Double], nSide: Int, top: Int, 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vertical_curl(rm_sht_vertical_curl_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex(ptr: outP, len: out.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vertical_curl(rm_sht_vertical_curl_args(north: rm_sht_input_real(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex(ptr: outP, len: out.count), work: rm_sht_output_complex(ptr: workP, len: work.count), scratch: rm_sht_output_real(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     out = fromC(shtRead(outP, out.count))
     work = fromC(shtRead(workP, work.count))
@@ -578,7 +578,7 @@ public func laplacianU(coefficients: inout [Complex<Double>], stdDev: [Double], 
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_laplacian_u(rm_sht_laplacian_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_laplacian_u(rm_sht_laplacian_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -594,7 +594,7 @@ public func inverseLaplacianU(coefficients: inout [Complex<Double>], stdDev: [Do
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_inverse_laplacian_u(rm_sht_inverse_laplacian_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_inverse_laplacian_u(rm_sht_inverse_laplacian_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -610,7 +610,7 @@ public func gaussianSmoothU(coefficients: inout [Complex<Double>], stdDev: [Doub
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_gaussian_smooth_u(rm_sht_gaussian_smooth_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, sigma: sigma, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_gaussian_smooth_u(rm_sht_gaussian_smooth_u_args(coefficients: rm_sht_output_complex(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, sigma: sigma, uncertainty: rm_sht_output_complexvariance(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -762,7 +762,7 @@ public func decoupleU(k: [Double], n: Int, c: [Double], stdDev: [Double], work: 
     let uncertaintyP = shtAlloc(uncertainty)
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_decouple_u(rm_sht_decouple_u_args(k: rm_sht_input_real(ptr: UnsafePointer(kP), len: k.count), n: n, c: rm_sht_input_real(ptr: UnsafePointer(cP), len: c.count), stdDev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), work: rm_sht_output_wide(ptr: workP, len: work.count), out: rm_sht_output_real(ptr: outP, len: out.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_decouple_u(rm_sht_decouple_u_args(k: rm_sht_input_real(ptr: UnsafePointer(kP), len: k.count), n: n, c: rm_sht_input_real(ptr: UnsafePointer(cP), len: c.count), std_dev: rm_sht_input_real(ptr: UnsafePointer(stdDevP), len: stdDev.count), work: rm_sht_output_wide(ptr: workP, len: work.count), out: rm_sht_output_real(ptr: outP, len: out.count), uncertainty: rm_sht_output_real(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     work = shtRead(workP, work.count)
     out = shtRead(outP, out.count)
@@ -925,7 +925,7 @@ public func synthesisU(coefficients: [Complex<Float>], stdDev: [Float], top: Int
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_synthesis_u_f32(rm_sht_synthesis_u_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), map: rm_sht_output_real_f32(ptr: mapP, len: map.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_synthesis_u_f32(rm_sht_synthesis_u_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), map: rm_sht_output_real_f32(ptr: mapP, len: map.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = shtRead(mapP, map.count)
     uncertainty = shtRead(uncertaintyP, uncertainty.count)
@@ -946,7 +946,7 @@ public func analysisU(map: [Float], stdDev: [Float], grid: Grid, top: Int, coeff
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_analysis_u_f32(rm_sht_analysis_u_f32_args(map: rm_sht_input_real_f32(ptr: UnsafePointer(mapP), len: map.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_analysis_u_f32(rm_sht_analysis_u_f32_args(map: rm_sht_input_real_f32(ptr: UnsafePointer(mapP), len: map.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), grid: rm_sht_grid(kind: grid.family.rawValue, count: grid.count, longitudes: grid.longitudes), top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -990,7 +990,7 @@ public func rotateU(coefficients: inout [Complex<Float>], stdDev: [Float], top: 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_rotate_u_f32(rm_sht_rotate_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, alpha: alpha, beta: beta, gamma: gamma, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_rotate_u_f32(rm_sht_rotate_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, alpha: alpha, beta: beta, gamma: gamma, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -1024,7 +1024,7 @@ public func powerSpectrumU(coefficients: [Complex<Float>], stdDev: [Float], top:
     let noiseBiasP = shtAlloc(noiseBias)
     defer { noiseBiasP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_power_spectrum_u_f32(rm_sht_power_spectrum_u_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, out: rm_sht_output_real_f32(ptr: outP, len: out.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count), noiseBias: rm_sht_output_real_f32(ptr: noiseBiasP, len: noiseBias.count)), &detail)
+    let status = rm_sht_power_spectrum_u_f32(rm_sht_power_spectrum_u_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, out: rm_sht_output_real_f32(ptr: outP, len: out.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count), noise_bias: rm_sht_output_real_f32(ptr: noiseBiasP, len: noiseBias.count)), &detail)
     try shtCheck(status, detail)
     out = shtRead(outP, out.count)
     uncertainty = shtRead(uncertaintyP, uncertainty.count)
@@ -1059,7 +1059,7 @@ public func equalAreaRings(nSide: Int, out: inout [Float]) throws {
     let outP = shtAlloc(out)
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_equal_area_rings_f32(rm_sht_equal_area_rings_f32_args(nSide: nSide, out: rm_sht_output_real_f32(ptr: outP, len: out.count)), &detail)
+    let status = rm_sht_equal_area_rings_f32(rm_sht_equal_area_rings_f32_args(n_side: nSide, out: rm_sht_output_real_f32(ptr: outP, len: out.count)), &detail)
     try shtCheck(status, detail)
     out = shtRead(outP, out.count)
 }
@@ -1081,7 +1081,7 @@ public func equalAreaPixelsF32(nSide: Int) throws -> Int {
     let outP = shtAlloc([0])
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_equal_area_pixels_f32(rm_sht_equal_area_pixels_f32_args(nSide: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
+    let status = rm_sht_equal_area_pixels_f32(rm_sht_equal_area_pixels_f32_args(n_side: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
     try shtCheck(status, detail)
     return shtRead(outP, 1)[0]
 }
@@ -1107,7 +1107,7 @@ public func spinSynthesis(spin: Int32, coefficients: [Complex<Float>], top: Int,
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_synthesis_f32(rm_sht_spin_synthesis_f32_args(spin: spin, coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, nSide: nSide, map: rm_sht_output_complex_f32(ptr: mapP, len: map.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_synthesis_f32(rm_sht_spin_synthesis_f32_args(spin: spin, coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, n_side: nSide, map: rm_sht_output_complex_f32(ptr: mapP, len: map.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = fromC(shtRead(mapP, map.count))
     scratch = shtRead(scratchP, scratch.count)
@@ -1123,7 +1123,7 @@ public func spinAnalysis(spin: Int32, map: [Complex<Float>], nSide: Int, top: In
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis_f32(rm_sht_spin_analysis_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), nSide: nSide, top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis_f32(rm_sht_spin_analysis_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), n_side: nSide, top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     scratch = shtRead(scratchP, scratch.count)
@@ -1143,7 +1143,7 @@ public func spinAnalysisRefined(spin: Int32, map: [Complex<Float>], nSide: Int, 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis_refined_f32(rm_sht_spin_analysis_refined_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), nSide: nSide, top: top, iterations: iterations, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), residual: rm_sht_output_complex_f32(ptr: residualP, len: residual.count), delta: rm_sht_output_complex_f32(ptr: deltaP, len: delta.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis_refined_f32(rm_sht_spin_analysis_refined_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), n_side: nSide, top: top, iterations: iterations, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), residual: rm_sht_output_complex_f32(ptr: residualP, len: residual.count), delta: rm_sht_output_complex_f32(ptr: deltaP, len: delta.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     residual = fromC(shtRead(residualP, residual.count))
@@ -1165,7 +1165,7 @@ public func spinSynthesisU(spin: Int32, coefficients: [Complex<Float>], stdDev: 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_synthesis_u_f32(rm_sht_spin_synthesis_u_f32_args(spin: spin, coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, nSide: nSide, map: rm_sht_output_complex_f32(ptr: mapP, len: map.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_synthesis_u_f32(rm_sht_spin_synthesis_u_f32_args(spin: spin, coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, n_side: nSide, map: rm_sht_output_complex_f32(ptr: mapP, len: map.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     map = fromC(shtRead(mapP, map.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -1186,7 +1186,7 @@ public func spinAnalysisU(spin: Int32, map: [Complex<Float>], stdDev: [Float], n
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_spin_analysis_u_f32(rm_sht_spin_analysis_u_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), nSide: nSide, top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_spin_analysis_u_f32(rm_sht_spin_analysis_u_f32_args(spin: spin, map: rm_sht_input_complex_f32(ptr: UnsafePointer(mapP), len: map.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), n_side: nSide, top: top, coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), variance: rm_sht_output_complexvariance_f32(ptr: varianceP, len: variance.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     variance = fromC(shtRead(varianceP, variance.count))
@@ -1221,7 +1221,7 @@ public func vectorWorkLenF32(top: Int, nSide: Int) throws -> Int {
     let outP = shtAlloc([0])
     defer { outP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_work_len_f32(rm_sht_vector_work_len_f32_args(top: top, nSide: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
+    let status = rm_sht_vector_work_len_f32(rm_sht_vector_work_len_f32_args(top: top, n_side: nSide, out: rm_sht_output_size(ptr: outP, len: 1)), &detail)
     try shtCheck(status, detail)
     return shtRead(outP, 1)[0]
 }
@@ -1242,7 +1242,7 @@ public func vectorSynthesis(gradient: [Complex<Float>], curl: [Complex<Float>], 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_synthesis_f32(rm_sht_vector_synthesis_f32_args(gradient: rm_sht_input_complex_f32(ptr: UnsafePointer(gradientP), len: gradient.count), curl: rm_sht_input_complex_f32(ptr: UnsafePointer(curlP), len: curl.count), top: top, radius: radius, nSide: nSide, north: rm_sht_output_real_f32(ptr: northP, len: north.count), east: rm_sht_output_real_f32(ptr: eastP, len: east.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vector_synthesis_f32(rm_sht_vector_synthesis_f32_args(gradient: rm_sht_input_complex_f32(ptr: UnsafePointer(gradientP), len: gradient.count), curl: rm_sht_input_complex_f32(ptr: UnsafePointer(curlP), len: curl.count), top: top, radius: radius, n_side: nSide, north: rm_sht_output_real_f32(ptr: northP, len: north.count), east: rm_sht_output_real_f32(ptr: eastP, len: east.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     north = shtRead(northP, north.count)
     east = shtRead(eastP, east.count)
@@ -1264,7 +1264,7 @@ public func gradientField(coefficients: [Complex<Float>], top: Int, radius: Floa
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_gradient_field_f32(rm_sht_gradient_field_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, radius: radius, nSide: nSide, north: rm_sht_output_real_f32(ptr: northP, len: north.count), east: rm_sht_output_real_f32(ptr: eastP, len: east.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_gradient_field_f32(rm_sht_gradient_field_f32_args(coefficients: rm_sht_input_complex_f32(ptr: UnsafePointer(coefficientsP), len: coefficients.count), top: top, radius: radius, n_side: nSide, north: rm_sht_output_real_f32(ptr: northP, len: north.count), east: rm_sht_output_real_f32(ptr: eastP, len: east.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     north = shtRead(northP, north.count)
     east = shtRead(eastP, east.count)
@@ -1288,7 +1288,7 @@ public func vectorAnalysis(north: [Float], east: [Float], nSide: Int, top: Int, 
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vector_analysis_f32(rm_sht_vector_analysis_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, gradient: rm_sht_output_complex_f32(ptr: gradientP, len: gradient.count), curl: rm_sht_output_complex_f32(ptr: curlP, len: curl.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vector_analysis_f32(rm_sht_vector_analysis_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, gradient: rm_sht_output_complex_f32(ptr: gradientP, len: gradient.count), curl: rm_sht_output_complex_f32(ptr: curlP, len: curl.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     gradient = fromC(shtRead(gradientP, gradient.count))
     curl = fromC(shtRead(curlP, curl.count))
@@ -1310,7 +1310,7 @@ public func divergence(north: [Float], east: [Float], nSide: Int, top: Int, radi
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_divergence_f32(rm_sht_divergence_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex_f32(ptr: outP, len: out.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_divergence_f32(rm_sht_divergence_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex_f32(ptr: outP, len: out.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     out = fromC(shtRead(outP, out.count))
     work = fromC(shtRead(workP, work.count))
@@ -1331,7 +1331,7 @@ public func verticalCurl(north: [Float], east: [Float], nSide: Int, top: Int, ra
     let scratchP = shtAlloc(scratch)
     defer { scratchP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_vertical_curl_f32(rm_sht_vertical_curl_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), nSide: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex_f32(ptr: outP, len: out.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
+    let status = rm_sht_vertical_curl_f32(rm_sht_vertical_curl_f32_args(north: rm_sht_input_real_f32(ptr: UnsafePointer(northP), len: north.count), east: rm_sht_input_real_f32(ptr: UnsafePointer(eastP), len: east.count), n_side: nSide, top: top, radius: radius, iterations: iterations, out: rm_sht_output_complex_f32(ptr: outP, len: out.count), work: rm_sht_output_complex_f32(ptr: workP, len: work.count), scratch: rm_sht_output_real_f32(ptr: scratchP, len: scratch.count)), &detail)
     try shtCheck(status, detail)
     out = fromC(shtRead(outP, out.count))
     work = fromC(shtRead(workP, work.count))
@@ -1381,7 +1381,7 @@ public func laplacianU(coefficients: inout [Complex<Float>], stdDev: [Float], to
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_laplacian_u_f32(rm_sht_laplacian_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_laplacian_u_f32(rm_sht_laplacian_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -1397,7 +1397,7 @@ public func inverseLaplacianU(coefficients: inout [Complex<Float>], stdDev: [Flo
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_inverse_laplacian_u_f32(rm_sht_inverse_laplacian_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_inverse_laplacian_u_f32(rm_sht_inverse_laplacian_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -1413,7 +1413,7 @@ public func gaussianSmoothU(coefficients: inout [Complex<Float>], stdDev: [Float
     let uncertaintyP = shtAlloc(toC(uncertainty))
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_gaussian_smooth_u_f32(rm_sht_gaussian_smooth_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, sigma: sigma, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_gaussian_smooth_u_f32(rm_sht_gaussian_smooth_u_f32_args(coefficients: rm_sht_output_complex_f32(ptr: coefficientsP, len: coefficients.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), top: top, radius: radius, sigma: sigma, uncertainty: rm_sht_output_complexvariance_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     coefficients = fromC(shtRead(coefficientsP, coefficients.count))
     uncertainty = fromC(shtRead(uncertaintyP, uncertainty.count))
@@ -1565,7 +1565,7 @@ public func decoupleU(k: [Float], n: Int, c: [Float], stdDev: [Float], work: ino
     let uncertaintyP = shtAlloc(uncertainty)
     defer { uncertaintyP.deallocate() }
     var detail = rm_sht_detail()
-    let status = rm_sht_decouple_u_f32(rm_sht_decouple_u_f32_args(k: rm_sht_input_real_f32(ptr: UnsafePointer(kP), len: k.count), n: n, c: rm_sht_input_real_f32(ptr: UnsafePointer(cP), len: c.count), stdDev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), work: rm_sht_output_wide(ptr: workP, len: work.count), out: rm_sht_output_real_f32(ptr: outP, len: out.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
+    let status = rm_sht_decouple_u_f32(rm_sht_decouple_u_f32_args(k: rm_sht_input_real_f32(ptr: UnsafePointer(kP), len: k.count), n: n, c: rm_sht_input_real_f32(ptr: UnsafePointer(cP), len: c.count), std_dev: rm_sht_input_real_f32(ptr: UnsafePointer(stdDevP), len: stdDev.count), work: rm_sht_output_wide(ptr: workP, len: work.count), out: rm_sht_output_real_f32(ptr: outP, len: out.count), uncertainty: rm_sht_output_real_f32(ptr: uncertaintyP, len: uncertainty.count)), &detail)
     try shtCheck(status, detail)
     work = shtRead(workP, work.count)
     out = shtRead(outP, out.count)

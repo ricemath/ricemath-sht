@@ -191,7 +191,7 @@ def emit(fn: Func, name: str, params: list[Param], sole: bool) -> str:
     lines.append(f"public func {name}({head}) throws{ret} {{")
     for p in params:
         lines += [pad + line for line in p.prep]
-    call_args = ", ".join(f"{camel(f.name)}: {p.value}" for f, p in zip(fn.fields, params))
+    call_args = ", ".join(f"{f.name}: {p.value}" for f, p in zip(fn.fields, params))
     lines.append(pad + "var detail = rm_sht_detail()")
     lines.append(pad + f"let status = {fn.name}({fn.name}_args({call_args}), &detail)")
     lines.append(pad + "try shtCheck(status, detail)")
