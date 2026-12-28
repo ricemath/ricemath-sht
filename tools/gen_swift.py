@@ -23,14 +23,6 @@ ELEM = {
     "size": "Int",
     "wide": "Double",
 }
-CELEM = {
-    "real": "{T}",
-    "complex": "rm_sht_complex{S}",
-    "complexvariance": "rm_sht_complexvariance{S}",
-    "polar": "rm_sht_polar_result{S}",
-    "size": "Int",
-    "wide": "Double",
-}
 CONVERTED = ("complex", "complexvariance", "polar")
 INTS = {"size_t": "Int", "ptrdiff_t": "Int", "int32_t": "Int32"}
 
@@ -85,10 +77,8 @@ def parse_header(text: str) -> list[Func]:
     for match in re.finditer(pattern, text):
         fields = re.findall(r"^\s+(\w+) (\w+);$", match.group(1), re.MULTILINE)
         structs[match.group(2)] = [Field(c, n) for c, n in fields]
-    funcs = []
-    for match in re.finditer(r"^int32_t (rm_sht_\w+)\((\w+_args) args", text, re.MULTILINE):
-        funcs.append(Func(match.group(1), structs[match.group(2)]))
-    return funcs
+    found = re.finditer(r"^int32_t (rm_sht_\w+)\((\w+_args) args", text, re.MULTILINE)
+    return [Func(m.group(1), structs[m.group(2)]) for m in found]
 
 
 def classify(ctype: str) -> tuple[str, str]:
@@ -111,9 +101,7 @@ def classify(ctype: str) -> tuple[str, str]:
 def array_param(field: Field, kind: str, which: str, flt: str) -> Param:
     """Return the parameter for an input or output array."""
     name = camel(field.name)
-    sfx = "_f32" if flt == "Float" else ""
     elem = ELEM[kind].format(T=flt)
-    cel = CELEM[kind].format(T=flt, S=sfx)
     convert = kind in CONVERTED
     source = f"toC({name})" if convert else name
     prep = [f"let {name}P = shtAlloc({source})", f"defer {{ {name}P.deallocate() }}"]
@@ -178,7 +166,7 @@ def has_float(params: list[Param]) -> bool:
     return any("Float" in p.decl for p in params)
 
 
-def emit(fn: Func, name: str, params: list[Param], sole: bool) -> str:
+def emit(fn: Func, name: str, params: list[Param], *, sole: bool) -> str:
     """Return the Swift source of one wrapper."""
     shown = [p for p in params if p.decl]
     head = ", ".join(p.decl for p in shown)
@@ -191,7 +179,7 @@ def emit(fn: Func, name: str, params: list[Param], sole: bool) -> str:
     lines.append(f"public func {name}({head}) throws{ret} {{")
     for p in params:
         lines += [pad + line for line in p.prep]
-    call_args = ", ".join(f"{f.name}: {p.value}" for f, p in zip(fn.fields, params))
+    call_args = ", ".join(f"{f.name}: {p.value}" for f, p in zip(fn.fields, params, strict=True))
     lines.append(pad + "var detail = rm_sht_detail()")
     lines.append(pad + f"let status = {fn.name}({fn.name}_args({call_args}), &detail)")
     lines.append(pad + "try shtCheck(status, detail)")
@@ -218,11 +206,13 @@ def functions_source(funcs: list[Func]) -> tuple[str, dict[str, tuple[str, list[
         infos[fn.name] = (name, params, sole)
     for fn in funcs:
         name, params, sole = infos[fn.name]
-        parts.append(emit(fn, name, params, sole))
+        parts.append(emit(fn, name, params, sole=sole))
     return "\n".join(parts), infos
 
 
-SUPPORT = BANNER + """
+SUPPORT = (
+    BANNER
+    + """
 import CRiceMathSht
 
 /// A complex number.
@@ -358,6 +348,7 @@ func shtCheck(_ status: Int32, _ detail: rm_sht_detail) throws {
     throw ShtError(kind: kind, argument: shtText(&copy.argument), reason: shtText(&copy.reason))
 }
 """
+)
 
 
 def bridge_source() -> str:
@@ -365,7 +356,11 @@ def bridge_source() -> str:
     parts = [BANNER, "import CRiceMathSht\n"]
     shapes = {
         "complex": ("Complex", "rm_sht_complex", ("re", "im")),
-        "complexvariance": ("ComplexVariance", "rm_sht_complexvariance", ("re", "im", "covariance")),
+        "complexvariance": (
+            "ComplexVariance",
+            "rm_sht_complexvariance",
+            ("re", "im", "covariance"),
+        ),
         "polar": (
             "PolarResult",
             "rm_sht_polar_result",
@@ -427,8 +422,7 @@ def table(funcs: list[Func], infos: dict[str, tuple[str, list[Param], bool]]) ->
         ins, res = docs.get(fn.base, ("none", "see the C page"))
         args = ", ".join(camel(f.name) for f in fn.fields)
         rows.append(
-            f"| `{fn.base}({args})` | `{name}({labels})` |"
-            f" {cell(ins)} | {cell(res)}{form} |"
+            f"| `{fn.base}({args})` | `{name}({labels})` | {cell(ins)} | {cell(res)}{form} |"
         )
     return "\n".join(rows)
 
