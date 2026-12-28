@@ -1,0 +1,9 @@
+SHT-PAGE-SAYS-HOW-TO-SWITCH-STD-OFF: show the no_std dependency line
+
+README.md (Install) and the crate text of src/lib.rs show
+ricemath-sht = { version = "0.1.0", default-features = false }
+and say what the feature std gives and that no other feature exists.
+CHANGELOG.md records the proof: a small crate outside the repository
+built for thumbv7em-none-eabihf.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
