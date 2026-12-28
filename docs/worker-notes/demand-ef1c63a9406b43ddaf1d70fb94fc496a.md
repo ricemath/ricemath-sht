@@ -5,3 +5,4 @@ Will build a PHP 8.2+ FFI package over ricemath-sht-capi: generator from C heade
 Why: the page still says the package is in preparation. Follow Java replay tolerances and check_pages structure. Do not touch other language folders or tools/gate.sh.
 
 Next: read AGENTS.md, the C header, Java replay, an existing binding, and check_pages.py.
+- 2026-12-28T00:19:03Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-ef1c63a9406b43ddaf1d70fb94fc496a.md.
