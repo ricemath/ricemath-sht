@@ -5,7 +5,7 @@
     <PackageId>RiceMath.Sht</PackageId>
     <Version>0.1.0</Version>
     <Description>Spherical harmonic transforms with uncertainty, over the ricemath-sht C library.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-sht</RepositoryUrl>
@@ -14,13 +14,13 @@
     <PackageTags>spherical-harmonics;sht;uncertainty</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- NativeStage: a folder with one subfolder for each runtime id; its files go to runtimes/<rid>/native/. -->
-    <NativeStage></NativeStage>
+    <!-- NativeDir: a folder with <rid>/native/<file> for each platform; the files go to runtimes/<rid>/native/<file>. -->
+    <NativeDir></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <ItemGroup Condition="'$(NativeStage)' != ''">
-    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Visible="false" />
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-//! Checks the `NuGet` workflow and package metadata: pinned actions, tag-only publishing, no foreign workflow.
+//! Checks the `NuGet` workflow and package metadata: pinned actions, no publish step, the pack script in the gate.
 #[cfg(test)]
 fn read(path: &str) -> String {
     let full = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
@@ -27,15 +27,31 @@ fn each_action_has_a_full_commit_id() {
 }
 
 #[test]
-fn only_a_version_tag_publishes() {
+fn workflow_uploads_the_artifact_and_never_publishes() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    let publish = text.split("  publish:").nth(1).unwrap();
-    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
-    assert!(publish.contains("is not set"));
-    assert!(publish.contains("already on NuGet"));
-    assert_eq!(text.matches("nuget push").count(), 1);
+    assert!(text.contains("name: nuget-package"));
+    assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
+    for word in [
+        "nuget push",
+        "NUGET_API_KEY",
+        "secrets.",
+        "environment:",
+        "id-token",
+        "curl",
+    ] {
+        assert!(!text.contains(word), "{word}");
+    }
+    assert!(text.contains("contents: read"));
+}
+
+#[test]
+fn gate_runs_the_pack_script() {
+    let gate = read("tools/gate.sh");
+    assert!(gate.lines().any(|l| l.trim() == "bash csharp/pack.sh"));
+    let pack = read("csharp/pack.sh");
+    assert!(pack.contains("dotnet pack csharp/src"));
+    assert!(pack.contains("--source \"$out/pkg\""));
 }
 
 #[test]
@@ -47,6 +63,7 @@ fn package_metadata_has_licence_readme_and_repository() {
         "<PackageReadmeFile>README.md</PackageReadmeFile>",
         "<RepositoryUrl>https://github.com/ricemath/ricemath-sht</RepositoryUrl>",
         "<PackageProjectUrl>https://ricemath.com</PackageProjectUrl>",
+        "<Authors>Kevin J. Rice</Authors>",
         "<GenerateDocumentationFile>true</GenerateDocumentationFile>",
     ] {
         assert!(text.contains(field), "{field}");
