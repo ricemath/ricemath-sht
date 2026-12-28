@@ -272,11 +272,9 @@ def php_method(api: Api) -> str:
         f"    public static function {method_name(api.c_name)}(array $in): array",
         "    {",
         "        $ffi = Library::ffi();",
-        f"        $args = $ffi->new('{api.c_name.removeprefix('rm_sht_')}_args');",
+        "        $args = $ffi->new('" + api.c_name + "_args');",
         "        $back = [];",
     ]
-    # The argument struct name is the function name plus _args, not the prefix strip of f32 only.
-    lines[9] = "        $args = $ffi->new('" + api.c_name + "_args');"
     for field in api.fields:
         if field.kind == "scalar":
             lines.append(f"        $args->{field.name} = $in['{field.name}'];")
