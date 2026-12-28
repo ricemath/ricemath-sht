@@ -7,6 +7,18 @@
 //! patterns back into a map. It can also rotate the patterns, find the power at each size of
 //! pattern, and carry measurement errors through each step.
 //!
+//! # Without the standard library
+//!
+//! The default build selects the feature `std`. For a system without the standard library, add
+//! the crate with `default-features = false`:
+//!
+//! ```toml
+//! ricemath-sht = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The feature `std` adds nothing to the code today: the crate is `no_std` with no allocation in
+//! either build. The crate has no other feature that a user can select.
+//!
 //! # How it fits
 //!
 //! - Rings of a grid: [`gauss_legendre_rings`], [`ring_weights`].

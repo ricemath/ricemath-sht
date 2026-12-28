@@ -26,6 +26,18 @@ cargo add ricemath-sht
 
 No release is published yet, so the crate is not on crates.io. Use the repository until the first release.
 
+### Without the standard library
+
+The default build selects the feature `std`. For a system without the standard library, such as a small chip, switch the default off in `Cargo.toml` with this line for version `0.1.0`:
+
+```
+ricemath-sht = { version = "0.1.0", default-features = false }
+```
+
+The feature `std` adds nothing to the code today: the crate is `no_std` with no allocation in either build. The feature exists so that a future release can add std-only code behind it.
+
+The crate has no other feature that a user can select.
+
 ## Sources
 
 <!-- bibliography-counts -->Sources: 24 of 57 public functions have a complete source and method entry; 33 are open gaps, listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).<!-- /bibliography-counts -->
