@@ -1,0 +1,7 @@
+# SHT-PHP-1-PACKAGE-TESTS-AND-PAGE
+
+Will build a PHP 8.2+ FFI package over ricemath-sht-capi: generator from C headers, wrapper classes, tests (coverage, replay, errors, loader, page), php/gate.sh, and php/README.md.
+
+Why: the page still says the package is in preparation. Follow Java replay tolerances and check_pages structure. Do not touch other language folders or tools/gate.sh.
+
+Next: read AGENTS.md, the C header, Java replay, an existing binding, and check_pages.py.
