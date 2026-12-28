@@ -8,3 +8,4 @@ Next: read AGENTS.md, the C header, Java replay, an existing binding, and check_
 - 2026-12-28T00:19:03Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-ef1c63a9406b43ddaf1d70fb94fc496a.md.
 - 2026-12-28T00:20:04Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-ef1c63a9406b43ddaf1d70fb94fc496a.md.
 - 2026-12-28T00:21:07Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-ef1c63a9406b43ddaf1d70fb94fc496a.md.
+- 2026-12-28T00:22:09Z launcher: no commit for 60 s; 277 s elapsed. Files changed so far: docs/worker-notes/demand-ef1c63a9406b43ddaf1d70fb94fc496a.md.
