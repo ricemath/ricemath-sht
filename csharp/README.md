@@ -30,8 +30,8 @@ dotnet add package RiceMath.Sht
 ```
 
 The package has the C library in `runtimes/<rid>/native/` for these platforms:
-`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
-No platform is left out. The package has no other package as a dependency.
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+The loader finds the file with no setting. The package has no other package as a dependency.
 
 The loader looks for the C library in this order:
 
