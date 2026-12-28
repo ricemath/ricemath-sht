@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `csharp/pack.sh` builds the NuGet package `RiceMath.Sht` (the build and test only), checks its metadata and runs the C# fixture replay against it. `.github/workflows/nuget.yml` uploads the artifact `nuget-package` and publishes nothing.
 - New pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md`: the package of each is in preparation. The Languages line links to them, and the gate has a step for each.
 - The C shared library finds its own name, not the build folder: a program that uses it on another Mac or Linux machine starts when the library is in a standard folder or in an rpath folder.
 - `NOTICE` carries the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py`, checked by the gate with `--check`). The wheel, the npm package and the Go module carry `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE` equal to the root files. `libm` is MIT only.
