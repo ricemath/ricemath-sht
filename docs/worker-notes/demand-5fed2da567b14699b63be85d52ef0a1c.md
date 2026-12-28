@@ -4,3 +4,4 @@ read header+java replay; next write tools/gen_swift.py generic wrapper (inout ar
 design: generic inout wrappers; table in README from functions.md; writing gen_swift.py now
 generator written, package files made; next: build check, tests, gate.sh, README
 page written; running swift/gate.sh, check_pages, check_lints
+gate green, all done; final commit
