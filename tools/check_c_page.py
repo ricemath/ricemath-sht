@@ -32,10 +32,10 @@ def main() -> None:
             cc = ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"]
             cc += [str(ROOT / "capi/include"), str(source), "-L", str(library)]
             cc += ["-lricemath_sht_capi", "-lm", "-o", str(binary)]
-            subprocess.run(cc, check=True)  # noqa: S603
+            subprocess.run(cc, check=True)
             env = {"LD_LIBRARY_PATH": str(library)}
             run = [str(binary)]
-            done = subprocess.run(run, capture_output=True, text=True, env=env, check=True)  # noqa: S603
+            done = subprocess.run(run, capture_output=True, text=True, env=env, check=True)
             if not wanted or done.stdout != wanted:
                 errors.append(f"program {number}: output {done.stdout!r} is not {wanted!r}")
     if errors:
