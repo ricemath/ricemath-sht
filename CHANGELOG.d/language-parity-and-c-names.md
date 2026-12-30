@@ -1,0 +1,1 @@
+- Language parity check: each language has each function of the C header, the library names equal the header, and the C page programs run.

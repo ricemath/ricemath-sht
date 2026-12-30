@@ -502,6 +502,12 @@ int main(void)
 
 ~~~
 
+The output is:
+
+~~~text
+index=4
+~~~
+
 ## Fixture results file
 
 The program `wasm/examples/fixture_results.rs` prints the results of the Rust core for every row of `tests/fixtures/values.tsv`.
