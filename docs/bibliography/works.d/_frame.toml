@@ -1,4 +1,5 @@
 # One table for each work. `checked` says where the publication data were checked; it does not say that the work was read.
+
 [goldberg1967]
 kind = "paper"
 authors = ["Goldberg, J. N.", "Macfarlane, A. J.", "Newman, E. T.", "Rohrlich, F.", "et al."]

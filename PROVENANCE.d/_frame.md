@@ -19,6 +19,7 @@ SHTns (CeCILL), libsharp, HEALPix, healpy, ducc0 and NFFT3 (GPL): do not read, r
 | Python standard library | PSF-2.0 | the fixture generator and the gate checks |
 | mpmath | BSD-3-Clause | called by the fixture generator |
 | numpy | BSD-3-Clause | called by the fixture generator |
+<!-- parts -->
 
 ## Excel C API
 

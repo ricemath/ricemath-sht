@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - `README.md` (Install) and the crate text of `src/lib.rs` show the line for a system without the standard library, `ricemath-sht = { version = "0.1.0", default-features = false }`, and say what the feature `std` gives (nothing in the code today) and that no other feature exists. Proof: a small crate outside the repository with this path dependency built for `thumbv7em-none-eabihf` (`cargo build --target thumbv7em-none-eabihf --offline`) and finished without error.
 - `csharp/pack.sh` builds the NuGet package `RiceMath.Sht` (the build and test only), checks its metadata and runs the C# fixture replay against it. `.github/workflows/nuget.yml` uploads the artifact `nuget-package` and publishes nothing.
 - New pages `kotlin/README.md`, `php/README.md`, `swift/README.md` and `vb/README.md`: the package of each is in preparation. The Languages line links to them, and the gate has a step for each.
