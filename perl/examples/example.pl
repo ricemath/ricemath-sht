@@ -35,4 +35,3 @@ if ( !$ok && ref $error && $error->isa('Math::RiceMath::Sht::Error::Invalid') ) 
 }
 
 1;
-
