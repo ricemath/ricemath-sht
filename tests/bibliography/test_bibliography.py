@@ -126,11 +126,24 @@ class BibliographyCheck(unittest.TestCase):
         assert len(errors) == 1
 
     def test_written_file_that_differs_fails(self) -> None:
-        """A changed generated file fails the check."""
+        """A changed rustdoc file fails the check."""
         root = sample()
         BIB.run(root, write=True)
-        (root / "docs/bibliography/works.bib").write_text("changed", encoding="utf-8")
-        assert any("works.bib: differs" in f for f in BIB.run(root, write=False))
+        path = root / "src/complex.rs"
+        text = path.read_text(encoding="utf-8")
+        assert "/// # References" in text
+        path.write_text(text.replace("/// # References", "/// # Other"), encoding="utf-8")
+        assert any("complex.rs: differs" in f for f in BIB.run(root, write=False))
+
+    def test_files_not_in_git_are_written_not_compared(self) -> None:
+        """A changed works.bib is written again and is no fault."""
+        root = sample()
+        BIB.run(root, write=True)
+        bib = root / "docs/bibliography/works.bib"
+        good = bib.read_text(encoding="utf-8")
+        bib.write_text("changed", encoding="utf-8")
+        assert not any("works.bib" in f for f in BIB.run(root, write=False))
+        assert bib.read_text(encoding="utf-8") == good
 
 
 if __name__ == "__main__":
