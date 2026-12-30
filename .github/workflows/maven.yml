@@ -72,12 +72,11 @@ jobs:
         run: |
           mkdir -p "native-stage/$PLATFORM"
           cp "target/$TARGET/release/$FILE" "native-stage/$PLATFORM/"
-      - name: Check the JDK of the runner
-        run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
-          if [ -z "$jdk" ]; then echo "ERROR: the runner has no JDK 25 (JAVA_HOME_25_X64 or JAVA_HOME_25_ARM64)" >&2; exit 1; fi
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay against this library
         run: |
           mkdir -p out/main out/test
@@ -120,12 +119,11 @@ jobs:
         with:
           pattern: native-*
           path: native-all
-      - name: Check the JDK of the runner
-        run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_ARM64:-}}"
-          if [ -z "$jdk" ]; then echo "ERROR: the runner has no JDK 25" >&2; exit 1; fi
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build one jar with all libraries
         run: |
           mkdir -p jar-root/native out/main
@@ -188,6 +186,11 @@ jobs:
         with:
           name: jar-contents
           path: java/native-libs
+      - name: Set up Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish
         if: env.SKIP != '1'
         run: |
