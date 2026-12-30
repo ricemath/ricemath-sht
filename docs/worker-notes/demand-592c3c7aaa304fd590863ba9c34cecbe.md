@@ -1,2 +1,3 @@
 start: read AGENTS.md, inspect workflows cpan/maven, add steps + test in tests/
 restored wasm to base; workflow tests pass; running gate
+- 2026-12-30T21:05:47Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-592c3c7aaa304fd590863ba9c34cecbe.md.
