@@ -2,7 +2,7 @@
 use ricemath_sht::{Complex, ComplexVariance, Grid, Rings, analysis, analysis_u};
 use std::io::Write;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = std::io::stdout();
     let grid = Grid {
         rings: Rings::GaussLegendre(2),
