@@ -4,8 +4,10 @@ Standard library only, no network. Usage: check_examples.py [--self-test]
 """
 
 import re
+import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,13 +17,14 @@ MINIMUM = 3
 
 def blocks(text: str) -> dict[str, str]:
     """Return the expected output of each example named in the page text."""
-    return {name: out for name, out in BLOCK.findall(text)}
+    return dict(BLOCK.findall(text))
 
 
 def run(name: str) -> str:
     """Run one example and return its standard output."""
+    cargo = shutil.which("cargo") or "cargo"
     done = subprocess.run(
-        ["cargo", "run", "--offline", "--locked", "--quiet", "--example", name],
+        [cargo, "run", "--offline", "--locked", "--quiet", "--example", name],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -30,7 +33,7 @@ def run(name: str) -> str:
     return done.stdout
 
 
-def check(text: str, runner=run) -> list[str]:
+def check(text: str, runner: Callable[[str], str] = run) -> list[str]:
     """Return the problems of the page text: too few examples, a missing file, a wrong output."""
     found = blocks(text)
     out = [] if len(found) >= MINIMUM else [f"examples page: fewer than {MINIMUM} examples"]
