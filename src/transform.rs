@@ -330,6 +330,7 @@ pub fn synthesis<T: Float>(
             *value = get(fourier, j).re;
         }
     }
+    finite(map.iter().all(|v| v.is_finite()), "synthesis")?;
     Ok(())
 }
 
@@ -422,6 +423,7 @@ pub fn analysis<T: Float>(
             }
         }
     }
+    finite(coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite()), "analysis")?;
     Ok(())
 }
 
@@ -536,6 +538,7 @@ pub fn synthesis_u<T: Float>(
             };
         }
     }
+    finite(map.iter().chain(uncertainty.iter()).all(|v| v.is_finite()), "synthesis_u")?;
     Ok(())
 }
 
@@ -622,6 +625,7 @@ pub fn analysis_u<T: Float>(
             v.covariance = -bound;
         }
     }
+    finite(coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite()), "analysis_u")?;
     Ok(())
 }
 
@@ -914,5 +918,14 @@ mod same_bits {
         for (x, y) in m1.iter().zip(&m2) {
             assert_eq!(x.to_bits(), y.to_bits());
         }
+    }
+}
+
+/// Gives `Overflow` when a result is not finite: a large input can overflow to infinity.
+fn finite(ok: bool, function: &'static str) -> Result<(), Error> {
+    if ok {
+        Ok(())
+    } else {
+        Err(Error::Overflow { function })
     }
 }

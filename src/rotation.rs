@@ -389,6 +389,14 @@ pub fn rotate_u<T: Float>(
             }
         }
     }
+    let finite = |v: &ComplexVariance<T>| {
+        v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite()
+    };
+    if !uncertainty.iter().all(finite) {
+        return Err(Error::Overflow {
+            function: "rotate_u",
+        });
+    }
     Ok(())
 }
 

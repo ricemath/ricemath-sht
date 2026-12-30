@@ -214,19 +214,19 @@ fn scalar_transforms_and_polar() {
         synthesis_at(re = 0.5, im = 0.4, lon = 0.3, cos = 0.2) => synthesis_at(&coef(re, im), 1, lon, cos);
         synthesis(re = 0.5, im = 0.4) => {
             let mut m = [0.0; 6];
-            synthesis(&coef(re, im), 1, GRID, &mut m, &mut [0.0; 32]).map(|()| m)
+            synthesis(&coef(re, im), 1, GRID, &mut m, &mut [0.0; 100]).map(|()| m)
         };
         analysis(v = 0.5) => {
             let mut a = [c(0.0, 0.0); 3];
-            analysis(&[v; 6], GRID, 1, &mut a, &mut [0.0; 32]).map(|()| a)
+            analysis(&[v; 6], GRID, 1, &mut a, &mut [0.0; 100]).map(|()| a)
         };
         synthesis_u(re = 0.5, im = 0.4, sd = 0.1) => {
             let (mut m, mut u) = ([0.0; 6], [0.0; 6]);
-            synthesis_u(&coef(re, im), &[sd; 6], 1, GRID, &mut m, &mut u, &mut [0.0; 32]).map(|()| (m, u))
+            synthesis_u(&coef(re, im), &[sd; 6], 1, GRID, &mut m, &mut u, &mut [0.0; 100]).map(|()| (m, u))
         };
         analysis_u(v = 0.5, sd = 0.1) => {
             let (mut a, mut u) = ([c(0.0, 0.0); 3], [ComplexVariance::ZERO; 3]);
-            analysis_u(&[v; 6], &[sd; 6], GRID, 1, &mut a, &mut u, &mut [0.0; 32]).map(|()| (a, u))
+            analysis_u(&[v; 6], &[sd; 6], GRID, 1, &mut a, &mut u, &mut [0.0; 100]).map(|()| (a, u))
         };
         polar(re = 0.5, im = 0.4, vr = 0.01, vi = 0.02, cov = 0.001) => {
             polar(c(re, im), ComplexVariance { re: vr, im: vi, covariance: cov })
@@ -306,7 +306,7 @@ fn masks() {
         apodised_cap(theta = 0.6, r = 0.9, w = 0.2) => apodised_cap(theta, r, w);
         apodised_cap_spectrum(r = 0.9, w = 0.2) => {
             let mut o = [0.0; 3];
-            apodised_cap_spectrum(r, w, 2, &mut [0.0; 128], &mut o).map(|()| o)
+            apodised_cap_spectrum(r, w, 2, &mut [0.0; 78], &mut o).map(|()| o)
         };
     }
 }
