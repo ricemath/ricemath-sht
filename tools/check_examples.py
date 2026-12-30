@@ -24,7 +24,7 @@ def self_test() -> None:
     """Check the reader on a page text."""
     page = "".join(f"<!-- example: {n} -->\n```text\nx {n}\n```\n" for n in "abc")
     assert blocks(page) == {"a": "x a\n", "b": "x b\n", "c": "x c\n"}
-    assert blocks("") == {}
+    assert not blocks("")
 
 
 def main() -> int:
