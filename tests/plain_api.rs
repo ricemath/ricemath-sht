@@ -60,7 +60,11 @@ fn complexes(n: usize, seed: u32) -> Vec<Complex<f64>> {
 
 /// Coefficients of a real field: `m = 0` has no imaginary part.
 fn field(top: usize) -> Vec<Complex<f64>> {
-    let mut c = complexes((top + 1) * (top + 2) / 2, 1);
+    field_seed(top, 1)
+}
+
+fn field_seed(top: usize, seed: u32) -> Vec<Complex<f64>> {
+    let mut c = complexes((top + 1) * (top + 2) / 2, seed);
     for l in 0..=top {
         c[coefficient_index(top, l, 0).unwrap()].im = 0.0;
     }
@@ -115,19 +119,19 @@ fn first_calls() -> Vec<(&'static str, String)> {
         with(&[0.0; 9], |out| wigner_d(1, 2.7311, out));
         {
             let mut c = field(3);
-            let r = rotate(&mut c, 3, 0.4113, 1.2917, -0.7331, &mut [0.0; 40]);
+            let r = rotate(&mut c, 3, 0.4113, 1.2917, -0.7331, &mut [0.0; 64]);
             (r, c)
         };
         {
             let mut c = field(3);
             let mut u = [ComplexVariance::ZERO; 10];
-            let r = rotate_u(&mut c, &small(10), 3, 0.4113, 1.2917, -0.7331, &mut u, &mut [0.0; 40]);
+            let r = rotate_u(&mut c, &small(20), 3, 0.4113, 1.2917, -0.7331, &mut u, &mut [0.0; 64]);
             (r, c, u)
         };
         with(&[0.0; 4], |out| power_spectrum(&field(3), 3, out));
         {
             let (mut o, mut u, mut b) = ([0.0; 4], [0.0; 4], [0.0; 4]);
-            let r = power_spectrum_u(&field(3), &small(10), 3, &mut o, &mut u, &mut b);
+            let r = power_spectrum_u(&field(3), &small(20), 3, &mut o, &mut u, &mut b);
             (r, o, u, b)
         };
         with(&[0.0; 5], |out| spin_column(2, 1, 0.8317, out));
@@ -151,7 +155,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
 fn synthesis_calls() -> Vec<(&'static str, String)> {
     pins! {
         synthesis_at(&field(3), 3, 0.7123, 0.3119);
-        synthesis_at(&complexes(10, 4).iter().map(|c| Complex::new(c.re as f32, c.im as f32)).collect::<Vec<_>>(), 3, 0.7123_f32, 0.3119_f32);
+        synthesis_at(&field(3).iter().map(|c| Complex::new(c.re as f32, c.im as f32)).collect::<Vec<_>>(), 3, 0.7123_f32, 0.3119_f32);
         grid_map();
         {
             let mut c = vec![Complex::new(0.0, 0.0); 10];
@@ -160,7 +164,7 @@ fn synthesis_calls() -> Vec<(&'static str, String)> {
         };
         {
             let (mut m, mut u) = ([0.0; 28], [0.0; 28]);
-            let r = synthesis_u(&field(3), &small(10), 3, GRID, &mut m, &mut u, &mut vec![0.0; GRID.scratch_len(3).unwrap()]);
+            let r = synthesis_u(&field(3), &small(20), 3, GRID, &mut m, &mut u, &mut vec![0.0; GRID.scratch_len(3).unwrap()]);
             (r, m, u)
         };
         {
@@ -196,12 +200,12 @@ fn spin_calls() -> Vec<(&'static str, String)> {
         };
         {
             let (mut m, mut v) = (vec![Complex::new(0.0, 0.0); 48], vec![ComplexVariance::ZERO; 48]);
-            let r = spin_synthesis_u(1, &coef, &small(9), top, 2, &mut m, &mut v, &mut [0.0; 20]);
+            let r = spin_synthesis_u(1, &coef, &small(18), top, 2, &mut m, &mut v, &mut [0.0; 20]);
             (r, m, v)
         };
         {
             let (mut c, mut v) = (vec![Complex::new(0.0, 0.0); 9], vec![ComplexVariance::ZERO; 9]);
-            let r = spin_analysis_u(1, &map, &small(48), 2, top, &mut c, &mut v, &mut [0.0; 20]);
+            let r = spin_analysis_u(1, &map, &small(96), 2, top, &mut c, &mut v, &mut [0.0; 20]);
             (r, c, v)
         };
     }
@@ -210,8 +214,7 @@ fn spin_calls() -> Vec<(&'static str, String)> {
 
 fn vector_calls() -> Vec<(&'static str, String)> {
     let top = 2;
-    let c = complexes(6, 8);
-    let k = complexes(6, 9);
+    let (c, k) = (field(2), field_seed(2, 4));
     let wind_n = reals(48, 2);
     let wind_e = reals(48, 4);
     let buffers = |w: &mut Vec<Complex<f64>>, s: &mut Vec<f64>| {
@@ -260,17 +263,17 @@ fn vector_calls() -> Vec<(&'static str, String)> {
         { let mut a = c.clone(); let r = gaussian_smooth(&mut a, top, 6.371, 0.2113); (r, a) };
         {
             let (mut a, mut u) = (c.clone(), [ComplexVariance::ZERO; 6]);
-            let r = laplacian_u(&mut a, &small(6), top, 6.371, &mut u);
+            let r = laplacian_u(&mut a, &small(12), top, 6.371, &mut u);
             (r, a, u)
         };
         {
             let (mut a, mut u) = (c.clone(), [ComplexVariance::ZERO; 6]);
-            let r = inverse_laplacian_u(&mut a, &small(6), top, 6.371, &mut u);
+            let r = inverse_laplacian_u(&mut a, &small(12), top, 6.371, &mut u);
             (r, a, u)
         };
         {
             let (mut a, mut u) = (c.clone(), [ComplexVariance::ZERO; 6]);
-            let r = gaussian_smooth_u(&mut a, &small(6), top, 6.371, 0.2113, &mut u);
+            let r = gaussian_smooth_u(&mut a, &small(12), top, 6.371, 0.2113, &mut u);
             (r, a, u)
         };
         Wind::new(&[1.5_f64], &[2.5]).north;
@@ -285,13 +288,13 @@ fn other_calls() -> Vec<(&'static str, String)> {
         wigner_3j::<f64>(3, 4, 5, 1, -2, 1);
         wigner_3j::<f32>(3, 4, 5, 1, -2, 1);
         wigner_3j_range(3, 4, 1, -2);
-        with(&[0.0; 8], |out| wigner_3j_all(3, 4, 1, -2, out));
+        with(&[0.0; 7], |out| wigner_3j_all(3, 4, 1, -2, out));
         clebsch_gordan::<f64>(3, 1, 4, -2, 5, -1);
         clebsch_gordan::<f32>(2, 1, 3, 0, 4, 1);
         gaunt::<f64>(3, 4, 5, 1, -2, 1);
         gaunt::<f32>(2, 3, 3, 1, 0, -1);
         with(&[0.0; 9], |out| mask_coupling(&w.iter().map(|x| x.abs()).collect::<Vec<_>>(), 2, out));
-        with(&[0.0; 2], |out| bin_matrix(&m, 2, &[0, 1, 3], out));
+        with(&[0.0; 4], |out| bin_matrix(&m, 2, &[0, 1, 3], out));
         with(&[0.0; 2], |out| bin_spectrum(&small(5), &[0, 2, 5], out));
         decouple_work_len(2);
         {
