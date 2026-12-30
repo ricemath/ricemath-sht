@@ -616,7 +616,7 @@ pub fn analysis_u<T: Float>(
             }
         }
     }
-    for v in variance {
+    for v in &mut *variance {
         let bound = v.re.sqrt() * v.im.sqrt();
         if v.covariance > bound {
             v.covariance = bound;
@@ -625,7 +625,13 @@ pub fn analysis_u<T: Float>(
             v.covariance = -bound;
         }
     }
-    finite(coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite()), "analysis_u")?;
+    finite(
+        coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite())
+            && variance.iter().all(|v| {
+                v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite()
+            }),
+        "analysis_u",
+    )?;
     Ok(())
 }
 
