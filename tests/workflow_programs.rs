@@ -3,7 +3,11 @@
 fn workflows() -> Vec<(String, String)> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     let mut out = Vec::new();
-    for entry in std::fs::read_dir(dir).unwrap() {
+    // The packaged crate has no workflow folder: nothing to check there.
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return out;
+    };
+    for entry in entries {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == "yml") {
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
