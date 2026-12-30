@@ -24,7 +24,11 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             in_jobs = true;
         } else if !line.starts_with(' ') && !line.is_empty() && !line.starts_with('#') {
             in_jobs = false;
-        } else if in_jobs && line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':') {
+        } else if in_jobs
+            && line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.ends_with(':')
+        {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
             continue;
         }
@@ -46,10 +50,15 @@ fn lib_names(text: &str) -> Vec<String> {
     while let Some(p) = text[i..].find("LIB_") {
         let start = i + p;
         let mut end = start + 4;
-        while end < bytes.len() && (bytes[end].is_ascii_uppercase() || bytes[end].is_ascii_digit() || bytes[end] == b'_') {
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end].is_ascii_digit()
+                || bytes[end] == b'_')
+        {
             end += 1;
         }
-        let before_ok = start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
+        let before_ok =
+            start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
         if before_ok && end > start + 4 {
             names.push(text[start..end].to_string());
         }
@@ -75,12 +84,20 @@ fn each_lib_name_is_defined() {
 fn cpanm_is_installed_before_use() {
     for (file, text) in workflows() {
         for (job, body) in jobs(&text) {
-            let Some(first) = body.find("cpanm --notest") else { continue };
+            let Some(first) = body.find("cpanm --notest") else {
+                continue;
+            };
             let head = &body[..first];
             let install = head.find("apt-get install -y cpanminus");
             assert!(install.is_some(), "{file}/{job}: cpanm is not installed");
-            assert!(head.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{file}/{job}: no PERL5LIB");
-            assert!(head.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""), "{file}/{job}: no PATH");
+            assert!(
+                head.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                "{file}/{job}: no PERL5LIB"
+            );
+            assert!(
+                head.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""),
+                "{file}/{job}: no PATH"
+            );
         }
     }
 }
@@ -89,12 +106,17 @@ fn cpanm_is_installed_before_use() {
 fn pytest_is_installed_before_use() {
     for (file, text) in workflows() {
         for (job, body) in jobs(&text) {
-            let Some(first) = body.find("pytest") else { continue };
+            let Some(first) = body.find("pytest") else {
+                continue;
+            };
             let line = body[first..].lines().next().unwrap_or("");
             let before = &body[..first];
             let line_start = before.rfind('\n').map_or(0, |n| n + 1);
             let full = format!("{}{}", &before[line_start..], line);
-            assert!(full.contains("install"), "{file}/{job}: pytest is used before it is installed");
+            assert!(
+                full.contains("install"),
+                "{file}/{job}: pytest is used before it is installed"
+            );
         }
     }
 }
@@ -112,9 +134,19 @@ fn java_jobs_have_setup_java() {
                 continue;
             }
             let setup = body.find("actions/setup-java@");
-            let first = body.find("javac ").or_else(|| body.find("mvn ")).or_else(|| body.find("java --")).unwrap();
-            assert!(setup.is_some_and(|s| s < first), "{file}/{job}: no setup-java before Java");
-            assert!(!body.contains("JAVA_HOME_"), "{file}/{job}: a runner Java name is used");
+            let first = body
+                .find("javac ")
+                .or_else(|| body.find("mvn "))
+                .or_else(|| body.find("java --"))
+                .unwrap();
+            assert!(
+                setup.is_some_and(|s| s < first),
+                "{file}/{job}: no setup-java before Java"
+            );
+            assert!(
+                !body.contains("JAVA_HOME_"),
+                "{file}/{job}: a runner Java name is used"
+            );
         }
     }
 }
