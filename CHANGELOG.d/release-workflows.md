@@ -1,0 +1,1 @@
+- The CPAN workflow installs `cpanm` and sets PERL5LIB and PATH; the Maven workflow sets up Java 25 in each job that uses Java. A test (tests/workflow_programs.rs) checks that each `LIB_` name is defined and that `cpanm`, `pytest` and Java are installed before use. The other release workflows were read; no fault found.

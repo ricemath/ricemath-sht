@@ -119,7 +119,9 @@ fn check_scalar<T: Float>(c: &[Complex<T>], top: usize, name: &'static str) -> R
 /// - Complete.
 #[must_use]
 pub const fn vector_work_len(top: usize, n_side: usize) -> usize {
-    2 * (12 * n_side * n_side + (top + 1) * (top + 1))
+    let pixels = n_side.saturating_mul(n_side).saturating_mul(12);
+    let count = top.saturating_add(1).saturating_mul(top.saturating_add(1));
+    pixels.saturating_add(count).saturating_mul(2)
 }
 
 /// The work memory of the vector functions, given by the caller.
@@ -434,27 +436,40 @@ fn decompose<T: Float>(
         mut curl,
         laplace,
     } = parts;
-    for l in 0..=top {
-        let k = if l == 0 { 0.0 } else { SIGN * r / kappa(l) };
-        let factor = if laplace {
-            -num(l) * (num(l) + 1.0) / (r * r)
-        } else {
-            1.0
-        };
-        for m in 0..=l {
-            let a = get(spin, spin_coefficient_index(top, l, order(m))?);
-            let b = get(spin, spin_coefficient_index(top, l, -order(m))?);
-            let s = sign(m);
-            // (a + (-1)^m conj b) / 2 is S + 0, (a - (-1)^m conj b) / 2 is i T.
-            let (gr, gi) = (f64::midpoint(a.0, s * b.0), f64::midpoint(a.1, -s * b.1));
-            let (dr, di) = (f64::midpoint(a.0, -s * b.0), f64::midpoint(a.1, s * b.1));
-            let at = coefficient_index(top, l, m)?;
-            let im = |x: f64| if m == 0 { 0.0 } else { x };
-            if let Some(g) = gradient.as_deref_mut() {
-                put(g, at, factor * k * gr, factor * k * im(gi));
-            }
-            if let Some(c) = curl.as_deref_mut() {
-                put(c, at, factor * k * di, -factor * k * im(dr));
+    // Pass 0 checks that each result is finite and writes nothing; pass 1 writes.
+    for pass in 0..2 {
+        for l in 0..=top {
+            let k = if l == 0 { 0.0 } else { SIGN * r / kappa(l) };
+            let factor = if laplace {
+                -num(l) * (num(l) + 1.0) / (r * r)
+            } else {
+                1.0
+            };
+            for m in 0..=l {
+                let a = get(spin, spin_coefficient_index(top, l, order(m))?);
+                let b = get(spin, spin_coefficient_index(top, l, -order(m))?);
+                let s = sign(m);
+                // (a + (-1)^m conj b) / 2 is S + 0, (a - (-1)^m conj b) / 2 is i T.
+                let (gr, gi) = (f64::midpoint(a.0, s * b.0), f64::midpoint(a.1, -s * b.1));
+                let (dr, di) = (f64::midpoint(a.0, -s * b.0), f64::midpoint(a.1, s * b.1));
+                let at = coefficient_index(top, l, m)?;
+                let im = |x: f64| if m == 0 { 0.0 } else { x };
+                let g = (factor * k * gr, factor * k * im(gi));
+                let c = (factor * k * di, -factor * k * im(dr));
+                if pass == 0 {
+                    if ![g.0, g.1, c.0, c.1].iter().all(|v| v.is_finite()) {
+                        return Err(Error::Overflow {
+                            function: "vector_analysis",
+                        });
+                    }
+                    continue;
+                }
+                if let Some(out) = gradient.as_deref_mut() {
+                    put(out, at, g.0, g.1);
+                }
+                if let Some(out) = curl.as_deref_mut() {
+                    put(out, at, c.0, c.1);
+                }
             }
         }
     }
@@ -659,26 +674,42 @@ fn diagonal<T: Float>(
     }
     let r = radius.to_f64();
     let mut var = std_dev;
-    for l in 0..=top {
-        let f = factor(kind, l, r);
-        for m in 0..=l {
-            let i = coefficient_index(top, l, m)?;
-            let (re, im) = get(coefficients, i);
-            put(coefficients, i, f * re, f * im);
-            if let Some((dev, out)) = var.as_mut() {
-                let (a, b) = if dev.len() == 1 {
-                    (dev.first(), dev.first())
-                } else {
-                    (dev.get(2 * i), dev.get(2 * i + 1))
-                };
-                let a = a.map_or(0.0, |x| x.to_f64() * f);
-                let b = b.map_or(0.0, |x| x.to_f64() * f);
-                if let Some(o) = out.get_mut(i) {
-                    *o = ComplexVariance {
-                        re: T::from_f64(a * a),
-                        im: T::from_f64(if m == 0 { 0.0 } else { b * b }),
-                        covariance: T::ZERO,
+    // Pass 0 checks that each result is finite and writes nothing; pass 1 writes.
+    for pass in 0..2 {
+        for l in 0..=top {
+            let f = factor(kind, l, r);
+            for m in 0..=l {
+                let i = coefficient_index(top, l, m)?;
+                let (re, im) = get(coefficients, i);
+                let (new_re, new_im) = (f * re, f * im);
+                let (mut a, mut b) = (0.0, 0.0);
+                if let Some((dev, _)) = var.as_ref() {
+                    let (x, y) = if dev.len() == 1 {
+                        (dev.first(), dev.first())
+                    } else {
+                        (dev.get(2 * i), dev.get(2 * i + 1))
                     };
+                    a = x.map_or(0.0, |x| x.to_f64() * f);
+                    b = y.map_or(0.0, |x| x.to_f64() * f);
+                }
+                if pass == 0 {
+                    let fits = [new_re, new_im, a * a, b * b].iter().all(|v| v.is_finite());
+                    if !fits {
+                        return Err(Error::Overflow {
+                            function: "laplacian",
+                        });
+                    }
+                    continue;
+                }
+                put(coefficients, i, new_re, new_im);
+                if let Some((_, out)) = var.as_mut() {
+                    if let Some(o) = out.get_mut(i) {
+                        *o = ComplexVariance {
+                            re: T::from_f64(a * a),
+                            im: T::from_f64(if m == 0 { 0.0 } else { b * b }),
+                            covariance: T::ZERO,
+                        };
+                    }
                 }
             }
         }
