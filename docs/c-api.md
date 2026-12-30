@@ -499,6 +499,7 @@ int main(void)
     (void)printf("index=%zu\n", result);
     return 0;
 }
+
 ~~~
 
 The output is:
