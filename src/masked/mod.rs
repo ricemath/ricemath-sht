@@ -171,6 +171,9 @@ pub fn bin_matrix<T: Float>(
     }
     let n = top + 1;
     length("m", m.len(), n * n)?;
+    if m.iter().any(|v| !v.is_finite()) {
+        return Err(bad("m", "must be finite"));
+    }
     let nb = edges_valid(edges, n)?;
     length("out", out.len(), nb * nb)?;
     for (b, rows) in edges.windows(2).enumerate() {
@@ -214,6 +217,9 @@ pub fn bin_matrix<T: Float>(
 pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error> {
     let nb = edges_valid(edges, c.len())?;
     length("out", out.len(), nb)?;
+    if c.iter().any(|v| !v.is_finite()) {
+        return Err(bad("c", "must be finite"));
+    }
     for (o, p) in out.iter_mut().zip(edges.windows(2)) {
         let (a, b) = pair(p);
         let sum: f64 = c.get(a..b).unwrap_or(&[]).iter().map(|v| v.to_f64()).sum();
@@ -236,7 +242,7 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 /// - Complete.
 #[must_use]
 pub const fn decouple_work_len(n: usize) -> usize {
-    2 * n * n
+    n.saturating_mul(n).saturating_mul(2)
 }
 
 /// Gauss-Jordan elimination with partial pivoting on the rows `[K | I]`; `tiny` is the smallest pivot.
@@ -371,6 +377,9 @@ pub fn decouple<T: Float>(
 ) -> Result<(), Error> {
     length("c", c.len(), n)?;
     length("out", out.len(), n)?;
+    if c.iter().any(|v| !v.is_finite()) {
+        return Err(bad("c", "must be finite"));
+    }
     invert(k, n, work)?;
     for (o, row) in out.iter_mut().zip(work.chunks_exact(2 * n)) {
         let sum: f64 = row
@@ -504,7 +513,7 @@ pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>
 /// - Complete.
 #[must_use]
 pub const fn apodised_cap_work_len(top: usize) -> usize {
-    2 * (2 * top + 32) + 2 * (top + 1)
+    top.saturating_mul(6).saturating_add(66)
 }
 
 /// Writes `W(l)` for `l` in `0 ..= top` for the apodised cap of [`apodised_cap`].

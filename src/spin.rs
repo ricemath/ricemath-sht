@@ -326,7 +326,7 @@ fn check_side(n_side: usize) -> Result<(), Error> {
 /// - Complete.
 #[must_use]
 pub const fn spin_scratch_len(top: usize) -> usize {
-    5 * top + 3
+    top.saturating_mul(5).saturating_add(3)
 }
 
 /// Gives the number of pixels of the equal-area grid. Use it to make a map buffer of the right

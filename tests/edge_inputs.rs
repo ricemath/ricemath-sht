@@ -306,7 +306,7 @@ fn masks() {
         apodised_cap(theta = 0.6, r = 0.9, w = 0.2) => apodised_cap(theta, r, w);
         apodised_cap_spectrum(r = 0.9, w = 0.2) => {
             let mut o = [0.0; 3];
-            apodised_cap_spectrum(r, w, 2, &mut [0.0; 64], &mut o).map(|()| o)
+            apodised_cap_spectrum(r, w, 2, &mut [0.0; 128], &mut o).map(|()| o)
         };
     }
 }

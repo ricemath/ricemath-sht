@@ -119,7 +119,9 @@ fn check_scalar<T: Float>(c: &[Complex<T>], top: usize, name: &'static str) -> R
 /// - Complete.
 #[must_use]
 pub const fn vector_work_len(top: usize, n_side: usize) -> usize {
-    2 * (12 * n_side * n_side + (top + 1) * (top + 1))
+    let pixels = n_side.saturating_mul(n_side).saturating_mul(12);
+    let count = top.saturating_add(1).saturating_mul(top.saturating_add(1));
+    pixels.saturating_add(count).saturating_mul(2)
 }
 
 /// The work memory of the vector functions, given by the caller.
