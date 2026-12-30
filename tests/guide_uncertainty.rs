@@ -24,7 +24,11 @@ fn guide_is_linked_and_explains_std_dev() {
     assert!(page.find("plain call").unwrap() < second);
     assert!(page.contains("`std_dev` is the standard deviation"));
     assert!(page.contains("A `std_dev` of 0 means the number is exact"));
-    for file in ["README.md", "docs/pages/functions.md", "docs/guide/index.md"] {
+    for file in [
+        "README.md",
+        "docs/pages/functions.md",
+        "docs/guide/index.md",
+    ] {
         let text = std::fs::read_to_string(file).unwrap();
         assert!(text.contains("numbers-with-an-uncertainty"), "{file}");
     }
