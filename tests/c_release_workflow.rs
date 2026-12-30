@@ -79,7 +79,7 @@ fn six_targets_in_matrix_and_publish_list() {
 #[test]
 fn one_sha256sums_file_and_tag_only_publish() {
     let text = read(".github/workflows/c-release.yml");
-    assert!(text.contains("dist/SHA256SUMS --clobber"));
+    assert!(text.contains("dist/SHA256SUMS dist/ricemath-sht-capi.cdx.json --clobber"));
     assert!(!text.contains("SHA256SUMS.txt"));
     assert!(text.contains("tags: ['v*', 'c-v*']"));
     assert!(text.contains("github.event_name == 'push'"));
