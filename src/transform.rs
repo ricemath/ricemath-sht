@@ -423,7 +423,12 @@ pub fn analysis<T: Float>(
             }
         }
     }
-    finite(coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite()), "analysis")?;
+    finite(
+        coefficients
+            .iter()
+            .all(|c| c.re.is_finite() && c.im.is_finite()),
+        "analysis",
+    )?;
     Ok(())
 }
 
@@ -538,7 +543,10 @@ pub fn synthesis_u<T: Float>(
             };
         }
     }
-    finite(map.iter().chain(uncertainty.iter()).all(|v| v.is_finite()), "synthesis_u")?;
+    finite(
+        map.iter().chain(uncertainty.iter()).all(|v| v.is_finite()),
+        "synthesis_u",
+    )?;
     Ok(())
 }
 
@@ -626,10 +634,12 @@ pub fn analysis_u<T: Float>(
         }
     }
     finite(
-        coefficients.iter().all(|c| c.re.is_finite() && c.im.is_finite())
-            && variance.iter().all(|v| {
-                v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite()
-            }),
+        coefficients
+            .iter()
+            .all(|c| c.re.is_finite() && c.im.is_finite())
+            && variance
+                .iter()
+                .all(|v| v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite()),
         "analysis_u",
     )?;
     Ok(())

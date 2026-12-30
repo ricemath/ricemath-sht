@@ -318,6 +318,7 @@ fn whole_number_arguments() {
         spin_coefficient_index(top = 5, l = 3, m = 2) => spin_coefficient_index(us(top), us(l), is(m).try_into().unwrap_or(i32::MAX));
         equal_area_pixels(n = 2) => equal_area_pixels(us(n));
         equal_area_rings_size(n = 2) => { let mut o = [0.0_f64; 21]; equal_area_rings(us(n), &mut o).map(|()| o) };
+        // grid_scratch_len is the C name of Grid::scratch_len.
         scratch_len(top = 3, r = 8, n = 7) => {
             Grid { rings: Rings::Fejer(us(r)), longitudes: us(n) }.scratch_len(us(top))
         };
@@ -356,25 +357,62 @@ fn empty_lists_and_lists_of_a_wrong_length() {
             let _ = (name, r);
         };
         ok("legendre_column", legendre_column(1, 0.3, &mut s));
-        ok("gauss_legendre_rings", gauss_legendre_rings(&mut s.clone(), &mut zero.clone()));
-        ok("ring_weights", ring_weights(Rings::Fejer(3), &mut s.clone(), &mut zero.clone()));
+        ok(
+            "gauss_legendre_rings",
+            gauss_legendre_rings(&mut s.clone(), &mut zero.clone()),
+        );
+        ok(
+            "ring_weights",
+            ring_weights(Rings::Fejer(3), &mut s.clone(), &mut zero.clone()),
+        );
         ok("wigner_d", wigner_d(1, 0.3, &mut s));
-        ok("rotate", rotate(&mut w.clone(), 1, 0.1, 0.2, 0.3, &mut s.clone()));
+        ok(
+            "rotate",
+            rotate(&mut w.clone(), 1, 0.1, 0.2, 0.3, &mut s.clone()),
+        );
         ok("power_spectrum", power_spectrum(&cz, 1, &mut s));
-        ok("power_spectrum_u", power_spectrum_u(&cz, &zero, 1, &mut s.clone(), &mut zero.clone(), &mut s.clone()));
+        ok(
+            "power_spectrum_u",
+            power_spectrum_u(
+                &cz,
+                &zero,
+                1,
+                &mut s.clone(),
+                &mut zero.clone(),
+                &mut s.clone(),
+            ),
+        );
         ok("spin_column", spin_column(1, 1, 0.3, &mut s));
         ok("equal_area_rings", equal_area_rings(1, &mut s));
-        ok("spin_synthesis", spin_synthesis(1, &cz, 1, 1, &mut w.clone(), &mut s.clone()));
-        ok("spin_analysis", spin_analysis(1, &cz, 1, 1, &mut w.clone(), &mut s.clone()));
-        ok("synthesis", synthesis(&cz, 1, GRID, &mut s.clone(), &mut zero.clone()));
-        ok("analysis", analysis(&zero, GRID, 1, &mut w.clone(), &mut s.clone()));
+        ok(
+            "spin_synthesis",
+            spin_synthesis(1, &cz, 1, 1, &mut w.clone(), &mut s.clone()),
+        );
+        ok(
+            "spin_analysis",
+            spin_analysis(1, &cz, 1, 1, &mut w.clone(), &mut s.clone()),
+        );
+        ok(
+            "synthesis",
+            synthesis(&cz, 1, GRID, &mut s.clone(), &mut zero.clone()),
+        );
+        ok(
+            "analysis",
+            analysis(&zero, GRID, 1, &mut w.clone(), &mut s.clone()),
+        );
         ok("laplacian", laplacian(&mut w, 1, 2.0));
         ok("gaussian_smooth", gaussian_smooth(&mut w, 1, 2.0, 0.3));
         ok("mask_coupling", mask_coupling(&zero, 1, &mut s));
         ok("bin_matrix", bin_matrix(&zero, 1, &[0, 2], &mut s));
         ok("bin_spectrum", bin_spectrum(&zero, &[0, 2], &mut s));
-        ok("decouple", decouple(&zero, 1, &zero, &mut s.clone(), &mut zero.clone()));
-        ok("apodised_cap_spectrum", apodised_cap_spectrum(0.9, 0.2, 2, &mut s.clone(), &mut zero.clone()));
+        ok(
+            "decouple",
+            decouple(&zero, 1, &zero, &mut s.clone(), &mut zero.clone()),
+        );
+        ok(
+            "apodised_cap_spectrum",
+            apodised_cap_spectrum(0.9, 0.2, 2, &mut s.clone(), &mut zero.clone()),
+        );
         let _ = synthesis_at(&cz, 1, 0.1, 0.2);
         let _ = wigner_3j_all::<f64>(3, 4, 1, -2, &mut s);
         let _ = polar(c(1.0, 1.0), ComplexVariance::ZERO);

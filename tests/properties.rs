@@ -51,7 +51,11 @@ fn field(top: usize, random: &mut Random) -> Vec<Complex<f64>> {
     let mut c = vec![Complex::new(0.0, 0.0); (top + 1) * (top + 2) / 2];
     for l in 0..=top {
         for m in 0..=l {
-            let im = if m == 0 { 0.0 } else { random.number(-1.0, 1.0) };
+            let im = if m == 0 {
+                0.0
+            } else {
+                random.number(-1.0, 1.0)
+            };
             c[coefficient_index(top, l, m).unwrap()] = Complex::new(random.number(-1.0, 1.0), im);
         }
     }
@@ -60,17 +64,13 @@ fn field(top: usize, random: &mut Random) -> Vec<Complex<f64>> {
 
 #[test]
 fn legendre_functions_have_the_parity_of_degree_and_order() {
-    law(
-        3,
-        [(0.0, 8.0), (0.0, 8.0), (-1.0, 1.0)],
-        |[a, b, x]| {
-            let (m, l) = (whole(a.min(b)), whole(a.max(b)));
-            let up = legendre_value::<f64>(m, l, x).unwrap();
-            let down = legendre_value::<f64>(m, l, -x).unwrap();
-            let sign = if (l + m) % 2 == 0 { 1.0 } else { -1.0 };
-            near("parity", down, sign * up, 1e-12);
-        },
-    );
+    law(3, [(0.0, 8.0), (0.0, 8.0), (-1.0, 1.0)], |[a, b, x]| {
+        let (m, l) = (whole(a.min(b)), whole(a.max(b)));
+        let up = legendre_value::<f64>(m, l, x).unwrap();
+        let down = legendre_value::<f64>(m, l, -x).unwrap();
+        let sign = if (l + m) % 2 == 0 { 1.0 } else { -1.0 };
+        near("parity", down, sign * up, 1e-12);
+    });
 }
 
 #[test]
@@ -80,7 +80,10 @@ fn gauss_legendre_weights_add_up_to_the_length_of_the_interval() {
         let (mut z, mut w) = (vec![0.0; n], vec![0.0; n]);
         gauss_legendre_rings(&mut z, &mut w).unwrap();
         near("sum of weights", w.iter().sum::<f64>(), 2.0, 1e-12);
-        assert!(z.windows(2).all(|p| p[0] > p[1]), "nodes are in order, north first");
+        assert!(
+            z.windows(2).all(|p| p[0] > p[1]),
+            "nodes are in order, north first"
+        );
     });
 }
 
@@ -168,13 +171,17 @@ fn the_polar_form_has_the_absolute_value_and_a_phase_in_range() {
 
 #[test]
 fn the_cap_mask_is_between_zero_and_one_and_does_not_grow() {
-    law(29, [(0.0, 3.0), (0.0, 0.2), (0.3, 3.0), (0.0, 0.3)], |[t, dt, r, w]| {
-        let w = w.min(r);
-        let first = apodised_cap(t, r, w).unwrap();
-        let second = apodised_cap((t + dt).min(core::f64::consts::PI), r, w).unwrap();
-        assert!((0.0..=1.0).contains(&first));
-        assert!(second <= first + 1e-15, "{second} after {first}");
-    });
+    law(
+        29,
+        [(0.0, 3.0), (0.0, 0.2), (0.3, 3.0), (0.0, 0.3)],
+        |[t, dt, r, w]| {
+            let w = w.min(r);
+            let first = apodised_cap(t, r, w).unwrap();
+            let second = apodised_cap((t + dt).min(core::f64::consts::PI), r, w).unwrap();
+            assert!((0.0..=1.0).contains(&first));
+            assert!(second <= first + 1e-15, "{second} after {first}");
+        },
+    );
 }
 
 #[test]
@@ -217,17 +224,21 @@ fn smoothing_with_a_width_of_zero_changes_nothing() {
 
 #[test]
 fn the_3j_symbol_changes_sign_for_an_odd_swap_of_two_columns() {
-    law(43, [(0.0, 6.0), (0.0, 6.0), (0.0, 6.0), (-6.0, 6.0), (-6.0, 6.0)], |[a, b, d, x, y]| {
-        let (j1, j2, j3) = (whole(a), whole(b), whole(d));
-        let (m1, m2) = (x as isize, y as isize);
-        let m3 = -(m1 + m2);
-        let one = wigner_3j::<f64>(j1, j2, j3, m1, m2, m3);
-        let two = wigner_3j::<f64>(j2, j1, j3, m2, m1, m3);
-        if let (Ok(one), Ok(two)) = (one, two) {
-            let sign = if (j1 + j2 + j3) % 2 == 0 { 1.0 } else { -1.0 };
-            near("swap", two, sign * one, 1e-13);
-        } else {
-            assert_eq!(one.is_ok(), two.is_ok(), "a swap keeps the rule of input");
-        }
-    });
+    law(
+        43,
+        [(0.0, 6.0), (0.0, 6.0), (0.0, 6.0), (-6.0, 6.0), (-6.0, 6.0)],
+        |[a, b, d, x, y]| {
+            let (j1, j2, j3) = (whole(a), whole(b), whole(d));
+            let (m1, m2) = (x as isize, y as isize);
+            let m3 = -(m1 + m2);
+            let one = wigner_3j::<f64>(j1, j2, j3, m1, m2, m3);
+            let two = wigner_3j::<f64>(j2, j1, j3, m2, m1, m3);
+            if let (Ok(one), Ok(two)) = (one, two) {
+                let sign = if (j1 + j2 + j3) % 2 == 0 { 1.0 } else { -1.0 };
+                near("swap", two, sign * one, 1e-13);
+            } else {
+                assert_eq!(one.is_ok(), two.is_ok(), "a swap keeps the rule of input");
+            }
+        },
+    );
 }

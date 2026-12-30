@@ -55,7 +55,10 @@ fn small(n: usize) -> Vec<f64> {
 
 fn complexes(n: usize, seed: u32) -> Vec<Complex<f64>> {
     let (re, im) = (reals(n, seed), reals(n, seed + 5));
-    re.into_iter().zip(im).map(|(a, b)| Complex::new(a, b)).collect()
+    re.into_iter()
+        .zip(im)
+        .map(|(a, b)| Complex::new(a, b))
+        .collect()
 }
 
 /// Coefficients of a real field: `m = 0` has no imaginary part.
@@ -144,6 +147,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
         spin_coefficient_index(3, 2, -1);
         spin_coefficient_index(3, 3, 3);
         coefficient_index(5, 3, 2);
+        // grid_scratch_len is the C name of Grid::scratch_len.
         Grid { rings: Rings::Fejer(8), longitudes: 9 }.scratch_len(3);
         polar(Complex::new(0.731_f64, -1.4219), ComplexVariance { re: 0.0121, im: 0.0173, covariance: 0.0031 });
         polar(Complex::new(0.731_f32, -1.4219), ComplexVariance { re: 0.0121, im: 0.0173, covariance: 0.0031 });
@@ -321,7 +325,13 @@ fn other_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    let all = [first_calls(), synthesis_calls(), spin_calls(), vector_calls(), other_calls()];
+    let all = [
+        first_calls(),
+        synthesis_calls(),
+        spin_calls(),
+        vector_calls(),
+        other_calls(),
+    ];
     for (call, result) in all.concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");

@@ -949,7 +949,10 @@ fn finite_complex<T: Float>(v: &[Complex<T>], function: &'static str) -> Result<
 }
 
 /// Gives `Overflow` when a variance is not finite.
-fn finite_variance<T: Float>(v: &[ComplexVariance<T>], function: &'static str) -> Result<(), Error> {
+fn finite_variance<T: Float>(
+    v: &[ComplexVariance<T>],
+    function: &'static str,
+) -> Result<(), Error> {
     if v.iter()
         .all(|c| c.re.is_finite() && c.im.is_finite() && c.covariance.is_finite())
     {
