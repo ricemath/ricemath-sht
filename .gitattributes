@@ -1,5 +1,4 @@
 * text=auto eol=lf
-* text=auto eol=lf
 *.png binary
 *.pdf binary
 *.whl binary
