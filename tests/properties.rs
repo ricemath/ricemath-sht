@@ -43,7 +43,12 @@ fn near(what: &str, got: f64, want: f64, tolerance: f64) {
 
 /// A whole number from a random number in `low..high`.
 fn whole(x: f64) -> usize {
-    usize::try_from(x as i64).unwrap()
+    format!("{:.0}", x.floor()).parse().unwrap()
+}
+
+/// A whole number, with a sign, from a random number.
+fn signed(x: f64) -> isize {
+    format!("{:.0}", x.floor()).parse().unwrap()
 }
 
 /// Coefficients of a real field up to degree `top`, from random numbers.
@@ -229,7 +234,7 @@ fn the_3j_symbol_changes_sign_for_an_odd_swap_of_two_columns() {
         [(0.0, 6.0), (0.0, 6.0), (0.0, 6.0), (-6.0, 6.0), (-6.0, 6.0)],
         |[a, b, d, x, y]| {
             let (j1, j2, j3) = (whole(a), whole(b), whole(d));
-            let (m1, m2) = (x as isize, y as isize);
+            let (m1, m2) = (signed(x), signed(y));
             let m3 = -(m1 + m2);
             let one = wigner_3j::<f64>(j1, j2, j3, m1, m2, m3);
             let two = wigner_3j::<f64>(j2, j1, j3, m2, m1, m3);

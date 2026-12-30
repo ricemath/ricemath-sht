@@ -92,7 +92,6 @@ fn first_calls() -> Vec<(&'static str, String)> {
         with(&[0.0; 4], |out| legendre_column(0, -0.8123, out));
         legendre_value::<f64>(3, 5, 0.4417);
         legendre_value::<f32>(2, 4, 0.4417);
-        
         with(&[0.0; 5], |z| {
             let mut w = [0.0; 5];
             let r = gauss_legendre_rings(z, &mut w);
@@ -159,7 +158,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
 fn synthesis_calls() -> Vec<(&'static str, String)> {
     pins! {
         synthesis_at(&field(3), 3, 0.7123, 0.3119);
-        synthesis_at(&field(3).iter().map(|c| Complex::new(c.re as f32, c.im as f32)).collect::<Vec<_>>(), 3, 0.7123_f32, 0.3119_f32);
+        synthesis_at(&field(3).iter().map(|c| Complex::new(f32::from_f64(c.re), f32::from_f64(c.im))).collect::<Vec<_>>(), 3, 0.7123_f32, 0.3119_f32);
         grid_map();
         {
             let mut c = vec![Complex::new(0.0, 0.0); 10];
