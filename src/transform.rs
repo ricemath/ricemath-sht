@@ -330,6 +330,7 @@ pub fn synthesis<T: Float>(
             *value = get(fourier, j).re;
         }
     }
+    finite(map.iter().all(|v| v.is_finite()), "synthesis")?;
     Ok(())
 }
 
@@ -422,6 +423,12 @@ pub fn analysis<T: Float>(
             }
         }
     }
+    finite(
+        coefficients
+            .iter()
+            .all(|c| c.re.is_finite() && c.im.is_finite()),
+        "analysis",
+    )?;
     Ok(())
 }
 
@@ -536,6 +543,10 @@ pub fn synthesis_u<T: Float>(
             };
         }
     }
+    finite(
+        map.iter().chain(uncertainty.iter()).all(|v| v.is_finite()),
+        "synthesis_u",
+    )?;
     Ok(())
 }
 
@@ -613,7 +624,7 @@ pub fn analysis_u<T: Float>(
             }
         }
     }
-    for v in variance {
+    for v in &mut *variance {
         let bound = v.re.sqrt() * v.im.sqrt();
         if v.covariance > bound {
             v.covariance = bound;
@@ -622,6 +633,15 @@ pub fn analysis_u<T: Float>(
             v.covariance = -bound;
         }
     }
+    finite(
+        coefficients
+            .iter()
+            .all(|c| c.re.is_finite() && c.im.is_finite())
+            && variance
+                .iter()
+                .all(|v| v.re.is_finite() && v.im.is_finite() && v.covariance.is_finite()),
+        "analysis_u",
+    )?;
     Ok(())
 }
 
@@ -740,6 +760,15 @@ mod fft {
                 T::from_f64(sign * core::f64::consts::PI) * number((j * j) % (2 * n)) / number(n);
             set(data, j, get(a, j) * phase(angle));
         }
+    }
+}
+
+/// Gives `Overflow` when a result is not finite: a large input can overflow to infinity.
+fn finite(ok: bool, function: &'static str) -> Result<(), Error> {
+    if ok {
+        Ok(())
+    } else {
+        Err(Error::Overflow { function })
     }
 }
 

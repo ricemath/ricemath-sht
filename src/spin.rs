@@ -326,7 +326,7 @@ fn check_side(n_side: usize) -> Result<(), Error> {
 /// - Complete.
 #[must_use]
 pub const fn spin_scratch_len(top: usize) -> usize {
-    5 * top + 3
+    top.saturating_mul(5).saturating_add(3)
 }
 
 /// Gives the number of pixels of the equal-area grid. Use it to make a map buffer of the right
@@ -576,6 +576,7 @@ pub fn spin_synthesis<T: Float>(
         }
         offset += count;
     }
+    finite_complex(map, "spin_synthesis")?;
     Ok(())
 }
 
@@ -655,6 +656,7 @@ pub fn spin_analysis<T: Float>(
         }
         offset += count;
     }
+    finite_complex(coefficients, "spin_analysis")?;
     Ok(())
 }
 
@@ -837,6 +839,7 @@ pub fn spin_synthesis_u<T: Float>(
         }
         offset += count;
     }
+    finite_variance(variance, "spin_synthesis_u")?;
     Ok(())
 }
 
@@ -933,5 +936,27 @@ pub fn spin_analysis_u<T: Float>(
         }
         offset += count;
     }
+    finite_variance(variance, "spin_analysis_u")?;
     Ok(())
+}
+
+/// Gives `Overflow` when a result is not finite: an input of large size can overflow to infinity.
+fn finite_complex<T: Float>(v: &[Complex<T>], function: &'static str) -> Result<(), Error> {
+    if v.iter().all(|c| c.re.is_finite() && c.im.is_finite()) {
+        return Ok(());
+    }
+    Err(Error::Overflow { function })
+}
+
+/// Gives `Overflow` when a variance is not finite.
+fn finite_variance<T: Float>(
+    v: &[ComplexVariance<T>],
+    function: &'static str,
+) -> Result<(), Error> {
+    if v.iter()
+        .all(|c| c.re.is_finite() && c.im.is_finite() && c.covariance.is_finite())
+    {
+        return Ok(());
+    }
+    Err(Error::Overflow { function })
 }
