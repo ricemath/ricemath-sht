@@ -40,7 +40,7 @@ The crate has no other feature that a user can select.
 
 ## Sources
 
-<!-- bibliography-counts -->Sources: 24 of 57 public functions have a complete source and method entry; 33 are open gaps, listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).<!-- /bibliography-counts -->
+The [bibliography](https://github.com/ricemath/ricemath-sht/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Quick start
 
