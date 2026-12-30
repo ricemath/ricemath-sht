@@ -5,7 +5,7 @@
 use ricemath_sht::gauss_legendre_rings;
 use std::io::Write;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let (mut z, mut w) = ([0.0_f64; 3], [0.0_f64; 3]);
     gauss_legendre_rings(&mut z, &mut w)?;
     // The mean temperature of each ring of stations, in kelvin, from north to south.
