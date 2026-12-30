@@ -10,6 +10,8 @@ import tomllib
 from pathlib import Path
 from typing import NamedTuple
 
+# Files that are not in git: each run writes them and does not compare them.
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = [
     "src/complex.rs", "src/legendre.rs", "src/quadrature.rs", "src/rings.rs", "src/rotation.rs",
@@ -25,8 +27,6 @@ READ_WORDS = {
     1: "read only through another work",
     2: "read directly",
 }
-MARK_OPEN = "<!-- bibliography-counts -->"
-MARK_CLOSE = "<!-- /bibliography-counts -->"
 
 
 class Reg(NamedTuple):
@@ -327,14 +327,6 @@ def page_text(reg: Reg) -> str:
     return "\n".join(out) + "\n"
 
 
-def counts_line(reg: Reg) -> str:
-    """Return the README line with the true counts."""
-    total = len(public_functions(reg.root))
-    return (f"{MARK_OPEN}Sources: {total - len(reg.gaps)} of {total} public functions have a"
-            f" complete source and method entry; {len(reg.gaps)} are open gaps, listed in"
-            f" [docs/pages/bibliography.md](docs/pages/bibliography.md).{MARK_CLOSE}")
-
-
 def with_sources(text: str, reg: Reg) -> str:
     """Return functions.md with a `**Sources:**` line after the plain words of each function."""
     out = []
@@ -374,14 +366,6 @@ def expected_files(reg: Reg) -> dict[Path, str]:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         files[page] = with_sources(page.read_text("utf-8"), reg)
-    readme = root / "README.md"
-    if readme.is_file():
-        text = readme.read_text("utf-8")
-        line = counts_line(reg)
-        if MARK_OPEN in text:
-            text = re.sub(re.escape(MARK_OPEN) + ".*?" + re.escape(MARK_CLOSE), lambda _: line,
-                          text, flags=re.DOTALL)
-        files[readme] = text
     return files
 
 
@@ -395,7 +379,7 @@ def run(root: Path, *, write: bool) -> list[str]:
     for path, text in expected_files(load_reg(root)).items():
         current = path.read_text("utf-8") if path.is_file() else None
         if current != text:
-            if write:
+            if write or path.relative_to(root).as_posix() in MADE:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             else:

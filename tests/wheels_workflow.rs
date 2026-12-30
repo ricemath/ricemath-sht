@@ -5,6 +5,22 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(full).unwrap()
 }
 
+/// The text of a joined file: `tools/parts.py` joins it from its folder, also in a fresh clone.
+#[cfg(test)]
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
 #[test]
 fn only_a_py_tag_publishes_wheels() {
     let text = read(".github/workflows/wheels.yml");
@@ -24,7 +40,7 @@ fn root_crate_is_0_1_0_and_publishable() {
     assert!(!toml.contains("publish = false"));
     assert!(toml.contains("include = [\"/src/**\""));
     assert!(read("python/pyproject.toml").contains("version = \"0.1.0\""));
-    assert!(read("CHANGELOG.md").contains("## 0.1.0 - 2026-12-24"));
+    assert!(joined("CHANGELOG.md").contains("## 0.1.0 - 2026-12-24"));
 }
 
 #[test]
