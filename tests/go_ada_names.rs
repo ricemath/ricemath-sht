@@ -22,8 +22,7 @@ fn folder_present(name: &str) -> Option<PathBuf> {
 #[cfg(test)]
 fn read_in(dir: &Path, file: &str) -> String {
     let full = dir.join(file);
-    std::fs::read_to_string(&full)
-        .unwrap_or_else(|e| panic!("cannot read {}: {e}", full.display()))
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {}: {e}", full.display()))
 }
 
 #[test]
@@ -33,7 +32,9 @@ fn go_module_has_its_final_path_and_package_comment() {
     };
     let module = read_in(&go, "go.mod");
     assert!(
-        module.lines().any(|l| l.trim() == "module ricemath.com/sht"),
+        module
+            .lines()
+            .any(|l| l.trim() == "module ricemath.com/sht"),
         "go/go.mod module line"
     );
     assert!(
