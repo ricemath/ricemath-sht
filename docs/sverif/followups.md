@@ -105,3 +105,19 @@ The old report is a record of earlier runs. The current evidence follows.
   They have no f32 rounding rule. The generic real functions retain the rule of
   their caller type or their documented f64 computation. No float rule is added
   to an integer return value.
+
+Validation details for this run:
+
+- `mw-test --full tests/sverif_open.rs`: 8 passed in 0.10 seconds.
+- `mw-test --full capi/tests/boundary.rs capi/tests/replay.rs -p ricemath-sht-capi`:
+  5 boundary tests and 2 replay tests passed. The earlier f32 case run also passed
+  all 28 comparisons.
+- `mw-test --full wasm/tests/replay.mjs`: passed; 311 numeric rows and length detail.
+- Python `LimitTests`: 8 passed in 0.120 seconds against the release C library.
+  The test used the Python bridge with its library loader set to that built library.
+  The wheel check stopped before tests because `python/LICENSE-MIT` is absent.
+  This is a packaging prerequisite, not a result of the native error regression.
+- `python3 -I tools/check_fixtures.py`: `fixtures: OK`.
+- `python3 -I tools/bibliography.py --check`: `BIBLIOGRAPHY OK`.
+- `python3 -I tools/gen_capi.py --check`: `C header matches exports`.
+- Focused Clippy checks for `sverif_open` and C `boundary` passed with warnings denied.

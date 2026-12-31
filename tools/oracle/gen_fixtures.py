@@ -301,9 +301,15 @@ def write_errors() -> None:
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     manifest = OUT.parent / "MANIFEST"
-    replaced = {path.relative_to(ROOT).as_posix(), Path(__file__).relative_to(ROOT).as_posix()}
-    kept = [line for line in manifest.read_text(encoding="utf-8").splitlines()
-            if line.startswith("#") or line.split()[-1] not in replaced]
+    replaced = {
+        path.relative_to(ROOT).as_posix(),
+        Path(__file__).relative_to(ROOT).as_posix(),
+    }
+    kept = [
+        line
+        for line in manifest.read_text(encoding="utf-8").splitlines()
+        if line.startswith("#") or line.split()[-1] not in replaced
+    ]
     for source, count in ((path, len(cases)), (Path(__file__).resolve(), 0)):
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         kept.append(f"{digest} {count} {source.relative_to(ROOT)}")
