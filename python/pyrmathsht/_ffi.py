@@ -86,14 +86,16 @@ BUFFERS: dict[str, Any] = {
 # The native forms use the same layouts with narrower numeric fields.
 for _code, _base in (("C", CComplex), ("V", Variance), ("P", Polar)):
     ELEMENT[_code] = type(
-        "Float32_" + _code, (ct.Structure,),
+        "Float32_" + _code,
+        (ct.Structure,),
         {"_fields_": [(name, ct.c_float) for name, _kind in _base._fields_]},
     )
 ELEMENT["R"] = ct.c_float
 SCALAR.update({"f": ct.c_float, "q": Ratio, "C": ELEMENT["C"], "V": ELEMENT["V"]})
 for _code in ("R", "C", "V", "P"):
     BUFFERS[_code] = type(
-        "Buffer_" + _code, (ct.Structure,),
+        "Buffer_" + _code,
+        (ct.Structure,),
         {"_fields_": [("ptr", ct.POINTER(ELEMENT[_code])), ("len", ct.c_size_t)]},
     )
 
@@ -156,8 +158,9 @@ def _encode(kind: str, value: object) -> object:
         return ELEMENT[kind](*(checked(v, "variance") for v in item))
     if kind in ("r", "R"):
         result = checked(item, "value")
-        if kind == "R" and abs(result) > ct.c_float.from_buffer_copy(bytes.fromhex("ffff7f7f")).value:
-            raise ShtOverflowError("overflow", "value", "value is outside the f32 range")
+        if kind == "R" and abs(result) > float.fromhex("0x1.fffffep+127"):
+            msg = "overflow"
+            raise ShtOverflowError(msg, "value", "value is outside the f32 range")
         return result
     return value
 
@@ -267,6 +270,20 @@ ARGUMENTS = {
 }
 
 
+def _scalar(kind: str, name: str, value: Any) -> object:
+    """Check scalar fields before ctypes stores them."""
+    if kind in ("z", "i", "n"):
+        return integer(value, name, signed=kind == "i", wide=kind == "n")
+    if kind == "q":
+        return ratio(value, name)
+    if kind in ("d", "f"):
+        result = checked(value, name)
+        return _encode("R", result) if kind == "f" else result
+    if kind == "g":
+        return _grid(value)
+    return _encode(kind, value)
+
+
 def call(function: str, **fields: object) -> dict[str, Any]:
     """Call one export with private storage and copy its results to Python."""
     function = select(function, SPECS[function], fields)
@@ -277,19 +294,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
         kind, name = part.split(":")
         value = cast("Any", fields[name])
         if len(kind) == 1:
-            if kind in ("z", "i", "n"):
-                value = integer(value, name, signed=kind == "i", wide=kind == "n")
-            elif kind == "q":
-                value = ratio(value, name)
-            elif kind in ("d", "f"):
-                value = checked(value, name)
-                if kind == "f":
-                    value = _encode("R", value)
-            elif kind == "g":
-                value = _grid(value)
-            else:
-                value = _encode(kind, value)
-            setattr(args, name, value)
+            setattr(args, name, _scalar(kind, name, value))
             continue
         element = ELEMENT[kind[1]]
         initial = fields.get(name + "_init")

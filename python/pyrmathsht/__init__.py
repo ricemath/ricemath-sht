@@ -13,7 +13,8 @@ from dataclasses import dataclass
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 from ._number_forms import EXPLICIT as _EXPLICIT
-from ._numbers import Real, explicit_f32 as _explicit_f32
+from ._numbers import Real
+from ._numbers import explicit_f32 as _explicit_f32
 
 __version__ = "0.1.0"
 MAX_DEGREE = 16384

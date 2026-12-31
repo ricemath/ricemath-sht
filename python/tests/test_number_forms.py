@@ -1,5 +1,6 @@
 """Check number selection against the shared number-form contract."""
 
+import contextlib
 import csv
 import sys
 import unittest
@@ -9,8 +10,20 @@ from unittest.mock import patch
 
 import pyrmathsht as sht
 from pyrmathsht import _ffi
+from pyrmathsht._number_forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+@contextlib.contextmanager
+def raises(error: type[Exception]):
+    """Require the error type without a third-party test dependency."""
+    try:
+        yield
+    except error:
+        return
+    msg = "expected a rejected input"
+    raise AssertionError(msg)
 
 
 class NumberFormsTests(unittest.TestCase):
@@ -18,9 +31,9 @@ class NumberFormsTests(unittest.TestCase):
 
     def test_large_integer(self) -> None:
         """Given a rounded ratio, when 2^53+1 is passed, then reject it."""
-        with self.assertRaises(sht.ShtError):
+        with raises(sht.ShtError):
             sht.apodised_cap(0, 2**53 + 1, 1)
-        with self.assertRaises(sht.ShtError):
+        with raises(sht.ShtError):
             sht.apodised_cap(0.0, 2**53 + 1, 1.0)
 
     def test_fraction_and_mixed(self) -> None:
@@ -28,16 +41,16 @@ class NumberFormsTests(unittest.TestCase):
         expected = sht.apodised_cap(0.75, 1.0, 0.5)
         assert sht.apodised_cap(Fraction(3, 4), 1, Fraction(1, 2)) == expected
         assert sht.apodised_cap(0.75, 1, Fraction(1, 2)) == expected
-        with self.assertRaises(ZeroDivisionError):
+        with raises(ZeroDivisionError):
             sht.apodised_cap(Fraction(1, 0), 1, 1)
 
     def test_bool(self) -> None:
         """Given booleans in real or integer slots, then reject them."""
         for arguments in ((False, 1.0, 0.5), (0.0, True, 0.5)):
-            with self.assertRaises(sht.ShtError):
+            with raises(sht.ShtError):
                 sht.apodised_cap(*arguments)
-        with self.assertRaises(sht.ShtError):
-            sht.legendre_value(True, 1, 0.0)
+        with raises(sht.ShtError):
+            sht.legendre_value(m=True, degree=1, x=0.0)
 
     def test_no_numpy_import(self) -> None:
         """Given float calls, then no numpy import is needed."""
@@ -46,8 +59,6 @@ class NumberFormsTests(unittest.TestCase):
 
     def test_coverage(self) -> None:
         """Given the index, then every form is bound or has a page reason."""
-        from pyrmathsht._number_forms import FORMS  # noqa: PLC0415
-
         with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream, delimiter="\t"))
         for row in rows:
