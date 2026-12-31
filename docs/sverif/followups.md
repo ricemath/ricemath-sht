@@ -34,3 +34,69 @@ TEXT: Statement D7.4 of docs/sverif/report.md: no fixture row has an error value
 CRITERIA:
 1. Given tests/fixtures/values.tsv, when the error column is read, then at least one row has an error value, made by tools/oracle/gen_fixtures.py.
 2. Given the replay tests, when `cargo test --offline` runs, then each error row is replayed and passes.
+
+## Open-finding repair record
+
+This record supplements the original task rows above. It does not assign a grade.
+The old report is a record of earlier runs. The current evidence follows.
+
+- S1, D4.18: repaired. `tests/sverif_open.rs::d4_18_spin_refinement_reduces_measured_error`
+  measures plain analysis and zero through four residual corrections for all five spins.
+  It checks that the error falls and that the final error is below the stated bound.
+- S1, D4.19: repaired. `d4_19_spin_conjugation_and_lowering` checks conjugation and
+  the lowering derivative at interior angles. Its comment gives the finite-difference error rule.
+- S1, D4.20: repaired. `d4_20_vector_gradient_curl_and_solid_rotation` checks both
+  zero cross components and the signed curl coefficient of solid rotation.
+- S1, D4.22: repaired. `d4_22_linear_uncertainty_matches_basis_sums` constructs a
+  matrix from plain calls on real basis vectors. It checks real variance, imaginary
+  variance and covariance for scalar synthesis, scalar analysis, rotation, the
+  Laplacian and spin synthesis and analysis. This route does not use the uncertainty
+  implementation to form its expected covariance.
+- S1, D4.23: repaired for the sampled spin synthesis map. `d4_23_uncertainty_scaling_and_positive_semidefinite`
+  checks exact scaling by two and the covariance determinant. This is not an
+  exhaustive check of all uncertainty functions or arbitrary scale factors.
+- S1, D4.24: repaired. `d4_24_power_uncertainty_fixed_seed_sampling_error` uses
+  20,000 trials and seed 17. The bounds are six sampling standard errors. Paired
+  opposite noise tests the bias without the linear noise term. The analytic bias
+  also equals the weighted sum of input variances.
+- S1, D4.25: repaired in part. `d4_25_repeatability_and_documented_f32_rounding`
+  checks repeated result bits and sampled Legendre f32 rounding. A second platform
+  cannot be tested in this repository checkout. Cross-platform equality remains
+  unverified. Do not read this local test as proof for every public function.
+- S1, D1.8: cannot be closed with the offline repository. The upstream API copies
+  needed for the comparison are absent, as the original report states. No upstream
+  API list was guessed and no source was fetched.
+- S1, D5.13: cannot be closed by the present evidence. The existing fixtures and
+  C replay cover shared points. They do not supply ten new independent points per
+  function for each of the five surfaces. The new property checks do not claim this.
+- S1, D7.2: cannot be closed by the present evidence. The original statement needs
+  a complete tolerance audit across the test suites. The new tests state reasons
+  for their numerical and sampling limits. That does not prove the older limits.
+- S1, D7.7: cannot be closed by the present evidence. No ten-function mutation run
+  was done. A focused regression run with the old C length-error text fails as
+  expected. This proves that regression only, not the ten-function statement.
+- S2 / S4, D7.4: repaired. `tools/oracle/gen_fixtures.py --errors-only` makes
+  `tests/fixtures/errors.tsv` from the argument rules in the specs. It updates the
+  manifest through the generator. `d7_4_generated_error_rows_are_replayed_in_both_precisions`
+  checks all six rows in f32 and f64 by error variant and argument name. Successful
+  numeric fixtures keep their existing format and values. The new error table is
+  replayed by Rust; binding coverage still has the limits named under D5.13.
+- S3, D5.9: repaired as a scope statement in the prior row. `go/cgo/doc.go` and
+  dod.md list the actual cgo subset and direct users to pure Go for vector,
+  Wigner-symbol and masked operations. This task adds no cgo exports. Complete
+  cgo parity remains outside that documented subset.
+- D5.15: repaired for C error detail, Python and wasm. The C `Fault::length`
+  keeps both sizes in `reason` as `length FOUND, expected EXPECTED`. The ABI
+  record layout stays fixed. `capi/tests/boundary.rs::length_detail_keeps_expected_and_found`,
+  `python/tests/test_limits.py::LimitTests.test_length_detail_keeps_expected_and_found`
+  and `wasm/tests/replay.mjs` check the text. The C regression fails with the old
+  text and passes with the repair. The cgo mapper still keeps only the argument
+  name; full D5.15 agreement for that surface is not claimed.
+- Coverage command marked SKIPPED in the report: not run. Coverage belongs to
+  merge checks in this run. A coverage percentage is not correctness evidence.
+- The sole ignored SVERIF test is the documented maximum-degree rotation test.
+  Its reason requires a release build. It is not an ignored numerical failure.
+  The focused normal SVERIF suite has 78 passing tests and this one resource skip.
+  No passing numerical regression remains ignored.
+- Full gate: not run. This run forbids whole-gate commands. Merge checks must run
+  `tools/gate.sh` and check exit zero and the final line `GATE GREEN`.
