@@ -1,0 +1,1 @@
+- The soname test finds the C library in the target folders (triple folders included) and skips with one line on musl or on the emulated jobs when no library exists; the platform workflow builds the C library before its tests.
