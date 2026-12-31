@@ -1,15 +1,15 @@
 ["legendre_value_u"]
-kind = "same-as"
-of = "legendre_value"
+kind = "definition"
+method = "docs/methods/uncertain.md#legendre_value_u"
 
 ["apodised_cap_u"]
-kind = "same-as"
-of = "apodised_cap"
+kind = "definition"
+method = "docs/methods/uncertain.md#apodised_cap_u"
 
 ["spin_value_u"]
-kind = "same-as"
-of = "spin_value"
+kind = "definition"
+method = "docs/methods/uncertain.md#spin_value_u"
 
 ["synthesis_at_u"]
-kind = "same-as"
-of = "synthesis_at"
+kind = "definition"
+method = "docs/methods/uncertain.md#synthesis_at_u"

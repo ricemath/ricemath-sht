@@ -56,6 +56,11 @@ fn make<const N: usize>(
 /// assert_eq!(r.value, legendre_value(0, 1, 0.5_f64).unwrap());
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain.md#legendre_value_u`.
+/// - Complete.
 pub fn legendre_value_u(
     m: usize,
     degree: usize,
@@ -84,6 +89,11 @@ pub fn legendre_value_u(
 /// let r = apodised_cap_u(m(0.75), m(1.0), m(0.5)).unwrap();
 /// assert_eq!(r.value, apodised_cap(0.75_f64, 1.0, 0.5).unwrap());
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain.md#apodised_cap_u`.
+/// - Complete.
 pub fn apodised_cap_u(
     theta: Measured<f64>,
     radius: Measured<f64>,
@@ -112,6 +122,11 @@ pub fn apodised_cap_u(
 /// let r = spin_value_u(0, 0, 1, t).unwrap();
 /// assert_eq!(r.value, spin_value(0, 0, 1, 1.0_f64).unwrap());
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain.md#spin_value_u`.
+/// - Complete.
 pub fn spin_value_u(
     spin: i32,
     m: i32,
@@ -142,6 +157,11 @@ pub fn spin_value_u(
 /// let r = synthesis_at_u(&a, 1, m(0.3), m(0.5)).unwrap();
 /// assert_eq!(r.value, synthesis_at(&a, 1, 0.3, 0.5).unwrap());
 /// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain.md#synthesis_at_u`.
+/// - Complete.
 pub fn synthesis_at_u(
     coefficients: &[Complex<f64>],
     top: usize,
