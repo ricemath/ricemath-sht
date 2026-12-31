@@ -47,7 +47,7 @@ def adapter(name: str, form: str) -> str:
         "#[derive(Debug, Clone, Copy)]",
         f"pub struct {struct} {{",
     ]
-    regions, values = [], []
+    regions, reports, values = [], [], []
     for field, kind in fields:
         real = kind == "$real"
         concrete = scalar if real else kind.replace("$real", "f64")
@@ -60,6 +60,11 @@ def adapter(name: str, form: str) -> str:
             regions.append(
                 f'region(args.{field}.ptr, args.{field}.len, "{field}", {mutable})'
             )
+            element = concrete.removeprefix("Input<").removeprefix("Output<")[:-1]
+            reports.append(
+                f"region(args.{field}.ptr.cast::<u8>(), args.{field}.len.saturating_mul("
+                f'core::mem::size_of::<{element}>()), "{field}", {mutable})'
+            )
         value = f'args.{field}.real("{field}")?' if real else f"args.{field}"
         if real and form == "i64":
             value = f'Ratio {{ num: args.{field}, den: 1 }}.real("{field}")?'
@@ -70,7 +75,7 @@ def adapter(name: str, form: str) -> str:
         f'pub unsafe extern "C" fn rm_sht_{name}_{form}(',
         f"    args: {struct}, detail: *mut Detail,",
         ") -> i32 {",
-        f"    let buffers = [{', '.join(regions)}];",
+        f"    let buffers = [{', '.join(reports)}];",
         "    let report = report_pointer(detail, &buffers);",
         f"    let convert = || -> Result<f64_api::{plain}, Fault> {{",
         (
