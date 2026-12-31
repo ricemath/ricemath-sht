@@ -254,11 +254,12 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 			factor = -float64(l) * (float64(l) + 1) / (r * r)
 		}
 		for m := 0; m <= l; m++ {
-			pos, err := SpinCoefficientIndex(top, l, int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
+			m32 := vecOrder(m)
+			pos, err := SpinCoefficientIndex(top, l, m32)
 			if err != nil {
 				return err
 			}
-			neg, err := SpinCoefficientIndex(top, l, -int32(m)) //nolint:gosec // m <= l <= top, which vecCheckTop bounds
+			neg, err := SpinCoefficientIndex(top, l, -m32)
 			if err != nil {
 				return err
 			}
@@ -422,4 +423,12 @@ func InverseLaplacianU[T Float](coefficients []Complex[T], stdDev []T, top int, 
 // GaussianSmoothU is GaussianSmooth with uncertainty. Errors as LaplacianU and GaussianSmooth.
 func GaussianSmoothU[T Float](coefficients []Complex[T], stdDev []T, top int, radius, sigma T, uncertainty []ComplexVariance[T]) error {
 	return vecDiagonal(coefficients, stdDev, uncertainty, true, top, radius, vecSmooth, float64(sigma))
+}
+
+// vecOrder narrows an order m with 0 <= m <= top to int32; the callers bound top by vecCheckTop.
+func vecOrder(m int) int32 {
+	if m < 0 || m > math.MaxInt32 {
+		return 0
+	}
+	return int32(m & math.MaxInt32)
 }

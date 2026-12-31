@@ -1,0 +1,1 @@
+- Descriptions for assistants: docs/assistant/functions.json, questions.tsv and tools/check_assistant.py check the 44 functions of the Python package; the wheel carries assistant.json; gate step tools/gate.d/40-assistant.sh.

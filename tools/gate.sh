@@ -215,14 +215,14 @@ for tool in python3 node git; do
   printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_bin/$tool"
   chmod +x "$pkg_bin/$tool"
 done
-cargo package --no-verify --allow-dirty --offline $J
+cargo package --no-verify --allow-dirty --offline $J --config "patch.crates-io.ricemath-core.path='$GATE_ROOT/vendor/generated/num-core'"
 pkg_crates=(target/package/ricemath-sht-*.crate)
 if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "FAILED: expected exactly one .crate file"; exit 1; fi
 python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
 pkg_dirs=("$pkg_tmp"/unpacked/ricemath-sht-*)
 pkg_status=0
 (cd "${pkg_dirs[0]}" && PATH="$pkg_bin" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$GATE_ROOT/target/package-test" \
-  cargo test --offline $J) > "$pkg_out" 2>&1 || pkg_status=$?
+  cargo test --offline $J --config "patch.crates-io.ricemath-core.path='$GATE_ROOT/vendor/generated/num-core'") > "$pkg_out" 2>&1 || pkg_status=$?
 if [ "$pkg_status" -ne 0 ]; then cat "$pkg_out"; python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; echo "FAILED: package tests"; exit 1; fi
 pkg_sum=$(python3 -I -c '
 import re, sys

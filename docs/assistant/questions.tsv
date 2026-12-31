@@ -1,0 +1,32 @@
+how do I turn a map into spherical harmonic coefficients	analysis
+what is the angular power spectrum of my field	power_spectrum
+turn my sky map into another coordinate system with Euler angles	rotate
+smooth my map with a Gaussian beam	gaussian_smooth
+how many pixels does a healpix map have for a given resolution	equal_area_pixels
+solve a Poisson equation on a sphere	inverse_laplacian
+how to get the gradient of a field over the globe	gradient_field
+compute the vorticity of a wind map	vertical_curl
+how much does the wind spread out or converge on the sphere	divergence
+split a wind field into potential and stream function	vector_analysis
+inverse transform from alm coefficients to map values	synthesis
+evaluate a harmonic expansion at one point	synthesis_at
+Gauss-Legendre nodes and weights for quadrature	gauss_legendre_rings
+Clenshaw-Curtis or Fejer ring weights	ring_weights
+mode coupling matrix for a masked sky	mask_coupling
+correct a pseudo-Cl spectrum for the mask	decouple
+average my spectrum in bands of multipoles	bin_spectrum
+smooth-edged circular survey mask value	apodised_cap
+spectrum of a tapered disc window	apodised_cap_spectrum
+Wigner 3j symbol of three angular momenta	wigner_3j
+how do I combine two angular momenta into a total	clebsch_gordan
+integral of three spherical harmonics multiplied	gaunt
+allowed range of the third angular momentum in a 3j symbol	wigner_3j_range
+rotation matrix of harmonics for one degree	wigner_d
+magnitude and angle of a complex number with errors	polar
+spin weighted harmonic value at a colatitude	spin_value
+convert polarisation Q and U maps to E and B coefficients	spin_analysis
+turn E and B coefficients into polarisation maps	spin_synthesis
+normalised associated Legendre polynomial at one degree	legendre_value
+position of a coefficient in the alm array	coefficient_index
+Laplace operator of a scalar field	laplacian
+wind from velocity potential and stream function	vector_synthesis
