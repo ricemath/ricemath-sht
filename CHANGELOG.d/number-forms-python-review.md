@@ -1,0 +1,1 @@
+- Fix Python number-form type checks. Add literal export lists to the generated stubs. Narrow AST nodes, numeric test results and ctypes field access.
