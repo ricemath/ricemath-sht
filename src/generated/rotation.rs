@@ -32,10 +32,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn wigner_d_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(wigner_d_ratio(0, (1, 2), &mut out_f64), super::super::wigner_d(0, 0.5, &mut out_f64));
+        let big = wigner_d_ratio(0, 9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("beta")));
+    }
+
+    #[test]
     fn rotate_forms() {
         let (mut scratch_f64, mut scratch_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(rotate_ratio(&mut a, 0, (1, 10), (1, 5), (3, 10), &mut scratch_f64), super::super::rotate(&mut a, 0, 0.1, 0.2, 0.3, &mut scratch_f64));
-        let big = rotate_ratio(&mut a, 0, 9_007_199_254_740_993_i64, (1, 5), (3, 10), &mut scratch_f64);
+        assert_eq!(rotate_ratio(&mut [Complex::new(2.0, 0.0)], 0, (1, 10), (1, 5), (3, 10), &mut scratch_f64), super::super::rotate(&mut [Complex::new(2.0, 0.0)], 0, 0.1, 0.2, 0.3, &mut scratch_f64));
+        let big = rotate_ratio(&mut [Complex::new(2.0, 0.0)], 0, 9_007_199_254_740_993_i64, (1, 5), (3, 10), &mut scratch_f64);
         assert_eq!(big.err(), Some(number::refused("alpha")));
     }
 }

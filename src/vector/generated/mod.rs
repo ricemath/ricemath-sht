@@ -128,44 +128,62 @@ mod tests {
     use super::*;
 
     #[test]
+    fn vector_synthesis_forms() {
+        let (mut north_f64, mut north_f32) = ([0.0; 12], [0.0; 12]);
+        let (mut east_f64, mut east_f32) = ([0.0; 12], [0.0; 12]);
+        assert_eq!(vector_synthesis_ratio(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 1_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::vector_synthesis(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
+        let big = vector_synthesis_ratio(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 9_007_199_254_740_993_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
+        assert_eq!(big.err(), Some(number::refused("radius")));
+    }
+
+    #[test]
+    fn gradient_field_forms() {
+        let (mut north_f64, mut north_f32) = ([0.0; 12], [0.0; 12]);
+        let (mut east_f64, mut east_f32) = ([0.0; 12], [0.0; 12]);
+        assert_eq!(gradient_field_ratio(&[Complex::new(0.0, 0.0); 3], 1, 1_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::gradient_field(&[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
+        let big = gradient_field_ratio(&[Complex::new(0.0, 0.0); 3], 1, 9_007_199_254_740_993_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
+        assert_eq!(big.err(), Some(number::refused("radius")));
+    }
+
+    #[test]
     fn vector_analysis_forms() {
-        assert_eq!(vector_analysis_ratio(crate::Wind::new(&north, &east), 1, 1, 1_i64, 1, &mut g, &mut c, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])), super::super::vector_analysis(crate::Wind::new(&north, &east), 1, 1, 1.0, 1, &mut g, &mut c, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])));
-        let big = vector_analysis_ratio(crate::Wind::new(&north, &east), 1, 1, 9_007_199_254_740_993_i64, 1, &mut g, &mut c, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]));
+        assert_eq!(vector_analysis_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1_i64, 1, &mut [Complex::new(0.0, 0.0); 3], &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::vector_analysis(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
+        let big = vector_analysis_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 9_007_199_254_740_993_i64, 1, &mut [Complex::new(0.0, 0.0); 3], &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn divergence_forms() {
-        assert_eq!(divergence_ratio(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1_i64, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])), super::super::divergence(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])));
-        let big = divergence_ratio(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 9_007_199_254_740_993_i64, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]));
+        assert_eq!(divergence_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1_i64, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::divergence(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
+        let big = divergence_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 9_007_199_254_740_993_i64, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn vertical_curl_forms() {
-        assert_eq!(vertical_curl_ratio(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1_i64, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])), super::super::vertical_curl(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8])));
-        let big = vertical_curl_ratio(crate::Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 9_007_199_254_740_993_i64, 1, &mut out, crate::VectorBuffers::new(&mut [zero; 32], &mut [0.0; 8]));
+        assert_eq!(vertical_curl_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1_i64, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::vertical_curl(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
+        let big = vertical_curl_ratio(Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 9_007_199_254_740_993_i64, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn laplacian_forms() {
-        assert_eq!(laplacian_ratio(&mut a, 2, 2_i64), super::super::laplacian(&mut a, 2, 2.0));
-        let big = laplacian_ratio(&mut a, 2, 9_007_199_254_740_993_i64);
+        assert_eq!(laplacian_ratio(&mut [Complex::new(1.0, 0.0); 6], 2, 2_i64), super::super::laplacian(&mut [Complex::new(1.0, 0.0); 6], 2, 2.0));
+        let big = laplacian_ratio(&mut [Complex::new(1.0, 0.0); 6], 2, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn inverse_laplacian_forms() {
-        assert_eq!(inverse_laplacian_ratio(&mut a, 2, 1_i64), super::super::inverse_laplacian(&mut a, 2, 1.0));
-        let big = inverse_laplacian_ratio(&mut a, 2, 9_007_199_254_740_993_i64);
+        assert_eq!(inverse_laplacian_ratio(&mut [Complex::new(1.0, 0.0); 6], 2, 1_i64), super::super::inverse_laplacian(&mut [Complex::new(1.0, 0.0); 6], 2, 1.0));
+        let big = inverse_laplacian_ratio(&mut [Complex::new(1.0, 0.0); 6], 2, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 
     #[test]
     fn gaussian_smooth_forms() {
-        assert_eq!(gaussian_smooth_ratio(&mut a, 1, 1_i64, 0_i64), super::super::gaussian_smooth(&mut a, 1, 1.0, 0.0));
-        let big = gaussian_smooth_ratio(&mut a, 1, 9_007_199_254_740_993_i64, 0_i64);
+        assert_eq!(gaussian_smooth_ratio(&mut [Complex::new(1.0, 0.0); 3], 1, 1_i64, 0_i64), super::super::gaussian_smooth(&mut [Complex::new(1.0, 0.0); 3], 1, 1.0, 0.0));
+        let big = gaussian_smooth_ratio(&mut [Complex::new(1.0, 0.0); 3], 1, 9_007_199_254_740_993_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("radius")));
     }
 }

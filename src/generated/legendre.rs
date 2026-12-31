@@ -28,6 +28,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn legendre_column_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(legendre_column_ratio(0, 1_i64, &mut out_f64), super::super::legendre_column(0, 1.0, &mut out_f64));
+        let big = legendre_column_ratio(0, 9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("cosine")));
+    }
+
+    #[test]
     fn legendre_value_forms() {
         assert_eq!(legendre_value_ratio(1, 1, 0_i64), super::super::legendre_value(1, 1, 0.0));
         let big = legendre_value_ratio(1, 1, 9_007_199_254_740_993_i64);

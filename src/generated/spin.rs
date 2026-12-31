@@ -34,6 +34,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn spin_column_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(spin_column_ratio(0, 0, 1_i64, &mut out_f64), super::super::spin_column(0, 0, 1.0, &mut out_f64));
+        let big = spin_column_ratio(0, 0, 9_007_199_254_740_993_i64, &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("theta")));
+    }
+
+    #[test]
     fn spin_value_forms() {
         assert_eq!(spin_value_ratio(0, 0, 0, 1_i64), super::super::spin_value(0, 0, 0, 1.0));
         let big = spin_value_ratio(0, 0, 0, 9_007_199_254_740_993_i64);

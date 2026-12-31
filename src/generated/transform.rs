@@ -44,4 +44,12 @@ mod tests {
         let big = synthesis_at_ratio(&[Complex::new(1.0_f64, 0.0)], 0, 9_007_199_254_740_993_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("longitude")));
     }
+
+    #[test]
+    fn analysis_forms() {
+        let (mut scratch_f64, mut scratch_f32) = ([0.0; 26], [0.0; 26]);
+        assert_eq!(analysis_ratio(&[1_i64], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut scratch_f64, &mut [0.0; 64]), super::super::analysis(&[1.0], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut scratch_f64));
+        let big = analysis_ratio(&[9_007_199_254_740_993_i64], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut scratch_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("map")));
+    }
 }
