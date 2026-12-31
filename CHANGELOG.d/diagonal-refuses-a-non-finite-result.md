@@ -1,0 +1,1 @@
+- Go vector analysis and diagonal functions now return overflow errors before writing non-finite coefficients or variances.

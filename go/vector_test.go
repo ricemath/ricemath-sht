@@ -220,6 +220,11 @@ func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
 	if coefficients[1].Re != 1 || uncertainty[1].Re != 17 {
 		t.Fatalf("LaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
 	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := GaussianSmoothU(coefficients, []float64{math.MaxFloat64}, 1, 1, 0, make([]ComplexVariance[float64], 3)); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("GaussianSmoothU error = %v, want overflow", err)
+	}
 }
 
 func TestVectorAnalysisRejectsNonFiniteResult(t *testing.T) {
