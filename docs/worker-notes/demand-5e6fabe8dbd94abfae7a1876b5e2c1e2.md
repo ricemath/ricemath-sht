@@ -2,3 +2,4 @@
 - Started: checking vendor and error.rs.
 - Done: number.rs written, Cargo dep+patch, lib.rs exports; cargo build ok. Next: tests, clippy, changelog part, baseline part, AGENTS line, gate.
 - Clippy clean, unit+doctest pass. Committing, then running tools/gate.sh (log in /tmp/gate-number.log).
+- 2026-12-31T03:18:04Z launcher: no commit for 61 s; 242 s elapsed. Files changed so far: .zenodo.json, AGENTS.md, CHANGELOG.d/guide-uncertainty.md, CHANGELOG.d/last-points-of-the-library-rules.md, CHANGELOG.d/number-types.md, CHANGELOG.d/sht-go-module-name.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, docs/guide/index.md, docs/guide/numbers-with-an-uncertainty.md.
