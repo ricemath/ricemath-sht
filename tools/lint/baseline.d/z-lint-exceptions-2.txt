@@ -1,2 +1,3 @@
 -excel-xll/tests/harness.c
 -go/vector.go
+-examples/validation_report.rs
