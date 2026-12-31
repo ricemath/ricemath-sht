@@ -44,9 +44,7 @@ def field_type(kind: str) -> str:
 
 def signature(node: ast.FunctionDef) -> str:
     """Use one argument per line for a stable generated stub."""
-    defaults = [None] * (
-        len(node.args.args) - len(node.args.defaults)
-    ) + node.args.defaults
+    defaults = [None] * (len(node.args.args) - len(node.args.defaults)) + node.args.defaults
     args = []
     for arg, default in zip(node.args.args, defaults, strict=True):
         text = ast.unparse(arg)
@@ -54,24 +52,16 @@ def signature(node: ast.FunctionDef) -> str:
             text += " = ..."
         args.append("    " + text + ",\n")
     return (
-        "def "
-        + node.name
-        + "(\n"
-        + "".join(args)
-        + ") -> "
-        + ast.unparse(node.returns)
-        + ": ...\n"
+        "def " + node.name + "(\n" + "".join(args) + ") -> " + ast.unparse(node.returns) + ": ...\n"
     )
 
 
-def render() -> dict[Path, str]:
-    """Render declarations, explicit output-only forms and static type hints."""
+def declarations() -> tuple[dict[str, str], list[str]]:
+    """Read permitted ABI forms and names which need an explicit ending."""
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     header = (ROOT / "capi/include/ricemath_sht.h").read_text(encoding="utf-8")
-    records = re.findall(
-        r"typedef struct \{\n(.*?)\n\} rm_sht_(\w+)_args;", header, re.DOTALL
-    )
+    records = re.findall(r"typedef struct \{\n(.*?)\n\} rm_sht_(\w+)_args;", header, re.DOTALL)
     # Reverse the captures so that each argument record is indexed by export name.
     structs = {name: body for body, name in records}
     forms, explicit = {}, []
@@ -89,12 +79,15 @@ def render() -> dict[Path, str]:
                     continue
                 body = structs[export]
                 fields = re.findall(r"    (\w+) (\w+);", body)
-                forms[export] = " ".join(
-                    field_type(kind) + ":" + field for kind, field in fields
-                )
+                forms[export] = " ".join(field_type(kind) + ":" + field for kind, field in fields)
             plain = structs[name]
             if form == "f32" and not re.search(r"double \w+;", plain):
                 explicit.append(name)
+    return forms, explicit
+
+
+def form_text(forms: dict[str, str], explicit: list[str]) -> str:
+    """Render the ABI data used by the generic call bridge."""
     text = MARK + '"""Number forms allowed by docs/number-forms.tsv."""\n\n'
     text += (
         "FORMS = {\n"
@@ -102,24 +95,27 @@ def render() -> dict[Path, str]:
             f'    "{k}": (\n'
             + "".join(
                 f'        "{chunk} "\n'
-                for chunk in [
-                    " ".join(v.split()[i : i + 4]) for i in range(0, len(v.split()), 4)
-                ]
+                for chunk in [" ".join(v.split()[i : i + 4]) for i in range(0, len(v.split()), 4)]
             )
             + "    ),\n"
             for k, v in forms.items()
         )
         + "}\n"
     )
-    text += (
-        "\nEXPLICIT = (\n" + "".join(f'    "{name}",\n' for name in explicit) + ")\n"
-    )
-    source = ast.parse(
-        (ROOT / "python/pyrmathsht/__init__.py").read_text(encoding="utf-8")
-    )
+    text += "\nEXPLICIT = (\n" + "".join(f'    "{name}",\n' for name in explicit) + ")\n"
+    return text
+
+
+def stub_text(explicit: list[str]) -> str:
+    """Render the unchanged public call shapes with number type hints."""
+    source = ast.parse((ROOT / "python/pyrmathsht/__init__.py").read_text(encoding="utf-8"))
     stubs = [
         MARK,
-        "from collections.abc import Sequence\nfrom dataclasses import dataclass\nfrom typing import TypeAlias\n",
+        (
+            "from collections.abc import Sequence\n"
+            "from dataclasses import dataclass\n"
+            "from typing import TypeAlias\n"
+        ),
         (
             "from ._ffi import ShtError as ShtError\n"
             "from ._ffi import ShtOverflowError as ShtOverflowError\n"
@@ -133,17 +129,13 @@ def render() -> dict[Path, str]:
             ):
                 continue
             if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
-                stubs.append(
-                    node.targets[0].id + ": " + type(node.value.value).__name__ + "\n"
-                )
+                stubs.append(node.targets[0].id + ": " + type(node.value.value).__name__ + "\n")
             elif isinstance(node, ast.Assign):
                 stubs.append(
                     node.targets[0].id
                     + ": TypeAlias = "
                     + (
-                        "(\n    "
-                        + ast.unparse(node.value).replace(" | ", "\n    | ")
-                        + "\n)"
+                        "(\n    " + ast.unparse(node.value).replace(" | ", "\n    | ") + "\n)"
                         if node.targets[0].id == "Result"
                         else ast.unparse(node.value)
                     )
@@ -158,9 +150,15 @@ def render() -> dict[Path, str]:
             if node.name in explicit:
                 node.name += "_f32"
                 stubs.append(signature(node))
+    return "\n".join(stubs)
+
+
+def render() -> dict[Path, str]:
+    """Render all generated binding files."""
+    forms, explicit = declarations()
     return {
-        ROOT / "python/pyrmathsht/_number_forms.py": text,
-        ROOT / "python/pyrmathsht/__init__.pyi": "\n".join(stubs),
+        ROOT / "python/pyrmathsht/_number_forms.py": form_text(forms, explicit),
+        ROOT / "python/pyrmathsht/__init__.pyi": stub_text(explicit),
     }
 
 

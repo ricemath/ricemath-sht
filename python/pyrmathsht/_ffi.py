@@ -7,22 +7,9 @@ import sys
 from pathlib import Path
 from typing import Any, cast
 
+from ._errors import ShtError, ShtOverflowError
 from ._number_forms import FORMS
 from ._numbers import Ratio, checked, ratio, select
-
-
-class ShtError(ValueError):
-    """A rejected input, with the C library's kind, name and reason."""
-
-    def __init__(self, kind: str, name: str, reason: str) -> None:
-        self.kind = kind
-        self.name = name
-        self.reason = reason
-        super().__init__(f"{name}: {reason}")
-
-
-class ShtOverflowError(ShtError, OverflowError):
-    """An integer or result cannot fit in the target representation."""
 
 
 class Detail(ct.Structure):

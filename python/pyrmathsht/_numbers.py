@@ -9,6 +9,7 @@ from fractions import Fraction
 from functools import wraps
 from typing import TYPE_CHECKING, ParamSpec, SupportsFloat, TypeVar, cast
 
+from ._errors import ShtError, ShtOverflowError
 from ._number_forms import FORMS
 
 if TYPE_CHECKING:
@@ -29,8 +30,6 @@ class Ratio(ct.Structure):
 
 def checked(value: object, name: str) -> float:
     """Reject bools and integral values which would lose bits in f64."""
-    from ._ffi import ShtError  # noqa: PLC0415
-
     if isinstance(value, bool):
         msg = "invalid"
         raise ShtError(msg, name, "bool is not a real number")
@@ -52,8 +51,6 @@ def checked(value: object, name: str) -> float:
 
 def ratio(value: object, name: str) -> Ratio:
     """Convert reduced ratios, checking both signed 64-bit fields."""
-    from ._ffi import ShtOverflowError  # noqa: PLC0415
-
     checked(value, name)
     number = Fraction(cast("int | Fraction", value))
     if any(not -(2**63) <= v < 2**63 for v in (number.numerator, number.denominator)):

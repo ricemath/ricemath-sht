@@ -908,3 +908,4 @@ __all__ = [
 
 for _name in _EXPLICIT:
     globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
+    __all__.append(_name + "_f32")

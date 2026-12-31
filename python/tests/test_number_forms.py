@@ -2,6 +2,7 @@
 
 import contextlib
 import csv
+import importlib
 import sys
 import unittest
 from collections.abc import Iterator
@@ -12,6 +13,7 @@ from unittest.mock import patch
 import pyrmathsht as sht
 from pyrmathsht import _ffi
 from pyrmathsht._number_forms import FORMS
+from pyrmathsht._numbers import explicit_f32
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -122,8 +124,6 @@ class FormExamplesTests(unittest.TestCase):
 
     def test_each_example(self) -> None:
         """Given every form, when its example runs, then it matches plain values."""
-        from pyrmathsht._numbers import explicit_f32  # noqa: PLC0415
-
         for export in FORMS:
             name, form = export.rsplit("_", 1)
             if name.endswith("_u"):
@@ -145,7 +145,7 @@ class FormExamplesTests(unittest.TestCase):
     def test_f32_dispatch(self) -> None:
         """Given numpy scalars, then use native f32 rather than f64 arithmetic."""
         try:
-            import numpy as np  # noqa: PLC0415
+            np = importlib.import_module("numpy")
         except ImportError:
             self.skipTest("numpy is optional")
 
@@ -155,8 +155,6 @@ class FormExamplesTests(unittest.TestCase):
 
     def test_f32_overflow(self) -> None:
         """Given a value above f32 range, then reject it before native truncation."""
-        from pyrmathsht._numbers import explicit_f32  # noqa: PLC0415
-
         with raises(sht.ShtOverflowError):
             explicit_f32(sht.apodised_cap)(0.0, 1e100, 1.0)
 
