@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 coefficient_index	-	-	-	-	-			no real number
-synthesis_at	yes	native	-	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	uncertain: to do
+synthesis_at	yes	native	yes	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	
 synthesis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
 analysis	yes	native	yes	-	-		&[1.0], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut [0.0; 26]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings

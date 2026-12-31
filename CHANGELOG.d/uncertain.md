@@ -1,0 +1,1 @@
+- Add `legendre_value_u`, `apodised_cap_u`, `spin_value_u` and `synthesis_at_u`: the plain value with a first-order standard deviation from central-difference slopes (`Measured` in, `Uncertain` out).
