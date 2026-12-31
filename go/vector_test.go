@@ -221,3 +221,15 @@ func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
 		t.Fatalf("LaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
 	}
 }
+
+func TestVectorAnalysisRejectsNonFiniteResult(t *testing.T) {
+	top, nSide := 1, 1
+	wind := Wind[float64]{North: make([]float64, 12), East: make([]float64, 12)}
+	wind.North[0] = 1
+	outG := make([]Complex[float64], vecScalarLen(top))
+	outC := make([]Complex[float64], vecScalarLen(top))
+	buffers := VectorBuffers[float64]{Work: make([]Complex[float64], VectorWorkLen(top, nSide)), Scratch: make([]float64, SpinScratchLen(top))}
+	if err := VectorAnalysis(wind, nSide, top, math.MaxFloat64, 1, outG, outC, buffers); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("VectorAnalysis error = %v, want overflow", err)
+	}
+}
