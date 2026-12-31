@@ -89,6 +89,20 @@ def versions(root: Path) -> list[str]:
     return out
 
 
+def npm_fields(root: Path) -> list[str]:
+    """Check that the npm manifest names its repository, so the npm page links to the source."""
+    path = "wasm/js/package.json"
+    if not (root / path).is_file():
+        return []  # absent in an unpacked package: nothing to check
+    repo = json.loads(read(root, path)).get("repository") or {}
+    want = {"url": "git+https://github.com/ricemath/ricemath-sht.git", "directory": "wasm/js"}
+    return [
+        f"{path}: repository.{key} is {repo.get(key)!r}, not {value!r}"
+        for key, value in want.items()
+        if repo.get(key) != value
+    ]
+
+
 def workflows(root: Path) -> list[str]:
     """Check the full commit id of each action, and that no job needs a retired computer."""
     out = []
@@ -166,7 +180,15 @@ def packed(root: Path) -> list[str]:
     ]
 
 
-CHECKS: tuple[Callable[[Path], list[str]], ...] = (files, versions, workflows, links, words, packed)
+CHECKS: tuple[Callable[[Path], list[str]], ...] = (
+    files,
+    versions,
+    npm_fields,
+    workflows,
+    links,
+    words,
+    packed,
+)
 
 
 def self_test() -> list[str]:
@@ -178,8 +200,11 @@ def self_test() -> list[str]:
         "docs/commit-msg.txt": "x\n",
         ".github/workflows/a.yml": "runs-on: macos-13\n  - uses: actions/checkout@v4\n",
         ".zenodo.json": json.dumps({"version": "1.0.0"}),
+        "wasm/js/package.json": json.dumps({"name": "@ricemath/sht", "version": "1.0.0"}),
     }
     want = (
+        "repository.url",
+        "repository.directory",
         "NOTICE: missing",
         ".gitattributes",
         "rust-toolchain",
