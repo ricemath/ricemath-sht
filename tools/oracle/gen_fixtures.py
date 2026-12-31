@@ -297,7 +297,7 @@ def write_errors() -> None:
     lines = [
         "# generator: tools/oracle/gen_fixtures.py; spec argument rules",
         "function\targs\terror\tvalue\tscale",
-        *(f"{name}\t{args}\tInvalidInput:{argument}\t\t" for name, args, argument in cases),
+        *(f"{name}\t{args}\tInvalidInput:{argument}\t\t1.0" for name, args, argument in cases),
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     manifest = OUT.parent / "MANIFEST"

@@ -125,3 +125,7 @@ Validation details for this run:
 - `mw-test --full --release tests/sverif.rs::d3_28_rotation_at_documented_degree_limit`:
   1 passed, no ignored test, in 9.96 seconds. The existing conditional ignore
   already applies only to debug builds, so no attribute change was needed.
+- `go test ./cgo`: passed after the length-detail repair. The focused
+  `go test ./cgo -run TestLengthDetail -count=1` also passed.
+- Ruff with `tools/lint/ruff-baseline.toml` passed for the changed Python files.
+  No lint exception was added. Rust formatting and diff whitespace checks passed.
