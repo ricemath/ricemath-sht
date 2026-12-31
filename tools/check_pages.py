@@ -152,7 +152,10 @@ def self_test() -> int:
     done = "# t\n\nNo function here.\n"
     assert len(preparing_faults({"kotlin/README.md": done}, functions)) == len(functions)
     assert not preparing_faults({"kotlin/README.md": IN_PREPARATION + "\n" + done}, functions)
-    bad_reg = "# t\n\n**Languages:** x\n\n## Release notes\n\nThe package is not on NuGet yet.\n\n<!-- user-page -->\n"
+    bad_reg = (
+        "# t\n\n**Languages:** x\n\n## Release notes\n\n"
+        "The package is not on NuGet yet.\n\n<!-- user-page -->\n"
+    )
     reg_faults = faults("bad-nuget.md", bad_reg)
     assert any("bad-nuget.md" in line and "registry absence text" in line for line in reg_faults)
     print("PAGES SELF-TEST OK")
