@@ -1,0 +1,8 @@
+SHT-NPM-PACKAGE-NAMES-ITS-REPOSITORY: wasm/js/package.json names the repository
+
+Add repository.type, url and directory to the npm manifest, and a rule in
+tools/check_basics.py that fails when url or directory is missing or differs.
+
+Plan-Items: LIB-PKG-04/sht
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
