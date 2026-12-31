@@ -1,0 +1,1 @@
+- New input types `ExactNumber` (integers of 32 and 64 bits, `Fraction` and a pair of `i64`) and `Fraction` (from the shared number crate) are exported by the crate; an integer that `f64` cannot hold is refused, not rounded.
