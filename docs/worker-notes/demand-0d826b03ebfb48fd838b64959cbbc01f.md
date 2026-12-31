@@ -1,0 +1,3 @@
+I will check the repository rules and current C number forms against the task.
+I will add only the missing implementation, generated outputs, documentation, and focused tests.
+I will run focused tests through mw-test and leave the whole gate to merge tests.
