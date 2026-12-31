@@ -34,9 +34,9 @@ def render() -> dict[Path, str]:
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     header = (ROOT / "capi/include/ricemath_sht.h").read_text(encoding="utf-8")
-    structs = dict(re.findall(r"typedef struct \{\n(.*?)\n\} rm_sht_(\w+)_args;", header, re.S))
+    records = re.findall(r"typedef struct \{\n(.*?)\n\} rm_sht_(\w+)_args;", header, re.S)
     # Reverse the captures so that each argument record is indexed by export name.
-    structs = {name: body for body, name in structs.items()}
+    structs = {name: body for body, name in records}
     forms, explicit = {}, []
     for row in rows:
         name = row["function"]

@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from typing import Any, cast
 
+from ._number_forms import FORMS
+from ._numbers import Ratio, checked, ratio, select
+
 
 class ShtError(ValueError):
     """A rejected input, with the C library's kind, name and reason."""
@@ -80,9 +83,24 @@ BUFFERS: dict[str, Any] = {
 }
 
 
+# The native forms use the same layouts with narrower numeric fields.
+for _code, _base in (("C", CComplex), ("V", Variance), ("P", Polar)):
+    ELEMENT[_code] = type(
+        "Float32_" + _code, (ct.Structure,),
+        {"_fields_": [(name, ct.c_float) for name, _kind in _base._fields_]},
+    )
+ELEMENT["R"] = ct.c_float
+SCALAR.update({"f": ct.c_float, "q": Ratio, "C": ELEMENT["C"], "V": ELEMENT["V"]})
+for _code in ("R", "C", "V", "P"):
+    BUFFERS[_code] = type(
+        "Buffer_" + _code, (ct.Structure,),
+        {"_fields_": [("ptr", ct.POINTER(ELEMENT[_code])), ("len", ct.c_size_t)]},
+    )
+
+
 def integer(value: int, name: str, *, signed: bool = False, wide: bool = False) -> int:
     """Check integer range before ctypes can truncate it."""
-    if not isinstance(value, int):
+    if isinstance(value, bool) or not isinstance(value, int):
         msg = "invalid"
         raise ShtError(msg, name, "must be an integer")
     bits = 8 * ct.sizeof(ct.c_size_t) - 1
@@ -132,20 +150,25 @@ def _grid(value: object) -> CGrid:
 
 def _encode(kind: str, value: object) -> object:
     item = cast("Any", value)
-    if kind == "c":
-        return CComplex(item.real, item.imag)
-    if kind == "v":
-        return Variance(*item)
+    if kind.lower() == "c":
+        return ELEMENT[kind](checked(item.real, "real"), checked(item.imag, "imag"))
+    if kind.lower() == "v":
+        return ELEMENT[kind](*(checked(v, "variance") for v in item))
+    if kind in ("r", "R"):
+        result = checked(item, "value")
+        if kind == "R" and abs(result) > ct.c_float.from_buffer_copy(bytes.fromhex("ffff7f7f")).value:
+            raise ShtOverflowError("overflow", "value", "value is outside the f32 range")
+        return result
     return value
 
 
 def _decode(kind: str, value: object) -> object:
     item = cast("Any", value)
-    if kind == "c":
+    if kind.lower() == "c":
         return complex(item.re, item.im)
-    if kind == "v":
+    if kind.lower() == "v":
         return [item.re, item.im, item.covariance]
-    if kind == "p":
+    if kind.lower() == "p":
         return [
             item.amplitude,
             item.amplitude_std_dev,
@@ -227,6 +250,8 @@ SPECS = {
     "apodised_cap_work_len": "z:top os:out",
     "apodised_cap_spectrum": "d:radius d:width z:top or:work or:out",
 }
+SPECS.update(FORMS)
+
 ARGUMENTS = {
     name: type(
         name + "_args",
@@ -244,6 +269,7 @@ ARGUMENTS = {
 
 def call(function: str, **fields: object) -> dict[str, Any]:
     """Call one export with private storage and copy its results to Python."""
+    function = select(function, SPECS[function], fields)
     args = ARGUMENTS[function]()
     buffers = {}
     outputs = {}
@@ -253,6 +279,12 @@ def call(function: str, **fields: object) -> dict[str, Any]:
         if len(kind) == 1:
             if kind in ("z", "i", "n"):
                 value = integer(value, name, signed=kind == "i", wide=kind == "n")
+            elif kind == "q":
+                value = ratio(value, name)
+            elif kind in ("d", "f"):
+                value = checked(value, name)
+                if kind == "f":
+                    value = _encode("R", value)
             elif kind == "g":
                 value = _grid(value)
             else:
