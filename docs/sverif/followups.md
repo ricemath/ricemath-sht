@@ -154,6 +154,9 @@ Retained-review validation:
   passed 8 property and error-row tests and 5 C boundary tests.
 - `mw-test --full tests/sverif.rs` passed 78 tests. The maximum-degree rotation
   test has its existing debug-only skip and is checked separately in release mode.
+- `mw-test --full --release tests/sverif.rs::d3_28_rotation_at_documented_degree_limit`
+  passed one test with no ignore in 8.36 seconds.
+- Perlcritic and perltidy passed for both changed Perl files.
 - Fixture integrity, bibliography and C header checks passed. No fixture was edited.
 
 Acceptance proof map:
