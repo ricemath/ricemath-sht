@@ -10,6 +10,7 @@ const out = mkdtempSync(join(tmpdir(), 'capi-binding-coverage-'));
 const run = (command, args, options = {}) => execFileSync(command, args, {
   stdio: 'inherit', timeout: 55000, ...options,
 });
+run('cargo', ['build', '--offline', '--locked', '--release', '-p', 'ricemath-sht-capi']);
 const javaSources = (folder) => readdirSync(folder, { recursive: true })
   .filter(name => name.endsWith('.java')).map(name => join(folder, name));
 
