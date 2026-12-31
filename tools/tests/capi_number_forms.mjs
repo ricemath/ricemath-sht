@@ -16,3 +16,14 @@ test('C number-form exports and unchanged fixture results', () => {
   execFileSync('cargo', ['build', '--offline', '-p', 'ricemath-sht-capi'], { stdio: 'inherit' });
   execFileSync('python3', ['-I', 'tools/check_c_page.py', 'target/debug'], { stdio: 'inherit' });
 });
+
+
+test('Fortran plain and f32 calls retain their fixture results', () => {
+  execFileSync('python3', ['-I', 'fortran/tools/gen_binding.py', '--check'], { stdio: 'inherit' });
+  execFileSync('cargo', ['build', '--offline', '--locked', '--release', '-p', 'ricemath-sht-capi'], { stdio: 'inherit' });
+  for (const target of ['test_errors', 'test_fixtures']) {
+    execFileSync('fpm', ['test', '--target', target,
+      '--flag', '-std=f2018 -Wall -Wextra -Werror=conversion -fcheck=all',
+      '--link-flag', `-L${process.cwd()}/target/release`], { cwd: 'fortran', stdio: 'inherit' });
+  }
+});
