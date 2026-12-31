@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import * as sht from '../js/index.js';
+import { roundedRatio } from '../js/number-runtime.js';
 
 const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 const rows = readFileSync(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8')
@@ -129,5 +130,30 @@ test('F32 rounds inputs before computation and returns Float32Array buffers', ()
 
 test('ratio conversion supports signed denominators and exact 64-bit boundary integers', () => {
   assert.equal(sht.apodisedCapRatio({ num: -1n, den: -2n }, 1n, 0n), sht.apodisedCap(0.5, 1, 0));
-  assert.equal(sht.apodisedCapRatio(-(1n << 63n), 1n, 0n), sht.apodisedCap(-(2 ** 63), 1, 0));
+  assert.equal(roundedRatio(-(1n << 63n), 'x'), -(2 ** 63));
+  assert.equal(roundedRatio({ num: -(1n << 63n), den: -1n }, 'x'), 2 ** 63);
+  assert.equal(roundedRatio({ num: 0n, den: -1n }, 'x'), 0);
+  assert.equal(roundedRatio({ num: 1n, den: -(1n << 63n) }, 'x'), -(2 ** -63));
+  assert.equal(roundedRatio({ num: (1n << 63n) - 1n, den: (1n << 63n) - 1n }, 'x'), 1);
+});
+
+test('nonintegral ratios round once with ties to even', () => {
+  const den = 1n << 53n;
+  assert.equal(roundedRatio({ num: den + 1n, den }, 'x'), 1);
+  assert.equal(roundedRatio({ num: den + 3n, den }, 'x'), 1 + 2 * Number.EPSILON);
+  assert.equal(roundedRatio({ num: 1n, den: den + 1n }, 'x'), 1 / Number(den) - 2 ** -106);
+  assert.equal(roundedRatio({ num: -1n, den: 3n }, 'x'), -1 / 3);
+});
+
+test('coverage detects a missing form and rejects unregistered exports', () => {
+  const expected = new Set();
+  for (const [, name, , f32, , form] of rows) {
+    if (f32 !== '-') expected.add(camel(name) + 'F32');
+    if (form !== '-') expected.add(camel(name) + 'Ratio');
+  }
+  const actual = Object.keys(sht).filter((key) => /(?:F32|Ratio)$/.test(key));
+  assert.deepEqual(new Set(actual), expected);
+  const copy = { ...sht };
+  delete copy.legendreValueRatio;
+  assert.deepEqual([...expected].filter((name) => typeof copy[name] !== 'function'), ['legendreValueRatio']);
 });

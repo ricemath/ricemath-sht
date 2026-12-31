@@ -45,6 +45,46 @@ power=1.12890625
 
 In a browser, call `await sht.init()`. It loads `ricemath_sht.wasm` from the folder of the module.
 
+## Number types
+
+The plain functions use JavaScript `number` values (double precision).
+For example, `apodisedCap(0.75, 1, 0.5)` returns `1`.
+
+The suffix `F32` rounds each real input with `Math.fround` before the call.
+It rounds each real result too. For example, `apodisedCapF32(0.75, 1, 0.5)` returns `1`.
+Real result arrays are `Float32Array` values. Counts, degrees and grids keep their present types.
+The computation uses the plain function between these two conversions.
+An input above the single precision range becomes infinity. The plain function then applies its error rules.
+
+The suffix `Ratio` accepts a `bigint` or `{ num, den }` for each scalar real input.
+Both parts must be `bigint` values in the signed 64-bit range.
+You can mix these two input forms in one call.
+For example, `apodisedCapRatio({ num: 3n, den: 4n }, 1n, { num: 1n, den: 2n })` returns `1`.
+The denominator must not be zero. An integral quotient must fit exactly in a `number`.
+Thus `9007199254740993n` (2^53 + 1) throws `ShtError`.
+A nonintegral ratio rounds once to double precision, with ties to even.
+All ratio forms in the current register have rounded results. Their results keep the plain function's type.
+The exported `Ratio` type is `{ num: bigint; den: bigint }` for an exact result when a future register provides one.
+
+Number forms do not take the optional uncertainty argument. Use the plain function with `stdDev` for uncertainties.
+Real input arrays in a `Ratio` call keep their present `number` elements.
+For example, a radius can be a ratio while coefficients remain a real buffer.
+Complex values, grids and structures keep their present binding rules. The Rust library adds no allocation.
+
+These forms follow the [number-form register](../../docs/number-forms.tsv).
+The functions below have no form for the stated reason:
+
+| Missing form | Functions | Reason |
+| --- | --- | --- |
+| F32 and Ratio | `decoupleWorkLen`, `apodisedCapWorkLen`, `spinScratchLen`, `equalAreaPixels`, `spinCoefficientIndex`, `coefficientIndex`, `vectorWorkLen`, `wigner3jRange`, `gridScratchLen` | Integer counts and indices have no real input or result in the register. |
+| Ratio | `gaussLegendreRings`, `ringWeights`, `equalAreaRings`, `wigner3jAll`, `wigner3j`, `clebschGordan`, `gaunt` | No scalar real input. |
+| Ratio | `legendreColumn`, `maskCoupling`, `binMatrix`, `binSpectrum`, `decouple`, `apodisedCapSpectrum`, `wignerD`, `rotate`, `spinColumn`, `vectorSynthesis`, `gradientField`, `analysis` | The register omits the ratio and integer adapters for these buffer APIs. |
+| Ratio | `powerSpectrum`, `spinSynthesis`, `spinAnalysis`, `spinAnalysisRefined`, `synthesis`, `polar` | The register omits ratio inputs for these complex buffers or structures. |
+| F32 and Ratio | `init`, `initSync`, `memoryBytes` | These functions manage the module, not mathematical values. |
+
+`wasm/tests/number_forms.mjs` checks every available form. The generator's `--check` rejects stale files.
+The [method page](../../docs/methods/wasm-number-forms.md) describes the conversions.
+
 ## Errors
 
 A bad argument throws a `ShtError`. It has three fields:
