@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 from ._number_forms import EXPLICIT as _EXPLICIT
@@ -664,8 +664,7 @@ def _diagonal(
         "coefficients_init": coefficients,
         "top": top,
         "radius": radius,
-        **extra,
-    }
+    } | extra
     if std_dev is None:
         return call(name, **fields)["coefficients"]
     r = call(name + "_u", **fields, std_dev=_std(std_dev), uncertainty=len(coefficients))
@@ -859,21 +858,29 @@ __all__ = [
     "ShtError",
     "ShtOverflowError",
     "analysis",
+    "analysis_f32",
     "analysis_u",
     "apodised_cap",
     "apodised_cap_spectrum",
     "apodised_cap_work_len",
     "bin_matrix",
+    "bin_matrix_f32",
     "bin_spectrum",
+    "bin_spectrum_f32",
     "clebsch_gordan",
+    "clebsch_gordan_f32",
     "coefficient_index",
     "decouple",
+    "decouple_f32",
     "decouple_work_len",
     "divergence",
     "equal_area_pixels",
     "equal_area_rings",
+    "equal_area_rings_f32",
     "gaunt",
+    "gaunt_f32",
     "gauss_legendre_rings",
+    "gauss_legendre_rings_f32",
     "gaussian_smooth",
     "gradient_field",
     "grid_scratch_len",
@@ -882,23 +889,31 @@ __all__ = [
     "legendre_column",
     "legendre_value",
     "mask_coupling",
+    "mask_coupling_f32",
     "polar",
+    "polar_f32",
     "power_spectrum",
+    "power_spectrum_f32",
     "power_spectrum_u",
     "ring_weights",
+    "ring_weights_f32",
     "rotate",
     "rotate_u",
     "spin_analysis",
+    "spin_analysis_f32",
     "spin_analysis_refined",
+    "spin_analysis_refined_f32",
     "spin_analysis_u",
     "spin_coefficient_index",
     "spin_column",
     "spin_scratch_len",
     "spin_synthesis",
+    "spin_synthesis_f32",
     "spin_synthesis_u",
     "spin_value",
     "synthesis",
     "synthesis_at",
+    "synthesis_f32",
     "synthesis_u",
     "vector_analysis",
     "vector_synthesis",
@@ -906,29 +921,33 @@ __all__ = [
     "vertical_curl",
     "wigner_3j",
     "wigner_3j_all",
+    "wigner_3j_all_f32",
+    "wigner_3j_f32",
     "wigner_3j_range",
     "wigner_d",
-    "mask_coupling_f32",
-    "bin_matrix_f32",
-    "bin_spectrum_f32",
-    "decouple_f32",
-    "gauss_legendre_rings_f32",
-    "ring_weights_f32",
-    "power_spectrum_f32",
-    "equal_area_rings_f32",
-    "spin_synthesis_f32",
-    "spin_analysis_f32",
-    "spin_analysis_refined_f32",
-    "synthesis_f32",
-    "analysis_f32",
-    "polar_f32",
-    "wigner_3j_f32",
-    "wigner_3j_all_f32",
-    "clebsch_gordan_f32",
-    "gaunt_f32",
 ]
 
 
-for _name in _EXPLICIT:
-    globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
-
+# The generated stub has the same signatures for the native f32 forms.
+if TYPE_CHECKING:
+    mask_coupling_f32 = mask_coupling
+    bin_matrix_f32 = bin_matrix
+    bin_spectrum_f32 = bin_spectrum
+    decouple_f32 = decouple
+    gauss_legendre_rings_f32 = gauss_legendre_rings
+    ring_weights_f32 = ring_weights
+    power_spectrum_f32 = power_spectrum
+    equal_area_rings_f32 = equal_area_rings
+    spin_synthesis_f32 = spin_synthesis
+    spin_analysis_f32 = spin_analysis
+    spin_analysis_refined_f32 = spin_analysis_refined
+    synthesis_f32 = synthesis
+    analysis_f32 = analysis
+    polar_f32 = polar
+    wigner_3j_f32 = wigner_3j
+    wigner_3j_all_f32 = wigner_3j_all
+    clebsch_gordan_f32 = clebsch_gordan
+    gaunt_f32 = gaunt
+else:
+    for _name in _EXPLICIT:
+        globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
