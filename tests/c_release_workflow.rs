@@ -82,7 +82,11 @@ fn levels_and_windows_arm_are_in_the_matrix() {
     assert!(text.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
     assert_eq!(text.matches("level: baseline").count(), 6);
     for level in ["x86-64-v3", "x86-64-v4"] {
-        assert_eq!(text.matches(&format!("level: {level}\n")).count(), 2, "{level}");
+        assert_eq!(
+            text.matches(&format!("level: {level}\n")).count(),
+            2,
+            "{level}"
+        );
         let flags = format!("rustflags: -C target-cpu={level} -C target-feature=-fma");
         assert_eq!(text.matches(&flags).count(), 2, "{level}");
     }
