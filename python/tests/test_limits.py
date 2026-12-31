@@ -37,9 +37,7 @@ class LimitTests(unittest.TestCase):
         expected = call("legendre_value", m=0, degree=degree, x=1.0, out=1)["out"][0]
         assert math.isfinite(expected)
         assert sht.legendre_value(0, degree, 1.0) == expected
-        assert sht.legendre_column(degree, 1.0, 1) == [
-            sht.legendre_value(degree, degree, 1.0)
-        ]
+        assert sht.legendre_column(degree, 1.0, 1) == [sht.legendre_value(degree, degree, 1.0)]
         rejected(lambda: sht.legendre_value(0, degree + 1, 1.0))
         rejected(lambda: sht.legendre_column(degree + 1, 1.0, 1))
         rejected(lambda: sht.legendre_column(degree, 1.0, 2))
