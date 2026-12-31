@@ -542,6 +542,25 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			}
 		}
 	}
+	document, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rustNames := map[string]bool{}
+	for _, name := range names {
+		rustNames[name] = true
+	}
+	plainFunctions := map[string]any{}
+	for name, function := range goFunctions {
+		plainFunctions[name] = function
+	}
+	// The masked module has separate coverage checks.
+	plainFunctions["apodised_cap"] = ApodisedCap[float64]
+	deferred, err := uncertaintyDeferrals(string(document), rustNames, plainFunctions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names = slices.DeleteFunc(names, func(name string) bool { return deferred[name] })
 	slices.Sort(names)
 	have := make([]string, 0, len(goFunctions))
 	for name := range goFunctions {
