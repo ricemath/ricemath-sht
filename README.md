@@ -24,10 +24,10 @@ See [docs/guide/numbers-with-an-uncertainty.md](docs/guide/numbers-with-an-uncer
 See the [task guides](docs/guide/index.md) for complete Rust and Python examples.
 
 ```
-cargo add ricemath-sht
+cargo add ricemath-sht@0.1.0
 ```
 
-No release is published yet, so the crate is not on crates.io. Use the repository until the first release.
+If the registry does not have this version, build it from the source: clone the repository and run `cargo build --release`.
 
 ### Without the standard library
 

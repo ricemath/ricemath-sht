@@ -168,7 +168,7 @@ console.log(rows.join("\n"));
 
 ## Release notes
 
-No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
+The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
 
 ## Technical notes
 
