@@ -4,3 +4,4 @@ Repair the cause and record proof for each affected finding.
 Run focused checks; the full gate belongs to merge tests in this run.
 
 The retained Perl assertions use the old generic length reason. Initial prove lacked the gate Perl module path; use the declared gate environment and build the C library next.
+The Rust repair suite passed all 8 tests and C boundary checks passed all 5. The release C build is still running; the Perl test needs that library before reproduction.

@@ -129,3 +129,15 @@ Validation details for this run:
   `go test ./cgo -run TestLengthDetail -count=1` also passed.
 - Ruff with `tools/lint/ruff-baseline.toml` passed for the changed Python files.
   No lint exception was added. Rust formatting and diff whitespace checks passed.
+
+### Retained review: Perl length reasons
+
+- D5.15, Perl quadrature, rotation and rings: repaired. The C reason now has
+  `length FOUND, expected EXPECTED`. The Perl bridge already preserves it.
+  The three old assertions expected `wrong buffer length`. They must check
+  both sizes. `perl/t/02-part2.t` checks quadrature and rotation;
+  `perl/t/03-part3.t` checks rings. Each case runs in f64 and f32.
+  These assertions reject the old C reason. No numeric fixture changes.
+- Run the affected checks with the gate's Perl module path and the built C
+  library: `prove -Iperl/lib perl/t/02-part2.t perl/t/03-part3.t`.
+  The full gate remains a merge check. No local gate result is claimed here.
