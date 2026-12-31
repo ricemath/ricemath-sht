@@ -60,17 +60,22 @@ def pages(root: Path) -> dict[str, str]:
     if not 4 <= len(result) <= 8:
         message = "need four to eight task guides"
         raise ValueError(message)
-    for name, text in {"index.md": index, **result}.items():
-        for link in LINK.findall(text):
-            target = link.partition("#")[0]
-            if target and ":" not in target and not (folder / target).is_file():
-                message = f"{name}: missing link target: {target}"
-                raise ValueError(message)
+    check_links(folder, {"index.md": index, **result})
     readme = (root / "README.md").read_text(encoding="utf-8")
     if readme.find("(docs/guide/index.md)") < readme.index("## Install"):
         message = "README needs the guide index link after Install"
         raise ValueError(message)
     return result
+
+
+def check_links(folder: Path, texts: dict[str, str]) -> None:
+    """Reject missing local targets, including a guide removed from the directory."""
+    for name, text in texts.items():
+        for link in LINK.findall(text):
+            target = link.partition("#")[0]
+            if target and ":" not in target and not (folder / target).is_file():
+                message = f"{name}: missing link target: {target}"
+                raise ValueError(message)
 
 
 async def run(program: str, *args: str) -> str:
@@ -79,7 +84,12 @@ async def run(program: str, *args: str) -> str:
         program, *args, cwd=ROOT,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
     )
-    stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=45)
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=45)
+    except TimeoutError:
+        process.kill()
+        await process.wait()
+        raise
     if process.returncode:
         message = f"{program} failed:\n{stdout.decode()}\n{stderr.decode()}"
         raise ValueError(message)
