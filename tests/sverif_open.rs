@@ -165,10 +165,11 @@ fn d4_20_vector_gradient_curl_and_solid_rotation() {
         assert!(error(&out, &zero) < 1e-6);
     }
     let omega = 0.7;
-    let mut z = vec![0.0_f64; 4 * side - 1];
+    let mut z = vec![0.0_f64; 3 * (4 * side - 1)];
     equal_area_rings(side, &mut z).unwrap();
     let mut pixel = 0;
-    for (ring, cosine) in z.iter().enumerate() {
+    for (ring, entry) in z.chunks_exact(3).enumerate() {
+        let cosine = entry[0];
         let near = (ring + 1).min(4 * side - ring - 1);
         let count = 4 * near.min(side);
         for _ in 0..count {
@@ -346,6 +347,8 @@ fn d4_22_linear_uncertainty_matches_basis_sums() {
     let want = direct_covariance(
         |a| {
             let mut a = a.to_vec();
+            a[0].im = 0.0;
+            a[1].im = 0.0;
             laplacian(&mut a, top, 1.5).unwrap();
             a
         },
