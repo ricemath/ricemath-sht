@@ -6,14 +6,19 @@ from typing import TypeAlias
 
 from ._ffi import ShtError as ShtError
 from ._ffi import ShtOverflowError as ShtOverflowError
-
 from ._numbers import Real as Real
 
 MAX_DEGREE: int
 
 StdDev: TypeAlias = float | Sequence[float]
 
-Result: TypeAlias = list[float] | list[complex] | list[list[float]] | list[list[complex] | list[list[float]]]
+Result: TypeAlias = (
+    list[float]
+    | list[complex]
+    | list[list[float]]
+    | list[list[complex]
+    | list[list[float]]]
+)
 
 @dataclass(frozen=True)
 class Grid:
@@ -74,7 +79,21 @@ def synthesis(
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 
+def synthesis_f32(
+    coefficients: Sequence[complex],
+    top: int,
+    grid: Grid,
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
 def analysis(
+    map: Sequence[float],
+    grid: Grid,
+    top: int,
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
+def analysis_f32(
     map: Sequence[float],
     grid: Grid,
     top: int,
@@ -96,6 +115,12 @@ def rotate(
 ) -> Result: ...
 
 def power_spectrum(
+    coefficients: Sequence[complex],
+    top: int,
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
+def power_spectrum_f32(
     coefficients: Sequence[complex],
     top: int,
     std_dev: StdDev | None = ...,
@@ -145,6 +170,14 @@ def spin_synthesis(
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 
+def spin_synthesis_f32(
+    spin: int,
+    coefficients: Sequence[complex],
+    top: int,
+    n_side: int,
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
 def spin_analysis(
     spin: int,
     map: Sequence[complex],
@@ -153,7 +186,23 @@ def spin_analysis(
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 
+def spin_analysis_f32(
+    spin: int,
+    map: Sequence[complex],
+    n_side: int,
+    top: int,
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
 def spin_analysis_refined(
+    spin: int,
+    map: Sequence[complex],
+    n_side: int,
+    top: int,
+    iterations: int,
+) -> list[complex]: ...
+
+def spin_analysis_refined_f32(
     spin: int,
     map: Sequence[complex],
     n_side: int,
@@ -365,7 +414,18 @@ def mask_coupling(
     top: int,
 ) -> list[float]: ...
 
+def mask_coupling_f32(
+    w: Sequence[float],
+    top: int,
+) -> list[float]: ...
+
 def bin_matrix(
+    m: Sequence[float],
+    top: int,
+    edges: Sequence[int],
+) -> list[float]: ...
+
+def bin_matrix_f32(
     m: Sequence[float],
     top: int,
     edges: Sequence[int],
@@ -376,11 +436,23 @@ def bin_spectrum(
     edges: Sequence[int],
 ) -> list[float]: ...
 
+def bin_spectrum_f32(
+    c: Sequence[float],
+    edges: Sequence[int],
+) -> list[float]: ...
+
 def decouple_work_len(
     n: int,
 ) -> int: ...
 
 def decouple(
+    k: Sequence[float],
+    n: int,
+    c: Sequence[float],
+    std_dev: StdDev | None = ...,
+) -> Result: ...
+
+def decouple_f32(
     k: Sequence[float],
     n: int,
     c: Sequence[float],

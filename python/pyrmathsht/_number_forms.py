@@ -212,9 +212,19 @@ FORMS = {
 }
 
 EXPLICIT = (
+    "mask_coupling",
+    "bin_matrix",
+    "bin_spectrum",
+    "decouple",
     "gauss_legendre_rings",
     "ring_weights",
+    "power_spectrum",
     "equal_area_rings",
+    "spin_synthesis",
+    "spin_analysis",
+    "spin_analysis_refined",
+    "synthesis",
+    "analysis",
     "polar",
     "wigner_3j",
     "wigner_3j_all",

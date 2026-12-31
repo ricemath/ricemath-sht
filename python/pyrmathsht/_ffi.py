@@ -270,10 +270,10 @@ ARGUMENTS = {
 }
 
 
-def _scalar(kind: str, name: str, value: Any) -> object:
+def _scalar(kind: str, name: str, value: object) -> object:
     """Check scalar fields before ctypes stores them."""
     if kind in ("z", "i", "n"):
-        return integer(value, name, signed=kind == "i", wide=kind == "n")
+        return integer(cast("int", value), name, signed=kind == "i", wide=kind == "n")
     if kind == "q":
         return ratio(value, name)
     if kind in ("d", "f"):

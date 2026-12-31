@@ -7,7 +7,7 @@ import math
 from contextvars import ContextVar
 from fractions import Fraction
 from functools import wraps
-from typing import TYPE_CHECKING, ParamSpec, SupportsFloat, TypeVar
+from typing import TYPE_CHECKING, ParamSpec, SupportsFloat, TypeVar, cast
 
 from ._number_forms import FORMS
 
@@ -51,7 +51,7 @@ def ratio(value: object, name: str) -> Ratio:
     from ._ffi import ShtOverflowError  # noqa: PLC0415
 
     checked(value, name)
-    number = Fraction(value)  # type: ignore[arg-type]
+    number = Fraction(cast("int | Fraction", value))
     if any(not -(2**63) <= v < 2**63 for v in (number.numerator, number.denominator)):
         msg = "overflow"
         raise ShtOverflowError(msg, name, "ratio fields must fit signed 64 bits")

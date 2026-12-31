@@ -93,9 +93,7 @@ def render() -> dict[Path, str]:
                     field_type(kind) + ":" + field for kind, field in fields
                 )
             plain = structs[name]
-            if form == "f32" and not re.search(
-                r"double \w+;|rm_sht_input_(real|complex)", plain
-            ):
+            if form == "f32" and not re.search(r"double \w+;", plain):
                 explicit.append(name)
     text = MARK + '"""Number forms allowed by docs/number-forms.tsv."""\n\n'
     text += (
@@ -122,7 +120,8 @@ def render() -> dict[Path, str]:
     stubs = [
         MARK,
         "from collections.abc import Sequence\nfrom dataclasses import dataclass\nfrom typing import TypeAlias\n",
-        "from ._ffi import ShtError as ShtError\nfrom ._ffi import ShtOverflowError as ShtOverflowError\n",
+        "from ._ffi import ShtError as ShtError\n"
+        "from ._ffi import ShtOverflowError as ShtOverflowError\n"
         "from ._numbers import Real as Real\n",
     ]
     for node in source.body:
@@ -139,7 +138,13 @@ def render() -> dict[Path, str]:
                 stubs.append(
                     node.targets[0].id
                     + ": TypeAlias = "
-                    + ast.unparse(node.value)
+                    + (
+                        "(\n    "
+                        + ast.unparse(node.value).replace(" | ", "\n    | ")
+                        + "\n)"
+                        if node.targets[0].id == "Result"
+                        else ast.unparse(node.value)
+                    )
                     + "\n"
                 )
         elif isinstance(node, ast.ClassDef) and node.name == "Grid":
