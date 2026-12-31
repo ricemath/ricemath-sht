@@ -73,7 +73,39 @@ fn six_targets_in_matrix_and_publish_list() {
         assert!(text.contains(&format!("- target: {t}")), "{t}");
         assert!(publish.contains(t), "{t}");
     }
-    assert!(text.contains("-eq 6"));
+    assert!(text.contains("-eq 10"));
+}
+
+#[test]
+fn levels_and_windows_arm_are_in_the_matrix() {
+    let text = read(".github/workflows/c-release.yml");
+    assert!(text.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert_eq!(text.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(
+            text.matches(&format!("level: {level}\n")).count(),
+            2,
+            "{level}"
+        );
+        let flags = format!("rustflags: -C target-cpu={level} -C target-feature=-fma");
+        assert_eq!(text.matches(&flags).count(), 2, "{level}");
+    }
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("package=\"${LIB_CAPI_PACKAGE}-${version}-${TARGET}${suffix}\""));
+    let publish = text.lines().find(|l| l.contains("for target in")).unwrap();
+    for t in ["linux-gnu", "windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            assert!(publish.contains(&format!("{t}-{level}")), "{t} {level}");
+        }
+    }
+}
+
+#[test]
+fn c_api_doc_lists_the_levels() {
+    let doc = read("docs/c-api.md");
+    for level in ["baseline", "x86-64-v3", "x86-64-v4"] {
+        assert!(doc.contains(level), "{level}");
+    }
 }
 
 #[test]
