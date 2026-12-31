@@ -11,6 +11,7 @@ test('language generators and C number-form exceptions stay complete', () => {
   }
   execFileSync('python3', ['-I', 'tools/check_language_functions.py'], { stdio: 'inherit' });
   execFileSync('php', ['php/tests/coverage.php'], { stdio: 'inherit' });
+  execFileSync('php', ['php/tests/page.php'], { stdio: 'inherit' });
   execFileSync('node', ['wasm/tests/coverage.mjs'], { stdio: 'inherit' });
   const header = readFileSync('capi/include/ricemath_sht.h', 'utf8');
   const names = [...header.matchAll(/int32_t (rm_sht_\w+(?:_ratio|_i64))\(/g)].map(m => m[1]);
