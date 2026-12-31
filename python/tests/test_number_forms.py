@@ -126,21 +126,42 @@ class FormExamplesTests(unittest.TestCase):
         """Given every form, when its example runs, then it matches plain values."""
         for export in FORMS:
             name, form = export.rsplit("_", 1)
-            if name.endswith("_u"):
-                continue
+            uncertain = name.endswith("_u")
+            name = name.removesuffix("_u")
             assert name in CASES, export
             function = getattr(sht, name)
             args = CASES[name]
-            plain = flatten(function(*args))
+            deviation = [0.0, 0.0] if name == "decouple" else 0.0
+            options = {"std_dev": deviation} if uncertain else {}
+            plain = flatten(function(*args, **options))
             with self.subTest(export=export):
                 if form == "ratio":
                     actual = function(
                         *(Fraction(str(a)) if isinstance(a, float) else a for a in args)
                     )
                 else:
-                    actual = explicit_f32(function)(*args)
+                    actual = explicit_f32(function)(*args, **options)
                 for got, expected in zip(flatten(actual), plain, strict=True):
                     assert abs(got - expected) <= 2e-6 * max(1, abs(expected)), export
+
+    def test_integer_forms(self) -> None:
+        """Given each rounded scalar form, then exact integers use checked calls."""
+        for export in FORMS:
+            if not export.endswith("_ratio"):
+                continue
+            name = export.removesuffix("_ratio")
+            args = CASES[name]
+            integers = tuple(int(a) if isinstance(a, float) else a for a in args)
+            floats = tuple(float(int(a)) if isinstance(a, float) else a for a in args)
+            function = getattr(sht, name)
+            with self.subTest(export=export):
+                assert function(*integers) == function(*floats)
+                for index, argument in enumerate(args):
+                    if isinstance(argument, float):
+                        invalid = list(integers)
+                        invalid[index] = 2**53 + 1
+                        with raises(sht.ShtError):
+                            function(*invalid)
 
     def test_f32_dispatch(self) -> None:
         """Given numpy scalars, then use native f32 rather than f64 arithmetic."""

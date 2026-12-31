@@ -10,7 +10,7 @@ from ._numbers import Real as Real
 
 MAX_DEGREE: int
 
-StdDev: TypeAlias = float | Sequence[float]
+StdDev: TypeAlias = Real | Sequence[Real]
 
 Result: TypeAlias = (
     list[float]
@@ -87,14 +87,14 @@ def synthesis_f32(
 ) -> Result: ...
 
 def analysis(
-    map: Sequence[float],
+    map: Sequence[Real],
     grid: Grid,
     top: int,
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 
 def analysis_f32(
-    map: Sequence[float],
+    map: Sequence[Real],
     grid: Grid,
     top: int,
     std_dev: StdDev | None = ...,
@@ -212,12 +212,12 @@ def spin_analysis_refined_f32(
 
 def polar(
     value: complex,
-    variance: Sequence[float],
+    variance: Sequence[Real],
 ) -> list[float]: ...
 
 def polar_f32(
     value: complex,
-    variance: Sequence[float],
+    variance: Sequence[Real],
 ) -> list[float]: ...
 
 def synthesis_u(
@@ -228,7 +228,7 @@ def synthesis_u(
 ) -> Result: ...
 
 def analysis_u(
-    map: Sequence[float],
+    map: Sequence[Real],
     std_dev: StdDev,
     grid: Grid,
     top: int,
@@ -286,8 +286,8 @@ def gradient_field(
 ) -> list[list[float]]: ...
 
 def vector_analysis(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -295,8 +295,8 @@ def vector_analysis(
 ) -> list[list[complex]]: ...
 
 def divergence(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -304,8 +304,8 @@ def divergence(
 ) -> list[complex]: ...
 
 def vertical_curl(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -410,34 +410,34 @@ def gaunt_f32(
 ) -> float: ...
 
 def mask_coupling(
-    w: Sequence[float],
+    w: Sequence[Real],
     top: int,
 ) -> list[float]: ...
 
 def mask_coupling_f32(
-    w: Sequence[float],
+    w: Sequence[Real],
     top: int,
 ) -> list[float]: ...
 
 def bin_matrix(
-    m: Sequence[float],
+    m: Sequence[Real],
     top: int,
     edges: Sequence[int],
 ) -> list[float]: ...
 
 def bin_matrix_f32(
-    m: Sequence[float],
+    m: Sequence[Real],
     top: int,
     edges: Sequence[int],
 ) -> list[float]: ...
 
 def bin_spectrum(
-    c: Sequence[float],
+    c: Sequence[Real],
     edges: Sequence[int],
 ) -> list[float]: ...
 
 def bin_spectrum_f32(
-    c: Sequence[float],
+    c: Sequence[Real],
     edges: Sequence[int],
 ) -> list[float]: ...
 
@@ -446,16 +446,16 @@ def decouple_work_len(
 ) -> int: ...
 
 def decouple(
-    k: Sequence[float],
+    k: Sequence[Real],
     n: int,
-    c: Sequence[float],
+    c: Sequence[Real],
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 
 def decouple_f32(
-    k: Sequence[float],
+    k: Sequence[Real],
     n: int,
-    c: Sequence[float],
+    c: Sequence[Real],
     std_dev: StdDev | None = ...,
 ) -> Result: ...
 

@@ -13,13 +13,14 @@ from dataclasses import dataclass
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 from ._number_forms import EXPLICIT as _EXPLICIT
+from ._number_forms import PUBLIC_F32 as _PUBLIC_F32
 from ._numbers import Real
 from ._numbers import explicit_f32 as _explicit_f32
 
 __version__ = "0.1.0"
 MAX_DEGREE = 16384
 _MAX_SPIN_DEGREE = 4096
-StdDev = float | Sequence[float]
+StdDev = Real | Sequence[Real]
 Result = list[float] | list[complex] | list[list[float]] | list[list[complex] | list[list[float]]]
 
 
@@ -35,8 +36,8 @@ class Grid:
     longitudes: int = 0
 
 
-def _std(std_dev: StdDev) -> list[float]:
-    return [float(std_dev)] if isinstance(std_dev, (int, float)) else list(std_dev)
+def _std(std_dev: StdDev) -> list[Real]:
+    return list(std_dev) if hasattr(std_dev, "__iter__") else [std_dev]
 
 
 def gauss_legendre_rings(count: int) -> list[list[float]]:
@@ -150,7 +151,7 @@ def synthesis(
     return [r["map"], r["uncertainty"]]
 
 
-def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
+def analysis(map: Sequence[Real], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
     The top degree is at most 16384.
@@ -396,7 +397,7 @@ def spin_analysis_refined(
     )["coefficients"]
 
 
-def polar(value: complex, variance: Sequence[float]) -> list[float]:
+def polar(value: complex, variance: Sequence[Real]) -> list[float]:
     """Return amplitude, its uncertainty, phase and its uncertainty (angles in radians).
 
     Uses first derivatives. Invalid variance or a value zero within its uncertainty
@@ -421,7 +422,7 @@ def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid
     return synthesis(coefficients, top, grid, std_dev)
 
 
-def analysis_u(map: Sequence[float], std_dev: StdDev, grid: Grid, top: int) -> Result:
+def analysis_u(map: Sequence[Real], std_dev: StdDev, grid: Grid, top: int) -> Result:
     """Return [coefficients, variance triples], in map units and squared map units.
 
     This is analysis with required std_dev. The top degree is at most 16384.
@@ -560,8 +561,8 @@ def gradient_field(
 
 
 def vector_analysis(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -592,8 +593,8 @@ def vector_analysis(
 
 def _scalar_of_wind(
     name: str,
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -614,8 +615,8 @@ def _scalar_of_wind(
 
 
 def divergence(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -630,8 +631,8 @@ def divergence(
 
 
 def vertical_curl(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
     radius: Real,
@@ -651,7 +652,7 @@ def _diagonal(
     top: int,
     radius: Real,
     std_dev: StdDev | None,
-    extra: dict[str, float],
+    extra: dict[str, Real],
 ) -> Result:
     bounded(top, "top", _MAX_SPIN_DEGREE)
     fields = {
@@ -757,7 +758,7 @@ def gaunt(l1: int, l2: int, l3: int, m1: int, m2: int, m3: int) -> float:
     return out["out"][0]
 
 
-def mask_coupling(w: Sequence[float], top: int) -> list[float]:
+def mask_coupling(w: Sequence[Real], top: int) -> list[float]:
     """Return the (top+1)^2 coupling matrix, row l1 and column l2, of a mask spectrum w.
 
     Top is at most 1023. Invalid inputs raise ShtError.
@@ -768,7 +769,7 @@ def mask_coupling(w: Sequence[float], top: int) -> list[float]:
     return call("mask_coupling", w=w, top=top, out=(top + 1) ** 2)["out"]
 
 
-def bin_matrix(m: Sequence[float], top: int, edges: Sequence[int]) -> list[float]:
+def bin_matrix(m: Sequence[Real], top: int, edges: Sequence[int]) -> list[float]:
     """Return the binned matrix, one row and column for each bin between edges.
 
     >>> bin_matrix([1.0, 0.0, 0.0, 1.0], 1, [0, 1, 2])
@@ -779,7 +780,7 @@ def bin_matrix(m: Sequence[float], top: int, edges: Sequence[int]) -> list[float
     return call("bin_matrix", m=m, top=top, edges=edges, out=n * n)["out"]
 
 
-def bin_spectrum(c: Sequence[float], edges: Sequence[int]) -> list[float]:
+def bin_spectrum(c: Sequence[Real], edges: Sequence[int]) -> list[float]:
     """Return the mean of c in each bin between edges.
 
     >>> bin_spectrum([1.0, 3.0], [0, 2])
@@ -798,7 +799,7 @@ def decouple_work_len(n: int) -> int:
 
 
 def decouple(
-    k: Sequence[float], n: int, c: Sequence[float], std_dev: StdDev | None = None
+    k: Sequence[Real], n: int, c: Sequence[Real], std_dev: StdDev | None = None
 ) -> Result:
     """Return the sky spectrum from binned matrix k and measured spectrum c.
 
@@ -908,4 +909,5 @@ __all__ = [
 
 for _name in _EXPLICIT:
     globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
-    __all__.append(_name + "_f32")
+
+__all__ += _PUBLIC_F32

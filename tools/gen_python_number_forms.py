@@ -103,6 +103,7 @@ def form_text(forms: dict[str, str], explicit: list[str]) -> str:
         + "}\n"
     )
     text += "\nEXPLICIT = (\n" + "".join(f'    "{name}",\n' for name in explicit) + ")\n"
+    text += "\nPUBLIC_F32 = [\n" + "".join(f'    "{name}_f32",\n' for name in explicit) + "]\n"
     return text
 
 
