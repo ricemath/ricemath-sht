@@ -76,7 +76,11 @@ def adapter(name: str, form: str) -> str:
         f"    args: {struct}, detail: *mut Detail,",
         ") -> i32 {",
         f"    let buffers = [{', '.join(reports)}];",
-        "    let report = report_pointer(detail, &buffers);",
+        "    let report = if buffers.iter().any(|r| matches!(r, Err(f) if f.kind == 3)) {",
+        "        core::ptr::null_mut()",
+        "    } else {",
+        "        report_pointer(detail, &buffers)",
+        "    };",
         f"    let convert = || -> Result<f64_api::{plain}, Fault> {{",
         (
             "        let detail_region = region(detail,"
