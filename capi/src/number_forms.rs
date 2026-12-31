@@ -41,7 +41,7 @@ pub unsafe extern "C" fn rm_sht_legendre_value_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_legendre_value(plain, detail) }
         }
         Err(fault) => {
@@ -85,7 +85,7 @@ pub unsafe extern "C" fn rm_sht_legendre_value_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_legendre_value(plain, detail) }
         }
         Err(fault) => {
@@ -129,7 +129,7 @@ pub unsafe extern "C" fn rm_sht_apodised_cap_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_apodised_cap(plain, detail) }
         }
         Err(fault) => {
@@ -173,7 +173,7 @@ pub unsafe extern "C" fn rm_sht_apodised_cap_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_apodised_cap(plain, detail) }
         }
         Err(fault) => {
@@ -220,7 +220,7 @@ pub unsafe extern "C" fn rm_sht_spin_value_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_spin_value(plain, detail) }
         }
         Err(fault) => {
@@ -267,7 +267,7 @@ pub unsafe extern "C" fn rm_sht_spin_value_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_spin_value(plain, detail) }
         }
         Err(fault) => {
@@ -315,7 +315,7 @@ pub unsafe extern "C" fn rm_sht_synthesis_at_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_synthesis_at(plain, detail) }
         }
         Err(fault) => {
@@ -363,7 +363,7 @@ pub unsafe extern "C" fn rm_sht_synthesis_at_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_synthesis_at(plain, detail) }
         }
         Err(fault) => {
@@ -430,7 +430,7 @@ pub unsafe extern "C" fn rm_sht_vector_analysis_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_vector_analysis(plain, detail) }
         }
         Err(fault) => {
@@ -497,7 +497,7 @@ pub unsafe extern "C" fn rm_sht_vector_analysis_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_vector_analysis(plain, detail) }
         }
         Err(fault) => {
@@ -560,7 +560,7 @@ pub unsafe extern "C" fn rm_sht_divergence_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_divergence(plain, detail) }
         }
         Err(fault) => {
@@ -623,7 +623,7 @@ pub unsafe extern "C" fn rm_sht_divergence_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_divergence(plain, detail) }
         }
         Err(fault) => {
@@ -686,7 +686,7 @@ pub unsafe extern "C" fn rm_sht_vertical_curl_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_vertical_curl(plain, detail) }
         }
         Err(fault) => {
@@ -749,7 +749,7 @@ pub unsafe extern "C" fn rm_sht_vertical_curl_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_vertical_curl(plain, detail) }
         }
         Err(fault) => {
@@ -790,7 +790,7 @@ pub unsafe extern "C" fn rm_sht_laplacian_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_laplacian(plain, detail) }
         }
         Err(fault) => {
@@ -831,7 +831,7 @@ pub unsafe extern "C" fn rm_sht_laplacian_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_laplacian(plain, detail) }
         }
         Err(fault) => {
@@ -872,7 +872,7 @@ pub unsafe extern "C" fn rm_sht_inverse_laplacian_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_inverse_laplacian(plain, detail) }
         }
         Err(fault) => {
@@ -913,7 +913,7 @@ pub unsafe extern "C" fn rm_sht_inverse_laplacian_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_inverse_laplacian(plain, detail) }
         }
         Err(fault) => {
@@ -957,7 +957,7 @@ pub unsafe extern "C" fn rm_sht_gaussian_smooth_ratio(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_gaussian_smooth(plain, detail) }
         }
         Err(fault) => {
@@ -1001,7 +1001,7 @@ pub unsafe extern "C" fn rm_sht_gaussian_smooth_i64(
     };
     match convert() {
         Ok(plain) => {
-            // SAFETY: The caller supplies live buffers; the plain export checks them.
+            // SAFETY: The caller supplies live buffers. The plain export checks them.
             unsafe { f64_api::rm_sht_gaussian_smooth(plain, detail) }
         }
         Err(fault) => {

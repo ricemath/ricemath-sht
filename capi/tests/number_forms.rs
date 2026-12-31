@@ -23,25 +23,47 @@ fn lossy_integers_and_invalid_ratios_leave_output_unchanged() {
     let mut out = [17.0];
     let mut detail = Detail::default();
     for x in [
-        Ratio { num: 9_007_199_254_740_993, den: 1 },
-        Ratio { num: 9_007_199_254_740_993, den: -1 },
+        Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        Ratio {
+            num: 9_007_199_254_740_993,
+            den: -1,
+        },
         Ratio { num: 1, den: 0 },
     ] {
         let args = LegendreValueRatioArgs {
-            m: 0, degree: 0, x,
-            out: Output { ptr: out.as_mut_ptr(), len: 1 },
+            m: 0,
+            degree: 0,
+            x,
+            out: Output {
+                ptr: out.as_mut_ptr(),
+                len: 1,
+            },
         };
         // SAFETY: The output and detail buffers are live and disjoint.
-        assert_eq!(unsafe { rm_sht_legendre_value_ratio(args, &raw mut detail) }, 1);
+        assert_eq!(
+            unsafe { rm_sht_legendre_value_ratio(args, &raw mut detail) },
+            1
+        );
         assert_eq!(out, [17.0]);
         assert_eq!(&detail.argument[..1], b"x");
     }
     let args = LegendreValueI64Args {
-        m: 0, degree: 0, x: 9_007_199_254_740_993,
-        out: Output { ptr: out.as_mut_ptr(), len: 1 },
+        m: 0,
+        degree: 0,
+        x: 9_007_199_254_740_993,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: 1,
+        },
     };
     // SAFETY: The output and detail buffers are live and disjoint.
-    assert_eq!(unsafe { rm_sht_legendre_value_i64(args, &raw mut detail) }, 1);
+    assert_eq!(
+        unsafe { rm_sht_legendre_value_i64(args, &raw mut detail) },
+        1
+    );
     assert_eq!(out, [17.0]);
 }
 
@@ -49,19 +71,48 @@ fn lossy_integers_and_invalid_ratios_leave_output_unchanged() {
 fn ratio_signs_extremes_and_f32_range() {
     use ricemath_sht_capi::{Output, Ratio, f32_api, number_forms::*};
     let mut out = [0.0];
-    for x in [Ratio { num: 0, den: -7 }, Ratio { num: i64::MIN, den: -1 },
-        Ratio { num: i64::MAX, den: i64::MAX }] {
-        let args = LegendreValueRatioArgs { m: 0, degree: 0, x,
-            out: Output { ptr: out.as_mut_ptr(), len: 1 } };
+    for x in [
+        Ratio { num: 0, den: -7 },
+        Ratio {
+            num: i64::MIN,
+            den: -1,
+        },
+        Ratio {
+            num: i64::MAX,
+            den: i64::MAX,
+        },
+    ] {
+        let args = LegendreValueRatioArgs {
+            m: 0,
+            degree: 0,
+            x,
+            out: Output {
+                ptr: out.as_mut_ptr(),
+                len: 1,
+            },
+        };
         // SAFETY: The output buffer is live, initialized, and exclusive.
-        assert_eq!(unsafe { rm_sht_legendre_value_ratio(args, core::ptr::null_mut()) }, 0);
+        assert_eq!(
+            unsafe { rm_sht_legendre_value_ratio(args, core::ptr::null_mut()) },
+            0
+        );
         assert_eq!(out, [1.0]);
     }
     let mut single = [17.0_f32];
-    let args = f32_api::LegendreValueArgs { m: 0, degree: 1, x: f32::INFINITY,
-        out: Output { ptr: single.as_mut_ptr(), len: 1 } };
+    let args = f32_api::LegendreValueArgs {
+        m: 0,
+        degree: 1,
+        x: f32::INFINITY,
+        out: Output {
+            ptr: single.as_mut_ptr(),
+            len: 1,
+        },
+    };
     // SAFETY: The output buffer is live, initialized, and exclusive.
-    assert_ne!(unsafe { f32_api::rm_sht_legendre_value_f32(args, core::ptr::null_mut()) }, 0);
+    assert_ne!(
+        unsafe { f32_api::rm_sht_legendre_value_f32(args, core::ptr::null_mut()) },
+        0
+    );
     assert_eq!(single, [17.0]);
     assert!(f64::from(f32::MAX) < f64::MAX);
 }
