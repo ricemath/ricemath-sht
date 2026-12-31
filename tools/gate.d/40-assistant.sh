@@ -1,4 +1,7 @@
 step "Descriptions for assistants: entries, examples, word search"
-cp target/release/libricemath_sht_capi.* python/pyrmathsht/_lib/ 2>/dev/null || { mkdir -p python/pyrmathsht/_lib && cp target/release/libricemath_sht_capi.* python/pyrmathsht/_lib/; }
-PYTHONPATH=python python3 -I tools/check_assistant.py pyrmathsht --self-test
-PYTHONPATH=python python3 -I tools/check_assistant.py pyrmathsht
+ASSIST=$(mktemp -d)
+cp -R python/pyrmathsht "$ASSIST/pyrmathsht"
+mkdir -p "$ASSIST/pyrmathsht/_lib"
+cp target/release/libricemath_sht_capi.* "$ASSIST/pyrmathsht/_lib/"
+PYTHONPATH="$ASSIST" python3 tools/check_assistant.py pyrmathsht --self-test
+PYTHONPATH="$ASSIST" python3 tools/check_assistant.py pyrmathsht
