@@ -1,6 +1,7 @@
 // Focused C number-form checks for the model-worker test runner.
 import { execFileSync, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { copyFileSync, mkdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 test('C number-form exports and unchanged fixture results', () => {
@@ -25,5 +26,19 @@ test('Fortran plain and f32 calls retain their fixture results', () => {
     execFileSync('fpm', ['test', '--target', target,
       '--flag', '-std=f2018 -Wall -Wextra -Werror=conversion -fcheck=all',
       '--link-flag', `-L${process.cwd()}/target/release`], { cwd: 'fortran', stdio: 'inherit' });
+  }
+});
+
+test('PHP fixtures, errors, and page checks honor C form deferrals', () => {
+  execFileSync('cargo', ['build', '--offline', '--locked', '--release',
+    '-p', 'ricemath-sht-capi'], { stdio: 'inherit' });
+  mkdirSync('target/php', { recursive: true });
+  copyFileSync('tests/fixtures/values.tsv', 'target/php/values.tsv');
+  const env = { ...process.env,
+    RICEMATH_SHT_LIB: `${process.cwd()}/target/release/libricemath_sht_capi.so` };
+  for (const check of ['coverage', 'replay', 'errors', 'loader', 'page']) {
+    execFileSync('php', ['-d', 'ffi.enable=1', `php/tests/${check}.php`], {
+      stdio: 'inherit', env,
+    });
   }
 });
