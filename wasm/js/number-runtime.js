@@ -33,10 +33,21 @@ export function roundedRatio(value, name) {
     throw new ShtError('overflow', name, 'must fit a signed 64-bit integer');
   }
   if (den === 0n) throw new ShtError('invalid', name, 'denominator must not be zero');
-  const n = Number(num);
-  const d = Number(den);
-  if (BigInt(n) !== num || BigInt(d) !== den) {
-    throw new ShtError('invalid', name, 'integer parts must convert to f64 without loss');
+  if (num % den === 0n && BigInt(Number(num / den)) !== num / den) {
+    throw new ShtError('invalid', name, 'integral input must convert to f64 without loss');
   }
-  return n / d;
+  if (num === 0n) return 0;
+  const negative = (num < 0n) !== (den < 0n);
+  const n = num < 0n ? -num : num;
+  const d = den < 0n ? -den : den;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? n << BigInt(shift) : n;
+  const denominator = shift >= 0 ? d : d << BigInt(-shift);
+  let bits = numerator / denominator;
+  const twice = 2n * (numerator % denominator);
+  if (twice > denominator || (twice === denominator && bits % 2n !== 0n)) bits++;
+  const result = Number(bits) * 2 ** -shift;
+  return negative ? -result : result;
 }

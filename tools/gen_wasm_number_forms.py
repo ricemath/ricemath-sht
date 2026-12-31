@@ -14,6 +14,15 @@ def camel(name: str) -> str:
     return re.sub(r"_(\w)", lambda match: match[1].upper(), name)
 
 
+def argument(key: str, kind: str, column: str, real: set[str]) -> tuple[str, str]:
+    """Select the public parameter type and its conversion expression."""
+    if column == "ratio" and key in real:
+        return "RatioInput", f"roundedRatio({key}, '{key}')"
+    if column == "f32" and (key in real or kind == "Numbers"):
+        return kind, f"/** @type {{{kind}}} */ (single({key}))"
+    return kind, key
+
+
 def render() -> dict[Path, str]:
     """Build wrappers from existing declarations and scalar ABI field kinds."""
     source = (ROOT / "wasm/js/index.js").read_text()
@@ -47,14 +56,7 @@ def render() -> dict[Path, str]:
                 result = result.replace("Float64Array", "Float32Array")
             args, params, comments = [], [], []
             for key, kind in parameters:
-                converted = key
-                target = kind
-                if column == "ratio" and key in real:
-                    target = "RatioInput"
-                    converted = f"roundedRatio({key}, '{key}')"
-                elif column == "f32" and (key in real or kind == "Numbers"):
-                    converted = f"single({key})"
-                    converted = f"/** @type {{{kind}}} */ ({converted})"
+                target, converted = argument(key, kind, column, real)
                 params.append(f"{key}: {target}")
                 doc_type = target if target == "RatioInput" else (
                     f"import('./index.js').{target}"

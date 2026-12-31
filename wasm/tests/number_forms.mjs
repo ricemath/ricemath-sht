@@ -106,7 +106,7 @@ for (const [, name, , f32, , form] of rows) {
       for (const i of scalars[name]) {
         for (const bad of [2n ** 53n + 1n, { num: 2n ** 53n + 1n, den: 1n },
           { num: 1n, den: 0n }, 1n << 63n, -(1n << 63n) - 1n,
-          { num: 1n, den: 1n << 63n }, { num: 1n, den: 2n ** 53n + 1n }, 1, null]) {
+          { num: 1n, den: 1n << 63n }, 1, null]) {
           const copy = [...args];
           copy[i] = bad;
           assert.throws(() => sht[base + 'Ratio'](...copy), sht.ShtError);
@@ -129,5 +129,5 @@ test('F32 rounds inputs before computation and returns Float32Array buffers', ()
 
 test('ratio conversion supports signed denominators and exact 64-bit boundary integers', () => {
   assert.equal(sht.apodisedCapRatio({ num: -1n, den: -2n }, 1n, 0n), sht.apodisedCap(0.5, 1, 0));
-  assert.equal(sht.apodisedCapRatio(-(1n << 63n), 1n, 0n), sht.apodisedCap(-2 ** 63, 1, 0));
+  assert.equal(sht.apodisedCapRatio(-(1n << 63n), 1n, 0n), sht.apodisedCap(-(2 ** 63), 1, 0));
 });
