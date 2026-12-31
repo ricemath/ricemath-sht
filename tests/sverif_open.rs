@@ -164,6 +164,18 @@ fn d4_20_vector_gradient_curl_and_solid_rotation() {
         // Four residual corrections suppress equal-area quadrature leakage.
         assert!(error(&out, &zero) < 1e-6);
     }
+    solid_rotation();
+}
+
+#[cfg(test)]
+fn solid_rotation() {
+    let (top, side, radius) = (3, 4, 1.5);
+    let zero = vec![Complex::ZERO; 10];
+    let mut work = vec![Complex::ZERO; vector_work_len(top, side)];
+    let mut scratch = vec![0.0; spin_scratch_len(top)];
+    let mut north = vec![0.0; 12 * side * side];
+    let mut east = north.clone();
+    let mut out = zero.clone();
     let omega = 0.7;
     let mut z = vec![0.0_f64; 3 * (4 * side - 1)];
     equal_area_rings(side, &mut z).unwrap();
@@ -257,7 +269,14 @@ fn covariance_close(got: &[ComplexVariance<f64>], want: &[ComplexVariance<f64>])
 /// Given independent input errors, all six linear uncertainty maps match basis sums.
 #[test]
 fn d4_22_linear_uncertainty_matches_basis_sums() {
-    let (top, side) = (1, 1);
+    scalar_uncertainties();
+    coefficient_uncertainties();
+    spin_uncertainties();
+}
+
+#[cfg(test)]
+fn scalar_uncertainties() {
+    let top = 1;
     let grid = Grid {
         rings: Rings::GaussLegendre(3),
         longitudes: 5,
@@ -320,6 +339,22 @@ fn d4_22_linear_uncertainty_matches_basis_sums() {
     let dev: Vec<_> = map_sigma.iter().step_by(2).copied().collect();
     analysis_u(&map, &dev, grid, top, &mut out, &mut variance, &mut scratch).unwrap();
     covariance_close(&variance, &want);
+}
+
+#[cfg(test)]
+fn coefficient_uncertainties() {
+    let top = 1;
+    let input = coefficients(3);
+    let sigma = [0.1, 0.0, 0.2, 0.0, 0.3, 0.4];
+    let mut out = input.clone();
+    let mut variance = vec![
+        ComplexVariance {
+            re: 0.0,
+            im: 0.0,
+            covariance: 0.0
+        };
+        3
+    ];
     let mut rotation_work = vec![0.0; 13];
     let want = direct_covariance(
         |a| {
@@ -357,6 +392,11 @@ fn d4_22_linear_uncertainty_matches_basis_sums() {
     out.clone_from(&input);
     laplacian_u(&mut out, &sigma, top, 1.5, &mut variance).unwrap();
     covariance_close(&variance, &want);
+}
+
+#[cfg(test)]
+fn spin_uncertainties() {
+    let (top, side) = (1, 1);
     let spin_input = coefficients(4);
     let spin_sigma: Vec<_> = (0..8).map(|i| 0.1 + number(i) / 20.0).collect();
     let mut work = vec![0.0; spin_scratch_len(top)];

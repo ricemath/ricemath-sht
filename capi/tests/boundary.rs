@@ -129,8 +129,8 @@ fn length_detail_keeps_expected_and_found() {
             len: 2,
         },
     };
-    // SAFETY: The empty output and detail are live and disjoint.
     assert_eq!(
+        // SAFETY: The output and detail are live and disjoint.
         unsafe { rm_sht_gauss_legendre_rings(args, &raw mut detail) },
         2
     );
