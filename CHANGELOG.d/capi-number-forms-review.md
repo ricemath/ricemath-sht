@@ -1,0 +1,1 @@
+- Fix the JavaScript coverage check for C ratio and integer forms. Keep the exclusions tied to the language coverage page and test that missing plain functions are still reported.
