@@ -1,0 +1,1 @@
+- Go package comment and example in go/doc.go; test tests/go_ada_names.rs checks the Go module path and the Ada crate name and authors.
