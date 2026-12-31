@@ -221,6 +221,7 @@ if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "FAIL
 python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
 pkg_dirs=("$pkg_tmp"/unpacked/ricemath-sht-*)
 pkg_status=0
+# The crate package omits repository tools, so test it outside repository mode.
 (cd "${pkg_dirs[0]}" && PATH="$pkg_bin" RICEMATH_REPO_TESTS=0 CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" CARGO_TARGET_DIR="$GATE_ROOT/target/package-test" \
   cargo test --offline $J --config "patch.crates-io.ricemath-core.path='$GATE_ROOT/vendor/generated/num-core'") > "$pkg_out" 2>&1 || pkg_status=$?
 if [ "$pkg_status" -ne 0 ]; then cat "$pkg_out"; python3 -I -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$pkg_tmp"; echo "FAILED: package tests"; exit 1; fi
