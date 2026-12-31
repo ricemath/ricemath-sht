@@ -1,1 +1,2 @@
-- Go vector analysis and diagonal functions now return overflow errors before writing non-finite coefficients or variances.
+- VectorAnalysis, Divergence and VerticalCurl now reject non-finite results before writing output.
+- Laplacian, InverseLaplacian, GaussianSmooth, LaplacianU, InverseLaplacianU and GaussianSmoothU now reject non-finite results before writing coefficients or variances.
