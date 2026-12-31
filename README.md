@@ -82,6 +82,10 @@ The guide [docs/pages/functions.md](docs/pages/functions.md) explains each funct
 - `legendre_column`, `legendre_value`
 - `gauss_legendre_rings`, `polar`, types `Complex` and `ComplexVariance`
 
+**Number types.** Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds its result one time; a generic function takes it as `name::<f32>`. The form `name_u` takes measured numbers with their uncertainty. The form `name_ratio` takes integers and exact ratios. Its result is exact when the list gives a formula: then it is an exact `Fraction`. Otherwise it is the `f64` result, rounded one time. A 64-bit integer that `f64` cannot hold (above 2^53) is an error, not a rounded value. The list of all forms is in `docs/number-forms.tsv`.
+
+Examples: `legendre_value(1, 2, 0.5)` gives `-0.33452327177864455`. `legendre_value::<f32>(1, 2, 0.5)` gives `-0.33452326`. `legendre_value_ratio(1, 2, (1, 2))` gives `-0.33452327177864455`. `laplacian_u` with `top = 1`, `radius = 1.0`, and `std_dev = [1.0]` gives `uncertainty[1].re = 4.0`.
+
 ## Limits
 
 No map files, no plots, no threads, no maps with a cut sky. Each library has its own private FFT: no library of this family depends on another. The degree limit for Legendre functions and scalar transforms is 16384. The limit for Wigner matrices and rotations is 1024. The limit for spin functions and `n_side` is 4096.

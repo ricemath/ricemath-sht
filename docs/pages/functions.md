@@ -129,6 +129,12 @@ For example, in Python, `gaunt(0, 0, 0, 0, 0, 0)` returns `0.282094791774...`, a
 - `Float`: the sealed trait that `f32` and `f64` implement.
 - `MAX_DEGREE`: 16384. It is the largest degree of the Legendre functions and of the scalar transforms. The rotation functions stop at 1024. The spin functions stop at 4096.
 
+## Number types
+
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds its result one time; a generic function takes it as `name::<f32>`. The form `name_u` takes measured numbers with their uncertainty. The form `name_ratio` takes integers and exact ratios. Its result is exact when the list gives a formula: then it is an exact `Fraction`. Otherwise it is the `f64` result, rounded one time. A 64-bit integer that `f64` cannot hold (above 2^53) is an error, not a rounded value. The list of all forms is in `docs/number-forms.tsv`.
+
+Examples: `legendre_value(1, 2, 0.5)` gives `-0.33452327177864455`. `legendre_value::<f32>(1, 2, 0.5)` gives `-0.33452326`. `legendre_value_ratio(1, 2, (1, 2))` gives `-0.33452327177864455`. `laplacian_u` with `top = 1`, `radius = 1.0`, and `std_dev = [1.0]` gives `uncertainty[1].re = 4.0`.
+
 ## Grids and rings
 
 ### gauss_legendre_rings

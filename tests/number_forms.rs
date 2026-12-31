@@ -1,15 +1,19 @@
 //! The assigned number forms keep the plain results and reject invalid exact inputs.
 
 use ricemath_sht::{
-    Complex, apodised_cap, apodised_cap_ratio, gaussian_smooth, gaussian_smooth_ratio,
-    inverse_laplacian, inverse_laplacian_ratio, laplacian, laplacian_ratio, legendre_value,
-    legendre_value_ratio, spin_value, spin_value_ratio, synthesis_at, synthesis_at_ratio,
+    Complex, ExactNumber, Fraction, apodised_cap, apodised_cap_ratio, gaussian_smooth,
+    gaussian_smooth_ratio, inverse_laplacian, inverse_laplacian_ratio, laplacian, laplacian_ratio,
+    legendre_value, legendre_value_ratio, spin_value, spin_value_ratio, synthesis_at,
+    synthesis_at_ratio,
 };
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 #[test]
 fn assigned_lists_have_no_unknown_cells_and_explain_missing_forms() {
     // Given the assigned lists, when each row is read, then every missing form has a reason.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("docs/number-forms").is_dir() {
         return;
     }
@@ -26,7 +30,7 @@ fn assigned_lists_have_no_unknown_cells_and_explain_missing_forms() {
         "wigner3j/mod",
     ] {
         let path = root.join(format!("docs/number-forms/{module}.tsv"));
-        let text = std::fs::read_to_string(path).unwrap();
+        let text = fs::read_to_string(path).unwrap();
         for line in text.lines().skip(1).filter(|line| !line.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();
             assert_eq!(cells.len(), 9, "{module}: {line}");
@@ -120,4 +124,88 @@ fn invalid_exact_inputs_fail_before_mutating_coefficients() {
     assert_eq!(out, seed);
     assert!(gaussian_smooth_ratio(&mut out, 1, 1_i32, (1_i64, 0)).is_err());
     assert_eq!(out, seed);
+}
+
+#[test]
+fn an_integer_that_f64_cannot_hold_is_refused() {
+    // Given integers and ratios, when they convert to f64, then only exact f64 values convert.
+    let limit = 9_007_199_254_740_992_i64; // 2^53
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let path = root.join("tools/gen_number_forms.py");
+    let run = Command::new("python3")
+        .arg("-I")
+        .arg(path)
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
+}
+
+fn python_present() -> bool {
+    Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|run| run.status.success())
+}
+
+#[test]
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    // Given a new public function, when the check runs, then it names the function and the open cell.
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !python_present() {
+        println!("number forms: python3 is absent; the check is skipped");
+        return;
+    }
+    if !here.join("tools").is_dir() {
+        println!("number forms: the folder tools/ is absent; the check is skipped");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    fs::write(&source, one).unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+    fs::remove_dir_all(&root).unwrap();
 }
