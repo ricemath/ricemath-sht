@@ -1,0 +1,1 @@
+- Add generated Python number forms from the shared index and C header. Select f32 without importing numpy. Check integer and ratio inputs before conversion. Include type stubs and form coverage tests.

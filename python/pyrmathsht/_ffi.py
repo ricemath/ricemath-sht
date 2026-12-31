@@ -152,6 +152,10 @@ def _grid(value: object) -> CGrid:
 
 def _encode(kind: str, value: object) -> object:
     item = cast("Any", value)
+    if isinstance(value, bool):
+        checked(value, "value")
+    if kind == "s":
+        return integer(item, "value")
     if kind.lower() == "c":
         return ELEMENT[kind](checked(item.real, "real"), checked(item.imag, "imag"))
     if kind.lower() == "v":

@@ -35,7 +35,11 @@ def checked(value: object, name: str) -> float:
         msg = "invalid"
         raise ShtError(msg, name, "bool is not a real number")
     number = Fraction(value) if isinstance(value, (int, Fraction)) else None
-    result = float(value)  # type: ignore[arg-type]
+    try:
+        result = float(cast("SupportsFloat", value))
+    except OverflowError as error:
+        msg = "invalid"
+        raise ShtError(msg, name, "input is outside the f64 range") from error
     if (
         number is not None
         and number.denominator == 1

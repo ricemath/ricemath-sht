@@ -48,9 +48,89 @@ Output:
 [0.28209479177387814]
 ```
 
+## Number types
+
+The same function name selects a form from its real arguments.
+Python `float` values use f64. Their results keep the same bits.
+An `int` or `fractions.Fraction` selects the ratio form when all real
+scalar arguments have these types and the shared list permits that form.
+A float beside them selects f64. Each integer must fit f64 without loss.
+For example, `2**53 + 1` raises `ShtError` in a rounded ratio form.
+`bool` is refused. A ratio denominator must be nonzero.
+The ratio numerator and denominator must each fit signed 64 bits.
+
+```python
+from fractions import Fraction
+import pyrmathsht as sht
+
+print(sht.apodised_cap(0.75, 1.0, 0.5))
+print(sht.apodised_cap(0, 1, 1))
+print(sht.apodised_cap(Fraction(3, 4), Fraction(1), Fraction(1, 2)))
+```
+
+Output:
+
+```text
+0.5
+1.0
+0.5
+```
+
+If all real scalar arguments are `numpy.float32`, the function uses native
+f32. Real input lists of `numpy.float32` select f32 when there is no real
+scalar argument. The package does not import numpy. It has no numpy dependency.
+Results are Python floats or complex values with the precision of the C form.
+A finite value above the f32 range is an error when converted to f32.
+For example, after the user imports numpy:
+
+```python
+import numpy as np
+import pyrmathsht as sht
+
+print(round(sht.legendre_value(0, 0, np.float32(0)), 6))
+```
+
+The output is `0.282095`.
+
+Functions without real scalar arguments also have an explicit `_f32` ending.
+This includes functions with complex lists, grids or covariance structures.
+These forms use the same owned buffers as the plain binding. The C library
+needs no allocation. For example:
+
+```python
+import pyrmathsht as sht
+
+print(sht.gauss_legendre_rings_f32(1))
+```
+
+Output:
+
+```text
+[[0.0], [2.0]]
+```
+
+The shared list currently has no exact-result form. Its ratio forms return
+rounded Python floats, lists or complex values. An exact-result form needs a
+C result adapter that returns a `fractions.Fraction` without rounding.
+A `-` in the shared list does not add a number form here.
+
+The following functions have no ratio or integer form. Their current C buffers
+carry floating values, complex values or structures, or they have no real input:
+`legendre_column`, `mask_coupling`, `bin_matrix`, `bin_spectrum`, `decouple`,
+`apodised_cap_spectrum`, `gauss_legendre_rings`, `ring_weights`, `wigner_d`,
+`rotate`, `power_spectrum`, `spin_column`, `equal_area_rings`, `spin_synthesis`,
+`spin_analysis`, `spin_analysis_refined`, `synthesis`, `analysis`, `polar`,
+`vector_synthesis`, `gradient_field`, `wigner_3j`, `wigner_3j_all`,
+`clebsch_gordan` and `gaunt`.
+Index and work-size functions have no real input and keep their integer API.
+The optional uncertainty forms keep their existing argument pattern.
+Their C ABI has no ratio form. Integer real arguments are checked before f64
+conversion. Their native f32 forms are available through the typed scalar or
+real input list selection of the base function.
+
 ## Values and units
 
-Calculations use Rust f64. Functions return Python numbers and lists.
+Calculations use the selected Rust number form. Functions return Python numbers and lists.
 The package owns the buffers. It does not change input lists.
 Angles are radians. Ring cosines and quadrature weights are dimensionless.
 Real-map coefficients have nonnegative order, stored order first, then degree.

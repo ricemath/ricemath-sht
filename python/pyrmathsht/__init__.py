@@ -1,7 +1,7 @@
 """Spherical harmonic transforms with independent sample uncertainties.
 
 Angles are in radians. Complex coefficients use order first, then degree.
-All calculations use the Rust f64 implementation through the C library.
+Calculations use the Rust f64, f32 or checked ratio form through the C library.
 Scalar degrees are at most 16384. Spin degrees and n_side are at most 4096.
 Wigner matrices and rotations have degrees at most 1024.
 """

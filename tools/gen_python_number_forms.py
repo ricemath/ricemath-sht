@@ -120,9 +120,11 @@ def render() -> dict[Path, str]:
     stubs = [
         MARK,
         "from collections.abc import Sequence\nfrom dataclasses import dataclass\nfrom typing import TypeAlias\n",
-        "from ._ffi import ShtError as ShtError\n"
-        "from ._ffi import ShtOverflowError as ShtOverflowError\n"
-        "from ._numbers import Real as Real\n",
+        (
+            "from ._ffi import ShtError as ShtError\n"
+            "from ._ffi import ShtOverflowError as ShtOverflowError\n"
+            "from ._numbers import Real as Real\n"
+        ),
     ]
     for node in source.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):

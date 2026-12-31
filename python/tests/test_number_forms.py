@@ -144,7 +144,10 @@ class FormExamplesTests(unittest.TestCase):
 
     def test_f32_dispatch(self) -> None:
         """Given numpy scalars, then use native f32 rather than f64 arithmetic."""
-        import numpy as np  # noqa: PLC0415
+        try:
+            import numpy as np  # noqa: PLC0415
+        except ImportError:
+            self.skipTest("numpy is optional")
 
         expected = _ffi.call("apodised_cap_f32", theta=0.75, radius=1.0, width=0.5, out=1)["out"][0]
         assert sht.apodised_cap(np.float32(0.75), np.float32(1), np.float32(0.5)) == expected
