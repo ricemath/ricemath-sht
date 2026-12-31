@@ -1,0 +1,1 @@
+- Add number-form lists for legendre, masked, quadrature, rings, rotation, spin, transform, uncertainty, vector and wigner3j. Export supported ratio forms. Keep native generic f32 forms. Record missing uncertainty forms and generator limits.
