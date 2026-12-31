@@ -38,10 +38,11 @@ def can_run(level: str) -> bool:
 
 def main(argv: list[str]) -> int:
     """Run the check for the level in argv[1]."""
-    if len(argv) != 2:  # noqa: PLR2004 -- program name and one level
+    levels = argv[1:]
+    if len(levels) != 1:
         sys.stderr.write(__doc__ or "")
         return 2
-    return 0 if can_run(argv[1]) else 1
+    return 0 if can_run(levels[0]) else 1
 
 
 if __name__ == "__main__":
