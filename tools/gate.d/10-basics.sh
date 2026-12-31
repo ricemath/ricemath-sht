@@ -17,5 +17,5 @@ if have gcc && have pkg-config; then
   gcc -std=c99 capi/tests/example.c $(PKG_CONFIG_PATH="$PKG_TMP/lib/pkgconfig" pkg-config --cflags --libs ricemath_sht_capi) -o "$PKG_TMP/example"
   test "$(LD_LIBRARY_PATH="$PKG_TMP/lib" "$PKG_TMP/example")" = "index=4"
 else
-  echo "SKIPPED: gcc or pkg-config is missing"
+  echo "MISSING TOOL: gcc or pkg-config"; exit 1
 fi

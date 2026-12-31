@@ -6,7 +6,12 @@ This library turns a map on a sphere, such as a map of the sky or of the Earth, 
 
 ## Install
 
-- The module is not on CPAN. Use it from a clone of the repository.
+```
+cpanm Math::RiceMath::Sht@0.1.0
+```
+
+If the registry does not have this version, build it from the source:
+
 - You need Perl 5.20 or newer and the module `FFI::Platypus` (version 2.00 or newer). `Test2::V0` is needed to run the tests.
 - Build the C library: `cargo build --release -p ricemath-sht-capi`.
 - Tell the module where the library is. Set `RICEMATH_SHT_LIB` to the path of the shared library. If you do not set it, the module looks in `target/release`.
@@ -1910,7 +1915,7 @@ The C library gives the same bits as the Rust core. The Perl tests replay every 
 
 ## Release notes
 
-The binding has the version of the Rust crate. It is not on CPAN.
+The binding has the version of the Rust crate.
 
 ## Help
 
