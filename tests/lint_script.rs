@@ -37,13 +37,28 @@ fn setup(name: &str, verdict: &str) -> Option<(PathBuf, String)> {
     for tool in ["cc", "c++", "gfortran"] {
         let file = dir.join("bin").join(tool);
         std::fs::write(&file, format!("#!/bin/sh\nexit {verdict}\n")).expect("tool");
-        run(&dir, "chmod", &["+x", file.to_str().expect("utf8")], "/usr/bin:/bin");
+        run(
+            &dir,
+            "chmod",
+            &["+x", file.to_str().expect("utf8")],
+            "/usr/bin:/bin",
+        );
     }
     let path = format!("{}:/usr/bin:/bin", dir.join("bin").display());
     for args in [
         vec!["init", "-q"],
         vec!["add", "-A"],
-        vec!["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"],
+        vec![
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "x",
+        ],
+        vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         assert!(run(&dir, "git", &args, &path).status.success());
     }
@@ -56,7 +71,9 @@ fn text(o: &Output) -> String {
 
 #[test]
 fn clean_branch_names_no_language() {
-    let Some((dir, path)) = setup("clean", "0") else { return };
+    let Some((dir, path)) = setup("clean", "0") else {
+        return;
+    };
     let o = run(&dir, "sh", &["tools/lint.sh"], &path);
     assert!(o.status.success());
     assert!(!text(&o).contains("lint:"), "{}", text(&o));
@@ -64,7 +81,9 @@ fn clean_branch_names_no_language() {
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some((dir, path)) = setup("new", "0") else { return };
+    let Some((dir, path)) = setup("new", "0") else {
+        return;
+    };
     std::fs::write(dir.join("capi/b.c"), "int b;\n").expect("new");
     let o = run(&dir, "sh", &["tools/lint.sh"], &path);
     assert!(o.status.success());
@@ -75,7 +94,9 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_one_and_names_the_language() {
-    let Some((dir, path)) = setup("red", "1") else { return };
+    let Some((dir, path)) = setup("red", "1") else {
+        return;
+    };
     std::fs::write(dir.join("capi/b.c"), "int b;\n").expect("new");
     let o = run(&dir, "sh", &["tools/lint.sh"], &path);
     assert_eq!(o.status.code(), Some(1));
