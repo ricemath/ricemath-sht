@@ -68,7 +68,7 @@ def is_f32(value: object) -> bool:
 def select(function: str, spec: str, fields: dict[str, object]) -> str:
     """Choose a declared ABI from real scalars or real input buffer values."""
     scalars = [fields[name] for kind, name in (p.split(":") for p in spec.split()) if kind == "d"]
-    values = list(scalars)
+    values = scalars.copy()
     if not values:
         for part in spec.split():
             kind, name = part.split(":")
