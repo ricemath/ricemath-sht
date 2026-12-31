@@ -1,3 +1,3 @@
-- Preserve expected and found buffer sizes in C length-error text. Python and wasm receive the same text. The error record layout does not change.
+- Preserve expected and found buffer sizes in C length-error text. Python and wasm receive the same text. Go cgo keeps both sizes in its length error. The error record layout does not change.
 - Add independent property checks for spin refinement, spin lowering, vector identities, linear covariance, uncertainty scaling, power sampling and repeatability.
 - Generate a separate error fixture table and replay each row in f32 and f64. Record the remaining limits of the independent check.

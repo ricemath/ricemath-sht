@@ -90,8 +90,9 @@ The old report is a record of earlier runs. The current evidence follows.
   record layout stays fixed. `capi/tests/boundary.rs::length_detail_keeps_expected_and_found`,
   `python/tests/test_limits.py::LimitTests.test_length_detail_keeps_expected_and_found`
   and `wasm/tests/replay.mjs` check the text. The C regression fails with the old
-  text and passes with the repair. The cgo mapper still keeps only the argument
-  name; full D5.15 agreement for that surface is not claimed.
+  text and passes with the repair. The cgo mapper now parses both sizes into
+  `LengthError`. `go/cgo/length_detail_test.go::TestLengthDetail` checks them and
+  rejects an old record instead of inventing zero sizes.
 - Coverage command marked SKIPPED in the report: not run. Coverage belongs to
   merge checks in this run. A coverage percentage is not correctness evidence.
 - The sole ignored SVERIF test is the documented maximum-degree rotation test.
@@ -121,3 +122,6 @@ Validation details for this run:
 - `python3 -I tools/bibliography.py --check`: `BIBLIOGRAPHY OK`.
 - `python3 -I tools/gen_capi.py --check`: `C header matches exports`.
 - Focused Clippy checks for `sverif_open` and C `boundary` passed with warnings denied.
+- `mw-test --full --release tests/sverif.rs::d3_28_rotation_at_documented_degree_limit`:
+  1 passed, no ignored test, in 9.96 seconds. The existing conditional ignore
+  already applies only to debug builds, so no attribute change was needed.
