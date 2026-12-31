@@ -100,3 +100,8 @@ The old report is a record of earlier runs. The current evidence follows.
   No passing numerical regression remains ignored.
 - Full gate: not run. This run forbids whole-gate commands. Merge checks must run
   `tools/gate.sh` and check exit zero and the final line `GATE GREEN`.
+- D6.3: repaired as an applicability note. The five names in the original
+  partial result are integer index or size functions, not real-valued algorithms.
+  They have no f32 rounding rule. The generic real functions retain the rule of
+  their caller type or their documented f64 computation. No float rule is added
+  to an integer return value.
