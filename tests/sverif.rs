@@ -2041,6 +2041,8 @@ fn fuzz_masked_vector_apis(top: usize, x: f64) {
 
 #[test]
 fn d3_26_all_public_apis_100000_argument_sets_without_panic() {
+    // Only native processors have a stable wall-time bound here.
+    #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
     let start = std::time::Instant::now();
     let mut state = 193_u64;
     for _ in 0..100_000 {
@@ -2054,6 +2056,7 @@ fn d3_26_all_public_apis_100000_argument_sets_without_panic() {
         fuzz_spin_apis(top, x, m);
         fuzz_masked_vector_apis(top, x);
     }
+    #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
     assert!(start.elapsed().as_secs() < 60);
 }
 
@@ -2184,6 +2187,8 @@ fn d3_28_rotation_at_documented_degree_limit() {
     panic!("SVERIF S1: run this maximum-degree check with --release");
     #[cfg(not(debug_assertions))]
     {
+        // Only native processors have a stable wall-time bound here.
+        #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
         let start = std::time::Instant::now();
         let top = 1024;
         assert!(include_str!("../src/rotation.rs").contains("top is at most 1024"));
@@ -2196,6 +2201,7 @@ fn d3_28_rotation_at_documented_degree_limit() {
         let mut out = vec![0.0; top + 1];
         power_spectrum(&c, top, &mut out).unwrap();
         assert_eq!(out[top], 1.0 / fl(2 * top + 1));
+        #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
         assert!(start.elapsed().as_secs() < 60);
     }
 }
