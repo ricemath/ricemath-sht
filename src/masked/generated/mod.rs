@@ -3,70 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`mask_coupling`](super::mask_coupling) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn mask_coupling_ratio(
-    w: &[impl ExactNumber],
-    top: usize,
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (w_f64, _work) = number::fill(w, work, "w")?;
-    super::mask_coupling(w_f64, top, out)
-}
-
-/// [`bin_matrix`](super::bin_matrix) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bin_matrix_ratio(
-    m: &[impl ExactNumber],
-    top: usize,
-    edges: &[usize],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (m_f64, _work) = number::fill(m, work, "m")?;
-    super::bin_matrix(m_f64, top, edges, out)
-}
-
-/// [`bin_spectrum`](super::bin_spectrum) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn bin_spectrum_ratio(
-    c: &[impl ExactNumber],
-    edges: &[usize],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (c_f64, _work) = number::fill(c, work, "c")?;
-    super::bin_spectrum(c_f64, edges, out)
-}
-
-/// [`decouple`](super::decouple) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn decouple_ratio(
-    k: &[impl ExactNumber],
-    n: usize,
-    c: &[impl ExactNumber],
-    work: &mut [f64],
-    out: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (k_f64, work_f64) = number::fill(k, work_f64, "k")?;
-    let (c_f64, _work_f64) = number::fill(c, work_f64, "c")?;
-    super::decouple(k_f64, n, c_f64, work, out)
-}
-
 /// [`apodised_cap`](super::apodised_cap) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -79,70 +15,14 @@ pub fn apodised_cap_ratio(
     super::apodised_cap(number::real(theta, "theta")?, number::real(radius, "radius")?, number::real(width, "width")?)
 }
 
-/// [`apodised_cap_spectrum`](super::apodised_cap_spectrum) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn apodised_cap_spectrum_ratio(
-    radius: impl ExactNumber,
-    width: impl ExactNumber,
-    top: usize,
-    work: &mut [f64],
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::apodised_cap_spectrum(number::real(radius, "radius")?, number::real(width, "width")?, top, work, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn mask_coupling_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(mask_coupling_ratio(&[1_i64, 0_i64, 0_i64], 1, &mut out_f64, &mut [0.0; 64]), super::super::mask_coupling(&[1.0, 0.0, 0.0], 1, &mut out_f64));
-        let big = mask_coupling_ratio(&[9_007_199_254_740_993_i64, 0_i64, 0_i64], 1, &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("w")));
-    }
-
-    #[test]
-    fn bin_matrix_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(bin_matrix_ratio(&[1_i64, 0_i64, 0_i64, 1_i64], 1, &[0, 2], &mut out_f64, &mut [0.0; 64]), super::super::bin_matrix(&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut out_f64));
-        let big = bin_matrix_ratio(&[9_007_199_254_740_993_i64, 0_i64, 0_i64, 1_i64], 1, &[0, 2], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("m")));
-    }
-
-    #[test]
-    fn bin_spectrum_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(bin_spectrum_ratio(&[1_i64, 3_i64, 5_i64, 7_i64], &[0, 2, 4], &mut out_f64, &mut [0.0; 64]), super::super::bin_spectrum(&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut out_f64));
-        let big = bin_spectrum_ratio(&[9_007_199_254_740_993_i64, 3_i64, 5_i64, 7_i64], &[0, 2, 4], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("c")));
-    }
-
-    #[test]
-    fn decouple_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 8], [0.0; 8]);
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(decouple_ratio(&[2_i64, 0_i64, 0_i64, 4_i64], 2, &[2_i64, 2_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::decouple(&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut work_f64, &mut out_f64));
-        let big = decouple_ratio(&[9_007_199_254_740_993_i64, 0_i64, 0_i64, 4_i64], 2, &[2_i64, 2_i64], &mut work_f64, &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("k")));
-    }
 
     #[test]
     fn apodised_cap_forms() {
         assert_eq!(apodised_cap_ratio((3, 4), 1_i64, (1, 2)), super::super::apodised_cap(0.75, 1.0, 0.5));
         let big = apodised_cap_ratio(9_007_199_254_740_993_i64, 1_i64, (1, 2));
         assert_eq!(big.err(), Some(number::refused("theta")));
-    }
-
-    #[test]
-    fn apodised_cap_spectrum_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 66], [0.0; 66]);
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(apodised_cap_spectrum_ratio(1_i64, 0_i64, 0, &mut work_f64, &mut out_f64), super::super::apodised_cap_spectrum(1.0, 0.0, 0, &mut work_f64, &mut out_f64));
-        let big = apodised_cap_spectrum_ratio(9_007_199_254_740_993_i64, 0_i64, 0, &mut work_f64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("radius")));
     }
 }

@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-wigner_d	yes	native	-	rounded	yes		0, 0.5, &mut [0.0; 1]	uncertain: to do
-rotate	yes	native	yes	rounded	yes		&mut [Complex::new(2.0, 0.0)], 0, 0.1, 0.2, 0.3, &mut [0.0; 3]	
+wigner_d	yes	native	-	-	-		0, 0.5, &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+rotate	yes	native	yes	-	-		&mut [Complex::new(2.0, 0.0)], 0, 0.1, 0.2, 0.3, &mut [0.0; 3]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 power_spectrum	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input

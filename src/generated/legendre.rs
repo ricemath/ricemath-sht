@@ -3,18 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`legendre_column`](super::legendre_column) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn legendre_column_ratio(
-    m: usize,
-    cosine: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::legendre_column(m, number::real(cosine, "cosine")?, out)
-}
-
 /// [`legendre_value`](super::legendre_value) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -26,14 +14,6 @@ pub fn legendre_value_ratio(m: usize, degree: usize, x: impl ExactNumber) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn legendre_column_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(legendre_column_ratio(0, 1_i64, &mut out_f64), super::super::legendre_column(0, 1.0, &mut out_f64));
-        let big = legendre_column_ratio(0, 9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("cosine")));
-    }
 
     #[test]
     fn legendre_value_forms() {

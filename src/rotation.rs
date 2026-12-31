@@ -523,8 +523,3 @@ pub fn power_spectrum_u<T: Float>(
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/rotation.rs"]
-mod forms;
-pub use forms::*;

@@ -4,39 +4,6 @@
 use super::{Complex, VectorBuffers, Wind};
 use crate::{Error, ExactNumber, number};
 
-/// [`vector_synthesis`](super::vector_synthesis) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn vector_synthesis_ratio(
-    gradient: &[Complex<f64>],
-    curl: &[Complex<f64>],
-    top: usize,
-    radius: impl ExactNumber,
-    n_side: usize,
-    north: &mut [f64],
-    east: &mut [f64],
-    buffers: VectorBuffers<'_, f64>,
-) -> Result<(), Error> {
-    super::vector_synthesis(gradient, curl, top, number::real(radius, "radius")?, n_side, north, east, buffers)
-}
-
-/// [`gradient_field`](super::gradient_field) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn gradient_field_ratio(
-    coefficients: &[Complex<f64>],
-    top: usize,
-    radius: impl ExactNumber,
-    n_side: usize,
-    north: &mut [f64],
-    east: &mut [f64],
-    buffers: VectorBuffers<'_, f64>,
-) -> Result<(), Error> {
-    super::gradient_field(coefficients, top, number::real(radius, "radius")?, n_side, north, east, buffers)
-}
-
 /// [`vector_analysis`](super::vector_analysis) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -126,24 +93,6 @@ pub fn gaussian_smooth_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn vector_synthesis_forms() {
-        let (mut north_f64, mut north_f32) = ([0.0; 12], [0.0; 12]);
-        let (mut east_f64, mut east_f32) = ([0.0; 12], [0.0; 12]);
-        assert_eq!(vector_synthesis_ratio(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 1_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::vector_synthesis(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
-        let big = vector_synthesis_ratio(&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 9_007_199_254_740_993_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
-        assert_eq!(big.err(), Some(number::refused("radius")));
-    }
-
-    #[test]
-    fn gradient_field_forms() {
-        let (mut north_f64, mut north_f32) = ([0.0; 12], [0.0; 12]);
-        let (mut east_f64, mut east_f32) = ([0.0; 12], [0.0; 12]);
-        assert_eq!(gradient_field_ratio(&[Complex::new(0.0, 0.0); 3], 1, 1_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])), super::super::gradient_field(&[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])));
-        let big = gradient_field_ratio(&[Complex::new(0.0, 0.0); 3], 1, 9_007_199_254_740_993_i64, 1, &mut north_f64, &mut east_f64, VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8]));
-        assert_eq!(big.err(), Some(number::refused("radius")));
-    }
 
     #[test]
     fn vector_analysis_forms() {

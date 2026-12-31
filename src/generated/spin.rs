@@ -3,19 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`spin_column`](super::spin_column) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn spin_column_ratio(
-    spin: i32,
-    m: i32,
-    theta: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<(), Error> {
-    super::spin_column(spin, m, number::real(theta, "theta")?, out)
-}
-
 /// [`spin_value`](super::spin_value) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -32,14 +19,6 @@ pub fn spin_value_ratio(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn spin_column_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(spin_column_ratio(0, 0, 1_i64, &mut out_f64), super::super::spin_column(0, 0, 1.0, &mut out_f64));
-        let big = spin_column_ratio(0, 0, 9_007_199_254_740_993_i64, &mut out_f64);
-        assert_eq!(big.err(), Some(number::refused("theta")));
-    }
 
     #[test]
     fn spin_value_forms() {
