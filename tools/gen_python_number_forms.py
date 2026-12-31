@@ -44,6 +44,8 @@ def field_type(kind: str) -> str:
 
 def signature(node: ast.FunctionDef) -> str:
     """Use one argument per line for a stable generated stub."""
+    if node.returns is None:
+        raise ValueError(f"missing return annotation: {node.name}")
     defaults = [None] * (len(node.args.args) - len(node.args.defaults)) + node.args.defaults
     args = []
     for arg, default in zip(node.args.args, defaults, strict=True):
@@ -125,19 +127,25 @@ def stub_text(explicit: list[str]) -> str:
     ]
     for node in source.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
-            if isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id.startswith("_") for t in node.targets
-            ):
+            if not isinstance(node, ast.Assign):
                 continue
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
-                stubs.append(node.targets[0].id + ": " + type(node.value.value).__name__ + "\n")
-            elif isinstance(node, ast.Assign):
+            target = node.targets[0]
+            if not isinstance(target, ast.Name):
+                continue
+            if target.id == "__all__":
+                stubs.append("__all__: list[str]\n")
+                continue
+            if any(isinstance(t, ast.Name) and t.id.startswith("_") for t in node.targets):
+                continue
+            if isinstance(node.value, ast.Constant):
+                stubs.append(target.id + ": " + type(node.value.value).__name__ + "\n")
+            else:
                 stubs.append(
-                    node.targets[0].id
+                    target.id
                     + ": TypeAlias = "
                     + (
                         "(\n    " + ast.unparse(node.value).replace(" | ", "\n    | ") + "\n)"
-                        if node.targets[0].id == "Result"
+                        if target.id == "Result"
                         else ast.unparse(node.value)
                     )
                     + "\n"

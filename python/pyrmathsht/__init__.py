@@ -915,4 +915,4 @@ __all__ = [
 for _name in _EXPLICIT:
     globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
 
-__all__ += list(_PUBLIC_F32)
+__all__ += _PUBLIC_F32

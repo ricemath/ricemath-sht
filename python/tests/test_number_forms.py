@@ -126,6 +126,7 @@ def flatten(value: object) -> list[complex]:
     """Flatten binding results for a numeric comparison."""
     if isinstance(value, (list, tuple)):
         return [number for item in value for number in flatten(item)]
+    assert isinstance(value, (int, float, complex, Fraction))
     return [complex(value)]
 
 

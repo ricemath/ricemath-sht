@@ -75,7 +75,7 @@ for _code, _base in (("C", CComplex), ("V", Variance), ("P", Polar)):
     ELEMENT[_code] = type(
         "Float32_" + _code,
         (ct.Structure,),
-        {"_fields_": [(name, ct.c_float) for name, _kind in _base._fields_]},
+        {"_fields_": [(field[0], ct.c_float) for field in _base._fields_]},
     )
 ELEMENT["R"] = ct.c_float
 SCALAR.update({"f": ct.c_float, "q": Ratio, "C": ELEMENT["C"], "V": ELEMENT["V"]})

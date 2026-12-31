@@ -474,3 +474,5 @@ def apodised_cap_spectrum(
     width: Real,
     top: int,
 ) -> list[float]: ...
+
+__all__: list[str]
