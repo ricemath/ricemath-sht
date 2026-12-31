@@ -582,3 +582,8 @@ pub fn apodised_cap_spectrum<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/mod.rs"]
+mod forms;
+pub use forms::*;

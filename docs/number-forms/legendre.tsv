@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+legendre_column	yes	native	-	-	-		0, 1.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+legendre_value	yes	native	-	rounded	yes		1, 1, 0.0	uncertain: to do

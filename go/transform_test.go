@@ -4,8 +4,10 @@ package sht
 // functions.
 
 import (
+	"io/fs"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -470,6 +472,32 @@ func TestCoefficientIndexLayout(t *testing.T) {
 	}
 }
 
+func generatedRustFunctions(t *testing.T) map[string]bool {
+	t.Helper()
+	// Generated forms follow their plain function in separate binding tasks.
+	generated := map[string]bool{}
+	sourceFS := os.DirFS("../src")
+	if err := fs.WalkDir(sourceFS, ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || filepath.Ext(path) != ".rs" || !strings.Contains("/"+path, "/generated/") {
+			return nil
+		}
+		text, err := fs.ReadFile(sourceFS, path)
+		if err != nil {
+			return err
+		}
+		for _, function := range regexp.MustCompile(`pub fn\s+(\w+)`).FindAllStringSubmatch(string(text), -1) {
+			generated[function[1]] = true
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return generated
+}
+
 // Given src/lib.rs, when the public functions are listed, then each has its Go function.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	goFunctions := map[string]any{
@@ -505,10 +533,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	generated := generatedRustFunctions(t)
 	var names []string
 	for _, use := range regexp.MustCompile(`pub use\s+\w+::(\{[^}]*\}|\w+)\s*;`).FindAllStringSubmatch(string(source), -1) {
 		for _, item := range strings.FieldsFunc(use[1], func(r rune) bool { return r == '{' || r == '}' || r == ',' || r == ' ' || r == '\n' }) {
-			if item[0] >= 'a' && item[0] <= 'z' {
+			if item[0] >= 'a' && item[0] <= 'z' && !generated[item] {
 				names = append(names, item)
 			}
 		}
