@@ -44,10 +44,11 @@ test('Fortran defers only ratio and integer C declarations', () => {
 test('Excel documents deferred C forms and reports missing plain exports', () => {
   execFileSync('cargo', ['build', '--offline', '--locked', '--release',
     '--target', 'wasm32-unknown-unknown', '-p', 'ricemath-sht-wasm'], { stdio: 'inherit' });
+  const env = { ...process.env,
+    RICEMATH_SHT_WASM: `${process.cwd()}/target/wasm32-unknown-unknown/release/ricemath_sht_wasm.wasm` };
+  delete env.NODE_TEST_CONTEXT;
   execFileSync('node', ['--experimental-strip-types', '--test',
     '--test-name-pattern=every function of the C header', 'excel/tests/functions-new.test.ts'], {
-    stdio: 'inherit',
-    env: { ...process.env,
-      RICEMATH_SHT_WASM: `${process.cwd()}/target/wasm32-unknown-unknown/release/ricemath_sht_wasm.wasm` },
+    stdio: 'inherit', env,
   });
 });
