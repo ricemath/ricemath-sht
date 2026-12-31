@@ -192,8 +192,10 @@ def parse_header(text: str) -> tuple[dict, dict]:
     """Return (small structs, argument structs) found in the header text."""
     small, args = {}, {}
     for body, name in re.findall(
-        r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.DOTALL
+        r"typedef struct \{(.*?)\} (rm_sht_\w+|rm_ratio);", text, re.DOTALL
     ):
+        if name == "rm_ratio":
+            continue
         fields = parse_fields(re.sub(r"\s+", " ", body))
         if name.endswith("_args"):
             args[name[: -len("_args")]] = fields

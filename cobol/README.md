@@ -919,3 +919,6 @@ https://github.com/ricemath/ricemath-sht/tree/main/cobol
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+C `_ratio` and `_i64` exports are not bound here.
+The forms of this language come with its own task.

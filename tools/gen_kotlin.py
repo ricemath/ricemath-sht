@@ -184,7 +184,9 @@ def kotlin_source(methods: list[Method]) -> str:
         "import com.ricemath.sht.Sht as JavaSht",
         "",
     ]
-    return "\n".join(head) + "\n" + "\n\n".join(kotlin_function(m) for m in methods) + "\n"
+    return (
+        "\n".join(head) + "\n" + "\n\n".join(kotlin_function(m) for m in methods) + "\n"
+    )
 
 
 def group_key(name: str) -> str:
@@ -276,7 +278,11 @@ def outputs() -> dict[Path, str]:
         message = "no Java method or no C function was found"
         raise SystemExit(message)
     page = page_text(PAGE.read_text(encoding="utf-8"), table(methods, names))
-    return {KOTLIN: kotlin_source(methods), MISSING: missing_file(methods, names), PAGE: page}
+    return {
+        KOTLIN: kotlin_source(methods),
+        MISSING: missing_file(methods, names),
+        PAGE: page,
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -288,7 +294,9 @@ def main(argv: list[str]) -> int:
         if have == text:
             continue
         if check:
-            print(f"gen_kotlin: {path.relative_to(ROOT)} differs: run python3 tools/gen_kotlin.py")
+            print(
+                f"gen_kotlin: {path.relative_to(ROOT)} differs: run python3 tools/gen_kotlin.py"
+            )
             status = 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -23,7 +23,9 @@ def c_type(rust: str, suffix: str) -> str:
     match = re.fullmatch(r"(Input|Output)<(.+)>", rust)
     if match:
         direction, element = match.groups()
-        tag = {"f64": "real", "f32": "real", "usize": "size", "Wide": "wide"}.get(element)
+        tag = {"f64": "real", "f32": "real", "usize": "size", "Wide": "wide"}.get(
+            element
+        )
         if tag is None:
             tag = element.split("<")[0].lower()
         ending = "" if tag in ("size", "wide") else suffix
@@ -62,7 +64,9 @@ def header() -> str:
             ("complexvariance", "re, im, covariance"),
             ("polar_result", "amplitude, amplitude_std_dev, phase, phase_std_dev"),
         ):
-            lines.append(f"typedef struct {{ {scalar} {fields}; }} rm_sht_{tag}{suffix};")
+            lines.append(
+                f"typedef struct {{ {scalar} {fields}; }} rm_sht_{tag}{suffix};"
+            )
         for tag, element in (
             ("real", scalar),
             ("complex", f"rm_sht_complex{suffix}"),
@@ -78,15 +82,24 @@ def header() -> str:
             ROOT / "capi/src/extra.rs"
         ).read_text(encoding="utf-8")
         source = source.replace("$real", precision)
-        source = re.sub(r"\$(rm_sht_\w+)", lambda m, ending=suffix: m[1] + ending, source)
-        structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\s*\}", source, re.DOTALL))
+        source = re.sub(
+            r"\$(rm_sht_\w+)", lambda m, ending=suffix: m[1] + ending, source
+        )
+        structs = dict(
+            re.findall(r"pub struct (\w+) \{(.*?)\n\s*\}", source, re.DOTALL)
+        )
         exports = re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*args: (\w+),', source)
         for name, args in exports:
             cname = name + "_args"
             lines.append("typedef struct {")
             for field, rust in re.findall(r"pub (\w+): (.+),", structs[args]):
                 lines.append(f"    {c_type(rust, suffix)} {field};")
-            lines.extend([f"}} {cname};", f"int32_t {name}({cname} args, rm_sht_detail *detail);"])
+            lines.extend(
+                [
+                    f"}} {cname};",
+                    f"int32_t {name}({cname} args, rm_sht_detail *detail);",
+                ]
+            )
     source = (ROOT / "capi/src/number_forms.rs").read_text(encoding="utf-8")
     structs = dict(re.findall(r"pub struct (\w+) \{(.*?)\n\}", source, re.DOTALL))
     exports = re.findall(r'pub unsafe extern "C" fn (\w+)\(\s*args: (\w+),', source)
@@ -95,7 +108,9 @@ def header() -> str:
         lines.append("typedef struct {")
         for field, rust in re.findall(r"pub (\w+): (.+),", structs[args]):
             lines.append(f"    {c_type(rust, '')} {field};")
-        lines.extend([f"}} {cname};", f"int32_t {name}({cname} args, rm_sht_detail *detail);"])
+        lines.extend(
+            [f"}} {cname};", f"int32_t {name}({cname} args, rm_sht_detail *detail);"]
+        )
     lines.extend(["#ifdef __cplusplus", "}", "#endif", "#endif", ""])
     return "\n".join(lines)
 

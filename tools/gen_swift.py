@@ -17,7 +17,9 @@ PAGE = ROOT / "swift" / "README.md"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 START = "<!-- functions:start -->"
 END = "<!-- functions:end -->"
-BANNER = "// DO NOT EDIT. Written by tools/gen_swift.py from capi/include/ricemath_sht.h.\n"
+BANNER = (
+    "// DO NOT EDIT. Written by tools/gen_swift.py from capi/include/ricemath_sht.h.\n"
+)
 
 ELEM = {
     "real": "{T}",
@@ -76,8 +78,11 @@ def parse_header(text: str) -> list[Func]:
         fields = re.findall(r"^\s+(\w+) (\w+);$", match.group(1), re.MULTILINE)
         structs[match.group(2)] = list(starmap(Field, fields))
     found = re.finditer(r"^int32_t (rm_sht_\w+)\((\w+_args) args", text, re.MULTILINE)
-    return [Func(m.group(1), structs[m.group(2)]) for m in found
-            if not m[1].endswith(("_ratio", "_i64"))]
+    return [
+        Func(m.group(1), structs[m.group(2)])
+        for m in found
+        if not m[1].endswith(("_ratio", "_i64"))
+    ]
 
 
 def classify(ctype: str) -> tuple[str, str]:
@@ -87,7 +92,11 @@ def classify(ctype: str) -> tuple[str, str]:
         return "int", INTS[ctype]
     if ctype in ("double", "float"):
         return "float", ""
-    simple = {"rm_sht_grid": "grid", "rm_sht_complex": "cx", "rm_sht_complexvariance": "cv"}
+    simple = {
+        "rm_sht_grid": "grid",
+        "rm_sht_complex": "cx",
+        "rm_sht_complexvariance": "cv",
+    }
     if base in simple:
         return simple[base], ""
     match = re.match(r"rm_sht_(input|output)_(\w+)$", base)
@@ -138,7 +147,11 @@ def build_params(fn: Func) -> tuple[list[Param], bool]:
     """Return the parameters of a function and whether it returns one size."""
     flt = "Float" if fn.f32 else "Double"
     outs = [f for f in fn.fields if classify(f.ctype)[0] == "output"]
-    sole = len(outs) == 1 and outs[0].name == "out" and classify(outs[0].ctype)[1] == "size"
+    sole = (
+        len(outs) == 1
+        and outs[0].name == "out"
+        and classify(outs[0].ctype)[1] == "size"
+    )
     params = []
     for field in fn.fields:
         kind, detail = classify(field.ctype)
@@ -178,7 +191,9 @@ def emit(fn: Func, name: str, params: list[Param], *, sole: bool) -> str:
     lines.append(f"public func {name}({head}) throws{ret} {{")
     for p in params:
         lines += [pad + line for line in p.prep]
-    call_args = ", ".join(f"{f.name}: {p.value}" for f, p in zip(fn.fields, params, strict=True))
+    call_args = ", ".join(
+        f"{f.name}: {p.value}" for f, p in zip(fn.fields, params, strict=True)
+    )
     lines.extend(
         (
             pad + "var detail = rm_sht_detail()",
@@ -194,7 +209,9 @@ def emit(fn: Func, name: str, params: list[Param], *, sole: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def functions_source(funcs: list[Func]) -> tuple[str, dict[str, tuple[str, list[Param], bool]]]:
+def functions_source(
+    funcs: list[Func],
+) -> tuple[str, dict[str, tuple[str, list[Param], bool]]]:
     """Return the source of the function file and the Swift signature of each C function."""
     infos: dict[str, tuple[str, list[Param], bool]] = {}
     seen: set[tuple[str, tuple[str, ...]]] = set()
@@ -395,7 +412,10 @@ def doc_sections(text: str) -> dict[str, tuple[str, str]]:
         names, _, body = block.partition("\n")
         ins = re.search(r"^\*\*Inputs:\*\* (.*)$", body, re.MULTILINE)
         res = re.search(r"^\*\*Result:\*\* (.*)$", body, re.MULTILINE)
-        pair = (ins.group(1) if ins else "none", res.group(1) if res else "see the C page")
+        pair = (
+            ins.group(1) if ins else "none",
+            res.group(1) if res else "see the C page",
+        )
         for name in names.split(","):
             found[name.strip()] = pair
     return found
@@ -422,7 +442,11 @@ def table(funcs: list[Func], infos: dict[str, tuple[str, list[Param], bool]]) ->
         form = ""
         if twin is not None:
             alt = twin[0]
-            form = f" The `Float` form is `{alt}`." if alt != name else " It has a `Float` form."
+            form = (
+                f" The `Float` form is `{alt}`."
+                if alt != name
+                else " It has a `Float` form."
+            )
         ins, res = docs.get(fn.base, ("none", "see the C page"))
         args = ", ".join(camel(f.name) for f in fn.fields)
         rows.append(
@@ -448,7 +472,9 @@ def outputs() -> dict[pathlib.Path, str]:
     files = {
         ROOT / "swift/not-in-this-package.tsv": "".join(
             f"{name}\tThe forms of this language come with its own task.\n"
-            for name in re.findall(r"int32_t (rm_sht_\w+)\(", HEADER.read_text(encoding="utf-8"))
+            for name in re.findall(
+                r"int32_t (rm_sht_\w+)\(", HEADER.read_text(encoding="utf-8")
+            )
             if name.endswith(("_ratio", "_i64"))
         ),
         OUT / "Support.swift": SUPPORT,
