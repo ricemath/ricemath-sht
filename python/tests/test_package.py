@@ -48,7 +48,8 @@ class PackageTests(unittest.TestCase):
             names.update(re.findall(r"^pub (?:const )?fn (\w+)", source.read_text(), re.MULTILINE))
         names.discard("new")
         names.discard("scratch_len")
-        names.difference_update(deferred_uncertainty_forms((ROOT / "python/README.md").read_text(), names))
+        document = (ROOT / "python/README.md").read_text()
+        names.difference_update(deferred_uncertainty_forms(document, names))
         for name in names:
             with self.subTest(name=name):
                 function = getattr(sht, name)
@@ -73,8 +74,13 @@ class PackageTests(unittest.TestCase):
             "| `legendre_value_u` | No reason. |\n",
             valid + valid,
         ):
-            with self.subTest(row=row), self.assertRaises(AssertionError):
-                deferred_uncertainty_forms(heading + row, names)
+            with self.subTest(row=row):
+                try:
+                    deferred_uncertainty_forms(heading + row, names)
+                except AssertionError:
+                    continue
+                msg = "invalid deferral accepted"
+                raise AssertionError(msg)
 
     def test_package_metadata(self) -> None:
         """Given Cargo metadata, Python has its version, licences and no dependencies."""
