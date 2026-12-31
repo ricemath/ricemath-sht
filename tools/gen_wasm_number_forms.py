@@ -25,7 +25,6 @@ def render() -> dict[Path, str]:
     types = [MARK, "import type { Count, Grid, Numbers } from './index.js';\n",
              "export type RatioInput = bigint | { num: bigint; den: bigint };\n",
              "export interface Ratio { num: bigint; den: bigint }\n"]
-    exports = []
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     for row in rows:
@@ -33,15 +32,19 @@ def render() -> dict[Path, str]:
         base = camel(name)
         match = re.search(rf"export function {base}\((.*?)\): (.*?);\n", declarations)
         if match is None:
-            raise ValueError(f"no JavaScript declaration for {name}")
+            message = f"no JavaScript declaration for {name}"
+            raise ValueError(message)
         parameters = [part.split(": ", 1) for part in match[1].split(", ")]
         real = {camel(field) for field in re.findall(r"\bd:(\w+)", specs.get(name, ""))}
         for column, suffix in (("f32", "F32"), ("ratio", "Ratio")):
             if row[column] == "-":
                 continue
             if column == "ratio" and row[column] != "rounded":
-                raise ValueError(f"exact result adapter required for {name}")
-            result = match[2].replace("Float64Array", "Float32Array") if column == "f32" else match[2]
+                message = f"exact result adapter required for {name}"
+                raise ValueError(message)
+            result = match[2]
+            if column == "f32":
+                result = result.replace("Float64Array", "Float32Array")
             args, params, comments = [], [], []
             for key, kind in parameters:
                 converted = key
@@ -54,19 +57,20 @@ def render() -> dict[Path, str]:
                     converted = f"/** @type {{{kind}}} */ ({converted})"
                 params.append(f"{key}: {target}")
                 doc_type = target if target == "RatioInput" else (
-                    f"import('./index.js').{target}" if target in {"Count", "Grid", "Numbers"} else target
+                    f"import('./index.js').{target}"
+                    if target in {"Count", "Grid", "Numbers"} else target
                 )
                 comments.append(f" * @param {{{doc_type}}} {key}\n")
                 args.append(converted)
             call = f"plain.{base}({', '.join(args)})"
             if column == "f32":
                 call = f"single({call})"
+            names = ", ".join(key for key, _ in parameters)
             js += [f"/** {suffix} form of {base}. Uses its errors and example in README.md.\n",
                    *comments, f" * @returns {{{result}}}\n */\n",
-                   f"export function {base}{suffix}({', '.join(key for key, _ in parameters)}) {{\n",
+                   f"export function {base}{suffix}({names}) {{\n",
                    f"  return /** @type {{{result}}} */ ({call});\n", "}\n"]
             types.append(f"export function {base}{suffix}({', '.join(params)}): {result};\n")
-            exports.append(base + suffix)
     js.append("\n")
     types.append("\n")
     return {ROOT / "wasm/js/number-forms.js": "".join(js),
@@ -81,7 +85,8 @@ def main() -> None:
     for path, content in render().items():
         if args.check:
             if not path.exists() or path.read_text() != content:
-                raise SystemExit(f"stale generated file: {path.relative_to(ROOT)}")
+                message = f"stale generated file: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
         else:
             path.write_text(content)
 
