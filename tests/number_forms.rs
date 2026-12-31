@@ -46,29 +46,29 @@ fn scalar_ratios_and_32_and_64_bit_integers_keep_plain_bits() {
     // Given exact inputs, when scalar forms run, then their bits match the plain functions.
     assert_eq!(
         legendre_value_ratio(1, 2, (1_i64, 3)).unwrap().to_bits(),
-        legendre_value(1, 2, 1.0 / 3.0).unwrap().to_bits()
+        legendre_value::<f64>(1, 2, 1.0 / 3.0).unwrap().to_bits()
     );
     assert_eq!(
         legendre_value_ratio(0, 2, 0_i32).unwrap().to_bits(),
-        legendre_value(0, 2, 0.0).unwrap().to_bits()
+        legendre_value::<f64>(0, 2, 0.0).unwrap().to_bits()
     );
     assert_eq!(
         spin_value_ratio(1, 1, 2, 1_i64).unwrap().to_bits(),
-        spin_value(1, 1, 2, 1.0).unwrap().to_bits()
+        spin_value::<f64>(1, 1, 2, 1.0).unwrap().to_bits()
     );
     assert_eq!(
-        spin_value_ratio(-1, 1, 2, (1_i32, 3)).unwrap().to_bits(),
-        spin_value(-1, 1, 2, 1.0 / 3.0).unwrap().to_bits()
+        spin_value_ratio(-1, 1, 2, (1_i64, 3)).unwrap().to_bits(),
+        spin_value::<f64>(-1, 1, 2, 1.0 / 3.0).unwrap().to_bits()
     );
     assert_eq!(
-        apodised_cap_ratio((3_i64, 4), 1_i32, (1_i32, 2))
+        apodised_cap_ratio((3_i64, 4), 1_i32, (1_i64, 2))
             .unwrap()
             .to_bits(),
-        apodised_cap(0.75, 1.0, 0.5).unwrap().to_bits()
+        apodised_cap::<f64>(0.75, 1.0, 0.5).unwrap().to_bits()
     );
     let coefficients = [Complex::new(1.0, 0.0); 3];
     assert_eq!(
-        synthesis_at_ratio(&coefficients, 1, (1_i32, 3), (1_i64, 2))
+        synthesis_at_ratio(&coefficients, 1, (1_i64, 3), (1_i64, 2))
             .unwrap()
             .to_bits(),
         synthesis_at(&coefficients, 1, 1.0 / 3.0, 0.5)
@@ -93,7 +93,7 @@ fn diagonal_ratios_keep_each_output_bit() {
                 inverse_laplacian(&mut plain, 2, 1.5).unwrap();
             }
             _ => {
-                gaussian_smooth_ratio(&mut exact, 2, (3_i64, 2), (1_i32, 3)).unwrap();
+                gaussian_smooth_ratio(&mut exact, 2, (3_i64, 2), (1_i64, 3)).unwrap();
                 gaussian_smooth(&mut plain, 2, 1.5, 1.0 / 3.0).unwrap();
             }
         }
