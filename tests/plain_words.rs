@@ -4,7 +4,7 @@ use std::process::Command;
 
 /// Given the function pages, the check accepts them and tests its fault cases.
 #[test]
-fn checker_accepts_pages_and_rejects_fault_cases() {
+fn plain_words_checker_accepts_pages_and_rejects_fault_cases() {
     let out = Command::new("python3")
         .args(["-I", "tools/check_plain_words.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -21,7 +21,7 @@ fn checker_accepts_pages_and_rejects_fault_cases() {
 
 /// Given the three new texts, each has a distinct short paragraph and the gate runs the check.
 #[test]
-fn part_one_has_three_short_distinct_texts_and_a_gate_step() {
+fn plain_words_part_one_has_three_short_distinct_texts_and_a_gate_step() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-1.md")).unwrap();
     let mut sections = page.split("\n### ");
