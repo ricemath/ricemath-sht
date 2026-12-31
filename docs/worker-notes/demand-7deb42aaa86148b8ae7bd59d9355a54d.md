@@ -7,3 +7,4 @@ Generated exports and strict TypeScript pass. Replacing stale C coverage excepti
 Every-form examples and conversion edge tests are written. Added page and method notes; focused tests and lint checks are running.
 61 focused tests passed; corrected the documented output from an actual call. Built current wasm, and plain fixture replay plus offline package tests are next.
 Rust formatting, workspace clippy with -D warnings, full Python lint selection, lint-standard checks, bibliography, and repository basics pass. No native signatures or fixtures changed.
+Package verification initially hit the read-only default npm cache. Rerunning with a temporary cache; removed generated trailing blank lines.

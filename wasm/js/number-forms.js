@@ -440,4 +440,3 @@ export function clebschGordanF32(j1, m1, j2, m2, j, m) {
 export function gauntF32(l1, l2, l3, m1, m2, m3) {
   return /** @type {number} */ (single(plain.gaunt(l1, l2, l3, m1, m2, m3)));
 }
-

@@ -47,4 +47,3 @@ export function wigner3jF32(j1: Count, j2: Count, j3: Count, m1: number, m2: num
 export function wigner3jAllF32(j1: Count, j2: Count, m1: number, m2: number): { first: number; values: Float32Array };
 export function clebschGordanF32(j1: Count, m1: number, j2: Count, m2: number, j: Count, m: number): number;
 export function gauntF32(l1: Count, l2: Count, l3: Count, m1: number, m2: number, m3: number): number;
-

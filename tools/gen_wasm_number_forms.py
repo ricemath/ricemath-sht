@@ -73,8 +73,6 @@ def render() -> dict[Path, str]:
                    f"export function {base}{suffix}({names}) {{\n",
                    f"  return /** @type {{{result}}} */ ({call});\n", "}\n"]
             types.append(f"export function {base}{suffix}({', '.join(params)}): {result};\n")
-    js.append("\n")
-    types.append("\n")
     return {ROOT / "wasm/js/number-forms.js": "".join(js),
             ROOT / "wasm/js/number-forms.d.ts": "".join(types)}
 
