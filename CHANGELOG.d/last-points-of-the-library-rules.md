@@ -1,0 +1,1 @@
+- Three examples of daily work in docs/pages/examples.md with programs in examples/; the gate runs each one and compares its output. The Zenodo and citation files list keywords.
