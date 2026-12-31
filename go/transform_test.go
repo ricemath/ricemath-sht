@@ -509,11 +509,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	// Generated forms follow their plain function in separate binding tasks.
 	generated := map[string]bool{}
-	if err := filepath.WalkDir("../src/generated", func(path string, entry fs.DirEntry, err error) error {
+	if err := filepath.WalkDir("../src", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if entry.IsDir() || filepath.Ext(path) != ".rs" {
+		if entry.IsDir() || filepath.Ext(path) != ".rs" || !strings.Contains(filepath.ToSlash(path), "/generated/") {
 			return nil
 		}
 		text, err := os.ReadFile(path)
