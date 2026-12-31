@@ -1,0 +1,1 @@
+- Added require_tools (tools/gate_tools.sh), MISSING TOOL in gate.sh, test tests/gate_missing_tool.rs, changelog part.
