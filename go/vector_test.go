@@ -197,3 +197,27 @@ func TestVectorInvalidInputNamesTheArgument(t *testing.T) {
 		}
 	}
 }
+
+func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
+	coefficients := []Complex[float64]{{}, {Re: 1}, {}}
+	if err := Laplacian(coefficients, 1, math.SmallestNonzeroFloat64); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("Laplacian error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 {
+		t.Fatalf("Laplacian changed coefficients on error: %v", coefficients)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := InverseLaplacian(coefficients, 1, math.MaxFloat64); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("InverseLaplacian error = %v, want overflow", err)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	uncertainty := []ComplexVariance[float64]{{}, {Re: 17}, {}}
+	if err := LaplacianU(coefficients, []float64{1}, 1, math.SmallestNonzeroFloat64, uncertainty); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("LaplacianU error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 || uncertainty[1].Re != 17 {
+		t.Fatalf("LaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
+	}
+}
