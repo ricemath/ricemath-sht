@@ -192,7 +192,7 @@ func GradientField[T Float](coefficients []Complex[T], top int, radius T, nSide 
 	return vecSynthesize(coefficients, nil, false, top, radius, nSide, north, east, buffers)
 }
 
-//nolint:gocyclo,funlen // one pass: the modes share the same ring loops
+//nolint:gocyclo,funlen // two passes validate every result before writing any output
 func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool, b VectorBuffers[T]) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
@@ -342,7 +342,7 @@ func vecFactor(kind vecKind, sigma float64, l int, r float64) float64 {
 	return 1
 }
 
-//nolint:gocyclo // one pass: the three diagonal kinds share the same loops
+//nolint:gocyclo // two passes validate every result before writing any output
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
