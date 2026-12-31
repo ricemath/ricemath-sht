@@ -25,7 +25,10 @@ fn part_one_has_three_short_distinct_texts_and_a_gate_step() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-1.md")).unwrap();
     let mut sections = page.split("\n### ");
-    assert!(sections.next().unwrap().starts_with("# In plain words, part 1\n"));
+    assert!(sections
+        .next()
+        .unwrap()
+        .starts_with("# In plain words, part 1\n"));
     let mut texts = Vec::new();
     for name in ["new", "decouple_work_len", "apodised_cap_work_len"] {
         let section = sections.next().unwrap();
@@ -39,12 +42,16 @@ fn part_one_has_three_short_distinct_texts_and_a_gate_step() {
             .iter()
             .any(|verb| text.starts_with(verb)));
         assert!(text.contains(". Use it when "));
-        assert!(text.chars().all(|c| c.is_alphabetic() || " ,.-\n".contains(c)));
+        assert!(text
+            .chars()
+            .all(|c| c.is_alphabetic() || " ,.-\n".contains(c)));
         assert!(!text.to_lowercase().contains("compliant"));
         assert!(!texts.contains(&text));
         texts.push(text);
     }
     assert!(sections.next().is_none());
     let gate = std::fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
-    assert!(gate.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(gate
+        .lines()
+        .any(|line| line == "python3 -I tools/check_plain_words.py"));
 }
