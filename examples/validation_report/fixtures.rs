@@ -27,21 +27,22 @@ pub(crate) fn rows(function: &str) -> Result<Vec<Row>, String> {
     let found: Vec<Row> = files
         .iter()
         .flat_map(|text| text.lines().skip(2))
-        .filter_map(|line| {
-            let mut c = line.split('\t');
-            let name = c.next()?;
-            let args = c.next()?;
-            let error = c.next()?;
-            let value = c.next()?;
-            let scale = c.next()?;
-            (name == function).then(|| Row {
-                args: args.split(';').collect(),
-                error,
-                value,
-                scale,
+        .filter(|line| line.split('\t').next() == Some(function))
+        .map(|line| {
+            let mut columns = line.split('\t').skip(1);
+            let mut next = || {
+                columns
+                    .next()
+                    .ok_or_else(|| format!("incomplete row for {function}"))
+            };
+            Ok(Row {
+                args: next()?.split(';').collect(),
+                error: next()?,
+                value: next()?,
+                scale: next()?,
             })
         })
-        .collect();
+        .collect::<Result<_, String>>()?;
     if found.is_empty() {
         return Err(format!("no fixture rows for {function}"));
     }
