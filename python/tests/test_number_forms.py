@@ -66,9 +66,19 @@ class NumberFormsTests(unittest.TestCase):
             rows = list(csv.DictReader(stream, delimiter="\t"))
         for row in rows:
             for form in ("f32", "ratio"):
+                export = row["function"] + "_" + form
                 if row[form] != "-":
-                    assert row["function"] + "_" + form in FORMS
+                    assert export in FORMS
+                else:
+                    assert export not in FORMS
         assert _ffi.integer(1, "count") == 1
+        page = (ROOT / "python/README.md").read_text(encoding="utf-8")
+        for row in rows:
+            if row["ratio"] == "-" and row["f32"] != "-":
+                assert "`" + row["function"] + "`" in page
+        for name in sht._EXPLICIT:
+            assert callable(getattr(sht, name + "_f32"))
+            assert name + "_f32" in sht.__all__
 
 
 # These are binding calls for the examples in the shared list. Counts replace
