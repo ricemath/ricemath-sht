@@ -17,6 +17,7 @@ Each language has each function of the C header, except the entries of [language
 - Turn a whole sky, as if you looked from another direction: [`rotate`](#rotate), [`wigner_d`](#wigner_d).
 - Find how much power each size of pattern carries: [`power_spectrum`](#power_spectrum).
 - Carry measurement errors through each of these steps, with exact formulas: [`synthesis_u`](#synthesis_u), [`analysis_u`](#analysis_u), [`rotate_u`](#rotate_u), [`power_spectrum_u`](#power_spectrum_u).
+- Read the guide to [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
 - Work with fields that have a direction, such as the shear of galaxy shapes, on a grid of pixels that all have the same area: [`spin_synthesis`](#spin_synthesis), [`spin_analysis`](#spin_analysis), [`equal_area_rings`](#equal_area_rings).
 - Turn a complex value and its variance into an amplitude and a phase with uncertainties: [`polar`](#polar).
 
