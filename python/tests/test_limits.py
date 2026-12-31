@@ -7,9 +7,10 @@ from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
+from test_package import rejected
+
 import pyrmathsht as sht
 from pyrmathsht._ffi import call
-from test_package import rejected
 
 
 class LimitTests(unittest.TestCase):
