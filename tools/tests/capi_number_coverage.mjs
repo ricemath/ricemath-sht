@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 test('language generators and C number-form exceptions stay complete', () => {
   for (const script of ['tools/gen_kotlin.py', 'tools/gen_php.py', 'tools/gen_swift.py',
-    'tools/matlab/gen_mex.py', 'cobol/tools/gen_shim.py']) {
+    'tools/matlab/gen_mex.py', 'cobol/tools/gen_shim.py', 'fortran/tools/gen_binding.py']) {
     execFileSync('python3', ['-I', script, '--check'], { stdio: 'inherit' });
   }
   execFileSync('python3', ['-I', 'tools/check_language_functions.py'], { stdio: 'inherit' });
@@ -20,6 +20,23 @@ test('language generators and C number-form exceptions stay complete', () => {
     for (const name of names) {
       const key = language === 'kotlin' ? name.replace('rm_sht_', '') : name;
       assert.ok(missing.includes(`${key}\tThe forms of this language come with its own task.`));
+    }
+  }
+});
+
+
+test('Fortran defers only ratio and integer C declarations', () => {
+  const header = readFileSync('capi/include/ricemath_sht.h', 'utf8');
+  const binding = readFileSync('fortran/src/ricemath_sht.f90', 'utf8');
+  const policy = readFileSync('docs/language-coverage.md', 'utf8');
+  const names = [...header.matchAll(/^int32_t (rm_sht_\w+)\(\w+ args,/gm)].map(m => m[1]);
+  assert.ok(names.length > 0, 'no C argument-struct declarations checked');
+  for (const name of names) {
+    const deferred = /_(ratio|i64)$/.test(name);
+    assert.equal(binding.includes(`function ${name}(`), !deferred, name);
+    if (deferred) {
+      const suffix = name.endsWith('_ratio') ? 'ratio' : 'i64';
+      assert.ok(policy.includes(`| fortran | *_${suffix} | The forms of this language come with its own task. |`));
     }
   }
 });
