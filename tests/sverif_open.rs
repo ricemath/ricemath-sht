@@ -515,3 +515,40 @@ fn d4_25_repeatability_and_documented_f32_rounding() {
         assert_eq!(a.to_bits(), b.to_bits());
     }
 }
+
+#[cfg(test)]
+fn replay_errors<T: Float>() {
+    let mut count = 0;
+    for line in include_str!("fixtures/errors.tsv").lines().skip(2) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let args: Vec<_> = fields[1].split(';').collect();
+        let outcome = match fields[0] {
+            "legendre_value" => legendre_value(
+                args[0].parse().unwrap(),
+                args[1].parse().unwrap(),
+                T::from_f64(args[2].parse().unwrap()),
+            ),
+            "spin_value" => spin_value(
+                args[0].parse().unwrap(),
+                args[1].parse().unwrap(),
+                args[2].parse().unwrap(),
+                T::from_f64(args[3].parse().unwrap()),
+            ),
+            name => panic!("missing error replay: {name}"),
+        };
+        let expected = fields[2].strip_prefix("InvalidInput:").unwrap();
+        assert!(
+            matches!(outcome, Err(ricemath_sht::Error::InvalidInput { name, .. }) if name == expected),
+            "{line}: {outcome:?}"
+        );
+        count += 1;
+    }
+    assert_eq!(count, 6);
+}
+
+/// Given generated error rows, both precisions check the error kind and argument.
+#[test]
+fn d7_4_generated_error_rows_are_replayed_in_both_precisions() {
+    replay_errors::<f64>();
+    replay_errors::<f32>();
+}

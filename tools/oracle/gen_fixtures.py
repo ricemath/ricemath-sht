@@ -9,6 +9,7 @@ items by a comma. No route calls the crate.
 import hashlib
 import platform
 import random
+import sys
 from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
@@ -282,6 +283,33 @@ def vectors() -> None:
 GROUPS = (nodes, functions, maps, rings, rotations, spins, polar, vectors)
 
 
+def write_errors() -> None:
+    """Write domain errors from the published argument rules, without calling the crate."""
+    path = OUT.parent / "errors.tsv"
+    cases = [
+        ("legendre_value", "2;1;0.25", "degree"),
+        ("legendre_value", "0;2;2.0", "cosine"),
+        ("legendre_value", "0;2;-2.0", "cosine"),
+        ("legendre_value", "0;2;nan", "cosine"),
+        ("spin_value", "3;0;2;0.5", "spin"),
+        ("spin_value", "0;3;2;0.5", "m"),
+    ]
+    lines = [
+        "# generator: tools/oracle/gen_fixtures.py; spec/legendre.yaml and spec/spin_value.yaml input rules",
+        "function\targs\terror\tvalue\tscale",
+        *(f"{name}\t{args}\tInvalidInput:{argument}\t\t" for name, args, argument in cases),
+    ]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    manifest = OUT.parent / "MANIFEST"
+    replaced = {path.relative_to(ROOT).as_posix(), Path(__file__).relative_to(ROOT).as_posix()}
+    kept = [line for line in manifest.read_text(encoding="utf-8").splitlines()
+            if line.startswith("#") or line.split()[-1] not in replaced]
+    for source, count in ((path, len(cases)), (Path(__file__).resolve(), 0)):
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        kept.append(f"{digest} {count} {source.relative_to(ROOT)}")
+    manifest.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     """Make every group of rows and write the two files."""
     for group in GROUPS:
@@ -310,4 +338,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--errors-only" not in sys.argv:
+        main()
+    write_errors()
