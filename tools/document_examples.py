@@ -96,7 +96,7 @@ async def run(program: str, *args: str) -> str:
     return stdout.decode()
 
 
-async def libraries() -> tuple[Path, Path]:
+async def libraries() -> tuple[Path, Path, list[Path]]:
     """Build both libraries offline and use Cargo artifact paths, including custom targets."""
     output = await run(
         os.environ.get("CARGO", "cargo"), "build", "--offline", "--locked",
@@ -109,7 +109,8 @@ async def libraries() -> tuple[Path, Path]:
     ]
     rust = next(path for path in files if path.name == "libricemath_sht.rlib")
     native = next(path for path in files if path.suffix in {".so", ".dylib", ".dll"})
-    return rust, native
+    dependencies = sorted({path.parent for path in files if path.suffix == ".rlib"})
+    return rust, native, dependencies
 
 
 def compare(expected: str, actual: str, label: str) -> None:
@@ -119,14 +120,15 @@ def compare(expected: str, actual: str, label: str) -> None:
         raise ValueError(message)
 
 
-async def execute(text: str, folder: Path, rust: Path) -> dict[str, str]:
+async def execute(text: str, folder: Path, rust: Path, dependencies: list[Path]) -> dict[str, str]:
     """Compile the exact Rust block and run both complete programs."""
     code = examples(text)
     source, binary = folder / "guide.rs", folder / "guide-bin"
     source.write_text(code["rust"], encoding="utf-8")
+    search = [arg for path in dependencies for arg in ("-L", f"dependency={path}")]
     await run(
         "rustc", "--edition=2024", str(source), "--extern", f"ricemath_sht={rust}",
-        "-L", f"dependency={rust.parent / 'deps'}", "-o", str(binary),
+        *search, "-o", str(binary),
     )
     python = f"import sys; sys.path.insert(0, {str(folder)!r})\n" + code["python"]
     return {
@@ -168,7 +170,7 @@ def rejects_incomplete_pages(text: str) -> None:
 async def main() -> None:
     """Check guide links, execute examples and optionally test the checks."""
     guides = pages(ROOT)
-    rust, native = await libraries()
+    rust, native, dependencies = await libraries()
     with tempfile.TemporaryDirectory(prefix="sht-guides-") as directory:
         folder = Path(directory)
         package = folder / "pyrmathsht"
@@ -176,7 +178,7 @@ async def main() -> None:
         (package / "_lib").mkdir()
         shutil.copy2(native, package / "_lib" / native.name)
         for name, text in guides.items():
-            outputs = await execute(text, folder, rust)
+            outputs = await execute(text, folder, rust, dependencies)
             expected = examples(text)["text"]
             for language, output in outputs.items():
                 compare(expected, output, f"{name}: {language}")
