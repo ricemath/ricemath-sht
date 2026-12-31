@@ -21,6 +21,8 @@ See [docs/guide/numbers-with-an-uncertainty.md](docs/guide/numbers-with-an-uncer
 
 ## Install
 
+See the [task guides](docs/guide/index.md) for complete Rust and Python examples.
+
 ```
 cargo add ricemath-sht
 ```
