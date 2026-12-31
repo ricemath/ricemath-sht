@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 spin_column	yes	native	-	-	-		0, 0, 1.0, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-spin_value	yes	native	-	rounded	yes		0, 0, 0, 1.0	uncertain: to do
+spin_value	yes	native	yes	rounded	yes		0, 0, 0, 1.0	
 equal_area_rings	-	native	-	-	-			no real number
 spin_scratch_len	-	-	-	-	-			no real number
 equal_area_pixels	-	-	-	-	-			no real number
