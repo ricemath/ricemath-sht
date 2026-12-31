@@ -1,4 +1,5 @@
 /** An error of the library. */
+export * from './number-forms.js';
 export class ShtError extends Error {
   constructor(kind: ShtErrorKind, argument: string, reason: string);
   readonly kind: ShtErrorKind;
