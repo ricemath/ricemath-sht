@@ -15,7 +15,7 @@ MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = [
     "src/complex.rs", "src/legendre.rs", "src/quadrature.rs", "src/rings.rs", "src/rotation.rs",
-    "src/masked/mod.rs", "src/spin.rs", "src/transform.rs", "src/uncertainty.rs",
+    "src/masked/mod.rs", "src/spin.rs", "src/transform.rs", "src/uncertain.rs", "src/uncertainty.rs",
     "src/vector/mod.rs", "src/wigner3j/mod.rs",
 ]
 PUB_FN = re.compile(r"^(\s*)pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)")

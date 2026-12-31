@@ -1,0 +1,15 @@
+["legendre_value_u"]
+kind = "same-as"
+of = "legendre_value"
+
+["apodised_cap_u"]
+kind = "same-as"
+of = "apodised_cap"
+
+["spin_value_u"]
+kind = "same-as"
+of = "spin_value"
+
+["synthesis_at_u"]
+kind = "same-as"
+of = "synthesis_at"
