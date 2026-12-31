@@ -141,3 +141,28 @@ Validation details for this run:
 - Run the affected checks with the gate's Perl module path and the built C
   library: `prove -Iperl/lib perl/t/02-part2.t perl/t/03-part3.t`.
   The full gate remains a merge check. No local gate result is claimed here.
+
+Retained-review validation:
+
+- Before the repair, the two Perl files failed exactly three reason assertions:
+  quadrature expected size 2, rotation expected size 25 and rings expected size 4.
+  Each call supplied one value to the short buffer.
+- After the repair, `prove -Iperl/lib perl/t/02-part2.t perl/t/03-part3.t`
+  passed all 394 checks in one second against the release C library. This includes
+  the three added f32 error cases. Use `PERL5LIB` as set in `tools/gate.sh`.
+- `mw-test --full tests/sverif_open.rs capi/tests/boundary.rs -p ricemath-sht-capi -p ricemath-sht`
+  passed 8 property and error-row tests and 5 C boundary tests.
+- `mw-test --full tests/sverif.rs` passed 78 tests. The maximum-degree rotation
+  test has its existing debug-only skip and is checked separately in release mode.
+- Fixture integrity, bibliography and C header checks passed. No fixture was edited.
+
+Acceptance proof map:
+
+1. Given an open finding, when this repair record is read, then the entries above
+   give its named check or state the limit of the available proof.
+2. Given the repaired Perl length assertions, when the two named Perl files run,
+   then all 394 checks pass. Before the repair, the same command failed the three
+   exact assertions named above. The f32 cases also require both buffer sizes.
+3. Given the head, when the merge checks run `tools/gate.sh`, then they must check
+   exit zero and the final line `GATE GREEN`. This run did not execute the gate.
+   The focused results above do not substitute for that remaining merge check.
