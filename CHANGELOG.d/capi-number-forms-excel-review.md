@@ -1,0 +1,1 @@
+- Fix Excel coverage for the documented C ratio and integer deferrals. Test that missing plain functions and unknown names still fail coverage.

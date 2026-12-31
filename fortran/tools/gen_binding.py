@@ -43,6 +43,9 @@ def low_level(header):
     types = []
     ifaces = []
     for body, tname, fname in STRUCT.findall(header):
+        # Ratio and integer forms belong to the separate Fortran number-forms task.
+        if fname.endswith(("_ratio", "_i64")):
+            continue
         types.append("  type, bind(C) :: " + tname)
         for line in body.strip().splitlines():
             ctype, name = line.strip().rstrip(";").rsplit(" ", 1)

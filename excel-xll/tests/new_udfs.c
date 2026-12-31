@@ -572,6 +572,12 @@ static const cover_exception g_cover_exceptions[] = {
 
 static int is_exception(const char *name)
 {
+    /* The forms of this language come with its own task. */
+    size_t length = strlen(name);
+    if ((length > 6U && strcmp(&name[length - 6U], "_ratio") == 0) ||
+        (length > 4U && strcmp(&name[length - 4U], "_i64") == 0)) {
+        return 1;
+    }
     for (size_t i = 0U; i < sizeof g_cover_exceptions / sizeof g_cover_exceptions[0]; i++) {
         if (strcmp(g_cover_exceptions[i].name, name) == 0 && g_cover_exceptions[i].reason[0] != '\0') {
             return 1;

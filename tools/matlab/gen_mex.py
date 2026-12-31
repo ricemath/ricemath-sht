@@ -192,8 +192,10 @@ def parse_header(text: str) -> tuple[dict, dict]:
     """Return (small structs, argument structs) found in the header text."""
     small, args = {}, {}
     for body, name in re.findall(
-        r"typedef struct \{(.*?)\} (rm_sht_\w+);", text, re.DOTALL
+        r"typedef struct \{(.*?)\} (rm_sht_\w+|rm_ratio);", text, re.DOTALL
     ):
+        if name == "rm_ratio":
+            continue
         fields = parse_fields(re.sub(r"\s+", " ", body))
         if name.endswith("_args"):
             args[name[: -len("_args")]] = fields
@@ -469,7 +471,8 @@ def collect() -> tuple[list, list, dict]:
     docs = parse_docs(DOC.read_text())
     bound, skipped = [], []
     for name, fields in args.items():
-        if name.endswith("_f32"):
+        # C number forms are covered by the separate language task.
+        if name.endswith(("_f32", "_ratio", "_i64")):
             continue
         kind, info = classify(name, fields, small, docs)
         if kind == "bound":
