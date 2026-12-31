@@ -550,7 +550,7 @@ The program ends with a failure status when a result does not agree with the fix
 
 ## Release notes
 
-No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
+The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

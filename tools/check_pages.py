@@ -28,6 +28,10 @@ PREPARING = ("kotlin", "php", "swift", "vb")
 IN_PREPARATION = "<!-- package: in preparation -->"
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
+BANNED_REGISTRY = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\b[^\n.]*\b(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 UNDER_CONSTRUCTION = ROOT / "docs" / "pages" / "under-construction.md"
 FUNCTIONS = ROOT / "docs" / "pages" / "functions.md"
 # Pages of a language that must name every function of docs/pages/functions.md.
@@ -43,6 +47,10 @@ def faults(label: str, text: str) -> list[str]:
     """Return the faults of one page."""
     out = [f"{label}: missing: {part}" for part in (MARK, *PARTS) if part not in text]
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
+    out += [
+        f"{label}: registry absence text: {m}"
+        for m in sorted(set(BANNED_REGISTRY.findall(text)))
+    ]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
     return out
@@ -144,6 +152,9 @@ def self_test() -> int:
     done = "# t\n\nNo function here.\n"
     assert len(preparing_faults({"kotlin/README.md": done}, functions)) == len(functions)
     assert not preparing_faults({"kotlin/README.md": IN_PREPARATION + "\n" + done}, functions)
+    bad_reg = "# t\n\n**Languages:** x\n\n## Release notes\n\nThe package is not on NuGet yet.\n\n<!-- user-page -->\n"
+    reg_faults = faults("bad-nuget.md", bad_reg)
+    assert any("bad-nuget.md" in line and "registry absence text" in line for line in reg_faults)
     print("PAGES SELF-TEST OK")
     return 0
 
