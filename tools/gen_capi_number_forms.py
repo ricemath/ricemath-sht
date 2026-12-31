@@ -4,7 +4,6 @@ import argparse
 import csv
 import re
 import runpy
-import shutil
 import subprocess
 from fractions import Fraction
 from pathlib import Path
@@ -74,7 +73,8 @@ def adapter(name: str, form: str) -> str:
         f"    let buffers = [{', '.join(regions)}];",
         "    let report = report_pointer(detail, &buffers);",
         f"    let convert = || -> Result<f64_api::{plain}, Fault> {{",
-        '        let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;',
+        "        let detail_region = region(detail,"
+        ' usize::from(!detail.is_null()), "detail", true)?;',
         "        disjoint(&[detail_region,",
     ]
     lines += [f"            {r}?," for r in regions]
@@ -86,7 +86,7 @@ def adapter(name: str, form: str) -> str:
         "    };",
         "    match convert() {",
         "        Ok(plain) => {",
-        "            // SAFETY: The caller supplies live buffers; the plain export checks them.",
+        "            // SAFETY: The caller supplies live buffers. The plain export checks them.",
         f"            unsafe {{ f64_api::rm_sht_{name}(plain, detail) }}",
         "        }",
         "        Err(fault) => {",
@@ -105,7 +105,8 @@ def render() -> str:
     lines = [
         MARK,
         "//! Checked C ratio and integer forms.\n",
-        "use crate::{Detail, Fault, Input, Output, Ratio, disjoint, f64_api, finish, region, report_pointer};\n",
+        "use crate::{Detail, Fault, Input, Output, Ratio, disjoint, f64_api, finish, "
+        "region, report_pointer};\n",
         "use ricemath_sht::Complex;\n",
     ]
     for row in entries():
@@ -117,7 +118,8 @@ def render() -> str:
                 lines.append(adapter(row["function"], form))
     return subprocess.run(
         [
-            shutil.which("rustfmt") or "/usr/bin/rustfmt",
+            "/usr/bin/env",
+            "rustfmt",
             "--edition",
             "2024",
             "--emit",
@@ -130,10 +132,84 @@ def render() -> str:
     ).stdout
 
 
+def example_row(row: dict[str, str], parser: dict) -> list[str]:
+    """Build calls for one shared-index row."""
+    split = parser["split_top"]
+    lines: list[str] = []
+    name = row["function"]
+    function = next(f for f in parser["read_module"](row["module"]) if f.name == name)
+    arguments = dict(
+        zip((p.name for p in function.params), split(row["example"]), strict=True)
+    )
+    for value in list(arguments.values()):
+        if value.startswith("Wind::new("):
+            arguments.update(zip(("north", "east"), split(value[10:-1]), strict=True))
+        if value.startswith("VectorBuffers::new("):
+            arguments.update(zip(("work", "scratch"), split(value[19:-1]), strict=True))
+    plain, fields = fields_of(name)
+    for form in ("ratio", "i64"):
+        declarations, actual, expected, comparisons = [], [], [], []
+        for field, kind in fields:
+            value = arguments.get(field, "&mut [0.0; 1]")
+            if kind == "$real":
+                fraction = Fraction(value)
+                numerator, denominator = fraction.numerator, fraction.denominator
+                if form == "i64":
+                    denominator = 1
+                actual_value = (
+                    f"Ratio {{ num: {numerator}, den: {denominator} }}"
+                    if form == "ratio"
+                    else str(numerator)
+                )
+                expected_value = repr(numerator / denominator)
+            elif kind.startswith(("Input<", "Output<")):
+                raw = value.removeprefix("&mut ").removeprefix("&").replace("_f64", "")
+                declarations += [
+                    f"    let mut {field} = {raw};",
+                    f"    let mut plain_{field} = {raw};",
+                ]
+                direction = "Output" if kind.startswith("Output<") else "Input"
+                actual_value = (
+                    f"{direction} {{ ptr: {field}.as_mut_ptr(), len: {field}.len() }}"
+                )
+                expected_value = (
+                    f"{direction} {{ ptr: plain_{field}.as_mut_ptr(), "
+                    f"len: plain_{field}.len() }}"
+                )
+                if direction == "Output" and field not in ("scratch", "work"):
+                    comparisons.append(f"    assert_eq!({field}, plain_{field});")
+            else:
+                actual_value = expected_value = value
+            actual.append(f"        {field}: {actual_value},")
+            expected.append(f"        {field}: {expected_value},")
+        struct = plain.removesuffix("Args") + form.title() + "Args"
+        lines += [
+            "#[test]",
+            f"fn {name}_{form}_index_example() {{",
+            *declarations,
+            f"    let args = {struct} {{",
+            *actual,
+            "    };",
+            f"    let plain = f64_api::{plain} {{",
+            *expected,
+            "    };",
+            "    // SAFETY: Each buffer is live, initialized, and disjoint.",
+            f"    let status = unsafe {{ rm_sht_{name}_{form}(args, "
+            "core::ptr::null_mut()) };",
+            "    // SAFETY: Each buffer is live, initialized, and disjoint.",
+            f"    let expected = unsafe {{ f64_api::rm_sht_{name}(plain, "
+            "core::ptr::null_mut()) };",
+            "    assert_eq!(status, 0);",
+            "    assert_eq!(status, expected);",
+            *comparisons,
+            "}",
+        ]
+    return lines
+
+
 def examples() -> str:
     """Generate calls from the exact examples in the shared index."""
     parser = runpy.run_path(str(ROOT / "tools/gen_number_forms.py"))
-    split = parser["split_top"]
     lines = [
         MARK,
         "//! Shared-index examples for the C forms.",
@@ -143,83 +219,11 @@ def examples() -> str:
     for row in entries():
         if row["ratio"] == "-":
             continue
-        name = row["function"]
-        function = next(
-            f for f in parser["read_module"](row["module"]) if f.name == name
-        )
-        arguments = dict(
-            zip((p.name for p in function.params), split(row["example"]), strict=True)
-        )
-        for field, value in list(arguments.items()):
-            if value.startswith("Wind::new("):
-                arguments.update(
-                    zip(("north", "east"), split(value[10:-1]), strict=True)
-                )
-            if value.startswith("VectorBuffers::new("):
-                arguments.update(
-                    zip(("work", "scratch"), split(value[19:-1]), strict=True)
-                )
-        plain, fields = fields_of(name)
-        for form in ("ratio", "i64"):
-            declarations, actual, expected, comparisons = [], [], [], []
-            for field, kind in fields:
-                value = arguments.get(field, "&mut [0.0; 1]")
-                if kind == "$real":
-                    fraction = Fraction(value)
-                    numerator, denominator = fraction.numerator, fraction.denominator
-                    if form == "i64":
-                        denominator = 1
-                    actual_value = (
-                        f"Ratio {{ num: {numerator}, den: {denominator} }}"
-                        if form == "ratio"
-                        else str(numerator)
-                    )
-                    expected_value = repr(numerator / denominator)
-                elif kind.startswith(("Input<", "Output<")):
-                    raw = (
-                        value.removeprefix("&mut ")
-                        .removeprefix("&")
-                        .replace("_f64", "")
-                    )
-                    declarations += [
-                        f"    let mut {field} = {raw};",
-                        f"    let mut plain_{field} = {raw};",
-                    ]
-                    direction = "Output" if kind.startswith("Output<") else "Input"
-                    actual_value = f"{direction} {{ ptr: {field}.as_mut_ptr(), len: {field}.len() }}"
-                    expected_value = (
-                        f"{direction} {{ ptr: plain_{field}.as_mut_ptr(), "
-                        f"len: plain_{field}.len() }}"
-                    )
-                    if direction == "Output" and field not in ("scratch", "work"):
-                        comparisons.append(f"    assert_eq!({field}, plain_{field});")
-                else:
-                    actual_value = expected_value = value
-                actual.append(f"        {field}: {actual_value},")
-                expected.append(f"        {field}: {expected_value},")
-            struct = plain.removesuffix("Args") + form.title() + "Args"
-            lines += [
-                "#[test]",
-                f"fn {name}_{form}_index_example() {{",
-                *declarations,
-                f"    let args = {struct} {{",
-                *actual,
-                "    };",
-                f"    let plain = f64_api::{plain} {{",
-                *expected,
-                "    };",
-                "    // SAFETY: Each buffer is live, initialized, and disjoint.",
-                f"    let status = unsafe {{ rm_sht_{name}_{form}(args, core::ptr::null_mut()) }};",
-                "    // SAFETY: Each buffer is live, initialized, and disjoint.",
-                f"    let expected = unsafe {{ f64_api::rm_sht_{name}(plain, core::ptr::null_mut()) }};",
-                "    assert_eq!(status, 0);",
-                "    assert_eq!(status, expected);",
-                *comparisons,
-                "}",
-            ]
+        lines.extend(example_row(row, parser))
     return subprocess.run(
         [
-            shutil.which("rustfmt") or "/usr/bin/rustfmt",
+            "/usr/bin/env",
+            "rustfmt",
             "--edition",
             "2024",
             "--emit",
