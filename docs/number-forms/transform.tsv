@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+coefficient_index	-	-	-	-	-			no real number
+synthesis_at	yes	native	-	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	?
+synthesis	yes	native	yes	-	-			?
+analysis	yes	native	yes	rounded	yes		?	

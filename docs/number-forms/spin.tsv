@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+spin_column	yes	native	-	rounded	yes		?	?
+spin_value	yes	native	-	rounded	yes		0, 0, 0, 1.0	?
+equal_area_rings	-	native	-	-	-			no real number
+spin_scratch_len	-	-	-	-	-			no real number
+equal_area_pixels	-	-	-	-	-			no real number
+spin_coefficient_index	-	-	-	-	-			no real number
+spin_synthesis	yes	native	yes	-	-			?
+spin_analysis	yes	native	yes	-	-			?
+spin_analysis_refined	yes	native	-	-	-			?

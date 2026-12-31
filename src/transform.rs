@@ -772,6 +772,11 @@ fn finite(ok: bool, function: &'static str) -> Result<(), Error> {
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/transform.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod same_bits {
     extern crate std;

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wigner_d	yes	native	-	rounded	yes		?	?
+rotate	yes	native	yes	rounded	yes		&mut a, 0, 0.1, 0.2, 0.3, &mut [0.0; 3]	
+power_spectrum	yes	native	yes	-	-			?

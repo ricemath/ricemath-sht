@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mask_coupling	yes	native	-	rounded	yes		?	?
+bin_matrix	yes	native	-	rounded	yes		?	?
+bin_spectrum	yes	native	-	rounded	yes		?	?
+decouple_work_len	-	-	-	-	-			no real number
+decouple	yes	native	yes	rounded	yes		?	
+apodised_cap	yes	native	-	rounded	yes		0.75, 1.0, 0.5	?
+apodised_cap_work_len	-	-	-	-	-			no real number
+apodised_cap_spectrum	yes	native	-	rounded	yes		?	?

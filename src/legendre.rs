@@ -437,3 +437,8 @@ pub fn legendre_value<T: Float>(m: usize, degree: usize, x: T) -> Result<T, Erro
     walk(m, degree - m + 1, xf, |_, v| last = v);
     Ok(T::from_f64(last))
 }
+
+#[rustfmt::skip]
+#[path = "generated/legendre.rs"]
+mod forms;
+pub use forms::*;
