@@ -363,30 +363,42 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 		}
 	}
 	r := float64(radius)
-	for l := 0; l <= top; l++ {
-		f := vecFactor(kind, sigma, l, r)
-		for m := 0; m <= l; m++ {
-			i, err := CoefficientIndex(top, l, m)
-			if err != nil {
-				return err
-			}
-			re, im := vecGet(c, i)
-			vecPut(c, i, f*re, f*im)
-			if withVar {
+	for pass := 0; pass < 2; pass++ {
+		for l := 0; l <= top; l++ {
+			f := vecFactor(kind, sigma, l, r)
+			for m := 0; m <= l; m++ {
+				i, err := CoefficientIndex(top, l, m)
+				if err != nil {
+					return err
+				}
+				re, im := vecGet(c, i)
+				newRe, newIm := f*re, f*im
 				var a, b float64
-				if len(stdDev) == 1 {
-					a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
-				} else {
-					a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
+				if withVar {
+					if len(stdDev) == 1 {
+						a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
+					} else {
+						a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
+					}
 				}
-				v := ComplexVariance[T]{Re: T(a * a)}
-				if m != 0 {
-					v.Im = T(b * b)
+				if pass == 0 {
+					if !isFinite(newRe) || !isFinite(newIm) || !isFinite(a*a) || !isFinite(b*b) {
+						return &OverflowError{Function: "laplacian"}
+					}
+					continue
 				}
-				uncertainty[i] = v
+				vecPut(c, i, newRe, newIm)
+				if withVar {
+					v := ComplexVariance[T]{Re: T(a * a)}
+					if m != 0 {
+						v.Im = T(b * b)
+					}
+					uncertainty[i] = v
+				}
 			}
 		}
 	}
+
 	return nil
 }
 
