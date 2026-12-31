@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { copyFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-test("Python wheel and number forms", () => {
+test("Python wheel and number forms", (context) => {
   for (const name of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     copyFileSync(name, "python/" + name);
   }
@@ -13,4 +13,7 @@ test("Python wheel and number forms", () => {
     timeout: 55000,
   });
   assert.equal(run.status, 0, run.stdout + run.stderr);
+  const summary = run.stderr.match(/Ran \d+ tests in [^\n]+/);
+  assert.ok(summary, "The Python runner must collect tests");
+  context.diagnostic(summary[0]);
 });

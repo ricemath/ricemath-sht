@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pyrmathsht as sht
 from pyrmathsht import _ffi
-from pyrmathsht._number_forms import FORMS
+from pyrmathsht._number_forms import EXPLICIT, FORMS
 from pyrmathsht._numbers import explicit_f32
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,7 +76,7 @@ class NumberFormsTests(unittest.TestCase):
         for row in rows:
             if row["ratio"] == "-" and row["f32"] != "-":
                 assert "`" + row["function"] + "`" in page
-        for name in sht._EXPLICIT:
+        for name in EXPLICIT:
             assert callable(getattr(sht, name + "_f32"))
             assert name + "_f32" in sht.__all__
 
