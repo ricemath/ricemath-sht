@@ -31,9 +31,10 @@ class PackageTests(unittest.TestCase):
             names.update(re.findall(r"^pub (?:const )?fn (\w+)", source.read_text(), re.MULTILINE))
         names.discard("new")
         names.discard("scratch_len")
-        # Rust-only Measured/Uncertain forms: not exported, the C and Python forms come with their own task.
-        for name in ("legendre_value_u", "apodised_cap_u", "spin_value_u", "synthesis_at_u"):
-            names.discard(name)
+        # Rust-only forms: not exported, the Python forms come with their own task.
+        names.difference_update(
+            ("legendre_value_u", "apodised_cap_u", "spin_value_u", "synthesis_at_u"),
+        )
         for name in names:
             with self.subTest(name=name):
                 function = getattr(sht, name)
