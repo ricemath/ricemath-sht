@@ -245,6 +245,8 @@ def apis(items: list[str], structs: dict[str, list[tuple[str, str]]]) -> list[Ap
         match = FUNC.match(item)
         if match is None:
             continue
+        if match.group(1).endswith(("_ratio", "_i64")):
+            continue
         args = structs.get(match.group(2))
         if args is None:
             message = "missing argument struct " + match.group(2)
@@ -530,7 +532,12 @@ def outputs() -> dict[Path, str]:
     found = apis(items, structs)
     docs = function_docs(FUNCTIONS.read_text(encoding="utf-8"))
     page = page_text(PAGE.read_text(encoding="utf-8"), table(found, docs))
-    return {DECLARATIONS: declarations_text(items), NATIVE: php_source(found), PAGE: page}
+    missing = "".join(
+        f"{m[1]}\tThe forms of this language come with its own task.\n"
+        for item in items if (m := FUNC.match(item)) and m[1].endswith(("_ratio", "_i64"))
+    )
+    return {DECLARATIONS: declarations_text(items), NATIVE: php_source(found), PAGE: page,
+            ROOT / "php/not-in-this-package.tsv": missing}
 
 
 def main(argv: list[str]) -> int:

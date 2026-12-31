@@ -469,7 +469,8 @@ def collect() -> tuple[list, list, dict]:
     docs = parse_docs(DOC.read_text())
     bound, skipped = [], []
     for name, fields in args.items():
-        if name.endswith("_f32"):
+        # C number forms are covered by the separate language task.
+        if name.endswith(("_f32", "_ratio", "_i64")):
             continue
         kind, info = classify(name, fields, small, docs)
         if kind == "bound":

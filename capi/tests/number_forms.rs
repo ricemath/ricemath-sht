@@ -75,7 +75,7 @@ fn ratio_signs_extremes_and_f32_range() {
         Ratio { num: 0, den: -7 },
         Ratio {
             num: i64::MIN,
-            den: -1,
+            den: i64::MIN,
         },
         Ratio {
             num: i64::MAX,

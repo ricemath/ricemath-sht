@@ -245,9 +245,16 @@ def table(methods: list[Method], names: list[str]) -> str:
     return "\n".join(head + rows)
 
 
+def number_reason(name: str) -> str:
+    """Give the separate task reason for C number forms."""
+    if name.endswith(("_ratio", "_i64")):
+        return "The forms of this language come with its own task."
+    return NO_JAVA
+
+
 def missing_file(methods: list[Method], names: list[str]) -> str:
     """Return the text of the list of C functions that have no Kotlin call."""
-    lines = [f"{n}\t{NO_JAVA}" for n in names if not has_method(n, methods)]
+    lines = [f"{n}\t{number_reason(n)}" for n in names if not has_method(n, methods)]
     return "".join(line + "\n" for line in lines)
 
 

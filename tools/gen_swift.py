@@ -76,7 +76,8 @@ def parse_header(text: str) -> list[Func]:
         fields = re.findall(r"^\s+(\w+) (\w+);$", match.group(1), re.MULTILINE)
         structs[match.group(2)] = list(starmap(Field, fields))
     found = re.finditer(r"^int32_t (rm_sht_\w+)\((\w+_args) args", text, re.MULTILINE)
-    return [Func(m.group(1), structs[m.group(2)]) for m in found]
+    return [Func(m.group(1), structs[m.group(2)]) for m in found
+            if not m[1].endswith(("_ratio", "_i64"))]
 
 
 def classify(ctype: str) -> tuple[str, str]:
@@ -445,6 +446,11 @@ def outputs() -> dict[pathlib.Path, str]:
     funcs = parse_header(HEADER.read_text(encoding="utf-8"))
     source, infos = functions_source(funcs)
     files = {
+        ROOT / "swift/not-in-this-package.tsv": "".join(
+            f"{name}\tThe forms of this language come with its own task.\n"
+            for name in re.findall(r"int32_t (rm_sht_\w+)\(", HEADER.read_text(encoding="utf-8"))
+            if name.endswith(("_ratio", "_i64"))
+        ),
         OUT / "Support.swift": SUPPORT,
         OUT / "Bridge.swift": bridge_source(),
         OUT / "Functions.swift": source,

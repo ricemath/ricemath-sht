@@ -25,6 +25,9 @@ def build(header):
          '#include "ricemath_sht.h"', ""]
     names = []
     for body, targs, fname in STRUCT.findall(header):
+        # C number forms are covered by the separate language task.
+        if fname.endswith(("_ratio", "_i64")):
+            continue
         short = fname[len("rm_sht_"):]
         params, sets = [], []
         for line in body.strip().splitlines():

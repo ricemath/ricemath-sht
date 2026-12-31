@@ -73,8 +73,8 @@ def adapter(name: str, form: str) -> str:
         f"    let buffers = [{', '.join(regions)}];",
         "    let report = report_pointer(detail, &buffers);",
         f"    let convert = || -> Result<f64_api::{plain}, Fault> {{",
-        "        let detail_region = region(detail,"
-        ' usize::from(!detail.is_null()), "detail", true)?;',
+        ("        let detail_region = region(detail,"
+        ' usize::from(!detail.is_null()), "detail", true)?;'),
         "        disjoint(&[detail_region,",
     ]
     lines += [f"            {r}?," for r in regions]
@@ -105,8 +105,8 @@ def render() -> str:
     lines = [
         MARK,
         "//! Checked C ratio and integer forms.\n",
-        "use crate::{Detail, Fault, Input, Output, Ratio, disjoint, f64_api, finish, "
-        "region, report_pointer};\n",
+        ("use crate::{Detail, Fault, Input, Output, Ratio, disjoint, f64_api, finish, "
+        "region, report_pointer};\n"),
         "use ricemath_sht::Complex;\n",
     ]
     for row in entries():
@@ -194,11 +194,11 @@ def example_row(row: dict[str, str], parser: dict) -> list[str]:
             *expected,
             "    };",
             "    // SAFETY: Each buffer is live, initialized, and disjoint.",
-            f"    let status = unsafe {{ rm_sht_{name}_{form}(args, "
-            "core::ptr::null_mut()) };",
+            (f"    let status = unsafe {{ rm_sht_{name}_{form}(args, "
+            "core::ptr::null_mut()) };"),
             "    // SAFETY: Each buffer is live, initialized, and disjoint.",
-            f"    let expected = unsafe {{ f64_api::rm_sht_{name}(plain, "
-            "core::ptr::null_mut()) };",
+            (f"    let expected = unsafe {{ f64_api::rm_sht_{name}(plain, "
+            "core::ptr::null_mut()) };"),
             "    assert_eq!(status, 0);",
             "    assert_eq!(status, expected);",
             *comparisons,
