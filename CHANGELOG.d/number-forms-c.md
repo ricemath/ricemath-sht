@@ -1,0 +1,2 @@
+- Add generated C ratio and i64 forms, checked integer conversion, shared-index examples, and language coverage reasons.
+- Keep deferred C ratio and i64 declarations out of the Fortran generator. Check Fortran generation with the other binding coverage tests.

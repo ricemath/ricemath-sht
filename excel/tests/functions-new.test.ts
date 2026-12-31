@@ -175,8 +175,19 @@ await test("an invalid input gives #NUM! naming the input", async (): Promise<vo
   assert.throws(() => fns.decouple([[1, 2]], 2, col([1, 1])), /#(NUM|VALUE)! k/);
 });
 
+const header = readFileSync(
+  fileURLToPath(new URL("../../capi/include/ricemath_sht.h", import.meta.url)),
+  "utf8",
+);
+
 /** C names that the add-in does not bind, each with its reason. */
 const EXEMPT: Record<string, string> = {
+  ...Object.fromEntries(
+    [...header.matchAll(/^int32_t rm_sht_(\w+_(?:ratio|i64))\(/gm)].map((match) => [
+      match[1] ?? "",
+      "The forms of this language come with its own task.",
+    ]),
+  ),
   grid_scratch_len: "the wasm wrapper computes the scratch size inside the call",
   vector_work_len: "the wasm wrapper computes the work size inside the call",
   decouple_work_len: "the wasm wrapper computes the work size inside the call",
@@ -184,12 +195,8 @@ const EXEMPT: Record<string, string> = {
 };
 
 /** Gives the C functions of the header that a module object lacks. */
-function missing(module: Record<string, unknown>): string[] {
-  const header = readFileSync(
-    fileURLToPath(new URL("../../capi/include/ricemath_sht.h", import.meta.url)),
-    "utf8",
-  );
-  const names = [...header.matchAll(/^int32_t rm_sht_(\w+)\(/gm)]
+function missing(module: Record<string, unknown>, text = header): string[] {
+  const names = [...text.matchAll(/^int32_t rm_sht_(\w+)\(/gm)]
     .map((m) => m[1] ?? "")
     .filter((n) => !n.endsWith("_f32"));
   return names.filter((n) => {
@@ -204,4 +211,19 @@ await test("every function of the C header is a custom function or has a reason"
   const copy: Record<string, unknown> = { ...fns };
   delete copy.wigner3jAll;
   assert.deepEqual(missing(copy), ["wigner_3j_all"]);
+  const withoutLegendre: Record<string, unknown> = { ...fns };
+  delete withoutLegendre.legendreValue;
+  assert.deepEqual(missing(withoutLegendre), ["legendre_value"]);
+  assert.deepEqual(missing(fns, "int32_t rm_sht_unknown_ratio(void);"), ["unknown_ratio"]);
+  const policy = readFileSync(
+    fileURLToPath(new URL("../../docs/language-coverage.md", import.meta.url)),
+    "utf8",
+  );
+  for (const suffix of ["ratio", "i64"]) {
+    const entries = Object.entries(EXEMPT).filter(([name]) => name.endsWith(`_${suffix}`));
+    assert.ok(entries.length > 0, `no ${suffix} coverage exceptions`);
+    for (const [, reason] of entries) {
+      assert.ok(policy.includes(`| excel | *_${suffix} | ${reason} |`));
+    }
+  }
 });

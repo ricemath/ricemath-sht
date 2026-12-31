@@ -1,0 +1,1 @@
+- docs/benchmarks.md: no batch call is chosen (the library works on whole arrays); each function has its SIMD decision and reason.
