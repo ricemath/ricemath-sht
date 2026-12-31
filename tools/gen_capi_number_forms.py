@@ -136,6 +136,39 @@ def render() -> str:
     ).stdout
 
 
+def rejection_checks(
+    name: str,
+    form: str,
+    struct: str,
+    fields: list[tuple[str, str]],
+    comparisons: list[str],
+) -> list[str]:
+    """Reject lossy inputs and zero denominators for each scalar parameter."""
+    lines: list[str] = []
+    for field, kind in fields:
+        if kind == "$real":
+            bad_values = (
+                [
+                    "Ratio { num: 1, den: 0 }",
+                    "Ratio { num: 9_007_199_254_740_993, den: 1 }",
+                ]
+                if form == "ratio"
+                else ["9_007_199_254_740_993"]
+            )
+            for bad in bad_values:
+                lines += [
+                    f"    let bad = {struct} {{ {field}: {bad}, ..args }};",
+                    "    // SAFETY: Each buffer remains live and disjoint.",
+                    (
+                        f"    let status = unsafe {{ rm_sht_{name}_{form}(bad, "
+                        "core::ptr::null_mut()) };"
+                    ),
+                    "    assert_eq!(status, 1);",
+                ]
+                lines.extend(comparisons)
+    return lines
+
+
 def example_row(row: dict[str, str], parser: dict) -> list[str]:
     """Build calls for one shared-index row."""
     split = parser["split_top"]
@@ -211,27 +244,7 @@ def example_row(row: dict[str, str], parser: dict) -> list[str]:
             "    assert_eq!(status, expected);",
             *comparisons,
         ]
-        for field, kind in fields:
-            if kind == "$real":
-                bad_values = (
-                    [
-                        "Ratio { num: 1, den: 0 }",
-                        "Ratio { num: 9_007_199_254_740_993, den: 1 }",
-                    ]
-                    if form == "ratio"
-                    else ["9_007_199_254_740_993"]
-                )
-                for bad in bad_values:
-                    lines += [
-                        f"    let bad = {struct} {{ {field}: {bad}, ..args }};",
-                        "    // SAFETY: Each buffer remains live and disjoint.",
-                        (
-                            f"    let status = unsafe {{ rm_sht_{name}_{form}(bad, "
-                            "core::ptr::null_mut()) };"
-                        ),
-                        "    assert_eq!(status, 1);",
-                    ]
-                    lines.extend(comparisons)
+        lines.extend(rejection_checks(name, form, struct, fields, comparisons))
         lines.append("}")
     return lines
 
