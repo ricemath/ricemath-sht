@@ -117,6 +117,8 @@ def assignment_stub(node: ast.Assign) -> str:
     if target.id == "__all__":
         names = ast.literal_eval(node.value)
         return "__all__ = [\n" + "".join(f'    "{name}",\n' for name in names) + "]\n"
+    if target.id == "__version__":
+        return "__version__: str\n"
     if any(isinstance(t, ast.Name) and t.id.startswith("_") for t in node.targets):
         return ""
     if isinstance(node.value, ast.Constant):

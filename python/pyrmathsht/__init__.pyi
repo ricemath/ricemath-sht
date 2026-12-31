@@ -8,6 +8,8 @@ from ._ffi import ShtError as ShtError
 from ._ffi import ShtOverflowError as ShtOverflowError
 from ._numbers import Real as Real
 
+__version__: str
+
 MAX_DEGREE: int
 
 StdDev: TypeAlias = Real | Sequence[Real]
