@@ -1,7 +1,9 @@
 // Header coverage checks for bindings affected by the new C exports.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { appendFileSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 test('language generators and C number-form exceptions stay complete', () => {
@@ -52,4 +54,22 @@ test('Excel documents deferred C forms and reports missing plain exports', () =>
     '--test-name-pattern=every function of the C header', 'excel/tests/functions-new.test.ts'], {
     stdio: 'inherit', env,
   });
+});
+
+test('PHP page coverage still rejects a new form without an explicit reason', () => {
+  const root = mkdtempSync(join(tmpdir(), 'capi-php-page-'));
+  for (const file of ['php/tests/page.php', 'php/README.md', 'php/not-in-this-package.tsv',
+    'docs/pages/functions.md', 'capi/include/ricemath_sht.h']) {
+    const target = join(root, file);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(file, target);
+  }
+  const page = join(root, 'php/tests/page.php');
+  const baseline = spawnSync('php', [page], { encoding: 'utf8' });
+  assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
+  appendFileSync(join(root, 'capi/include/ricemath_sht.h'),
+    '\nint32_t rm_sht_unlisted_ratio(void);\n');
+  const missing = spawnSync('php', [page], { encoding: 'utf8' });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /the page has no table line for unlisted_ratio/);
 });
