@@ -1,2 +1,3 @@
 - Plan: check vendor num-core fraction.rs exists; add Cargo dep + patch; add src/number.rs from spec adapted to src/error.rs; lib.rs exports; run tools/gate.sh.
 - Started: checking vendor and error.rs.
+- Done: number.rs written, Cargo dep+patch, lib.rs exports; cargo build ok. Next: tests, clippy, changelog part, baseline part, AGENTS line, gate.

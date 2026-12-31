@@ -33,6 +33,8 @@
 //! - Power spectrum of a masked field: [`mask_coupling`], [`bin_matrix`], [`bin_spectrum`],
 //!   [`decouple`], [`decouple_u`], [`apodised_cap`], [`apodised_cap_spectrum`].
 //! - Coupling of angular momenta: [`wigner_3j`], [`wigner_3j_all`], [`clebsch_gordan`], [`gaunt`].
+//!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 #![no_std]
 #![forbid(unsafe_code)]
 
@@ -41,6 +43,7 @@ mod error;
 mod float;
 mod legendre;
 mod masked;
+mod number;
 mod quadrature;
 mod rings;
 mod rotation;
@@ -52,6 +55,7 @@ mod wigner3j;
 
 pub use complex::Complex;
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use float::Float;
 pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use quadrature::gauss_legendre_rings;
