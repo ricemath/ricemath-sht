@@ -55,9 +55,9 @@ mod wigner3j;
 
 pub use complex::Complex;
 pub use error::Error;
-pub use number::{ExactNumber, Fraction};
 pub use float::Float;
 pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
+pub use number::{ExactNumber, Fraction};
 pub use quadrature::gauss_legendre_rings;
 pub use rings::ring_weights;
 pub use uncertainty::{ComplexVariance, Polar, polar};
