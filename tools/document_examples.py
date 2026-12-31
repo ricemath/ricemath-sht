@@ -60,7 +60,7 @@ def pages(root: Path) -> dict[str, str]:
     if not 4 <= len(result) <= 8:
         message = "need four to eight task guides"
         raise ValueError(message)
-    check_links(folder, {"index.md": index, **result})
+    check_links(folder, {"index.md": index} | result)
     readme = (root / "README.md").read_text(encoding="utf-8")
     if readme.find("(docs/guide/index.md)") < readme.index("## Install"):
         message = "README needs the guide index link after Install"
