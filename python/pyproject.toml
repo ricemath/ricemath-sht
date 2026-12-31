@@ -24,3 +24,7 @@ extend = "../tools/lint/ruff.toml"
 "tests/test_wheel_contract.py" = ["S603", "S607"]
 # Monte Carlo uses a fixed seed for repeatable numerical checks.
 "tests/test_numeric.py" = ["S311"]
+
+[tool.setuptools.package-data]
+# The wheel carries the description of each function for assistants; build_backend.py copies it.
+pyrmathsht = ["py.typed", "assistant.json"]
