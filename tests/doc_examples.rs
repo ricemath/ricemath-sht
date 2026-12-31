@@ -18,5 +18,7 @@ fn guides_and_results_are_checked() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(String::from_utf8_lossy(&output.stdout).contains("GUIDES OK"));
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(report.contains("GUIDES OK:"));
+    assert!(report.contains("Wrong numbers rejected for Rust and Python"));
 }

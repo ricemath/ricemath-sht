@@ -120,6 +120,13 @@ def compare(expected: str, actual: str, label: str) -> None:
         raise ValueError(message)
 
 
+def check_results(text: str, outputs: dict[str, str], label: str) -> None:
+    """Compare both programs with the expected result extracted from the page."""
+    expected = examples(text)["text"]
+    for language, output in outputs.items():
+        compare(expected, output, f"{label}: {language}")
+
+
 async def execute(text: str, folder: Path, rust: Path, dependencies: list[Path]) -> dict[str, str]:
     """Compile the exact Rust block and run both complete programs."""
     code = examples(text)
@@ -137,13 +144,15 @@ async def execute(text: str, folder: Path, rust: Path, dependencies: list[Path])
     }
 
 
-def rejects_wrong_results(expected: str, outputs: dict[str, str]) -> None:
+def rejects_wrong_results(text: str, outputs: dict[str, str]) -> None:
     """Given a wrong number on a page, reject it for each language."""
+    expected = examples(text)["text"]
     wrong = re.sub(r"\d", lambda match: "8" if match[0] == "9" else "9", expected, count=1)
     assert wrong != expected
+    damaged = text.replace("```text\n" + expected, "```text\n" + wrong, 1)
     for language, output in outputs.items():
         try:
-            compare(wrong, output, language)
+            check_results(damaged, {language: output}, "wrong number")
         except ValueError:
             continue
         message = f"accepted a wrong number for {language}"
@@ -179,13 +188,13 @@ async def main() -> None:
         shutil.copy2(native, package / "_lib" / native.name)
         for name, text in guides.items():
             outputs = await execute(text, folder, rust, dependencies)
-            expected = examples(text)["text"]
-            for language, output in outputs.items():
-                compare(expected, output, f"{name}: {language}")
+            check_results(text, outputs, name)
             if "--self-test" in sys.argv:
-                rejects_wrong_results(expected, outputs)
+                rejects_wrong_results(text, outputs)
                 rejects_incomplete_pages(text)
             print(f"{name}: Rust and Python results match")
+    if "--self-test" in sys.argv:
+        print("Wrong numbers rejected for Rust and Python")
     print(f"GUIDES OK: {len(guides)} guides")
 
 
