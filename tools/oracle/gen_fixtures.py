@@ -295,7 +295,7 @@ def write_errors() -> None:
         ("spin_value", "0;3;2;0.5", "m"),
     ]
     lines = [
-        "# generator: tools/oracle/gen_fixtures.py; spec/legendre.yaml and spec/spin_value.yaml input rules",
+        "# generator: tools/oracle/gen_fixtures.py; spec argument rules",
         "function\targs\terror\tvalue\tscale",
         *(f"{name}\t{args}\tInvalidInput:{argument}\t\t" for name, args, argument in cases),
     ]

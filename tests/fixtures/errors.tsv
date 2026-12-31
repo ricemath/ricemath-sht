@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py; spec/legendre.yaml and spec/spin_value.yaml input rules
+# generator: tools/oracle/gen_fixtures.py; spec argument rules
 function	args	error	value	scale
 legendre_value	2;1;0.25	InvalidInput:degree		
 legendre_value	0;2;2.0	InvalidInput:x		
