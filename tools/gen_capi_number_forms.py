@@ -3,7 +3,10 @@
 import argparse
 import csv
 import re
+import runpy
 import subprocess
+import shutil
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,11 +27,13 @@ def fields_of(name: str) -> tuple[str, list[tuple[str, str]]]:
     )
     match = re.search(rf"boundary! \{{ \$module, \$rm_sht_{name}, (\w+),", source)
     if match is None:
-        raise SystemExit(f"no C binding for {name}")
+        message = f"no C binding for {name}"
+        raise SystemExit(message)
     struct = match[1]
     body = re.search(rf"pub struct {struct} \{{(.*?)\n        \}}", source, re.DOTALL)
     if body is None:
-        raise SystemExit(f"no argument struct for {name}")
+        message = f"no argument struct for {name}"
+        raise SystemExit(message)
     return struct, re.findall(r"pub (\w+): (.+),", body[1])
 
 
@@ -84,10 +89,71 @@ def render() -> str:
         for column, form in (("ratio", "ratio"), ("integer", "i64")):
             if row[column] != "-":
                 if column == "ratio" and row[column] != "rounded":
-                    raise SystemExit("exact results need an rm_ratio result adapter")
+                    message = "exact results need an rm_ratio result adapter"
+                    raise SystemExit(message)
                 lines.append(adapter(row["function"], form))
     return subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input="\n".join(lines), text=True, capture_output=True, check=True,
+    ).stdout
+
+
+def examples() -> str:
+    """Generate calls from the exact examples in the shared index."""
+    parser = runpy.run_path(str(ROOT / "tools/gen_number_forms.py"))
+    split = parser["split_top"]
+    lines = [MARK, "//! Shared-index examples for the C forms.",
+             "use ricemath_sht::Complex;",
+             "use ricemath_sht_capi::{Input, Output, Ratio, f64_api, number_forms::*};"]
+    for row in entries():
+        if row["ratio"] == "-":
+            continue
+        name = row["function"]
+        function = next(f for f in parser["read_module"](row["module"]) if f.name == name)
+        arguments = dict(zip((p.name for p in function.params), split(row["example"]), strict=True))
+        for field, value in list(arguments.items()):
+            if value.startswith("Wind::new("):
+                arguments.update(zip(("north", "east"), split(value[10:-1]), strict=True))
+            if value.startswith("VectorBuffers::new("):
+                arguments.update(zip(("work", "scratch"), split(value[19:-1]), strict=True))
+        plain, fields = fields_of(name)
+        for form in ("ratio", "i64"):
+            declarations, actual, expected, comparisons = [], [], [], []
+            for field, kind in fields:
+                value = arguments.get(field, "&mut [0.0; 1]")
+                if kind == "$real":
+                    fraction = Fraction(value)
+                    numerator, denominator = fraction.numerator, fraction.denominator
+                    if form == "i64":
+                        denominator = 1
+                    actual_value = (f"Ratio {{ num: {numerator}, den: {denominator} }}"
+                                    if form == "ratio" else str(numerator))
+                    expected_value = repr(numerator / denominator)
+                elif kind.startswith(("Input<", "Output<")):
+                    raw = value.removeprefix("&mut ").removeprefix("&").replace("_f64", "")
+                    declarations += [f"    let mut {field} = {raw};",
+                                     f"    let mut plain_{field} = {raw};"]
+                    direction = "Output" if kind.startswith("Output<") else "Input"
+                    actual_value = f"{direction} {{ ptr: {field}.as_mut_ptr(), len: {field}.len() }}"
+                    expected_value = (f"{direction} {{ ptr: plain_{field}.as_mut_ptr(), "
+                                      f"len: plain_{field}.len() }}")
+                    if direction == "Output" and field not in ("scratch", "work"):
+                        comparisons.append(f"    assert_eq!({field}, plain_{field});")
+                else:
+                    actual_value = expected_value = value
+                actual.append(f"        {field}: {actual_value},")
+                expected.append(f"        {field}: {expected_value},")
+            struct = plain.removesuffix("Args") + form.title() + "Args"
+            lines += ["#[test]", f"fn {name}_{form}_index_example() {{", *declarations,
+                      f"    let args = {struct} {{", *actual, "    };",
+                      f"    let plain = f64_api::{plain} {{", *expected, "    };",
+                      "    // SAFETY: Each buffer is live, initialized, and disjoint.",
+                      f"    let status = unsafe {{ rm_sht_{name}_{form}(args, core::ptr::null_mut()) }};",
+                      "    // SAFETY: Each buffer is live, initialized, and disjoint.",
+                      f"    let expected = unsafe {{ f64_api::rm_sht_{name}(plain, core::ptr::null_mut()) }};",
+                      "    assert_eq!(status, 0);", "    assert_eq!(status, expected);", *comparisons, "}"]
+    return subprocess.run(
+        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024", "--emit", "stdout"],
         input="\n".join(lines), text=True, capture_output=True, check=True,
     ).stdout
 
@@ -97,14 +163,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    path = ROOT / "capi/src/number_forms.rs"
-    text = render()
-    if args.check:
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            raise SystemExit("C number forms differ; run tools/gen_capi_number_forms.py")
-        print("C number forms match the shared index")
-    else:
-        path.write_text(text, encoding="utf-8")
+    for relative, text in (("capi/src/number_forms.rs", render()),
+                           ("capi/tests/number_form_examples.rs", examples())):
+        path = ROOT / relative
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                message = f"{relative} differs; run tools/gen_capi_number_forms.py"
+                raise SystemExit(message)
+        else:
+            path.write_text(text, encoding="utf-8")
+    print("C number forms match the shared index")
 
 
 if __name__ == "__main__":

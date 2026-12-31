@@ -1,0 +1,13 @@
+// Focused C number-form checks for the model-worker test runner.
+import { execFileSync } from 'node:child_process';
+import { test } from 'node:test';
+
+test('C number-form exports and unchanged fixture results', () => {
+  for (const script of ['tools/gen_capi_number_forms.py', 'tools/gen_capi.py']) {
+    execFileSync('python3', ['-I', script, '--check'], { stdio: 'inherit' });
+  }
+  execFileSync('cargo', ['test', '--offline', '-p', 'ricemath-sht-capi',
+    '--test', 'number_forms', '--test', 'number_form_examples',
+    '--test', 'f32_cases', '--test', 'f64_cases', '--test', 'replay',
+    '--test', 'boundary', '--test', 'extra'], { stdio: 'inherit' });
+});
