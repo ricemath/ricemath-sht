@@ -14,7 +14,6 @@ from typing import cast
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 from ._number_forms import EXPLICIT as _EXPLICIT
-from ._number_forms import PUBLIC_F32 as _PUBLIC_F32
 from ._numbers import Real
 from ._numbers import explicit_f32 as _explicit_f32
 
@@ -909,10 +908,27 @@ __all__ = [
     "wigner_3j_all",
     "wigner_3j_range",
     "wigner_d",
+    "mask_coupling_f32",
+    "bin_matrix_f32",
+    "bin_spectrum_f32",
+    "decouple_f32",
+    "gauss_legendre_rings_f32",
+    "ring_weights_f32",
+    "power_spectrum_f32",
+    "equal_area_rings_f32",
+    "spin_synthesis_f32",
+    "spin_analysis_f32",
+    "spin_analysis_refined_f32",
+    "synthesis_f32",
+    "analysis_f32",
+    "polar_f32",
+    "wigner_3j_f32",
+    "wigner_3j_all_f32",
+    "clebsch_gordan_f32",
+    "gaunt_f32",
 ]
 
 
 for _name in _EXPLICIT:
     globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
 
-__all__ += _PUBLIC_F32

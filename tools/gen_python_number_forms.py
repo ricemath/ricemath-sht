@@ -45,7 +45,8 @@ def field_type(kind: str) -> str:
 def signature(node: ast.FunctionDef) -> str:
     """Use one argument per line for a stable generated stub."""
     if node.returns is None:
-        raise ValueError(f"missing return annotation: {node.name}")
+        msg = f"missing return annotation: {node.name}"
+        raise ValueError(msg)
     defaults = [None] * (len(node.args.args) - len(node.args.defaults)) + node.args.defaults
     args = []
     for arg, default in zip(node.args.args, defaults, strict=True):
@@ -105,8 +106,25 @@ def form_text(forms: dict[str, str], explicit: list[str]) -> str:
         + "}\n"
     )
     text += "\nEXPLICIT = (\n" + "".join(f'    "{name}",\n' for name in explicit) + ")\n"
-    text += "\nPUBLIC_F32 = [\n" + "".join(f'    "{name}_f32",\n' for name in explicit) + "]\n"
     return text
+
+
+def assignment_stub(node: ast.Assign) -> str:
+    """Render a public constant, type alias or literal export list."""
+    target = node.targets[0]
+    if not isinstance(target, ast.Name):
+        return ""
+    if target.id == "__all__":
+        names = ast.literal_eval(node.value)
+        return "__all__ = [\n" + "".join(f'    "{name}",\n' for name in names) + "]\n"
+    if any(isinstance(t, ast.Name) and t.id.startswith("_") for t in node.targets):
+        return ""
+    if isinstance(node.value, ast.Constant):
+        return target.id + ": " + type(node.value.value).__name__ + "\n"
+    value = ast.unparse(node.value)
+    if target.id == "Result":
+        value = "(\n    " + value.replace(" | ", "\n    | ") + "\n)"
+    return target.id + ": TypeAlias = " + value + "\n"
 
 
 def stub_text(explicit: list[str]) -> str:
@@ -126,30 +144,10 @@ def stub_text(explicit: list[str]) -> str:
         ),
     ]
     for node in source.body:
-        if isinstance(node, (ast.Assign, ast.AnnAssign)):
-            if not isinstance(node, ast.Assign):
-                continue
-            target = node.targets[0]
-            if not isinstance(target, ast.Name):
-                continue
-            if target.id == "__all__":
-                stubs.append("__all__: list[str]\n")
-                continue
-            if any(isinstance(t, ast.Name) and t.id.startswith("_") for t in node.targets):
-                continue
-            if isinstance(node.value, ast.Constant):
-                stubs.append(target.id + ": " + type(node.value.value).__name__ + "\n")
-            else:
-                stubs.append(
-                    target.id
-                    + ": TypeAlias = "
-                    + (
-                        "(\n    " + ast.unparse(node.value).replace(" | ", "\n    | ") + "\n)"
-                        if target.id == "Result"
-                        else ast.unparse(node.value)
-                    )
-                    + "\n"
-                )
+        if isinstance(node, ast.Assign):
+            text = assignment_stub(node)
+            if text:
+                stubs.append(text)
         elif isinstance(node, ast.ClassDef) and node.name == "Grid":
             node.body = [n for n in node.body if isinstance(n, ast.AnnAssign)]
             stubs.append(ast.unparse(node) + "\n")

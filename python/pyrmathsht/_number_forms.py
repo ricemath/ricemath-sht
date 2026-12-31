@@ -231,24 +231,3 @@ EXPLICIT = (
     "clebsch_gordan",
     "gaunt",
 )
-
-PUBLIC_F32 = [
-    "mask_coupling_f32",
-    "bin_matrix_f32",
-    "bin_spectrum_f32",
-    "decouple_f32",
-    "gauss_legendre_rings_f32",
-    "ring_weights_f32",
-    "power_spectrum_f32",
-    "equal_area_rings_f32",
-    "spin_synthesis_f32",
-    "spin_analysis_f32",
-    "spin_analysis_refined_f32",
-    "synthesis_f32",
-    "analysis_f32",
-    "polar_f32",
-    "wigner_3j_f32",
-    "wigner_3j_all_f32",
-    "clebsch_gordan_f32",
-    "gaunt_f32",
-]
