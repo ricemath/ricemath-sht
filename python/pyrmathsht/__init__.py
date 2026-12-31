@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
 from ._number_forms import EXPLICIT as _EXPLICIT
@@ -37,7 +38,11 @@ class Grid:
 
 
 def _std(std_dev: StdDev) -> list[Real]:
-    return list(std_dev) if hasattr(std_dev, "__iter__") else [std_dev]
+    return (
+        list(cast("Sequence[Real]", std_dev))
+        if hasattr(std_dev, "__iter__")
+        else [cast("Real", std_dev)]
+    )
 
 
 def gauss_legendre_rings(count: int) -> list[list[float]]:
@@ -910,4 +915,4 @@ __all__ = [
 for _name in _EXPLICIT:
     globals()[_name + "_f32"] = _explicit_f32(globals()[_name])
 
-__all__ += _PUBLIC_F32
+__all__ += [*_PUBLIC_F32]
