@@ -225,7 +225,9 @@ func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
 func TestVectorAnalysisRejectsNonFiniteResult(t *testing.T) {
 	top, nSide := 1, 1
 	wind := Wind[float64]{North: make([]float64, 12), East: make([]float64, 12)}
-	wind.North[0] = 1
+	for i := range wind.North {
+		wind.North[i] = 1
+	}
 	outG := make([]Complex[float64], vecScalarLen(top))
 	outC := make([]Complex[float64], vecScalarLen(top))
 	buffers := VectorBuffers[float64]{Work: make([]Complex[float64], VectorWorkLen(top, nSide)), Scratch: make([]float64, SpinScratchLen(top))}

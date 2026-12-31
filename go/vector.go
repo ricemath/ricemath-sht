@@ -244,45 +244,55 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 	if err := SpinAnalysisRefined(1, field, nSide, top, iterations, spin, rb); err != nil {
 		return err
 	}
-	for l := 0; l <= top; l++ {
-		k := 0.0
-		if l != 0 {
-			k = r / vecKappa(l)
-		}
-		factor := 1.0
-		if laplace {
-			factor = -float64(l) * (float64(l) + 1) / (r * r)
-		}
-		for m := 0; m <= l; m++ {
-			m32 := vecOrder(m)
-			pos, err := SpinCoefficientIndex(top, l, m32)
-			if err != nil {
-				return err
+	for pass := 0; pass < 2; pass++ {
+		for l := 0; l <= top; l++ {
+			k := 0.0
+			if l != 0 {
+				k = r / vecKappa(l)
 			}
-			neg, err := SpinCoefficientIndex(top, l, -m32)
-			if err != nil {
-				return err
+			factor := 1.0
+			if laplace {
+				factor = -float64(l) * (float64(l) + 1) / (r * r)
 			}
-			ar, ai := vecGet(spin, pos)
-			br, bi := vecGet(spin, neg)
-			s := vecSign(m)
-			gr, gi := (ar+s*br)/2, (ai+-s*bi)/2
-			dr, di := (ar+-s*br)/2, (ai+s*bi)/2
-			at, err := CoefficientIndex(top, l, m)
-			if err != nil {
-				return err
-			}
-			im := func(x float64) float64 {
-				if m == 0 {
-					return 0
+			for m := 0; m <= l; m++ {
+				m32 := vecOrder(m)
+				pos, err := SpinCoefficientIndex(top, l, m32)
+				if err != nil {
+					return err
 				}
-				return x
-			}
-			if wantGrad {
-				vecPut(gradient, at, factor*k*gr, factor*k*im(gi))
-			}
-			if wantCurl {
-				vecPut(curl, at, factor*k*di, -factor*k*im(dr))
+				neg, err := SpinCoefficientIndex(top, l, -m32)
+				if err != nil {
+					return err
+				}
+				ar, ai := vecGet(spin, pos)
+				br, bi := vecGet(spin, neg)
+				s := vecSign(m)
+				gr, gi := (ar+s*br)/2, (ai-s*bi)/2
+				dr, di := (ar-s*br)/2, (ai+s*bi)/2
+				at, err := CoefficientIndex(top, l, m)
+				if err != nil {
+					return err
+				}
+				im := func(x float64) float64 {
+					if m == 0 {
+						return 0
+					}
+					return x
+				}
+				grRe, grIm := factor*k*gr, factor*k*im(gi)
+				cuRe, cuIm := factor*k*di, -factor*k*im(dr)
+				if pass == 0 {
+					if !isFinite(grRe) || !isFinite(grIm) || !isFinite(cuRe) || !isFinite(cuIm) {
+						return &OverflowError{Function: "vector_analysis"}
+					}
+					continue
+				}
+				if wantGrad {
+					vecPut(gradient, at, grRe, grIm)
+				}
+				if wantCurl {
+					vecPut(curl, at, cuRe, cuIm)
+				}
 			}
 		}
 	}
