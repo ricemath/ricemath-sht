@@ -5,6 +5,6 @@ gradient_field	yes	native	-	-	-		&[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut [
 vector_analysis	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
 divergence	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
 vertical_curl	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
-laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 2.0	
-inverse_laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 1.0	
-gaussian_smooth	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 3], 1, 1.0, 0.0	
+laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 2.0	f32: native generic form; ratio: radius is rounded once to f64
+inverse_laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 1.0	f32: native generic form; ratio: radius is rounded once to f64
+gaussian_smooth	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 3], 1, 1.0, 0.0	f32: native generic form; ratio: radius and sigma are rounded once to f64
