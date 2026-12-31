@@ -32,6 +32,25 @@ fn legendre_value_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = LegendreValueRatioArgs {
+        x: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_legendre_value_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = LegendreValueRatioArgs {
+        x: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_legendre_value_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn legendre_value_i64_index_example() {
@@ -61,6 +80,14 @@ fn legendre_value_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_legendre_value(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = LegendreValueI64Args {
+        x: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_legendre_value_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -92,6 +119,63 @@ fn apodised_cap_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        theta: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        theta: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        width: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapRatioArgs {
+        width: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn apodised_cap_i64_index_example() {
@@ -121,6 +205,30 @@ fn apodised_cap_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_apodised_cap(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapI64Args {
+        theta: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = ApodisedCapI64Args {
+        width: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -154,6 +262,25 @@ fn spin_value_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = SpinValueRatioArgs {
+        theta: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_spin_value_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = SpinValueRatioArgs {
+        theta: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_spin_value_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn spin_value_i64_index_example() {
@@ -185,6 +312,14 @@ fn spin_value_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_spin_value(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = SpinValueI64Args {
+        theta: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_spin_value_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -226,6 +361,44 @@ fn synthesis_at_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = SynthesisAtRatioArgs {
+        longitude: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = SynthesisAtRatioArgs {
+        longitude: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = SynthesisAtRatioArgs {
+        cosine: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = SynthesisAtRatioArgs {
+        cosine: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn synthesis_at_i64_index_example() {
@@ -265,6 +438,22 @@ fn synthesis_at_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_synthesis_at(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = SynthesisAtI64Args {
+        longitude: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = SynthesisAtI64Args {
+        cosine: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_synthesis_at_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -347,6 +536,27 @@ fn vector_analysis_ratio_index_example() {
     let expected = unsafe { f64_api::rm_sht_vector_analysis(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(gradient, plain_gradient);
+    assert_eq!(curl, plain_curl);
+    let bad = VectorAnalysisRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vector_analysis_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(gradient, plain_gradient);
+    assert_eq!(curl, plain_curl);
+    let bad = VectorAnalysisRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vector_analysis_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(gradient, plain_gradient);
     assert_eq!(curl, plain_curl);
 }
@@ -432,6 +642,15 @@ fn vector_analysis_i64_index_example() {
     assert_eq!(status, expected);
     assert_eq!(gradient, plain_gradient);
     assert_eq!(curl, plain_curl);
+    let bad = VectorAnalysisI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vector_analysis_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(gradient, plain_gradient);
+    assert_eq!(curl, plain_curl);
 }
 #[test]
 fn divergence_ratio_index_example() {
@@ -503,6 +722,25 @@ fn divergence_ratio_index_example() {
     let expected = unsafe { f64_api::rm_sht_divergence(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = DivergenceRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_divergence_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = DivergenceRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_divergence_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -576,6 +814,14 @@ fn divergence_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = DivergenceI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_divergence_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn vertical_curl_ratio_index_example() {
@@ -647,6 +893,25 @@ fn vertical_curl_ratio_index_example() {
     let expected = unsafe { f64_api::rm_sht_vertical_curl(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(out, plain_out);
+    let bad = VerticalCurlRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vertical_curl_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
+    let bad = VerticalCurlRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vertical_curl_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(out, plain_out);
 }
 #[test]
@@ -720,6 +985,14 @@ fn vertical_curl_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+    let bad = VerticalCurlI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_vertical_curl_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(out, plain_out);
 }
 #[test]
 fn laplacian_ratio_index_example() {
@@ -747,6 +1020,25 @@ fn laplacian_ratio_index_example() {
     let expected = unsafe { f64_api::rm_sht_laplacian(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = LaplacianRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_laplacian_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = LaplacianRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_laplacian_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
@@ -776,6 +1068,14 @@ fn laplacian_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+    let bad = LaplacianI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_laplacian_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn inverse_laplacian_ratio_index_example() {
@@ -804,6 +1104,25 @@ fn inverse_laplacian_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+    let bad = InverseLaplacianRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_inverse_laplacian_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = InverseLaplacianRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_inverse_laplacian_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn inverse_laplacian_i64_index_example() {
@@ -831,6 +1150,14 @@ fn inverse_laplacian_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_inverse_laplacian(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = InverseLaplacianI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_inverse_laplacian_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
@@ -862,6 +1189,44 @@ fn gaussian_smooth_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothRatioArgs {
+        radius: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothRatioArgs {
+        radius: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothRatioArgs {
+        sigma: Ratio { num: 1, den: 0 },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothRatioArgs {
+        sigma: Ratio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn gaussian_smooth_i64_index_example() {
@@ -891,5 +1256,21 @@ fn gaussian_smooth_i64_index_example() {
     let expected = unsafe { f64_api::rm_sht_gaussian_smooth(plain, core::ptr::null_mut()) };
     assert_eq!(status, 0);
     assert_eq!(status, expected);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothI64Args {
+        radius: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
+    assert_eq!(coefficients, plain_coefficients);
+    let bad = GaussianSmoothI64Args {
+        sigma: 9_007_199_254_740_993,
+        ..args
+    };
+    // SAFETY: Each buffer remains live and disjoint.
+    let status = unsafe { rm_sht_gaussian_smooth_i64(bad, core::ptr::null_mut()) };
+    assert_eq!(status, 1);
     assert_eq!(coefficients, plain_coefficients);
 }

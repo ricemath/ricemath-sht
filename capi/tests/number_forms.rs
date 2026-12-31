@@ -120,3 +120,33 @@ fn ratio_signs_extremes_and_f32_range() {
     assert_eq!(single, [17.0]);
     assert!(f64::from(f32::MAX) < f64::MAX);
 }
+
+#[test]
+fn ratio_boundary_rejects_overlap_before_reporting_conversion_error() {
+    use ricemath_sht_capi::{Detail, Output, Ratio, number_forms::*};
+    let mut detail = Detail::default();
+    let args = LegendreValueRatioArgs {
+        m: 0,
+        degree: 0,
+        x: Ratio { num: 1, den: 0 },
+        out: Output {
+            ptr: (&raw mut detail).cast(),
+            len: 1,
+        },
+    };
+    // SAFETY: The overlap is rejected before any buffer is accessed.
+    let status = unsafe { rm_sht_legendre_value_ratio(args, &raw mut detail) };
+    assert_eq!(status, 1);
+    assert_eq!(detail.kind, 0);
+    let args = LegendreValueRatioArgs {
+        out: Output {
+            ptr: core::ptr::null_mut(),
+            len: 1,
+        },
+        ..args
+    };
+    // SAFETY: The null output is rejected before dereference; detail is live.
+    let status = unsafe { rm_sht_legendre_value_ratio(args, &raw mut detail) };
+    assert_eq!(status, 4);
+    assert_eq!(detail.kind, 4);
+}
