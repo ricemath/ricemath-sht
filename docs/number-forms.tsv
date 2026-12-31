@@ -1,0 +1,44 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+legendre	legendre_column	yes	native	-	-	-		0, 1.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+legendre	legendre_value	yes	native	-	rounded	yes		1, 1, 0.0	uncertain: to do
+masked/mod	mask_coupling	yes	native	-	-	-		&[1.0, 0.0, 0.0], 1, &mut [0.0; 4]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+masked/mod	bin_matrix	yes	native	-	-	-		&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+masked/mod	bin_spectrum	yes	native	-	-	-		&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+masked/mod	decouple_work_len	-	-	-	-	-			no real number
+masked/mod	decouple	yes	native	yes	-	-		&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut [0.0; 8], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+masked/mod	apodised_cap	yes	native	-	rounded	yes		0.75, 1.0, 0.5	uncertain: to do
+masked/mod	apodised_cap_work_len	-	-	-	-	-			no real number
+masked/mod	apodised_cap_spectrum	yes	native	-	-	-		1.0, 0.0, 0, &mut [0.0; 66], &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+quadrature	gauss_legendre_rings	-	native	-	-	-			no real number
+rings	ring_weights	-	native	-	-	-			no real number
+rotation	wigner_d	yes	native	-	-	-		0, 0.5, &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+rotation	rotate	yes	native	yes	-	-		&mut [Complex::new(2.0, 0.0)], 0, 0.1, 0.2, 0.3, &mut [0.0; 3]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+rotation	power_spectrum	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
+spin	spin_column	yes	native	-	-	-		0, 0, 1.0, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+spin	spin_value	yes	native	-	rounded	yes		0, 0, 0, 1.0	uncertain: to do
+spin	equal_area_rings	-	native	-	-	-			no real number
+spin	spin_scratch_len	-	-	-	-	-			no real number
+spin	equal_area_pixels	-	-	-	-	-			no real number
+spin	spin_coefficient_index	-	-	-	-	-			no real number
+spin	spin_synthesis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
+spin	spin_analysis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
+spin	spin_analysis_refined	yes	native	-	-	-			uncertain: to do; ratio and integer: the inputs are complex values or structures; no scalar exact input
+transform	coefficient_index	-	-	-	-	-			no real number
+transform	synthesis_at	yes	native	-	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	uncertain: to do
+transform	synthesis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
+transform	analysis	yes	native	yes	-	-		&[1.0], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut [0.0; 26]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+uncertainty	polar	yes	native	-	-	-			uncertain: variance is already an input; ratio and integer: the inputs are complex values and covariance
+vector/mod	vector_work_len	-	-	-	-	-			no real number
+vector/mod	vector_synthesis	yes	native	-	-	-		&[Complex::new(0.0, 0.0); 3], &[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut [0.0; 12], &mut [0.0; 12], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+vector/mod	gradient_field	yes	native	-	-	-		&[Complex::new(0.0, 0.0); 3], 1, 1.0, 1, &mut [0.0; 12], &mut [0.0; 12], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+vector/mod	vector_analysis	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
+vector/mod	divergence	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
+vector/mod	vertical_curl	yes	native	-	rounded	yes		Wind::new(&[0.0; 12], &[0.0; 12]), 1, 1, 1.0, 1, &mut [Complex::new(0.0, 0.0); 3], VectorBuffers::new(&mut [Complex::new(0.0, 0.0); 32], &mut [0.0; 8])	uncertain: to do
+vector/mod	laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 2.0	f32: native generic form; ratio: radius is rounded once to f64
+vector/mod	inverse_laplacian	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 6], 2, 1.0	f32: native generic form; ratio: radius is rounded once to f64
+vector/mod	gaussian_smooth	yes	native	yes	rounded	yes		&mut [Complex::new(1.0, 0.0); 3], 1, 1.0, 0.0	f32: native generic form; ratio: radius and sigma are rounded once to f64
+wigner3j/mod	wigner_3j	yes	native	-	-	-			no real parameter
+wigner3j/mod	wigner_3j_range	-	-	-	-	-			no real number
+wigner3j/mod	wigner_3j_all	-	native	-	-	-			no real number
+wigner3j/mod	clebsch_gordan	yes	native	-	-	-			no real parameter
+wigner3j/mod	gaunt	yes	native	-	-	-			no real parameter
