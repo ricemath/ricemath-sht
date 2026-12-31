@@ -44,6 +44,7 @@ fn lossy_integers_and_invalid_ratios_leave_output_unchanged() {
         };
         // SAFETY: The output and detail buffers are live and disjoint.
         assert_eq!(
+            // SAFETY: Buffers are live, initialized, and disjoint.
             unsafe { rm_sht_legendre_value_ratio(args, &raw mut detail) },
             1
         );
@@ -61,6 +62,7 @@ fn lossy_integers_and_invalid_ratios_leave_output_unchanged() {
     };
     // SAFETY: The output and detail buffers are live and disjoint.
     assert_eq!(
+        // SAFETY: Buffers are live, initialized, and disjoint.
         unsafe { rm_sht_legendre_value_i64(args, &raw mut detail) },
         1
     );
@@ -93,6 +95,7 @@ fn ratio_signs_extremes_and_f32_range() {
         };
         // SAFETY: The output buffer is live, initialized, and exclusive.
         assert_eq!(
+            // SAFETY: Buffers are live, initialized, and disjoint.
             unsafe { rm_sht_legendre_value_ratio(args, core::ptr::null_mut()) },
             0
         );
@@ -110,6 +113,7 @@ fn ratio_signs_extremes_and_f32_range() {
     };
     // SAFETY: The output buffer is live, initialized, and exclusive.
     assert_ne!(
+        // SAFETY: Buffers are live, initialized, and disjoint.
         unsafe { f32_api::rm_sht_legendre_value_f32(args, core::ptr::null_mut()) },
         0
     );
