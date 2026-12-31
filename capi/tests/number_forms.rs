@@ -99,7 +99,7 @@ fn ratio_signs_extremes_and_f32_range() {
             unsafe { rm_sht_legendre_value_ratio(args, core::ptr::null_mut()) },
             0
         );
-        assert_eq!(out, [1.0]);
+        assert_eq!(out, [ricemath_sht::legendre_value(0, 0, 0.0).unwrap()]);
     }
     let mut single = [17.0_f32];
     let args = f32_api::LegendreValueArgs {

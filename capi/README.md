@@ -43,14 +43,14 @@ int main(void)
         rm_sht_legendre_value_i64(d, NULL) != RM_SHT_OK) {
         return 1;
     }
-    (void)printf("plain=%.0f f32=%.0f ratio=%.0f i64=%.0f\n",
+    (void)printf("plain=%.6f f32=%.6f ratio=%.6f i64=%.6f\n",
                  plain, (double)single, ratio, integer);
     return 0;
 }
 ~~~
 
 ~~~text
-plain=1 f32=1 ratio=1 i64=1
+plain=0.282095 f32=0.282095 ratio=0.282095 i64=0.282095
 ~~~
 
 Ratio and integer forms are absent for the following groups.
