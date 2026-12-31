@@ -41,7 +41,10 @@ fn shared_library() -> Option<PathBuf> {
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
             p.is_dir()
-                && !matches!(p.file_name().and_then(|n| n.to_str()), Some("debug" | "release"))
+                && !matches!(
+                    p.file_name().and_then(|n| n.to_str()),
+                    Some("debug" | "release")
+                )
         })
         .collect();
     triples.sort();
@@ -53,7 +56,10 @@ fn shared_library() -> Option<PathBuf> {
         return Some(lib);
     }
     if may_skip() {
-        println!("SKIP: no {SHORT} under {} on this system (musl or not the build machine)", base.display());
+        println!(
+            "SKIP: no {SHORT} under {} on this system (musl or not the build machine)",
+            base.display()
+        );
         return None;
     }
     panic!("no {SHORT} under {} after the build", base.display());
