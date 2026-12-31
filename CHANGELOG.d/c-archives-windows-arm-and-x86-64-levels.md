@@ -1,0 +1,1 @@
+- The C archive workflow also builds archives for x86-64-v3 and x86-64-v4 (Linux and Windows) with fused multiply-add off, replays the fixtures on them, and lists them in `docs/c-api.md`. Baseline archive names do not change.

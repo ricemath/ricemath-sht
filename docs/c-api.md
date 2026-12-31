@@ -37,6 +37,18 @@ Platforms:
 
 Linux and macOS archives are `.tar.gz` files. Windows archives are `.zip` files.
 
+Archives for a fixed processor level have `-<level>` at the end of the name. Each one gives the same result bits as the normal archive: it is built with fused multiply-add off, and its tests replay the fixtures before it is packed.
+
+| Archive | Level | Use |
+|---|---|---|
+| `ricemath-sht-capi-<version>-<platform>` | baseline | Normal and recommended. Runs on every processor of the platform. |
+| `ricemath-sht-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | Linux, processors with AVX2. |
+| `ricemath-sht-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | Linux, processors with AVX-512. |
+| `ricemath-sht-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Windows, processors with AVX2. |
+| `ricemath-sht-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Windows, processors with AVX-512. |
+
+To see the level of a processor: on Linux, run `grep -o -w -E 'avx2|avx512f' /proc/cpuinfo | sort -u` (`avx2` means v3, `avx512f` means v4), or run `python3 -I tools/c_cpu_level.py x86-64-v3` and read its exit code (0 means yes). On Windows, run `python tools/c_cpu_level.py x86-64-v4`. A build machine without v4 builds the v4 archive but does not run it; the release text says so.
+
 To use an archive:
 
 1. Download the archive for your platform and `SHA256SUMS` from the release page.
