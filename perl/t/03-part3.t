@@ -596,7 +596,10 @@ my @ERROR = (
         'Invalid', 1, 'spin', 'must be from -2 to 2'
     ],
     [   rings => sub { ring_weights( [ 1, 4 ], [0], [ 0, 0, 0, 0 ] ) },
-        'Length', 2, 'cosines', 'wrong buffer length'
+        'Length', 2, 'cosines', 'length 1, expected 4'
+    ],
+    [   rings_f32 => sub { ring_weights_f32( [ 1, 4 ], [0], [ 0, 0, 0, 0 ] ) },
+        'Length', 2, 'cosines', 'length 1, expected 4'
     ],
     [   transform => sub { coefficient_index( 2, 3, 0 ) },
         'Invalid', 1, 'l', 'must not exceed top'

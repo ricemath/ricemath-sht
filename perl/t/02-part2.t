@@ -217,18 +217,24 @@ for my $base ( sort keys %CASE ) {
 }
 use strict 'refs';
 
-# One error case for each module; the fields are those of the C detail.
+# Error fields match the C detail, including both sizes for each float type.
 my @ERROR = (
     [   legendre => sub { legendre_value( 0, 3, 2.0, [0] ) },
         'Invalid', 1, 'x', 'must be finite and in [-1, 1]'
     ],
     [   quadrature => sub { gauss_legendre_rings( [ 0, 0 ], [0] ) },
-        'Length', 2, 'weights', 'wrong buffer length'
+        'Length', 2, 'weights', 'length 1, expected 2'
     ],
     [   uncertainty => sub { polar( [ 'NaN', 0 ], [ 1, 1, 0 ] ) },
         'Invalid', 1, 'value', 'must be finite'
     ],
-    [ rotation => sub { wigner_d( 2, 0.5, [0] ) }, 'Length', 2, 'out', 'wrong buffer length' ],
+    [ rotation => sub { wigner_d( 2, 0.5, [0] ) }, 'Length', 2, 'out', 'length 1, expected 25' ],
+    [   quadrature_f32 => sub { gauss_legendre_rings_f32( [ 0, 0 ], [0] ) },
+        'Length', 2, 'weights', 'length 1, expected 2'
+    ],
+    [   rotation_f32 => sub { wigner_d_f32( 2, 0.5, [0] ) },
+        'Length', 2, 'out', 'length 1, expected 25'
+    ],
 );
 for my $case (@ERROR) {
     my ( $module, $code, $kind, $status, $field, $reason ) = @{$case};
