@@ -288,9 +288,9 @@ def write_errors() -> None:
     path = OUT.parent / "errors.tsv"
     cases = [
         ("legendre_value", "2;1;0.25", "degree"),
-        ("legendre_value", "0;2;2.0", "cosine"),
-        ("legendre_value", "0;2;-2.0", "cosine"),
-        ("legendre_value", "0;2;nan", "cosine"),
+        ("legendre_value", "0;2;2.0", "x"),
+        ("legendre_value", "0;2;-2.0", "x"),
+        ("legendre_value", "0;2;nan", "x"),
         ("spin_value", "3;0;2;0.5", "spin"),
         ("spin_value", "0;3;2;0.5", "m"),
     ]
