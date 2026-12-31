@@ -17,6 +17,7 @@ It works with `f32` and `f64`, in `no_std` mode with no allocation, and gives th
 - Work with fields that have a direction, such as the shear of galaxy shapes, on a grid of equal-area pixels: `spin_synthesis`, `spin_analysis`, `equal_area_rings`.
 
 See [docs/pages/functions.md](docs/pages/functions.md) for plain-word guides, drawings and details of each function.
+See [docs/guide/numbers-with-an-uncertainty.md](docs/guide/numbers-with-an-uncertainty.md) for the guide to numbers with an uncertainty.
 
 ## Install
 
