@@ -25,7 +25,7 @@ boundary! { number_forms, rm_sht_legendre_value_ratio, LegendreValueRatioArgs,
 pub unsafe extern "C" fn rm_sht_legendre_value_ratio(
     args: LegendreValueRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::LegendreValueArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -69,7 +69,7 @@ boundary! { number_forms, rm_sht_legendre_value_i64, LegendreValueI64Args,
 pub unsafe extern "C" fn rm_sht_legendre_value_i64(
     args: LegendreValueI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::LegendreValueArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -113,7 +113,7 @@ boundary! { number_forms, rm_sht_apodised_cap_ratio, ApodisedCapRatioArgs,
 pub unsafe extern "C" fn rm_sht_apodised_cap_ratio(
     args: ApodisedCapRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::ApodisedCapArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -157,7 +157,7 @@ boundary! { number_forms, rm_sht_apodised_cap_i64, ApodisedCapI64Args,
 pub unsafe extern "C" fn rm_sht_apodised_cap_i64(
     args: ApodisedCapI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::ApodisedCapArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -203,7 +203,7 @@ boundary! { number_forms, rm_sht_spin_value_ratio, SpinValueRatioArgs,
 pub unsafe extern "C" fn rm_sht_spin_value_ratio(
     args: SpinValueRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::SpinValueArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -250,7 +250,7 @@ boundary! { number_forms, rm_sht_spin_value_i64, SpinValueI64Args,
 pub unsafe extern "C" fn rm_sht_spin_value_i64(
     args: SpinValueI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::SpinValueArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -297,7 +297,7 @@ boundary! { number_forms, rm_sht_synthesis_at_ratio, SynthesisAtRatioArgs,
 pub unsafe extern "C" fn rm_sht_synthesis_at_ratio(
     args: SynthesisAtRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::SynthesisAtArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -345,7 +345,7 @@ boundary! { number_forms, rm_sht_synthesis_at_i64, SynthesisAtI64Args,
 pub unsafe extern "C" fn rm_sht_synthesis_at_i64(
     args: SynthesisAtI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<f64>()), "out", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<f64>()), "out", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::SynthesisAtArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -403,7 +403,7 @@ boundary! { number_forms, rm_sht_vector_analysis_ratio, VectorAnalysisRatioArgs,
 pub unsafe extern "C" fn rm_sht_vector_analysis_ratio(
     args: VectorAnalysisRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.gradient.ptr.cast::<u8>(), args.gradient.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "gradient", true), region(args.curl.ptr.cast::<u8>(), args.curl.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "curl", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.gradient.ptr.cast::<u8>(), args.gradient.len.saturating_mul(size_of::<Complex<f64>>()), "gradient", true), region(args.curl.ptr.cast::<u8>(), args.curl.len.saturating_mul(size_of::<Complex<f64>>()), "curl", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::VectorAnalysisArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -470,7 +470,7 @@ boundary! { number_forms, rm_sht_vector_analysis_i64, VectorAnalysisI64Args,
 pub unsafe extern "C" fn rm_sht_vector_analysis_i64(
     args: VectorAnalysisI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.gradient.ptr.cast::<u8>(), args.gradient.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "gradient", true), region(args.curl.ptr.cast::<u8>(), args.curl.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "curl", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.gradient.ptr.cast::<u8>(), args.gradient.len.saturating_mul(size_of::<Complex<f64>>()), "gradient", true), region(args.curl.ptr.cast::<u8>(), args.curl.len.saturating_mul(size_of::<Complex<f64>>()), "curl", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::VectorAnalysisArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -535,7 +535,7 @@ boundary! { number_forms, rm_sht_divergence_ratio, DivergenceRatioArgs,
 pub unsafe extern "C" fn rm_sht_divergence_ratio(
     args: DivergenceRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::DivergenceArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -598,7 +598,7 @@ boundary! { number_forms, rm_sht_divergence_i64, DivergenceI64Args,
 pub unsafe extern "C" fn rm_sht_divergence_i64(
     args: DivergenceI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::DivergenceArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -661,7 +661,7 @@ boundary! { number_forms, rm_sht_vertical_curl_ratio, VerticalCurlRatioArgs,
 pub unsafe extern "C" fn rm_sht_vertical_curl_ratio(
     args: VerticalCurlRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::VerticalCurlArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -724,7 +724,7 @@ boundary! { number_forms, rm_sht_vertical_curl_i64, VerticalCurlI64Args,
 pub unsafe extern "C" fn rm_sht_vertical_curl_i64(
     args: VerticalCurlI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(core::mem::size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(core::mem::size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(core::mem::size_of::<f64>()), "scratch", true)];
+    let buffers = [region(args.north.ptr.cast::<u8>(), args.north.len.saturating_mul(size_of::<f64>()), "north", false), region(args.east.ptr.cast::<u8>(), args.east.len.saturating_mul(size_of::<f64>()), "east", false), region(args.out.ptr.cast::<u8>(), args.out.len.saturating_mul(size_of::<Complex<f64>>()), "out", true), region(args.work.ptr.cast::<u8>(), args.work.len.saturating_mul(size_of::<Complex<f64>>()), "work", true), region(args.scratch.ptr.cast::<u8>(), args.scratch.len.saturating_mul(size_of::<f64>()), "scratch", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::VerticalCurlArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -775,7 +775,7 @@ boundary! { number_forms, rm_sht_laplacian_ratio, LaplacianRatioArgs,
 pub unsafe extern "C" fn rm_sht_laplacian_ratio(
     args: LaplacianRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::LaplacianArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -816,7 +816,7 @@ boundary! { number_forms, rm_sht_laplacian_i64, LaplacianI64Args,
 pub unsafe extern "C" fn rm_sht_laplacian_i64(
     args: LaplacianI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::LaplacianArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -857,7 +857,7 @@ boundary! { number_forms, rm_sht_inverse_laplacian_ratio, InverseLaplacianRatioA
 pub unsafe extern "C" fn rm_sht_inverse_laplacian_ratio(
     args: InverseLaplacianRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::InverseLaplacianArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -898,7 +898,7 @@ boundary! { number_forms, rm_sht_inverse_laplacian_i64, InverseLaplacianI64Args,
 pub unsafe extern "C" fn rm_sht_inverse_laplacian_i64(
     args: InverseLaplacianI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::InverseLaplacianArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -941,7 +941,7 @@ boundary! { number_forms, rm_sht_gaussian_smooth_ratio, GaussianSmoothRatioArgs,
 pub unsafe extern "C" fn rm_sht_gaussian_smooth_ratio(
     args: GaussianSmoothRatioArgs, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::GaussianSmoothArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
@@ -985,7 +985,7 @@ boundary! { number_forms, rm_sht_gaussian_smooth_i64, GaussianSmoothI64Args,
 pub unsafe extern "C" fn rm_sht_gaussian_smooth_i64(
     args: GaussianSmoothI64Args, detail: *mut Detail,
 ) -> i32 {
-    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(core::mem::size_of::<Complex<f64>>()), "coefficients", true)];
+    let buffers = [region(args.coefficients.ptr.cast::<u8>(), args.coefficients.len.saturating_mul(size_of::<Complex<f64>>()), "coefficients", true)];
     let report = report_pointer(detail, &buffers);
     let convert = || -> Result<f64_api::GaussianSmoothArgs, Fault> {
         let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;

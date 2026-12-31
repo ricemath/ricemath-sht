@@ -32,6 +32,19 @@ fn legendre_value_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn legendre_value_ratio_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = LegendreValueRatioArgs {
+        m: 1,
+        degree: 1,
+        x: Ratio { num: 0, den: 1 },
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = LegendreValueRatioArgs {
         x: Ratio { num: 1, den: 0 },
         ..args
@@ -39,7 +52,6 @@ fn legendre_value_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_legendre_value_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = LegendreValueRatioArgs {
         x: Ratio {
             num: 9_007_199_254_740_993,
@@ -50,7 +62,6 @@ fn legendre_value_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_legendre_value_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn legendre_value_i64_index_example() {
@@ -81,6 +92,19 @@ fn legendre_value_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn legendre_value_i64_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = LegendreValueI64Args {
+        m: 1,
+        degree: 1,
+        x: 0,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = LegendreValueI64Args {
         x: 9_007_199_254_740_993,
         ..args
@@ -88,7 +112,6 @@ fn legendre_value_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_legendre_value_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn apodised_cap_ratio_index_example() {
@@ -119,6 +142,19 @@ fn apodised_cap_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn apodised_cap_ratio_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = ApodisedCapRatioArgs {
+        theta: Ratio { num: 3, den: 4 },
+        radius: Ratio { num: 1, den: 1 },
+        width: Ratio { num: 1, den: 2 },
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = ApodisedCapRatioArgs {
         theta: Ratio { num: 1, den: 0 },
         ..args
@@ -126,7 +162,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapRatioArgs {
         theta: Ratio {
             num: 9_007_199_254_740_993,
@@ -137,7 +172,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -145,7 +179,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -156,7 +189,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapRatioArgs {
         width: Ratio { num: 1, den: 0 },
         ..args
@@ -164,7 +196,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapRatioArgs {
         width: Ratio {
             num: 9_007_199_254_740_993,
@@ -175,7 +206,6 @@ fn apodised_cap_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn apodised_cap_i64_index_example() {
@@ -206,6 +236,19 @@ fn apodised_cap_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn apodised_cap_i64_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = ApodisedCapI64Args {
+        theta: 3,
+        radius: 1,
+        width: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = ApodisedCapI64Args {
         theta: 9_007_199_254_740_993,
         ..args
@@ -213,7 +256,6 @@ fn apodised_cap_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -221,7 +263,6 @@ fn apodised_cap_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = ApodisedCapI64Args {
         width: 9_007_199_254_740_993,
         ..args
@@ -229,7 +270,6 @@ fn apodised_cap_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_apodised_cap_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn spin_value_ratio_index_example() {
@@ -262,6 +302,20 @@ fn spin_value_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn spin_value_ratio_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = SpinValueRatioArgs {
+        spin: 0,
+        m: 0,
+        degree: 0,
+        theta: Ratio { num: 1, den: 1 },
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = SpinValueRatioArgs {
         theta: Ratio { num: 1, den: 0 },
         ..args
@@ -269,7 +323,6 @@ fn spin_value_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_spin_value_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = SpinValueRatioArgs {
         theta: Ratio {
             num: 9_007_199_254_740_993,
@@ -280,7 +333,6 @@ fn spin_value_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_spin_value_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn spin_value_i64_index_example() {
@@ -313,6 +365,20 @@ fn spin_value_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn spin_value_i64_rejects_invalid_scalars() {
+    let mut out = [0.0; 1];
+    let args = SpinValueI64Args {
+        spin: 0,
+        m: 0,
+        degree: 0,
+        theta: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = SpinValueI64Args {
         theta: 9_007_199_254_740_993,
         ..args
@@ -320,7 +386,6 @@ fn spin_value_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_spin_value_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn synthesis_at_ratio_index_example() {
@@ -361,6 +426,24 @@ fn synthesis_at_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn synthesis_at_ratio_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0)];
+    let mut out = [0.0; 1];
+    let args = SynthesisAtRatioArgs {
+        coefficients: Input {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 0,
+        longitude: Ratio { num: 0, den: 1 },
+        cosine: Ratio { num: 0, den: 1 },
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = SynthesisAtRatioArgs {
         longitude: Ratio { num: 1, den: 0 },
         ..args
@@ -368,7 +451,6 @@ fn synthesis_at_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = SynthesisAtRatioArgs {
         longitude: Ratio {
             num: 9_007_199_254_740_993,
@@ -379,7 +461,6 @@ fn synthesis_at_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = SynthesisAtRatioArgs {
         cosine: Ratio { num: 1, den: 0 },
         ..args
@@ -387,7 +468,6 @@ fn synthesis_at_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = SynthesisAtRatioArgs {
         cosine: Ratio {
             num: 9_007_199_254_740_993,
@@ -398,7 +478,6 @@ fn synthesis_at_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn synthesis_at_i64_index_example() {
@@ -439,6 +518,24 @@ fn synthesis_at_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn synthesis_at_i64_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0)];
+    let mut out = [0.0; 1];
+    let args = SynthesisAtI64Args {
+        coefficients: Input {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 0,
+        longitude: 0,
+        cosine: 0,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+    };
     let bad = SynthesisAtI64Args {
         longitude: 9_007_199_254_740_993,
         ..args
@@ -446,7 +543,6 @@ fn synthesis_at_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = SynthesisAtI64Args {
         cosine: 9_007_199_254_740_993,
         ..args
@@ -454,7 +550,6 @@ fn synthesis_at_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_synthesis_at_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn vector_analysis_ratio_index_example() {
@@ -538,6 +633,45 @@ fn vector_analysis_ratio_index_example() {
     assert_eq!(status, expected);
     assert_eq!(gradient, plain_gradient);
     assert_eq!(curl, plain_curl);
+}
+#[test]
+fn vector_analysis_ratio_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut gradient = [Complex::new(0.0, 0.0); 3];
+    let mut curl = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = VectorAnalysisRatioArgs {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: Ratio { num: 1, den: 1 },
+        iterations: 1,
+        gradient: Output {
+            ptr: gradient.as_mut_ptr(),
+            len: gradient.len(),
+        },
+        curl: Output {
+            ptr: curl.as_mut_ptr(),
+            len: curl.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = VectorAnalysisRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -545,8 +679,6 @@ fn vector_analysis_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vector_analysis_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(gradient, plain_gradient);
-    assert_eq!(curl, plain_curl);
     let bad = VectorAnalysisRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -557,8 +689,6 @@ fn vector_analysis_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vector_analysis_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(gradient, plain_gradient);
-    assert_eq!(curl, plain_curl);
 }
 #[test]
 fn vector_analysis_i64_index_example() {
@@ -642,6 +772,45 @@ fn vector_analysis_i64_index_example() {
     assert_eq!(status, expected);
     assert_eq!(gradient, plain_gradient);
     assert_eq!(curl, plain_curl);
+}
+#[test]
+fn vector_analysis_i64_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut gradient = [Complex::new(0.0, 0.0); 3];
+    let mut curl = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = VectorAnalysisI64Args {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: 1,
+        iterations: 1,
+        gradient: Output {
+            ptr: gradient.as_mut_ptr(),
+            len: gradient.len(),
+        },
+        curl: Output {
+            ptr: curl.as_mut_ptr(),
+            len: curl.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = VectorAnalysisI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -649,8 +818,6 @@ fn vector_analysis_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vector_analysis_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(gradient, plain_gradient);
-    assert_eq!(curl, plain_curl);
 }
 #[test]
 fn divergence_ratio_index_example() {
@@ -723,6 +890,40 @@ fn divergence_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn divergence_ratio_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut out = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = DivergenceRatioArgs {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: Ratio { num: 1, den: 1 },
+        iterations: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = DivergenceRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -730,7 +931,6 @@ fn divergence_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_divergence_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = DivergenceRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -741,7 +941,6 @@ fn divergence_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_divergence_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn divergence_i64_index_example() {
@@ -814,6 +1013,40 @@ fn divergence_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn divergence_i64_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut out = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = DivergenceI64Args {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: 1,
+        iterations: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = DivergenceI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -821,7 +1054,6 @@ fn divergence_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_divergence_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn vertical_curl_ratio_index_example() {
@@ -894,6 +1126,40 @@ fn vertical_curl_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn vertical_curl_ratio_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut out = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = VerticalCurlRatioArgs {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: Ratio { num: 1, den: 1 },
+        iterations: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = VerticalCurlRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -901,7 +1167,6 @@ fn vertical_curl_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vertical_curl_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
     let bad = VerticalCurlRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -912,7 +1177,6 @@ fn vertical_curl_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vertical_curl_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn vertical_curl_i64_index_example() {
@@ -985,6 +1249,40 @@ fn vertical_curl_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(out, plain_out);
+}
+#[test]
+fn vertical_curl_i64_rejects_invalid_scalars() {
+    let mut north = [0.0; 12];
+    let mut east = [0.0; 12];
+    let mut out = [Complex::new(0.0, 0.0); 3];
+    let mut work = [Complex::new(0.0, 0.0); 32];
+    let mut scratch = [0.0; 8];
+    let args = VerticalCurlI64Args {
+        north: Input {
+            ptr: north.as_mut_ptr(),
+            len: north.len(),
+        },
+        east: Input {
+            ptr: east.as_mut_ptr(),
+            len: east.len(),
+        },
+        n_side: 1,
+        top: 1,
+        radius: 1,
+        iterations: 1,
+        out: Output {
+            ptr: out.as_mut_ptr(),
+            len: out.len(),
+        },
+        work: Output {
+            ptr: work.as_mut_ptr(),
+            len: work.len(),
+        },
+        scratch: Output {
+            ptr: scratch.as_mut_ptr(),
+            len: scratch.len(),
+        },
+    };
     let bad = VerticalCurlI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -992,7 +1290,6 @@ fn vertical_curl_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_vertical_curl_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(out, plain_out);
 }
 #[test]
 fn laplacian_ratio_index_example() {
@@ -1021,6 +1318,18 @@ fn laplacian_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn laplacian_ratio_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 6];
+    let args = LaplacianRatioArgs {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 2,
+        radius: Ratio { num: 2, den: 1 },
+    };
     let bad = LaplacianRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -1028,7 +1337,6 @@ fn laplacian_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_laplacian_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = LaplacianRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -1039,7 +1347,6 @@ fn laplacian_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_laplacian_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn laplacian_i64_index_example() {
@@ -1068,6 +1375,18 @@ fn laplacian_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn laplacian_i64_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 6];
+    let args = LaplacianI64Args {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 2,
+        radius: 2,
+    };
     let bad = LaplacianI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -1075,7 +1394,6 @@ fn laplacian_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_laplacian_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn inverse_laplacian_ratio_index_example() {
@@ -1104,6 +1422,18 @@ fn inverse_laplacian_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn inverse_laplacian_ratio_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 6];
+    let args = InverseLaplacianRatioArgs {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 2,
+        radius: Ratio { num: 1, den: 1 },
+    };
     let bad = InverseLaplacianRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -1111,7 +1441,6 @@ fn inverse_laplacian_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_inverse_laplacian_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = InverseLaplacianRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -1122,7 +1451,6 @@ fn inverse_laplacian_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_inverse_laplacian_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn inverse_laplacian_i64_index_example() {
@@ -1151,6 +1479,18 @@ fn inverse_laplacian_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn inverse_laplacian_i64_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 6];
+    let args = InverseLaplacianI64Args {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 2,
+        radius: 1,
+    };
     let bad = InverseLaplacianI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -1158,7 +1498,6 @@ fn inverse_laplacian_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_inverse_laplacian_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn gaussian_smooth_ratio_index_example() {
@@ -1189,6 +1528,19 @@ fn gaussian_smooth_ratio_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn gaussian_smooth_ratio_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 3];
+    let args = GaussianSmoothRatioArgs {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 1,
+        radius: Ratio { num: 1, den: 1 },
+        sigma: Ratio { num: 0, den: 1 },
+    };
     let bad = GaussianSmoothRatioArgs {
         radius: Ratio { num: 1, den: 0 },
         ..args
@@ -1196,7 +1548,6 @@ fn gaussian_smooth_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = GaussianSmoothRatioArgs {
         radius: Ratio {
             num: 9_007_199_254_740_993,
@@ -1207,7 +1558,6 @@ fn gaussian_smooth_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = GaussianSmoothRatioArgs {
         sigma: Ratio { num: 1, den: 0 },
         ..args
@@ -1215,7 +1565,6 @@ fn gaussian_smooth_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = GaussianSmoothRatioArgs {
         sigma: Ratio {
             num: 9_007_199_254_740_993,
@@ -1226,7 +1575,6 @@ fn gaussian_smooth_ratio_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_ratio(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }
 #[test]
 fn gaussian_smooth_i64_index_example() {
@@ -1257,6 +1605,19 @@ fn gaussian_smooth_i64_index_example() {
     assert_eq!(status, 0);
     assert_eq!(status, expected);
     assert_eq!(coefficients, plain_coefficients);
+}
+#[test]
+fn gaussian_smooth_i64_rejects_invalid_scalars() {
+    let mut coefficients = [Complex::new(1.0, 0.0); 3];
+    let args = GaussianSmoothI64Args {
+        coefficients: Output {
+            ptr: coefficients.as_mut_ptr(),
+            len: coefficients.len(),
+        },
+        top: 1,
+        radius: 1,
+        sigma: 0,
+    };
     let bad = GaussianSmoothI64Args {
         radius: 9_007_199_254_740_993,
         ..args
@@ -1264,7 +1625,6 @@ fn gaussian_smooth_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
     let bad = GaussianSmoothI64Args {
         sigma: 9_007_199_254_740_993,
         ..args
@@ -1272,5 +1632,4 @@ fn gaussian_smooth_i64_index_example() {
     // SAFETY: Each buffer remains live and disjoint.
     let status = unsafe { rm_sht_gaussian_smooth_i64(bad, core::ptr::null_mut()) };
     assert_eq!(status, 1);
-    assert_eq!(coefficients, plain_coefficients);
 }

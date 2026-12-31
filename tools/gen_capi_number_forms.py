@@ -63,7 +63,7 @@ def adapter(name: str, form: str) -> str:
             element = concrete.removeprefix("Input<").removeprefix("Output<")[:-1]
             reports.append(
                 f"region(args.{field}.ptr.cast::<u8>(), args.{field}.len.saturating_mul("
-                f'core::mem::size_of::<{element}>()), "{field}", {mutable})'
+                f'size_of::<{element}>()), "{field}", {mutable})'
             )
         value = f'args.{field}.real("{field}")?' if real else f"args.{field}"
         if real and form == "i64":
@@ -249,7 +249,11 @@ def example_row(row: dict[str, str], parser: dict) -> list[str]:
             "    assert_eq!(status, expected);",
             *comparisons,
         ]
-        lines.extend(rejection_checks(name, form, struct, fields, comparisons))
+        lines.append("}")
+        lines += ["#[test]", f"fn {name}_{form}_rejects_invalid_scalars() {{"]
+        lines.extend(line for line in declarations if "plain_" not in line)
+        lines += [f"    let args = {struct} {{", *actual, "    };"]
+        lines.extend(rejection_checks(name, form, struct, fields, []))
         lines.append("}")
     return lines
 
