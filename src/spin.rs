@@ -960,3 +960,8 @@ fn finite_variance<T: Float>(
     }
     Err(Error::Overflow { function })
 }
+
+#[rustfmt::skip]
+#[path = "generated/spin.rs"]
+mod forms;
+pub use forms::*;

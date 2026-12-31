@@ -1,0 +1,1 @@
+- Run package tests outside repository mode. The gate tool tests require their script in repository mode and can return early in a crate package without the script.

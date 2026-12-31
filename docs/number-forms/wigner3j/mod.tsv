@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wigner_3j	yes	native	-	-	-			no real parameter
+wigner_3j_range	-	-	-	-	-			no real number
+wigner_3j_all	-	native	-	-	-			no real number
+clebsch_gordan	yes	native	-	-	-			no real parameter
+gaunt	yes	native	-	-	-			no real parameter

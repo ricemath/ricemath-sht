@@ -979,3 +979,8 @@ pub fn gaussian_smooth_u<T: Float>(
         kind,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/mod.rs"]
+mod forms;
+pub use forms::*;

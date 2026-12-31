@@ -564,7 +564,7 @@ Every function of the Rust crate is in this package. The `_u` forms of the Lapla
 
 ## Release notes
 
-No release is published yet. The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
+The list of changes is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sht/blob/main/CHANGELOG.md).
 
 ## Technical notes
 

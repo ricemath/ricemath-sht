@@ -12,8 +12,11 @@ wrapper. VBA in Office is not covered: for Excel, read the page [Excel](../docs/
 
 ## Install
 
-You need the .NET 10 SDK and the C library `ricemath_sht_capi`. This package is not on a
-package index: use the source. Run these steps in a copy of this repository:
+```text
+dotnet add package RiceMath.Sht --version 0.1.0
+```
+
+You need the .NET 10 SDK and the C library `ricemath_sht_capi`. If the registry does not have this version, build it from the source: run these steps in a copy of this repository:
 
 ```text
 cargo build --release -p ricemath-sht-capi
@@ -156,7 +159,7 @@ has the argument types of each call.
 
 ## Release notes
 
-No release yet. The Visual Basic page is a guide to the C# assembly.
+The Visual Basic page is a guide to the C# assembly.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

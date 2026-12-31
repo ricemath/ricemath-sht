@@ -1,0 +1,1 @@
+- The gate stops with `MISSING TOOL: name` and exit code 1 when a tool, a Rust target or a package of a step is not installed, and checks all tools at its start.

@@ -86,3 +86,16 @@ pub use self::masked::{
     apodised_cap, apodised_cap_spectrum, apodised_cap_work_len, bin_matrix, bin_spectrum, decouple,
     decouple_u, decouple_work_len, mask_coupling,
 };
+
+pub use legendre::legendre_value_ratio;
+
+pub use masked::apodised_cap_ratio;
+
+pub use spin::spin_value_ratio;
+
+pub use transform::synthesis_at_ratio;
+
+pub use vector::{
+    divergence_ratio, gaussian_smooth_ratio, inverse_laplacian_ratio, laplacian_ratio,
+    vector_analysis_ratio, vertical_curl_ratio,
+};
