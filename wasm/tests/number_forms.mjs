@@ -145,6 +145,12 @@ test('nonintegral ratios round once with ties to even', () => {
   assert.equal(roundedRatio({ num: -1n, den: 3n }, 'x'), -1 / 3);
 });
 
+test('Number types page examples have the stated outputs', () => {
+  assert.equal(sht.apodisedCap(0.75, 1, 0.5), 0.5);
+  assert.equal(sht.apodisedCapF32(0.75, 1, 0.5), 0.5);
+  assert.equal(sht.apodisedCapRatio({ num: 3n, den: 4n }, 1n, { num: 1n, den: 2n }), 0.5);
+});
+
 test('coverage detects a missing form and rejects unregistered exports', () => {
   const expected = new Set();
   for (const [, name, , f32, , form] of rows) {
@@ -153,6 +159,8 @@ test('coverage detects a missing form and rejects unregistered exports', () => {
   }
   const actual = Object.keys(sht).filter((key) => /(?:F32|Ratio)$/.test(key));
   assert.deepEqual(new Set(actual), expected);
+  const types = readFileSync(new URL('../js/number-forms.d.ts', import.meta.url), 'utf8');
+  for (const name of expected) assert.ok(types.includes(`export function ${name}(`), `${name} type`);
   const copy = { ...sht };
   delete copy.legendreValueRatio;
   assert.deepEqual([...expected].filter((name) => typeof copy[name] !== 'function'), ['legendreValueRatio']);

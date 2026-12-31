@@ -48,10 +48,10 @@ In a browser, call `await sht.init()`. It loads `ricemath_sht.wasm` from the fol
 ## Number types
 
 The plain functions use JavaScript `number` values (double precision).
-For example, `apodisedCap(0.75, 1, 0.5)` returns `1`.
+For example, `apodisedCap(0.75, 1, 0.5)` returns `0.5`.
 
 The suffix `F32` rounds each real input with `Math.fround` before the call.
-It rounds each real result too. For example, `apodisedCapF32(0.75, 1, 0.5)` returns `1`.
+It rounds each real result too. For example, `apodisedCapF32(0.75, 1, 0.5)` returns `0.5`.
 Real result arrays are `Float32Array` values. Counts, degrees and grids keep their present types.
 The computation uses the plain function between these two conversions.
 An input above the single precision range becomes infinity. The plain function then applies its error rules.
@@ -59,7 +59,7 @@ An input above the single precision range becomes infinity. The plain function t
 The suffix `Ratio` accepts a `bigint` or `{ num, den }` for each scalar real input.
 Both parts must be `bigint` values in the signed 64-bit range.
 You can mix these two input forms in one call.
-For example, `apodisedCapRatio({ num: 3n, den: 4n }, 1n, { num: 1n, den: 2n })` returns `1`.
+For example, `apodisedCapRatio({ num: 3n, den: 4n }, 1n, { num: 1n, den: 2n })` returns `0.5`.
 The denominator must not be zero. An integral quotient must fit exactly in a `number`.
 Thus `9007199254740993n` (2^53 + 1) throws `ShtError`.
 A nonintegral ratio rounds once to double precision, with ties to even.
