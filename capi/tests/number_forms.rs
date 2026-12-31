@@ -7,7 +7,11 @@ fn index_forms_have_exports_or_documented_reasons() {
         let fields: Vec<_> = line.split('\t').collect();
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
             if fields[column] != "-" {
-                assert!(header.contains(&format!("rm_sht_{}_{suffix}(", fields[1])), "{} {suffix}", fields[1]);
+                assert!(
+                    header.contains(&format!("rm_sht_{}_{suffix}(", fields[1])),
+                    "{} {suffix}",
+                    fields[1]
+                );
             }
         }
     }

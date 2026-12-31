@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,7 +86,10 @@ def render() -> str:
                 if column == "ratio" and row[column] != "rounded":
                     raise SystemExit("exact results need an rm_ratio result adapter")
                 lines.append(adapter(row["function"], form))
-    return "\n".join(lines)
+    return subprocess.run(
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input="\n".join(lines), text=True, capture_output=True, check=True,
+    ).stdout
 
 
 def main() -> None:

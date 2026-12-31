@@ -8,6 +8,9 @@ mod bindings;
 #[macro_use]
 mod extra;
 
+/// Checked scalar number forms.
+pub mod number_forms;
+
 /// Single precision exports.
 pub mod f32_api;
 /// Double precision exports.
@@ -257,4 +260,38 @@ fn report_pointer(detail: *mut Detail, buffers: &[Result<Region, Fault>]) -> *mu
         }
     }
     detail
+}
+
+/// Exact input ratio for C number forms. A zero denominator is an input error.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct Ratio {
+    /// Signed numerator.
+    pub num: i64,
+    /// Signed denominator.
+    pub den: i64,
+}
+
+impl Ratio {
+    fn real(self, name: &'static str) -> Result<f64, Fault> {
+        use ricemath_sht::ExactNumber;
+        let invalid = || Fault {
+            kind: 1,
+            name,
+            reason: "denominator must be nonzero; integral input must fit f64 exactly",
+        };
+        if self.den == 0 {
+            return Err(invalid());
+        }
+        let num = i128::from(self.num);
+        let den = i128::from(self.den);
+        if num % den == 0 {
+            let magnitude = (num / den).unsigned_abs();
+            let bits = 128 - magnitude.leading_zeros();
+            if bits > 53 + magnitude.trailing_zeros() {
+                return Err(invalid());
+            }
+        }
+        (self.num, self.den).to_f64().ok_or_else(invalid)
+    }
 }
