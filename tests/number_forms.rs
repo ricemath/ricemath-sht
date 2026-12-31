@@ -13,7 +13,7 @@ use std::process::Command;
 #[test]
 fn assigned_lists_have_no_unknown_cells_and_explain_missing_forms() {
     // Given the assigned lists, when each row is read, then every missing form has a reason.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("docs/number-forms").is_dir() {
         return;
     }
@@ -30,7 +30,7 @@ fn assigned_lists_have_no_unknown_cells_and_explain_missing_forms() {
         "wigner3j/mod",
     ] {
         let path = root.join(format!("docs/number-forms/{module}.tsv"));
-        let text = std::fs::read_to_string(path).unwrap();
+        let text = fs::read_to_string(path).unwrap();
         for line in text.lines().skip(1).filter(|line| !line.starts_with('#')) {
             let cells: Vec<_> = line.split('\t').collect();
             assert_eq!(cells.len(), 9, "{module}: {line}");
