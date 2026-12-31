@@ -1,0 +1,2659 @@
+{
+ "library": "pyrmathsht",
+ "groups": [
+  {
+   "id": "grids",
+   "title": "Sphere grids"
+  },
+  {
+   "id": "shapes",
+   "title": "Legendre shape functions"
+  },
+  {
+   "id": "transforms",
+   "title": "Transforms of maps"
+  },
+  {
+   "id": "rotation",
+   "title": "Rotation and power spectrum"
+  },
+  {
+   "id": "spin",
+   "title": "Spin fields and equal-area grid"
+  },
+  {
+   "id": "vector",
+   "title": "Vector fields, Laplacian and smoothing"
+  },
+  {
+   "id": "wigner",
+   "title": "Wigner, Clebsch-Gordan and Gaunt coefficients"
+  },
+  {
+   "id": "masks",
+   "title": "Masked power spectra"
+  },
+  {
+   "id": "amplitude",
+   "title": "Amplitude and phase"
+  }
+ ],
+ "functions": [
+  {
+   "function": "analysis",
+   "summary": "Harmonic coefficients of a map on a sphere",
+   "other_names": [
+    "spherical harmonic transform",
+    "forward transform",
+    "map to alm",
+    "map2alm",
+    "sht analysis"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "map",
+     "unit": "field unit",
+     "meaning": "values on the grid pixels, ring by ring"
+    },
+    {
+     "name": "grid",
+     "unit": "1",
+     "meaning": "grid: ring family, ring count and longitudes per ring"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    }
+   ],
+   "forms": [
+    "analysis_u"
+   ],
+   "example": {
+    "arguments": {
+     "map": [
+      1.0
+     ],
+     "grid": {
+      "rings": "gauss_legendre",
+      "count": 1,
+      "longitudes": 1
+     },
+     "top": 0
+    },
+    "result": [
+     "(3.5449077018110318+0j)"
+    ]
+   },
+   "source": "driscoll1994"
+  },
+  {
+   "function": "apodised_cap",
+   "summary": "Value of a smooth-edged circular cap mask at a colatitude",
+   "other_names": [
+    "cap mask",
+    "tapered disc",
+    "apodised mask",
+    "window function",
+    "survey mask"
+   ],
+   "group": "masks",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "colatitude, angle from the north pole"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "width",
+     "unit": "rad",
+     "meaning": "width of the soft edge"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mask",
+     "unit": "1",
+     "meaning": "mask value from 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "theta": 0.1,
+     "radius": 0.5,
+     "width": 0.2
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "apodised_cap_spectrum",
+   "summary": "Power spectrum of a smooth-edged circular cap mask",
+   "other_names": [
+    "mask power spectrum",
+    "cap window spectrum",
+    "apodised mask spectrum",
+    "W(l)",
+    "window spectrum"
+   ],
+   "group": "masks",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "width",
+     "unit": "rad",
+     "meaning": "width of the soft edge"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "spectrum",
+     "unit": "1",
+     "meaning": "power W(l) for degrees 0 to top"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "radius": 0.5,
+     "width": 0.2,
+     "top": 2
+    },
+    "result": [
+     0.0200113482269154,
+     0.018376877331471357,
+     0.01544389751889324
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "apodised_cap_work_len",
+   "summary": "Work space needed for the cap mask spectrum",
+   "other_names": [
+    "scratch size",
+    "buffer length",
+    "work length"
+   ],
+   "group": "masks",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of f64 work slots"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "top": 2
+    },
+    "result": 78
+   },
+   "source": "definition"
+  },
+  {
+   "function": "bin_matrix",
+   "summary": "Coupling matrix summed into bins of degrees",
+   "other_names": [
+    "binned coupling matrix",
+    "band power matrix",
+    "binning",
+    "bandpower window",
+    "mode coupling bins"
+   ],
+   "group": "masks",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "coupling matrix, row by row"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "edges",
+     "unit": "1",
+     "meaning": "bin edges as degrees, increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "matrix",
+     "unit": "1",
+     "meaning": "binned matrix, one row and column for each bin, row by row"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": [
+      1.0,
+      0,
+      0,
+      0,
+      1.0,
+      0,
+      0,
+      0,
+      1.0
+     ],
+     "top": 2,
+     "edges": [
+      0,
+      1,
+      3
+     ]
+    },
+    "result": [
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bin_spectrum",
+   "summary": "Mean of a power spectrum in each bin of degrees",
+   "other_names": [
+    "band powers",
+    "binned spectrum",
+    "average per bin",
+    "bandpower",
+    "binned power"
+   ],
+   "group": "masks",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "field unit squared",
+     "meaning": "power spectrum, one value for each degree"
+    },
+    {
+     "name": "edges",
+     "unit": "1",
+     "meaning": "bin edges as degrees, increasing"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "binned",
+     "unit": "field unit squared",
+     "meaning": "mean power in each bin"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "edges": [
+      0,
+      1,
+      3
+     ]
+    },
+    "result": [
+     1.0,
+     2.5
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "clebsch_gordan",
+   "summary": "Clebsch-Gordan coefficient for adding two angular momenta",
+   "other_names": [
+    "CG coefficient",
+    "coupling coefficient",
+    "vector coupling",
+    "clebsch",
+    "addition of angular momenta"
+   ],
+   "group": "wigner",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "j1",
+     "unit": "1",
+     "meaning": "first angular momentum, integer"
+    },
+    {
+     "name": "m1",
+     "unit": "1",
+     "meaning": "first magnetic number, integer"
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "second angular momentum, integer"
+    },
+    {
+     "name": "m2",
+     "unit": "1",
+     "meaning": "second magnetic number, integer"
+    },
+    {
+     "name": "j",
+     "unit": "1",
+     "meaning": "total angular momentum, integer"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "its magnetic number, integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficient",
+     "unit": "1",
+     "meaning": "the Clebsch-Gordan coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "j1": 1,
+     "m1": 0,
+     "j2": 1,
+     "m2": 0,
+     "j": 2,
+     "m": 0
+    },
+    "result": 0.8164965809277263
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "coefficient_index",
+   "summary": "Position of one harmonic coefficient in the storage order",
+   "other_names": [
+    "alm index",
+    "coefficient position",
+    "packed index",
+    "alm_index",
+    "array index of alm"
+   ],
+   "group": "transforms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "degree, an integer"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "position in the coefficient array"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "top": 2,
+     "l": 2,
+     "m": 1
+    },
+    "result": 4
+   },
+   "source": "definition"
+  },
+  {
+   "function": "decouple",
+   "summary": "Sky power spectrum from a masked measured spectrum",
+   "other_names": [
+    "mode decoupling",
+    "pseudo-Cl correction",
+    "MASTER method",
+    "deconvolve mask",
+    "unmask spectrum"
+   ],
+   "group": "masks",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "binned coupling matrix, row by row"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of bins"
+    },
+    {
+     "name": "c",
+     "unit": "field unit squared",
+     "meaning": "power spectrum, one value for each degree"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "spectrum",
+     "unit": "field unit squared",
+     "meaning": "sky spectrum, with uncertainties when std_dev is given"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "n": 2,
+     "c": [
+      3.0,
+      4.0
+     ]
+    },
+    "result": [
+     3.0,
+     4.0
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "decouple_work_len",
+   "summary": "Work space needed for the spectrum decoupling",
+   "other_names": [
+    "scratch size",
+    "buffer length",
+    "work length"
+   ],
+   "group": "masks",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of bins"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of f64 work slots"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 2
+    },
+    "result": 8
+   },
+   "source": "definition"
+  },
+  {
+   "function": "divergence",
+   "summary": "Divergence of a wind map as harmonic coefficients",
+   "other_names": [
+    "wind divergence",
+    "div of vector field",
+    "convergence",
+    "divergence of wind"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "north",
+     "unit": "field unit",
+     "meaning": "northward component of the wind on each pixel"
+    },
+    {
+     "name": "east",
+     "unit": "field unit",
+     "meaning": "eastward component of the wind on each pixel"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "iterations",
+     "unit": "1",
+     "meaning": "number of residual correction passes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit per length",
+     "meaning": "coefficients of the divergence"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "north": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "east": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "n_side": 1,
+     "top": 1,
+     "radius": 1.0
+    },
+    "result": [
+     "(-0-0j)",
+     "(-0-0j)",
+     "(-0-0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "equal_area_pixels",
+   "summary": "Number of pixels in an equal-area sphere grid",
+   "other_names": [
+    "pixel count",
+    "npix",
+    "nside2npix",
+    "healpix pixels",
+    "number of pixels"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pixels",
+     "unit": "1",
+     "meaning": "number of pixels, 12*n_side**2"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n_side": 2
+    },
+    "result": 48
+   },
+   "source": "gorski2005"
+  },
+  {
+   "function": "equal_area_rings",
+   "summary": "Rings of an equal-area sphere grid",
+   "other_names": [
+    "healpix rings",
+    "ring layout",
+    "pixel rings",
+    "ring table"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rings",
+     "unit": "mixed",
+     "meaning": "flat triples: cosine of the colatitude, pixel count, first longitude in rad"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n_side": 1
+    },
+    "result": [
+     0.6666666666666666,
+     4.0,
+     0.7853981633974483,
+     0.0,
+     4.0,
+     0.0,
+     -0.6666666666666666,
+     4.0,
+     0.7853981633974483
+    ]
+   },
+   "source": "gorski2005"
+  },
+  {
+   "function": "gaunt",
+   "summary": "Integral of three spherical harmonics multiplied together",
+   "other_names": [
+    "Gaunt coefficient",
+    "triple harmonic integral",
+    "harmonic product coefficient",
+    "three Y integral"
+   ],
+   "group": "wigner",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "l1",
+     "unit": "1",
+     "meaning": "first degree, integer"
+    },
+    {
+     "name": "l2",
+     "unit": "1",
+     "meaning": "second degree, integer"
+    },
+    {
+     "name": "l3",
+     "unit": "1",
+     "meaning": "third degree, integer"
+    },
+    {
+     "name": "m1",
+     "unit": "1",
+     "meaning": "first magnetic number, integer"
+    },
+    {
+     "name": "m2",
+     "unit": "1",
+     "meaning": "second magnetic number, integer"
+    },
+    {
+     "name": "m3",
+     "unit": "1",
+     "meaning": "third magnetic number, integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the Gaunt coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "l1": 1,
+     "l2": 1,
+     "l3": 2,
+     "m1": 0,
+     "m2": 0,
+     "m3": 0
+    },
+    "result": 0.25231325220201617
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "gauss_legendre_rings",
+   "summary": "Rings and weights of a Gauss-Legendre sphere grid",
+   "other_names": [
+    "Gauss-Legendre nodes",
+    "quadrature points",
+    "gauss nodes weights",
+    "legendre roots",
+    "leggauss"
+   ],
+   "group": "grids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "count",
+     "unit": "1",
+     "meaning": "number of values or rings wanted"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cosines",
+     "unit": "1",
+     "meaning": "cosines of the colatitudes, north to south"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "weight of each ring; they add up to 2"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "count": 2
+    },
+    "result": [
+     [
+      0.5773502691896257,
+      -0.5773502691896257
+     ],
+     [
+      1.0000000000000004,
+      1.0000000000000004
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "gaussian_smooth",
+   "summary": "Field blurred by a Gaussian of given angular width",
+   "other_names": [
+    "Gaussian beam",
+    "smoothing",
+    "blur a map",
+    "gaussian filter",
+    "smoothing kernel"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "sigma",
+     "unit": "rad",
+     "meaning": "angular width of the Gaussian"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "coefficients of the smoothed field"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "top": 1,
+     "radius": 1.0,
+     "sigma": 0.1
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "gradient_field",
+   "summary": "Northward and eastward slope of a scalar field",
+   "other_names": [
+    "gradient of a map",
+    "slope",
+    "gradient vector",
+    "derivative on a sphere",
+    "grad"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "north",
+     "unit": "field unit per length",
+     "meaning": "northward component on each pixel"
+    },
+    {
+     "name": "east",
+     "unit": "field unit per length",
+     "meaning": "eastward component on each pixel"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "top": 1,
+     "radius": 1.0,
+     "n_side": 1
+    },
+    "result": [
+     [
+      0.36418281019735976,
+      0.36418281019735976,
+      0.36418281019735976,
+      0.36418281019735976,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.3641828101973597,
+      0.3641828101973597,
+      0.3641828101973597,
+      0.3641828101973597
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "grid_scratch_len",
+   "summary": "Work space needed for a transform on a grid",
+   "other_names": [
+    "scratch size",
+    "buffer length",
+    "work length",
+    "workspace size"
+   ],
+   "group": "grids",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "grid",
+     "unit": "1",
+     "meaning": "grid: ring family, ring count and longitudes per ring"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of f64 work slots"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "grid": {
+      "rings": "gauss_legendre",
+      "count": 1,
+      "longitudes": 1
+     },
+     "top": 0
+    },
+    "result": 26
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "inverse_laplacian",
+   "summary": "Field whose Laplacian is the given field",
+   "other_names": [
+    "Poisson solver",
+    "inverse Laplace operator",
+    "solve Poisson equation",
+    "potential from source"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit times length squared",
+     "meaning": "coefficients of the solution; degree 0 is zero"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "top": 1,
+     "radius": 1.0
+    },
+    "result": [
+     "0j",
+     "(-0.5-0j)",
+     "(-0-0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "laplacian",
+   "summary": "Laplacian of a scalar field on a sphere",
+   "other_names": [
+    "Laplace operator",
+    "second derivative",
+    "laplace-beltrami",
+    "del squared",
+    "diffusion operator"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit per length squared",
+     "meaning": "coefficients of the Laplacian"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "top": 1,
+     "radius": 1.0
+    },
+    "result": [
+     "(-0-0j)",
+     "(-2-0j)",
+     "(-0-0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "legendre_column",
+   "summary": "Legendre values for a run of degrees at one order",
+   "other_names": [
+    "associated Legendre",
+    "Legendre polynomials",
+    "plm column",
+    "normalised Legendre",
+    "Ylm without phase"
+   ],
+   "group": "shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    },
+    {
+     "name": "cosine",
+     "unit": "1",
+     "meaning": "cosine of the colatitude, from -1 (south pole) to 1 (north pole)"
+    },
+    {
+     "name": "count",
+     "unit": "1",
+     "meaning": "number of values or rings wanted"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "1",
+     "meaning": "normalised values for degrees m to m+count-1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 0,
+     "cosine": 0.5,
+     "count": 3
+    },
+    "result": [
+     0.28209479177387814,
+     0.24430125595145993,
+     -0.07884789131313001
+    ]
+   },
+   "source": "schaeffer2013"
+  },
+  {
+   "function": "legendre_value",
+   "summary": "One normalised associated Legendre value",
+   "other_names": [
+    "associated Legendre",
+    "Legendre polynomial",
+    "plm",
+    "Plm",
+    "normalised Legendre value"
+   ],
+   "group": "shapes",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    },
+    {
+     "name": "degree",
+     "unit": "1",
+     "meaning": "degree of the harmonic, an integer"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "cosine of the colatitude, from -1 to 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the normalised value"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 0,
+     "degree": 1,
+     "x": 0.5
+    },
+    "result": 0.24430125595145993
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mask_coupling",
+   "summary": "Coupling matrix between degrees caused by a mask",
+   "other_names": [
+    "mode coupling matrix",
+    "mask coupling kernel",
+    "M_ll",
+    "pseudo-Cl coupling",
+    "MASTER matrix"
+   ],
+   "group": "masks",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "w",
+     "unit": "field unit squared",
+     "meaning": "power spectrum of the mask, from degree 0"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "matrix",
+     "unit": "1",
+     "meaning": "coupling matrix, row l1, column l2, row by row"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "w": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "top": 2
+    },
+    "result": [
+     0.07957747154594767,
+     0.0,
+     0.0,
+     0.0,
+     0.07957747154594769,
+     0.0,
+     0.0,
+     0.0,
+     0.07957747154594767
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "polar",
+   "summary": "Amplitude and phase of a complex value with their uncertainties",
+   "other_names": [
+    "magnitude and angle",
+    "modulus and argument",
+    "polar form",
+    "abs and arg",
+    "complex to polar"
+   ],
+   "group": "amplitude",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "value",
+     "unit": "field unit",
+     "meaning": "complex value"
+    },
+    {
+     "name": "variance",
+     "unit": "field unit squared",
+     "meaning": "real variance, imaginary variance and their covariance"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "mixed",
+     "meaning": "amplitude, its uncertainty, phase in rad, its uncertainty in rad"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "value": [
+      3.0,
+      4.0
+     ],
+     "variance": [
+      0.01,
+      0.01,
+      0.0
+     ]
+    },
+    "result": [
+     5.0,
+     0.1,
+     0.9272952180016122,
+     0.02
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "power_spectrum",
+   "summary": "Power in each degree of a field, the angular power spectrum",
+   "other_names": [
+    "angular power spectrum",
+    "Cl",
+    "C_l",
+    "anafast",
+    "power per multipole"
+   ],
+   "group": "rotation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "power",
+     "unit": "field unit squared",
+     "meaning": "power for each degree 0 to top"
+    }
+   ],
+   "forms": [
+    "power_spectrum_u"
+   ],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "top": 1
+    },
+    "result": [
+     1.0,
+     0.0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ring_weights",
+   "summary": "Rings and weights of a chosen sphere grid family",
+   "other_names": [
+    "quadrature weights",
+    "Clenshaw-Curtis",
+    "Fejer",
+    "Driscoll-Healy",
+    "ring cosines"
+   ],
+   "group": "grids",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rings",
+     "unit": "1",
+     "meaning": "grid: ring family, ring count and longitudes per ring"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "cosines",
+     "unit": "1",
+     "meaning": "cosines of the colatitudes, north to south"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "weight of each ring; they add up to 2"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "rings": {
+      "rings": "gauss_legendre",
+      "count": 1,
+      "longitudes": 1
+     }
+    },
+    "result": [
+     [
+      0.0
+     ],
+     [
+      2.0
+     ]
+    ]
+   },
+   "source": "driscoll1994"
+  },
+  {
+   "function": "rotate",
+   "summary": "Harmonic coefficients of a field turned by three Euler angles",
+   "other_names": [
+    "rotate map",
+    "rotate alm",
+    "Euler rotation",
+    "rotate_alm",
+    "change of coordinates"
+   ],
+   "group": "rotation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "first Euler rotation angle"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "rotation angle"
+    },
+    {
+     "name": "gamma",
+     "unit": "rad",
+     "meaning": "third Euler rotation angle"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "coefficients of the rotated field"
+    }
+   ],
+   "forms": [
+    "rotate_u"
+   ],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "top": 1,
+     "alpha": 0.1,
+     "beta": 0.2,
+     "gamma": 0.3
+    },
+    "result": [
+     "(1+0j)",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "goldberg1967"
+  },
+  {
+   "function": "spin_analysis",
+   "summary": "Spin coefficients of a spin field on an equal-area grid",
+   "other_names": [
+    "polarisation to E and B",
+    "Stokes to alm",
+    "spin transform",
+    "map2alm_spin",
+    "QU analysis"
+   ],
+   "group": "spin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spin",
+     "unit": "1",
+     "meaning": "spin weight of the field, an integer"
+    },
+    {
+     "name": "map",
+     "unit": "field unit",
+     "meaning": "complex values on each pixel"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex coefficients"
+    }
+   ],
+   "forms": [
+    "spin_analysis_u"
+   ],
+   "example": {
+    "arguments": {
+     "spin": 1,
+     "map": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "n_side": 1,
+     "top": 1
+    },
+    "result": [
+     "0j",
+     "0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "spin_analysis_refined",
+   "summary": "Spin coefficients improved by residual correction passes",
+   "other_names": [
+    "iterative analysis",
+    "refined analysis",
+    "jackknife iterations",
+    "iterative map2alm"
+   ],
+   "group": "spin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spin",
+     "unit": "1",
+     "meaning": "spin weight of the field, an integer"
+    },
+    {
+     "name": "map",
+     "unit": "field unit",
+     "meaning": "complex values on each pixel"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "iterations",
+     "unit": "1",
+     "meaning": "number of residual correction passes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex coefficients after the passes"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "spin": 1,
+     "map": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "n_side": 1,
+     "top": 1,
+     "iterations": 1
+    },
+    "result": [
+     "0j",
+     "0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "spin_coefficient_index",
+   "summary": "Position of one spin coefficient in the storage order",
+   "other_names": [
+    "spin alm index",
+    "spin coefficient position",
+    "packed spin index"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "degree, an integer"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "index",
+     "unit": "1",
+     "meaning": "position in the coefficient array"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "top": 1,
+     "l": 1,
+     "m": 0
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "spin_column",
+   "summary": "Spin harmonic values for a run of degrees at one order",
+   "other_names": [
+    "spin-weighted harmonics",
+    "spin Legendre column",
+    "spin values for several degrees"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "spin",
+     "unit": "1",
+     "meaning": "spin weight of the field, an integer"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "colatitude, angle from the north pole"
+    },
+    {
+     "name": "count",
+     "unit": "1",
+     "meaning": "number of values or rings wanted"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "values",
+     "unit": "1",
+     "meaning": "values for degrees from max(abs(m), abs(spin))"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "spin": 1,
+     "m": 1,
+     "theta": 1.0,
+     "count": 2
+    },
+    "result": [
+     -0.11230472403440356,
+     -0.30165599211078636
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "spin_scratch_len",
+   "summary": "Work space needed for a spin transform",
+   "other_names": [
+    "scratch size",
+    "buffer length",
+    "work length"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of work slots"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "top": 1
+    },
+    "result": 8
+   },
+   "source": "definition"
+  },
+  {
+   "function": "spin_synthesis",
+   "summary": "Spin field values on an equal-area grid from coefficients",
+   "other_names": [
+    "E and B to Q and U",
+    "alm to polarisation map",
+    "spin inverse transform",
+    "alm2map_spin"
+   ],
+   "group": "spin",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spin",
+     "unit": "1",
+     "meaning": "spin weight of the field, an integer"
+    },
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pixels",
+     "unit": "field unit",
+     "meaning": "complex values on each pixel"
+    }
+   ],
+   "forms": [
+    "spin_synthesis_u"
+   ],
+   "example": {
+    "arguments": {
+     "spin": 1,
+     "coefficients": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "top": 1,
+     "n_side": 1
+    },
+    "result": [
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j",
+     "0j"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "spin_value",
+   "summary": "One spin-weighted harmonic value at a colatitude",
+   "other_names": [
+    "spin-weighted spherical harmonic",
+    "sYlm",
+    "spin harmonic",
+    "spin weight value"
+   ],
+   "group": "spin",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "spin",
+     "unit": "1",
+     "meaning": "spin weight of the field, an integer"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "order (number of turns around the axis), an integer"
+    },
+    {
+     "name": "degree",
+     "unit": "1",
+     "meaning": "degree of the harmonic, an integer"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "colatitude, angle from the north pole"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the spin harmonic value without longitude"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "spin": 1,
+     "m": 1,
+     "degree": 1,
+     "theta": 1.0
+    },
+    "result": -0.11230472403440356
+   },
+   "source": "goldberg1967"
+  },
+  {
+   "function": "synthesis",
+   "summary": "Map values on a sphere grid from harmonic coefficients",
+   "other_names": [
+    "inverse spherical harmonic transform",
+    "alm to map",
+    "alm2map",
+    "synthesis map",
+    "sht synthesis"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "grid",
+     "unit": "1",
+     "meaning": "grid: ring family, ring count and longitudes per ring"
+    },
+    {
+     "name": "std_dev",
+     "unit": "field unit",
+     "meaning": "independent standard uncertainty of each input value, one number or one for each"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "map",
+     "unit": "field unit",
+     "meaning": "values on the grid pixels, ring by ring"
+    }
+   ],
+   "forms": [
+    "synthesis_u"
+   ],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      1.0
+     ],
+     "top": 0,
+     "grid": {
+      "rings": "gauss_legendre",
+      "count": 1,
+      "longitudes": 1
+     }
+    },
+    "result": [
+     0.28209479177387814
+    ]
+   },
+   "source": "driscoll1994"
+  },
+  {
+   "function": "synthesis_at",
+   "summary": "Field value at one point from harmonic coefficients",
+   "other_names": [
+    "evaluate harmonics at a point",
+    "interpolate map",
+    "alm at a point",
+    "point evaluation"
+   ],
+   "group": "transforms",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit",
+     "meaning": "complex harmonic coefficients, order first, then degree"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "longitude",
+     "unit": "rad",
+     "meaning": "longitude"
+    },
+    {
+     "name": "cosine",
+     "unit": "1",
+     "meaning": "cosine of the colatitude, from -1 (south pole) to 1 (north pole)"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "field unit",
+     "meaning": "field value at the point"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coefficients": [
+      1.0
+     ],
+     "top": 0,
+     "longitude": 0.0,
+     "cosine": 0.5
+    },
+    "result": 0.28209479177387814
+   },
+   "source": "schaeffer2013"
+  },
+  {
+   "function": "vector_analysis",
+   "summary": "Gradient and curl coefficients of a wind map",
+   "other_names": [
+    "Helmholtz decomposition",
+    "potential and stream function",
+    "wind to divergence and vorticity",
+    "velocity potential"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "north",
+     "unit": "field unit",
+     "meaning": "northward component of the wind on each pixel"
+    },
+    {
+     "name": "east",
+     "unit": "field unit",
+     "meaning": "eastward component of the wind on each pixel"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "iterations",
+     "unit": "1",
+     "meaning": "number of residual correction passes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gradient",
+     "unit": "field unit times length",
+     "meaning": "coefficients of the gradient part"
+    },
+    {
+     "name": "curl",
+     "unit": "field unit times length",
+     "meaning": "coefficients of the curl part"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "north": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "east": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "n_side": 1,
+     "top": 1,
+     "radius": 1.0
+    },
+    "result": [
+     [
+      "0j",
+      "0j",
+      "0j"
+     ],
+     [
+      "-0j",
+      "-0j",
+      "-0j"
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "vector_synthesis",
+   "summary": "Wind map from gradient and curl coefficients",
+   "other_names": [
+    "potential and stream function to wind",
+    "wind from divergence and vorticity",
+    "velocity from potential"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "gradient",
+     "unit": "field unit",
+     "meaning": "coefficients of the gradient part (potential) of the wind"
+    },
+    {
+     "name": "curl",
+     "unit": "field unit",
+     "meaning": "coefficients of the curl part (stream function) of the wind"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "north",
+     "unit": "field unit per length",
+     "meaning": "northward wind on each pixel"
+    },
+    {
+     "name": "east",
+     "unit": "field unit per length",
+     "meaning": "eastward wind on each pixel"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "gradient": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "curl": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "top": 1,
+     "radius": 1.0,
+     "n_side": 1
+    },
+    "result": [
+     [
+      0.36418281019735976,
+      0.36418281019735976,
+      0.36418281019735976,
+      0.36418281019735976,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.4886025119029199,
+      0.3641828101973597,
+      0.3641828101973597,
+      0.3641828101973597,
+      0.3641828101973597
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "vector_work_len",
+   "summary": "Work space needed for the vector functions",
+   "other_names": [
+    "scratch size",
+    "buffer length",
+    "work length"
+   ],
+   "group": "vector",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "length",
+     "unit": "1",
+     "meaning": "number of complex work slots"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "top": 1,
+     "n_side": 1
+    },
+    "result": 32
+   },
+   "source": "definition"
+  },
+  {
+   "function": "vertical_curl",
+   "summary": "Vertical curl of a wind map as harmonic coefficients",
+   "other_names": [
+    "vorticity",
+    "curl of wind",
+    "relative vorticity",
+    "rotation of vector field"
+   ],
+   "group": "vector",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "north",
+     "unit": "field unit",
+     "meaning": "northward component of the wind on each pixel"
+    },
+    {
+     "name": "east",
+     "unit": "field unit",
+     "meaning": "eastward component of the wind on each pixel"
+    },
+    {
+     "name": "n_side",
+     "unit": "1",
+     "meaning": "equal-area grid resolution, 1 to 4096; 12*n_side**2 pixels"
+    },
+    {
+     "name": "top",
+     "unit": "1",
+     "meaning": "highest degree used, an integer"
+    },
+    {
+     "name": "radius",
+     "unit": "length",
+     "meaning": "radius of the sphere"
+    },
+    {
+     "name": "iterations",
+     "unit": "1",
+     "meaning": "number of residual correction passes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "coefficients",
+     "unit": "field unit per length",
+     "meaning": "coefficients of the vertical curl"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "north": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "east": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "n_side": 1,
+     "top": 1,
+     "radius": 1.0
+    },
+    "result": [
+     "(-0+0j)",
+     "(-0+0j)",
+     "(-0+0j)"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "wigner_3j",
+   "summary": "Wigner 3j symbol of three angular momenta",
+   "other_names": [
+    "3j symbol",
+    "three j symbol",
+    "wigner3j",
+    "coupling symbol",
+    "3-j"
+   ],
+   "group": "wigner",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "j1",
+     "unit": "1",
+     "meaning": "first angular momentum, integer"
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "second angular momentum, integer"
+    },
+    {
+     "name": "j3",
+     "unit": "1",
+     "meaning": "third angular momentum, integer"
+    },
+    {
+     "name": "m1",
+     "unit": "1",
+     "meaning": "first magnetic number, integer"
+    },
+    {
+     "name": "m2",
+     "unit": "1",
+     "meaning": "second magnetic number, integer"
+    },
+    {
+     "name": "m3",
+     "unit": "1",
+     "meaning": "third magnetic number, integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "symbol",
+     "unit": "1",
+     "meaning": "value of the symbol; 0 when forbidden"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "j1": 1,
+     "j2": 1,
+     "j3": 2,
+     "m1": 0,
+     "m2": 0,
+     "m3": 0
+    },
+    "result": 0.3651483716701108
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "wigner_3j_all",
+   "summary": "Wigner 3j symbols for every allowed third momentum",
+   "other_names": [
+    "3j family",
+    "all 3j symbols",
+    "3j list",
+    "wigner3j all j3"
+   ],
+   "group": "wigner",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "j1",
+     "unit": "1",
+     "meaning": "first angular momentum, integer"
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "second angular momentum, integer"
+    },
+    {
+     "name": "m1",
+     "unit": "1",
+     "meaning": "first magnetic number, integer"
+    },
+    {
+     "name": "m2",
+     "unit": "1",
+     "meaning": "second magnetic number, integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "first_j3",
+     "unit": "1",
+     "meaning": "smallest j3"
+    },
+    {
+     "name": "symbols",
+     "unit": "1",
+     "meaning": "symbols from the smallest j3 upward"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "j1": 1,
+     "j2": 1,
+     "m1": 0,
+     "m2": 0
+    },
+    "result": [
+     0,
+     [
+      -0.5773502691896258,
+      0.0,
+      0.3651483716701108
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "wigner_3j_range",
+   "summary": "Range of third momentum values allowed for a Wigner 3j family",
+   "other_names": [
+    "j3 range",
+    "allowed j3",
+    "triangle rule range",
+    "3j limits"
+   ],
+   "group": "wigner",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "j1",
+     "unit": "1",
+     "meaning": "first angular momentum, integer"
+    },
+    {
+     "name": "j2",
+     "unit": "1",
+     "meaning": "second angular momentum, integer"
+    },
+    {
+     "name": "m1",
+     "unit": "1",
+     "meaning": "first magnetic number, integer"
+    },
+    {
+     "name": "m2",
+     "unit": "1",
+     "meaning": "second magnetic number, integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "first_j3",
+     "unit": "1",
+     "meaning": "smallest j3"
+    },
+    {
+     "name": "count",
+     "unit": "1",
+     "meaning": "number of j3 values"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "j1": 1,
+     "j2": 1,
+     "m1": 0,
+     "m2": 0
+    },
+    "result": [
+     0,
+     3
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "wigner_d",
+   "summary": "Wigner small-d rotation matrix for one degree",
+   "other_names": [
+    "Wigner d matrix",
+    "rotation matrix of harmonics",
+    "small d",
+    "d-matrix"
+   ],
+   "group": "rotation",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "l",
+     "unit": "1",
+     "meaning": "degree, an integer"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "rotation angle"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "matrix",
+     "unit": "1",
+     "meaning": "matrix of order 2l+1, row by row"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "l": 1,
+     "beta": 0.5
+    },
+    "result": [
+     0.9387912809451864,
+     0.3390050494210449,
+     0.06120871905481366,
+     -0.33900504942104487,
+     0.8775825618903726,
+     0.33900504942104487,
+     0.06120871905481366,
+     -0.33900504942104487,
+     0.9387912809451865
+    ]
+   },
+   "source": "goldberg1967"
+  }
+ ]
+}
