@@ -623,3 +623,5 @@ Ratio and integer forms are absent for the following groups.
   have no scalar real input to replace.
 
 All listed native `f32` forms are present. A dash in the shared index creates no new form.
+
+`bin_spectrum_u`: Not exported. The C form comes with its own task.

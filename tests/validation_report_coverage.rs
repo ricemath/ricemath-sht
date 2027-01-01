@@ -103,6 +103,10 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "uncertainty variant, checked by a linear rule",
     ),
     ("apodised_cap", "checked by properties, no reference rows"),
+    (
+        "bin_spectrum_u",
+        "uncertainty variant, checked by a linear rule",
+    ),
 ];
 
 /// Documented functions that the report holds under the name of their fixture.

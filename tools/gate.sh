@@ -216,9 +216,10 @@ for tool in python3 node git; do
   chmod +x "$pkg_bin/$tool"
 done
 cargo package --no-verify --allow-dirty --offline $J --config "patch.crates-io.ricemath-core.path='$GATE_ROOT/vendor/generated/num-core'"
-pkg_crates=(target/package/ricemath-sht-*.crate)
-if [ "${#pkg_crates[@]}" -ne 1 ] || [ ! -f "${pkg_crates[0]}" ]; then echo "FAILED: expected exactly one .crate file"; exit 1; fi
-python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "${pkg_crates[0]}" "$pkg_tmp/unpacked"
+# Select this package and version; binding archives can share the same prefix.
+pkg_crate=$(python3 -I -c 'import tomllib; p = tomllib.load(open("Cargo.toml", "rb"))["package"]; print("target/package/" + p["name"] + "-" + p["version"] + ".crate")')
+if [ ! -f "$pkg_crate" ]; then echo "FAILED: expected package archive $pkg_crate"; exit 1; fi
+python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "$pkg_crate" "$pkg_tmp/unpacked"
 pkg_dirs=("$pkg_tmp"/unpacked/ricemath-sht-*)
 pkg_status=0
 # The crate package omits repository tools, so test it outside repository mode.

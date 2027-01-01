@@ -888,6 +888,22 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **Example:** `bin_spectrum(&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut out)?;` gives `[2.0, 6.0]`.
 
+### bin_spectrum_u
+
+**In plain words:** It bins measured spectrum values and carries their independent errors into each mean.
+
+**Sources:** `bin_spectrum_u`: method in docs/methods/uncertain-rest-2.md#bin_spectrum_u; complete.
+
+**Inputs:** A slice of `Measured<f64>` values, integer bin edges and an output slice of `Uncertain<f64>`.
+
+**Result:** Each value equals `bin_spectrum` bit for bit. Each standard deviation is `sqrt(sum(s_i^2)) / n`. Values and deviations have the spectrum unit. Bins do not overlap.
+
+**It fails when:** Edges are invalid, values are not finite or the output length is wrong. The output stays unchanged on an error. The measured type rejects invalid deviations.
+
+**Precision:** The value uses the plain sum order. Deviations are scaled by their largest value before `hypot` to avoid intermediate overflow and underflow. The linear variance rule is exact.
+
+**Example:** Values `[1, 3]` with deviations `[3, 4]` and edges `[0, 2]` give value `2` and deviation `2.5`.
+
 ### decouple
 
 **In plain words:** It solves for the binned spectrum of the sky from the binned spectrum of the masked field.
@@ -946,7 +962,7 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **Example:** `apodised_cap_spectrum(PI, 0.0, 2, &mut work, &mut w)?;` (the whole sphere) gives `w[0] = 4 pi` and `w[1] = w[2] = 0`.
 
-**Left out:** `_u` forms of `mask_coupling`, `bin_matrix`, `bin_spectrum` and the cap functions: their inputs are exact numbers or settings, so there is no measured sample to carry. `decouple_u` has the exact rule.
+**Uncertainty:** `apodised_cap_u` carries errors in the cap angles. Coupling matrices and the cap spectral state need correlations between elements. Separate standard deviations would lose those correlations. Use caller Monte Carlo for these outputs. `decouple_u` carries independent spectrum errors through an exact matrix solve.
 
 ## Amplitude and phase
 

@@ -86,8 +86,8 @@ pub use self::vector::{
 pub use self::wigner3j::{clebsch_gordan, gaunt, wigner_3j, wigner_3j_all, wigner_3j_range};
 
 pub use self::masked::{
-    apodised_cap, apodised_cap_spectrum, apodised_cap_work_len, bin_matrix, bin_spectrum, decouple,
-    decouple_u, decouple_work_len, mask_coupling,
+    apodised_cap, apodised_cap_spectrum, apodised_cap_work_len, bin_matrix, bin_spectrum,
+    bin_spectrum_u, decouple, decouple_u, decouple_work_len, mask_coupling,
 };
 
 pub use legendre::legendre_value_ratio;

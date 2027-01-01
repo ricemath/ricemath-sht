@@ -922,3 +922,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 C `_ratio` and `_i64` exports are not bound here.
 The forms of this language come with its own task.
+
+Not in this language: `bin_spectrum_u`. The measured Rust form has its own binding task.
