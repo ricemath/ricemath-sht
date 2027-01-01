@@ -15,6 +15,7 @@
 
 use crate::{Error, Float, gauss_legendre_rings, legendre_column, wigner_3j_all};
 use core::f64::consts::PI;
+use num_core::measured::{Measured, Uncertain};
 
 /// The largest degree `top` of a coupling matrix.
 const TOP_MAX: usize = 1023;
@@ -257,9 +258,9 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 /// - Method in `docs/methods/uncertain-rest-2.md#bin_spectrum_u`.
 /// - Complete.
 pub fn bin_spectrum_u(
-    c: &[num_core::measured::Measured<f64>],
+    c: &[Measured<f64>],
     edges: &[usize],
-    out: &mut [num_core::measured::Uncertain<f64>],
+    out: &mut [Uncertain<f64>],
 ) -> Result<(), Error> {
     let nb = edges_valid(edges, c.len())?;
     length("out", out.len(), nb)?;
@@ -269,11 +270,11 @@ pub fn bin_spectrum_u(
     for (o, p) in out.iter_mut().zip(edges.windows(2)) {
         let (a, b) = pair(p);
         let bin = c.get(a..b).unwrap_or(&[]);
-        let sum: f64 = bin.iter().map(num_core::measured::Measured::value).sum();
+        let sum: f64 = bin.iter().map(Measured::value).sum();
         let deviation = bin
             .iter()
             .fold(0.0, |s, v| libm::hypot(s, v.std_dev() / num(b - a)));
-        *o = num_core::measured::Uncertain {
+        *o = Uncertain {
             value: sum / num(b - a),
             std_dev: deviation,
             warning: None,
