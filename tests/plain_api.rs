@@ -344,7 +344,10 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
     }
-    let changed = changes(&std::fs::read_to_string(path).unwrap(), &calls());
+    // The pinned data is compiled in, so the test does not depend on the run-time location of the
+    // checkout or package (a packaged crate is tested from an unpacked copy).
+    let pinned = include_str!("data/plain_api.tsv");
+    let changed = changes(pinned, &calls());
     assert!(changed.is_empty(), "{}", changed.join("\n"));
 }
 
