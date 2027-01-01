@@ -88,17 +88,22 @@ def is_exact(literal: str) -> bool:
     return denominator & (denominator - 1) == 0
 
 
-def refused_literals(code: str) -> list[str]:
-    """Return decimal tokens whose reduced denominator is not a power of two."""
+def refused_literals(code: str) -> list[tuple[int, str]]:
+    """Return line numbers and inexact decimals, with tuple dots across lines."""
     refused = []
     previous = ""
+    line = 1
+    position = 0
     for token in TOKENS.finditer(code):
+        line += code.count("\n", position, token.start())
+        position = token.end()
         literal = token.group()
         decimal = any(char in literal for char in ".eE") or literal.endswith(("f32", "f64"))
         if token.lastgroup == "number" and previous != "." and decimal and not is_exact(literal):
-            refused.append(literal)
+            refused.append((line, literal))
         previous = literal
     return refused
+
 
 PASS_CASES = (
     "1.0 / 3.0",
@@ -113,6 +118,16 @@ PASS_CASES = (
     "3f64 + 2_f32 + 1_000.5",
     "#[cfg(test)]\n0.3",
     "fn f<'a>(x: &'a f64) {}",
+    "pair.\n0.1 + 1..=2 + 0xff_f32 + 0o7u8 + 0b1_i64",
+    "1. + 125e-3 + 0.000_976_562_5f64",
+    "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n1.0",
+    'r###"0.1 \"0.2"## \n0.3"###; br#"0.1"#; cr"0.1"',
+    "'0'; '\\n'; '\\x30'; '\\u{30}'; b'0'",
+    '"escaped \\" 0.1"; b"0.1"; c"0.1"',
+    '/* #[cfg(test)] \n0.1 */ 1.0',
+    '// cited-begin: source\n// exact-ok-begin: formula pi\n0.1\n'
+    '// exact-ok-end\n0.2\n// cited-end',
+
 )
 FAIL_CASES = (
     "0.3333333333333333",
@@ -128,6 +143,14 @@ FAIL_CASES = (
     "// cited-begin:",
     "// cited-begin: source\n0.1\n// cited-end\n0.1",
     "0.1; // note: cited: x",
+    "// exact-ok-begin:",
+    "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n0.1",
+    "0.1; // cited:   ",
+    '"// cited: source"; 0.1',
+    '/* // cited-begin: source */ 0.1',
+    'r#"#[cfg(test)]"#; 0.1',
+    "pair.\n0.1 + 0.3",
+
 )
 
 
@@ -136,9 +159,12 @@ def check_text(text: str, path: str) -> list[str]:
     code, comments = mask_rust(text)
     errors = []
     active: set[str] = set()
+    exempt: set[int] = set()
+    checked = []
     for line, source in enumerate(code.splitlines(), 1):
         if source.strip() == "#[cfg(test)]":
             break
+        checked.append(source)
         comment = comments.get(line, "")
         marked, invalid = line_mark(comment)
         errors.extend(f"{path}:{line}: {error}" for error in invalid)
@@ -148,11 +174,12 @@ def check_text(text: str, path: str) -> list[str]:
             elif comment.startswith(name + "-begin:") and marked:
                 active.add(name)
         if marked or active:
-            continue
-        errors.extend(
-            f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
-            for literal in refused_literals(source)
-        )
+            exempt.add(line)
+    errors.extend(
+        f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+        for line, literal in refused_literals("\n".join(checked))
+        if line not in exempt
+    )
     return errors
 
 
