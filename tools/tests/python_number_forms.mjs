@@ -17,3 +17,18 @@ test("Python wheel and number forms", (context) => {
   assert.ok(summary, "The Python runner must collect tests");
   context.diagnostic(summary[0]);
 });
+
+test("Python generated forms and language coverage agree", () => {
+  for (const script of [
+    "tools/gen_python_number_forms.py",
+    "tools/check_language_functions.py",
+  ]) {
+    const args = ["-I", script];
+    if (script.includes("gen_")) args.push("--check");
+    const run = spawnSync("python3", args, {
+      encoding: "utf8",
+      timeout: 55000,
+    });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+  }
+});
