@@ -174,7 +174,14 @@ private fun errors() {
         throw AssertionError("no error for a wrong buffer length")
     } catch (e: ShtException) {
         check(e.kind() == ErrorKind.LENGTH && e.argument() == "coefficients", "error fields: $e")
-        check(e.reason() == "wrong buffer length", "error reason: ${e.reason()}")
+        check(e.reason() == "length 1, expected 3", "error reason: ${e.reason()}")
+    }
+    try {
+        synthesis(FloatArray(2), 1, Grid(Grid.Family.GAUSS_LEGENDRE, 2, 5))
+        throw AssertionError("no Float length error")
+    } catch (e: ShtException) {
+        check(e.kind() == ErrorKind.LENGTH && e.argument() == "coefficients", "Float error fields: $e")
+        check(e.reason() == "length 1, expected 3", "Float error reason: ${e.reason()}")
     }
     try {
         gaussLegendreRings(count = -1)

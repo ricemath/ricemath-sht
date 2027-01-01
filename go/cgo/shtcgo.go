@@ -42,7 +42,7 @@ func text(field []C.uint8_t) string {
 }
 
 // check maps a status of the C library to the error of package sht. The error record gives the
-// name and the reason. A length error keeps the name only: the record has no lengths.
+// name and the reason. A length error reads both sizes from the reason text.
 func check(status C.int32_t, detail *C.rm_sht_detail) error {
 	if status == C.RM_SHT_OK {
 		return nil
@@ -52,13 +52,22 @@ func check(status C.int32_t, detail *C.rm_sht_detail) error {
 	case C.RM_SHT_INVALID, C.RM_SHT_NULL:
 		return &sht.InvalidInputError{Name: name, Reason: reason}
 	case C.RM_SHT_LENGTH:
-		return &sht.LengthError{Name: name}
+		return lengthError(name, reason)
 	case C.RM_SHT_OVERFLOW:
 		return &sht.OverflowError{Function: name}
 	case C.RM_SHT_INTERNAL:
 		return &InternalError{Name: name, Reason: reason}
 	}
 	return fmt.Errorf("shtcgo: unknown status %d", int32(status))
+}
+
+// lengthError reads the C length record without changing its ABI layout.
+func lengthError(name, reason string) error {
+	var found, expected int
+	if _, err := fmt.Sscanf(reason, "length %d, expected %d", &found, &expected); err != nil {
+		return &InternalError{Name: name, Reason: reason}
+	}
+	return &sht.LengthError{Name: name, Expected: expected, Found: found}
 }
 
 // first gives the address of the first element, or nil for an empty slice.
