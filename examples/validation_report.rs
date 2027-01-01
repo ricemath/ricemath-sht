@@ -8,12 +8,7 @@
 //! of `tests/polar.rs`. A result of kind `exact` has the error 0, and one difference is an error
 //! of the program. No fixture function has that kind now.
 
-#[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    reason = "the fixture reader of the tests is used as it is, and a bad fixture file must stop the program"
-)]
+#[path = "validation_report/fixtures.rs"]
 mod common;
 
 use core::fmt::Debug;
@@ -78,14 +73,15 @@ fn floats<T: Float>(v: &[T]) -> Vec<f64> {
     v.iter().map(|x| x.to_f64()).collect()
 }
 
-fn pairs<T: Float>(text: &str) -> Vec<Complex<T>> {
-    let flat: Vec<f64> = common::list(text);
-    flat.chunks_exact(2)
+fn pairs<T: Float>(text: &str) -> Result<Vec<Complex<T>>, String> {
+    let flat: Vec<f64> = common::list(text)?;
+    Ok(flat
+        .chunks_exact(2)
         .map(|v| {
             let at = |i: usize| v.get(i).copied().unwrap_or(0.0);
             Complex::new(T::from_f64(at(0)), T::from_f64(at(1)))
         })
-        .collect()
+        .collect())
 }
 
 fn gauss<T: Float>(r: &common::Row) -> Outcome {
@@ -93,7 +89,7 @@ fn gauss<T: Float>(r: &common::Row) -> Outcome {
     let (mut z, mut w) = (vec![T::ZERO; n], vec![T::ZERO; n]);
     gauss_legendre_rings(&mut z, &mut w).map_err(bad)?;
     let got: Vec<T> = z.into_iter().chain(w).collect();
-    worst_of::<T>(&floats(&got), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&got), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn legendre_col<T: Float>(r: &common::Row) -> Outcome {
@@ -101,7 +97,7 @@ fn legendre_col<T: Float>(r: &common::Row) -> Outcome {
     let x: T = real(r, 2)?;
     let mut out = vec![T::ZERO; top + 1 - m];
     legendre_column(m, x, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn legendre_val<T: Float>(r: &common::Row) -> Outcome {
@@ -124,19 +120,19 @@ fn weights<T: Float>(r: &common::Row) -> Outcome {
     };
     let (mut z, mut w) = (vec![T::ZERO; n], vec![T::ZERO; n]);
     ring_weights(rings, &mut z, &mut w).map_err(bad)?;
-    worst_of::<T>(&floats(&w), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&w), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn wigner_d_row<T: Float>(r: &common::Row) -> Outcome {
     let l: usize = num(r, 0)?;
     let mut out = vec![T::ZERO; (2 * l + 1).pow(2)];
     wigner_d(l, real::<T>(r, 1)?, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn rotate_row<T: Float>(r: &common::Row) -> Outcome {
     let top: usize = num(r, 0)?;
-    let mut a = pairs::<T>(arg(r, 4)?);
+    let mut a = pairs::<T>(arg(r, 4)?)?;
     let mut scratch = vec![T::ZERO; (2 * top + 1).pow(2) + 2 * (top + 1)];
     let angles = (real::<T>(r, 1)?, real::<T>(r, 2)?, real::<T>(r, 3)?);
     rotate(&mut a, top, angles.0, angles.1, angles.2, &mut scratch).map_err(bad)?;
@@ -144,15 +140,15 @@ fn rotate_row<T: Float>(r: &common::Row) -> Outcome {
         .iter()
         .flat_map(|v| [v.re.to_f64(), v.im.to_f64()])
         .collect();
-    worst_of::<T>(&got, &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&got, &common::list(r.value)?, scale_of(r)?)
 }
 
 fn spectrum_row<T: Float>(r: &common::Row) -> Outcome {
     let top: usize = num(r, 0)?;
-    let a = pairs::<T>(arg(r, 1)?);
+    let a = pairs::<T>(arg(r, 1)?)?;
     let mut out = vec![T::ZERO; top + 1];
     power_spectrum(&a, top, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn spin_row<T: Float>(r: &common::Row) -> Outcome {
@@ -170,12 +166,12 @@ fn equal_area_row<T: Float>(r: &common::Row) -> Outcome {
     let n: usize = num(r, 0)?;
     let mut out = vec![T::ZERO; 3 * (4 * n - 1)];
     equal_area_rings(n, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn synthesis_row<T: Float>(r: &common::Row) -> Outcome {
     let top: usize = num(r, 0)?;
-    let a = pairs::<T>(arg(r, 3)?);
+    let a = pairs::<T>(arg(r, 3)?)?;
     let got = synthesis_at(&a, top, real::<T>(r, 1)?, real::<T>(r, 2)?).map_err(bad)?;
     worst_of::<T>(
         &[got.to_f64()],
@@ -194,7 +190,7 @@ fn polar_row<T: Float>(r: &common::Row) -> Outcome {
     };
     let p = polar(Complex::new(at(0), at(1)), variance).map_err(bad)?;
     let got = [p.amplitude, p.amplitude_std_dev, p.phase, p.phase_std_dev].map(Float::to_f64);
-    let want: Vec<f64> = common::list(r.value);
+    let want: Vec<f64> = common::list(r.value)?;
     let mut worst = 0.0_f64;
     for (g, e) in got.iter().zip(&want) {
         worst = worst.max(worst_of::<T>(&[*g], &[*e], 1.0 + e.abs())?);
@@ -225,7 +221,7 @@ fn vector_row<T: Float>(r: &common::Row, curl: bool) -> Outcome {
         gradient_field(&a, l, radius, n, &mut north, &mut east, buffers).map_err(bad)?;
     }
     let got: Vec<T> = north.into_iter().chain(east).collect();
-    worst_of::<T>(&floats(&got), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&got), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn gradient_row<T: Float>(r: &common::Row) -> Outcome {
@@ -268,7 +264,7 @@ fn laplacian_row<T: Float>(r: &common::Row) -> Outcome {
     let mut scratch = vec![T::ZERO; spin_scratch_len(l)];
     spin_synthesis(0, &full, l, n, &mut map, &mut scratch).map_err(bad)?;
     let got: Vec<f64> = map.iter().map(|v| v.re.to_f64()).collect();
-    worst_of::<T>(&got, &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&got, &common::list(r.value)?, scale_of(r)?)
 }
 
 fn ints<const N: usize>(r: &common::Row) -> Result<[isize; N], String> {
@@ -308,7 +304,7 @@ fn big_row<T: Float>(r: &common::Row) -> Outcome {
 
 fn family_row<T: Float>(r: &common::Row) -> Outcome {
     let a = ints::<4>(r)?;
-    let want: Vec<f64> = common::list(r.value);
+    let want: Vec<f64> = common::list(r.value)?;
     let mut out = vec![T::ZERO; want.len()];
     wigner_3j_all(deg(a[0])?, deg(a[1])?, a[2], a[3], &mut out).map_err(bad)?;
     worst_of::<T>(&floats(&out), &want, scale_of(r)?)
@@ -341,34 +337,34 @@ fn cap_spectrum_row<T: Float>(r: &common::Row) -> Outcome {
     let mut out = vec![T::ZERO; top + 1];
     apodised_cap_spectrum(real::<T>(r, 0)?, real::<T>(r, 1)?, top, &mut work, &mut out)
         .map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn coupling_row<T: Float>(r: &common::Row) -> Outcome {
     let top: usize = num(r, 0)?;
-    let w: Vec<T> = common::list::<f64>(arg(r, 1)?)
+    let w: Vec<T> = common::list::<f64>(arg(r, 1)?)?
         .into_iter()
         .map(T::from_f64)
         .collect();
     let mut out = vec![T::ZERO; (top + 1) * (top + 1)];
     mask_coupling(&w, top, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 fn decouple_row<T: Float>(r: &common::Row) -> Outcome {
     let n: usize = num(r, 0)?;
-    let k: Vec<T> = common::list::<f64>(arg(r, 1)?)
+    let k: Vec<T> = common::list::<f64>(arg(r, 1)?)?
         .into_iter()
         .map(T::from_f64)
         .collect();
-    let c: Vec<T> = common::list::<f64>(arg(r, 2)?)
+    let c: Vec<T> = common::list::<f64>(arg(r, 2)?)?
         .into_iter()
         .map(T::from_f64)
         .collect();
     let mut work = vec![0.0; decouple_work_len(n)];
     let mut out = vec![T::ZERO; n];
     decouple(&k, n, &c, &mut work, &mut out).map_err(bad)?;
-    worst_of::<T>(&floats(&out), &common::list(r.value), scale_of(r)?)
+    worst_of::<T>(&floats(&out), &common::list(r.value)?, scale_of(r)?)
 }
 
 /// One record of the report for one fixture function and one type.
@@ -378,7 +374,7 @@ fn record(name: &str, ty: &str, row: fn(&common::Row) -> Outcome) -> Result<Stri
         "mask_coupling" => "mask_m",
         "decouple" => "mask_solve",
         other => other,
-    });
+    })?;
     let (mut errors, mut worst) = (0_usize, 0.0_f64);
     for r in &rows {
         if r.error.is_empty() {

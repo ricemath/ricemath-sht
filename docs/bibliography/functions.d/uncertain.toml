@@ -1,0 +1,15 @@
+["legendre_value_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#legendre_value_u"
+
+["apodised_cap_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#apodised_cap_u"
+
+["spin_value_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#spin_value_u"
+
+["synthesis_at_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#synthesis_at_u"
