@@ -1086,3 +1086,12 @@ The test `TestDocsGoHoldsTheExample` keeps the code and the output of the Quick 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `legendre_value_u` | Not exported. The Go form comes with its own task. |
+| `apodised_cap_u` | Not exported. The Go form comes with its own task. |
+| `spin_value_u` | Not exported. The Go form comes with its own task. |
+| `synthesis_at_u` | Not exported. The Go form comes with its own task. |

@@ -266,9 +266,9 @@ static void test_udfs(HMODULE xll)
 }
 
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay is a part of this harness
-#include "docs.c"   // NOLINT(bugprone-suspicious-include): the document check is a part of this harness
-#include "new_udfs.c" // NOLINT(bugprone-suspicious-include): the tests of the new UDFs are a part of this harness
+#include "replay.h"
+#include "docs.h"
+#include "new_udfs.h"
 
 /* Every C export of ricemath_sht.h in scope (f64, no call-back) needs a UDF row. */
 #define EXPORT_LIST(E)                                                                    \
