@@ -1,0 +1,2 @@
+- Keep both language generators and completed forms after the merge.
+- Run the emulator version test with a shell stand-in, with no temporary executable.
