@@ -1,0 +1,2 @@
+- The Go diagonal functions Laplacian, InverseLaplacian, GaussianSmooth, LaplacianU, InverseLaplacianU and GaussianSmoothU now check every value and variance before writing results, and return overflow on a non-finite result.
+- The Go VectorAnalysis, Divergence and VerticalCurl functions keep the Rust-style finite-result check and leave output buffers unchanged on overflow.

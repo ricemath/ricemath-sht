@@ -1,0 +1,1 @@
+- The test `the_plain_calls_and_their_bits_are_unchanged` reads its pinned data `tests/data/plain_api.tsv` at compile time, so it no longer fails when the packaged crate is tested from an unpacked copy. The Go vector functions were compared with the Rust checks of results: the overflow checks and their tests in `go/vector_test.go` were already present.

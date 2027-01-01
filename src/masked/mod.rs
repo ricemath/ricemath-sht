@@ -15,6 +15,7 @@
 
 use crate::{Error, Float, gauss_legendre_rings, legendre_column, wigner_3j_all};
 use core::f64::consts::PI;
+use num_core::measured::{Measured, Uncertain};
 
 /// The largest degree `top` of a coupling matrix.
 const TOP_MAX: usize = 1023;
@@ -224,6 +225,66 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
         let (a, b) = pair(p);
         let sum: f64 = c.get(a..b).unwrap_or(&[]).iter().map(|v| v.to_f64()).sum();
         *o = T::from_f64(sum / num(b - a));
+    }
+    Ok(())
+}
+
+/// Bins independent measured spectrum values and their standard deviations.
+///
+/// For a bin of `n` values, the result is their mean and its standard deviation is
+/// `sqrt(sum(s_i^2)) / n`. The derivative of the mean is `1 / n` for each input.
+/// Values and standard deviations have the spectrum unit. Values match [`bin_spectrum`]
+/// bit for bit. The bins do not overlap, so independent inputs give independent bins.
+///
+/// Precision: sums use `f64`, as in [`bin_spectrum`]. Deviations use a scaled `hypot`
+/// norm to avoid intermediate overflow and underflow. The linear propagation is exact.
+///
+/// # Errors
+/// The errors of [`bin_spectrum`] for `edges`, non-finite input values or the output length.
+/// `out` is unchanged on an error. [`num_core::measured::Measured`] checks standard deviations.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::{Measured, Uncertain};
+/// let c = [Measured::new(1.0_f64, 3.0).unwrap(), Measured::new(3.0, 4.0).unwrap()];
+/// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }];
+/// ricemath_sht::bin_spectrum_u(&c, &[0, 2], &mut out)?;
+/// assert_eq!((out[0].value, out[0].std_dev), (2.0, 2.5));
+/// # Ok::<(), ricemath_sht::Error>(())
+/// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain-rest-2.md#bin_spectrum_u`.
+/// - Complete.
+pub fn bin_spectrum_u(
+    c: &[Measured<f64>],
+    edges: &[usize],
+    out: &mut [Uncertain<f64>],
+) -> Result<(), Error> {
+    let nb = edges_valid(edges, c.len())?;
+    length("out", out.len(), nb)?;
+    if c.iter().any(|v| !v.value().is_finite()) {
+        return Err(bad("c", "must be finite"));
+    }
+    for (o, p) in out.iter_mut().zip(edges.windows(2)) {
+        let (a, b) = pair(p);
+        let bin = c.get(a..b).unwrap_or(&[]);
+        let sum: f64 = bin.iter().map(Measured::value).sum();
+        let scale = bin.iter().fold(0.0_f64, |s, v| s.max(v.std_dev()));
+        let deviation = if scale == 0.0 {
+            0.0
+        } else {
+            let norm = bin
+                .iter()
+                .fold(0.0, |s, v| libm::hypot(s, v.std_dev() / scale));
+            scale * (norm / num(b - a))
+        };
+        *o = Uncertain {
+            value: sum / num(b - a),
+            std_dev: deviation,
+            warning: None,
+        };
     }
     Ok(())
 }

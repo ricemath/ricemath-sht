@@ -1095,3 +1095,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `apodised_cap_u` | Not exported. The Go form comes with its own task. |
 | `spin_value_u` | Not exported. The Go form comes with its own task. |
 | `synthesis_at_u` | Not exported. The Go form comes with its own task. |
+
+`bin_spectrum_u`: Not exported. The Go form comes with its own task.

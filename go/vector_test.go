@@ -197,3 +197,80 @@ func TestVectorInvalidInputNamesTheArgument(t *testing.T) {
 		}
 	}
 }
+
+func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
+	coefficients := []Complex[float64]{{}, {Re: 1}, {}}
+	if err := Laplacian(coefficients, 1, math.SmallestNonzeroFloat64); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("Laplacian error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 {
+		t.Fatalf("Laplacian changed coefficients on error: %v", coefficients)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := InverseLaplacian(coefficients, 1, math.MaxFloat64); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("InverseLaplacian error = %v, want overflow", err)
+	}
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := GaussianSmooth(coefficients, 1, math.SmallestNonzeroFloat64, 0); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("GaussianSmooth error = %v, want overflow", err)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	uncertainty := []ComplexVariance[float64]{{}, {Re: 17}, {}}
+	if err := LaplacianU(coefficients, []float64{1}, 1, math.SmallestNonzeroFloat64, uncertainty); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("LaplacianU error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 || uncertainty[1].Re != 17 {
+		t.Fatalf("LaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	uncertainty = []ComplexVariance[float64]{{}, {Re: 19}, {}}
+	if err := InverseLaplacianU(coefficients, []float64{1}, 1, math.MaxFloat64, uncertainty); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("InverseLaplacianU error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 || uncertainty[1].Re != 19 {
+		t.Fatalf("InverseLaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := GaussianSmoothU(coefficients, []float64{math.MaxFloat64}, 1, 1, 0, make([]ComplexVariance[float64], 3)); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("GaussianSmoothU error = %v, want overflow", err)
+	}
+}
+
+func TestVectorAnalysisRejectsNonFiniteResult(t *testing.T) {
+	top, nSide := 1, 1
+	wind := Wind[float64]{North: make([]float64, 12), East: make([]float64, 12)}
+	for i := range wind.North {
+		wind.North[i] = 1
+	}
+	buffers := VectorBuffers[float64]{Work: make([]Complex[float64], VectorWorkLen(top, nSide)), Scratch: make([]float64, SpinScratchLen(top))}
+	for _, function := range []struct {
+		name string
+		call func([]Complex[float64]) error
+	}{
+		{"VectorAnalysis", func(out []Complex[float64]) error {
+			return VectorAnalysis(wind, nSide, top, math.MaxFloat64, 1, out, make([]Complex[float64], vecScalarLen(top)), buffers)
+		}},
+		{"Divergence", func(out []Complex[float64]) error {
+			return Divergence(wind, nSide, top, math.SmallestNonzeroFloat64, 1, out, buffers)
+		}},
+		{"VerticalCurl", func(out []Complex[float64]) error {
+			return VerticalCurl(wind, nSide, top, math.SmallestNonzeroFloat64, 1, out, buffers)
+		}},
+	} {
+		out := []Complex[float64]{{Re: 7}, {Re: 8}, {Re: 9}}
+		before := append([]Complex[float64](nil), out...)
+		if err := function.call(out); !errors.Is(err, ErrOverflow) {
+			t.Errorf("%s error = %v, want overflow", function.name, err)
+		}
+		for i := range out {
+			if out[i] != before[i] {
+				t.Errorf("%s changed output on error: got %v want %v", function.name, out, before)
+				break
+			}
+		}
+	}
+}
