@@ -247,3 +247,25 @@ Focused validation after the MATLAB repair:
 - Acceptance criterion 3: merge tests must run `tools/gate.sh`, require exit
   zero and require its last line to be `GATE GREEN`. The local focused checks
   do not prove this criterion. This run does not execute a whole gate.
+
+Kotlin retained-review validation:
+
+- Before the repair, `TestMainKt errors` exited 1 with
+  `AssertionError: error reason: length 1, expected 3` at the Double assertion.
+- After the repair, compilation with `kotlinc -Werror -jvm-target 22` passed.
+  `TestMainKt errors` exited zero with `errors ok`. This checks both Double
+  and Float calls. Without the assertion repair, the reproduced failure above
+  remains. With the old C reason, both new assertions fail.
+- `TestMainKt coverage` passed: `108 wrapped, 20 with a reason`.
+  `TestMainKt replay` passed: `311 rows in Double, 58 rows also in Float`.
+  `TestMainKt page` passed: `74 lines in the table`.
+  `python3 -I tools/gen_kotlin.py --check` exited zero.
+- `mw-test --full tests/sverif_open.rs capi/tests/boundary.rs
+  -p ricemath-sht-capi -p ricemath-sht` passed all 8 open-finding tests and
+  5 C boundary tests. The test bodies took 0.13 seconds and 0.00 seconds.
+- `mw-test --full tests/sverif.rs` passed 78 tests in 4.84 seconds, with
+  the existing debug-only maximum-degree rotation skip.
+- Bibliography, fixture integrity and generated C header checks passed.
+  No lint exception, generated file edit or tolerance change was needed.
+- Acceptance criterion 2: the reproduced failure and the passing Double and
+  Float error checks above prove the retained assertion repair.
