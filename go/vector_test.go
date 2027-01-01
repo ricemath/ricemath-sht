@@ -211,6 +211,10 @@ func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
 	if err := InverseLaplacian(coefficients, 1, math.MaxFloat64); !errors.Is(err, ErrOverflow) {
 		t.Fatalf("InverseLaplacian error = %v, want overflow", err)
 	}
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	if err := GaussianSmooth(coefficients, 1, math.SmallestNonzeroFloat64, 0); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("GaussianSmooth error = %v, want overflow", err)
+	}
 
 	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
 	uncertainty := []ComplexVariance[float64]{{}, {Re: 17}, {}}
@@ -219,6 +223,15 @@ func TestVectorDiagonalRejectsNonFiniteResultsWithoutWriting(t *testing.T) {
 	}
 	if coefficients[1].Re != 1 || uncertainty[1].Re != 17 {
 		t.Fatalf("LaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
+	}
+
+	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
+	uncertainty = []ComplexVariance[float64]{{}, {Re: 19}, {}}
+	if err := InverseLaplacianU(coefficients, []float64{1}, 1, math.MaxFloat64, uncertainty); !errors.Is(err, ErrOverflow) {
+		t.Fatalf("InverseLaplacianU error = %v, want overflow", err)
+	}
+	if coefficients[1].Re != 1 || uncertainty[1].Re != 19 {
+		t.Fatalf("InverseLaplacianU wrote on error: coefficients=%v uncertainty=%v", coefficients, uncertainty)
 	}
 
 	coefficients = []Complex[float64]{{}, {Re: 1}, {}}
