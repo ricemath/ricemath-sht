@@ -217,7 +217,7 @@ for tool in python3 node git; do
 done
 cargo package --no-verify --allow-dirty --offline $J --config "patch.crates-io.ricemath-core.path='$GATE_ROOT/vendor/generated/num-core'"
 # Select this package and version; binding archives can share the same prefix.
-pkg_crate=$(python3 -I -c 'import tomllib; p = tomllib.load(open("Cargo.toml", "rb"))["package"]; print("target/package/" + p["name"] + "-" + p["version"] + ".crate")' )
+pkg_crate=$(python3 -I -c 'import tomllib; p = tomllib.load(open("Cargo.toml", "rb"))["package"]; print("target/package/" + p["name"] + "-" + p["version"] + ".crate")')
 if [ ! -f "$pkg_crate" ]; then echo "FAILED: expected package archive $pkg_crate"; exit 1; fi
 python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2])' "$pkg_crate" "$pkg_tmp/unpacked"
 pkg_dirs=("$pkg_tmp"/unpacked/ricemath-sht-*)
