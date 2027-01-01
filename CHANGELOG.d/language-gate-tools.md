@@ -1,0 +1,2 @@
+- Make Kotlin, PHP, Swift and Visual Basic gate scripts fail when their required tool is missing.
+- Add a focused gate check for the missing-tool behavior.
