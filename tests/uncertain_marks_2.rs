@@ -27,3 +27,40 @@ fn named_functions_have_no_open_uncertainty_marks() {
         }
     }
 }
+
+#[test]
+fn binned_uncertainty_matches_the_mean_derivative_and_plain_bits() {
+    use num_core::measured::{Measured, Uncertain};
+    use ricemath_sht::{bin_spectrum, bin_spectrum_u};
+
+    let values = [9.0, 1.0e16, -1.0e16, 3.0, 5.0, 7.0];
+    let deviations = [0.0, 3.0, 4.0, 0.0, 12.0, 5.0];
+    let measured: Vec<_> = values.iter().zip(deviations)
+        .map(|(value, deviation)| Measured::new(*value, deviation).unwrap()).collect();
+    let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }; 3];
+    let mut plain = [0.0_f64; 3];
+    let edges = [1, 3, 4, 6];
+    bin_spectrum(&values, &edges, &mut plain).unwrap();
+    bin_spectrum_u(&measured, &edges, &mut out).unwrap();
+    for ((result, value), expected) in out.iter().zip(plain).zip([2.5, 0.0, 6.5]) {
+        assert_eq!(result.value.to_bits(), value.to_bits());
+        assert!((result.std_dev - expected).abs() <= 1e-6 * expected.max(1.0));
+        assert_eq!(result.warning, None);
+    }
+}
+
+#[test]
+fn binned_uncertainty_validates_lengths_and_edges_without_writes() {
+    use num_core::measured::{Measured, Uncertain};
+    use ricemath_sht::bin_spectrum_u;
+
+    let measured = [Measured::new(1.0_f64, 0.0).unwrap(); 3];
+    let sentinel = Uncertain { value: 42.0, std_dev: 7.0, warning: None };
+    let mut out = [sentinel];
+    for edges in [&[][..], &[0][..], &[0, 0][..], &[2, 1][..], &[0, 4][..], &[0, 1, 3][..]] {
+        assert!(bin_spectrum_u(&measured, edges, &mut out).is_err(), "{edges:?}");
+        assert_eq!(out, [sentinel]);
+    }
+    bin_spectrum_u(&measured, &[0, 3], &mut out).unwrap();
+    assert_eq!(out[0].std_dev.to_bits(), 0.0_f64.to_bits());
+}
