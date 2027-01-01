@@ -3,6 +3,7 @@
 import contextlib
 import csv
 import importlib
+import struct
 import sys
 import unittest
 from collections.abc import Iterator
@@ -154,6 +155,24 @@ class FormExamplesTests(unittest.TestCase):
                     actual = explicit_f32(function)(*args, **options)
                 for got, expected in zip(flatten(actual), plain, strict=True):
                     assert abs(got - expected) <= 2e-6 * max(1, abs(expected)), export
+
+    def test_plain_bits(self) -> None:
+        """Given plain float calls, then every result keeps the original ABI bits."""
+        for name, args in CASES.items():
+            function = getattr(sht, name)
+            for measured in (False, True):
+                if measured and name + "_u_f32" not in FORMS:
+                    continue
+                deviation = [0.0, 0.0] if name == "decouple" else 0.0
+                options = {"std_dev": deviation} if measured else {}
+                with self.subTest(function=name, measured=measured):
+                    # Bypass number selection to call the original f64 ABI.
+                    with patch("pyrmathsht._ffi.select", side_effect=lambda name, *_: name):
+                        expected = flatten(function(*args, **options))
+                    actual = flatten(function(*args, **options))
+                    assert [struct.pack("dd", v.real, v.imag) for v in actual] == [
+                        struct.pack("dd", v.real, v.imag) for v in expected
+                    ]
 
     def test_integer_forms(self) -> None:
         """Given each rounded scalar form, then exact integers use checked calls."""

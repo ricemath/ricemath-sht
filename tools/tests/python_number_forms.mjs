@@ -16,6 +16,12 @@ test("Python wheel and number forms", (context) => {
   const summary = run.stderr.match(/Ran \d+ tests in [^\n]+/);
   assert.ok(summary, "The Python runner must collect tests");
   context.diagnostic(summary[0]);
+  for (const name of ["test_coverage", "test_large_integer", "test_plain_bits"]) {
+    const result = run.stderr.split("\n").find((line) => line.startsWith(name + " ("));
+    assert.ok(result, "The wheel must run " + name);
+    assert.ok(result.endsWith(" ... ok"), result);
+    context.diagnostic(result);
+  }
 });
 
 test("Python generated forms and language coverage agree", () => {
