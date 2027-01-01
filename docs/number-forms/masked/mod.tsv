@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 mask_coupling	yes	native	-	-	-		&[1.0, 0.0, 0.0], 1, &mut [0.0; 4]	uncertain: a coupling matrix; per-element standard deviations without correlations are misleading; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 bin_matrix	yes	native	-	-	-		&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut [0.0; 1]	uncertain: a coupling matrix; per-element standard deviations without correlations are misleading; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-bin_spectrum	yes	native	-	-	-		&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
+bin_spectrum	yes	native	yes	-	-		&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 decouple_work_len	-	-	-	-	-			no real number
 decouple	yes	native	yes	-	-		&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut [0.0; 8], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 apodised_cap	yes	native	yes	rounded	yes		0.75, 1.0, 0.5	
