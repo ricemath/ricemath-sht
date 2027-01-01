@@ -1,0 +1,1 @@
+- The npm manifest `wasm/js/package.json` names its repository (`repository.url` and `repository.directory`), so the npm page links to the source. The check in `tools/check_basics.py` fails when either field is missing or differs.
