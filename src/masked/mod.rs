@@ -228,6 +228,58 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
     Ok(())
 }
 
+/// Bins independent measured spectrum values and their standard deviations.
+///
+/// For a bin of `n` values, the result is their mean and its standard deviation is
+/// `sqrt(sum(s_i^2)) / n`. The derivative of the mean is `1 / n` for each input.
+/// Values and standard deviations have the spectrum unit. Values match [`bin_spectrum`]
+/// bit for bit. The bins do not overlap, so independent inputs give independent bins.
+///
+/// Precision: sums use `f64`, as in [`bin_spectrum`]. Standard deviations use `hypot`
+/// to avoid overflow when squaring large deviations. The linear propagation is exact.
+///
+/// # Errors
+/// The errors of [`bin_spectrum`] for `edges`, non-finite input values or the output length.
+/// `out` is unchanged on an error. [`num_core::measured::Measured`] checks standard deviations.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::{Measured, Uncertain};
+/// let c = [Measured::new(1.0_f64, 3.0).unwrap(), Measured::new(3.0, 4.0).unwrap()];
+/// let mut out = [Uncertain { value: 0.0, std_dev: 0.0, warning: None }];
+/// ricemath_sht::bin_spectrum_u(&c, &[0, 2], &mut out)?;
+/// assert_eq!((out[0].value, out[0].std_dev), (2.0, 2.5));
+/// # Ok::<(), ricemath_sht::Error>(())
+/// ```
+///
+/// # References
+///
+/// - Method in `docs/methods/uncertain-rest-2.md#bin_spectrum_u`.
+/// - Complete.
+pub fn bin_spectrum_u(
+    c: &[num_core::measured::Measured<f64>],
+    edges: &[usize],
+    out: &mut [num_core::measured::Uncertain<f64>],
+) -> Result<(), Error> {
+    let nb = edges_valid(edges, c.len())?;
+    length("out", out.len(), nb)?;
+    if c.iter().any(|v| !v.value().is_finite()) {
+        return Err(bad("c", "must be finite"));
+    }
+    for (o, p) in out.iter_mut().zip(edges.windows(2)) {
+        let (a, b) = pair(p);
+        let bin = c.get(a..b).unwrap_or(&[]);
+        let sum: f64 = bin.iter().map(num_core::measured::Measured::value).sum();
+        let deviation = bin.iter().fold(0.0, |s, v| libm::hypot(s, v.std_dev()));
+        *o = num_core::measured::Uncertain {
+            value: sum / num(b - a),
+            std_dev: deviation / num(b - a),
+            warning: None,
+        };
+    }
+    Ok(())
+}
+
 /// The length of the `work` slice of [`decouple`] and [`decouple_u`] for `n` bins.
 ///
 /// # Examples

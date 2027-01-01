@@ -1,0 +1,1 @@
+- Add `bin_spectrum_u` for independent measured spectra. Resolve uncertainty marks for fourteen column, mask, spin and vector functions with existing forms or explicit correlation and list-input reasons.
