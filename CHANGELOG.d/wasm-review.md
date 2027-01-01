@@ -1,0 +1,2 @@
+- Refresh JavaScript number-form parity gaps and remove the obsolete ratio exception.
+- Check registered F32 exports in C-header coverage, including a removed-export regression.
