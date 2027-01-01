@@ -10,11 +10,11 @@ from fractions import Fraction
 from pathlib import Path
 
 SKIP = re.compile(
-    r'(?P<comment>//[^\n]*)|(?P<block>/\*)'
+    r"(?P<comment>//[^\n]*)|(?P<block>/\*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")'
     r'|(?P<string>(?:b|c)?"(?:\\.|[^"\\])*")'
     r"|(?P<char>(?:b)?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
-    r'|(?P<identifier>[^\W\d]\w*)|(?P<other>.)',
+    r"|(?P<identifier>[^\W\d]\w*)|(?P<other>.)",
     re.DOTALL,
 )
 TOKENS = re.compile(
@@ -64,7 +64,9 @@ def mask_rust(text: str) -> tuple[str, dict[int, str]]:
         elif kind == "comment":
             comments[line] = text[position + 2 : end].strip()
         if kind not in {"identifier", "other"}:
-            masked[position:end] = ["\n" if char == "\n" else " " for char in text[position:end]]
+            masked[position:end] = [
+                "\n" if char == "\n" else " " for char in text[position:end]
+            ]
         line += text.count("\n", position, end)
         position = end
     return "".join(masked), comments
@@ -98,8 +100,15 @@ def refused_literals(code: str) -> list[tuple[int, str]]:
         line += code.count("\n", position, token.start())
         position = token.end()
         literal = token.group()
-        decimal = any(char in literal for char in ".eE") or literal.endswith(("f32", "f64"))
-        if token.lastgroup == "number" and previous != "." and decimal and not is_exact(literal):
+        decimal = any(char in literal for char in ".eE") or literal.endswith(
+            ("f32", "f64")
+        )
+        if (
+            token.lastgroup == "number"
+            and previous != "."
+            and decimal
+            and not is_exact(literal)
+        ):
             refused.append((line, literal))
         previous = literal
     return refused
@@ -121,13 +130,14 @@ PASS_CASES = (
     "pair.\n0.1 + 1..=2 + 0xff_f32 + 0o7u8 + 0b1_i64",
     "1. + 125e-3 + 0.000_976_562_5f64",
     "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n1.0",
-    'r###"0.1 \"0.2"## \n0.3"###; br#"0.1"#; cr"0.1"',
+    'r###"0.1 "0.2"## \n0.3"###; br#"0.1"#; cr"0.1"',
     "'0'; '\\n'; '\\x30'; '\\u{30}'; b'0'",
     '"escaped \\" 0.1"; b"0.1"; c"0.1"',
-    '/* #[cfg(test)] \n0.1 */ 1.0',
-    '// cited-begin: source\n// exact-ok-begin: formula pi\n0.1\n'
-    '// exact-ok-end\n0.2\n// cited-end',
-
+    "/* #[cfg(test)] \n0.1 */ 1.0",
+    (
+        "// cited-begin: source\n// exact-ok-begin: formula pi\n0.1\n"
+        "// exact-ok-end\n0.2\n// cited-end"
+    ),
 )
 FAIL_CASES = (
     "0.3333333333333333",
@@ -147,10 +157,9 @@ FAIL_CASES = (
     "// exact-ok-begin: formula pi\n0.3\n// exact-ok-end\n0.1",
     "0.1; // cited:   ",
     '"// cited: source"; 0.1',
-    '/* // cited-begin: source */ 0.1',
+    "/* // cited-begin: source */ 0.1",
     'r#"#[cfg(test)]"#; 0.1',
     "pair.\n0.1 + 0.3",
-
 )
 
 
