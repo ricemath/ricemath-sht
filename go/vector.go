@@ -370,7 +370,29 @@ func vecCheckVariance[T Float](stdDev []T, uncertainty []ComplexVariance[T], n i
 	return vecExact("uncertainty", len(uncertainty), n)
 }
 
-//nolint:gocyclo // two passes validate every result before writing any output
+type vecDiagonalResult struct {
+	re, im, varianceRe, varianceIm float64
+}
+
+func vecDiagonalValue[T Float](c []Complex[T], stdDev []T, i, m int, withVar bool, factor float64) (vecDiagonalResult, error) {
+	re, im := vecGet(c, i)
+	result := vecDiagonalResult{re: factor * re, im: factor * im}
+	if withVar {
+		var a, b float64
+		if len(stdDev) == 1 {
+			a, b = float64(stdDev[0])*factor, float64(stdDev[0])*factor
+		} else {
+			a, b = float64(stdDev[2*i])*factor, float64(stdDev[2*i+1])*factor
+		}
+		result.varianceRe = a * a
+		result.varianceIm = b * b
+	}
+	if !isFinite(result.re) || !isFinite(result.im) || !isFinite(result.varianceRe) || !isFinite(result.varianceIm) {
+		return vecDiagonalResult{}, &OverflowError{Function: "laplacian"}
+	}
+	return result, nil
+}
+
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
@@ -398,29 +420,20 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 				if err != nil {
 					return err
 				}
-				re, im := vecGet(c, i)
-				newRe, newIm := f*re, f*im
-				var a, b float64
-				if withVar {
-					if len(stdDev) == 1 {
-						a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
-					} else {
-						a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
-					}
+				result, err := vecDiagonalValue(c, stdDev, i, m, withVar, f)
+				if err != nil {
+					return err
 				}
 				if pass == 0 {
-					if !isFinite(newRe) || !isFinite(newIm) || !isFinite(a*a) || !isFinite(b*b) {
-						return &OverflowError{Function: "laplacian"}
-					}
 					continue
 				}
-				vecPut(c, i, newRe, newIm)
+				vecPut(c, i, result.re, result.im)
 				if withVar {
-					v := ComplexVariance[T]{Re: T(a * a)}
-					if m != 0 {
-						v.Im = T(b * b)
+					varianceIm := result.varianceIm
+					if m == 0 {
+						varianceIm = 0
 					}
-					uncertainty[i] = v
+					uncertainty[i] = ComplexVariance[T]{Re: T(result.varianceRe), Im: T(varianceIm)}
 				}
 			}
 		}
