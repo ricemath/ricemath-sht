@@ -2,9 +2,18 @@
 
 use std::process::Command;
 
+/// The crate package omits the website pages and repository tools.
+#[cfg(test)]
+fn repository_tests_enabled() -> bool {
+    std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("0")
+}
+
 /// Given the function pages, the check accepts them and tests its fault cases.
 #[test]
 fn plain_words_checker_accepts_pages_and_rejects_fault_cases() {
+    if !repository_tests_enabled() {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_plain_words.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -22,6 +31,9 @@ fn plain_words_checker_accepts_pages_and_rejects_fault_cases() {
 /// Given the three new texts, each has a distinct short paragraph and the gate runs the check.
 #[test]
 fn plain_words_part_one_has_three_short_distinct_texts_and_a_gate_step() {
+    if !repository_tests_enabled() {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let page = std::fs::read_to_string(root.join("docs/pages/plain-words/part-1.md")).unwrap();
     let mut sections = page.split("\n### ");
