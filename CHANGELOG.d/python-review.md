@@ -1,0 +1,1 @@
+- Remove stale Python f32 coverage gaps and the obsolete ratio exception. Check generated forms and language coverage in the focused Python test runner.
