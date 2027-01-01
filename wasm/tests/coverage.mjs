@@ -9,7 +9,7 @@ const camel = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
 
 /** Gives the names of the C functions that a module object lacks. */
 export function missing(module, text = header) {
-  const names = [...text.matchAll(/^int32_t rm_sht_(\w+)\(/gm)].map((m) => m[1]).filter((n) => !n.endsWith('_f32'));
+  const names = [...text.matchAll(/^int32_t rm_sht_(\w+)\(/gm)].map((m) => m[1]);
   return names.filter((name) => {
     // A form with an uncertainty is the option `stdDev` of the plain function.
     const base = name.endsWith('_u') ? name.slice(0, -2) : name.replace(/_i64$/, '_ratio');
@@ -22,6 +22,10 @@ assert.deepEqual(missing(sht), [], 'functions of the C header that the package l
 const copy = { ...sht };
 delete copy.wigner3jAll;
 assert.deepEqual(missing(copy), ['wigner_3j_all']);
+// Each F32 export must be checked, including the forms in the retained review.
+const withoutSingle = { ...sht };
+delete withoutSingle.binMatrixF32;
+assert.deepEqual(missing(withoutSingle), ['bin_matrix_f32']);
 // Number-form exceptions must not hide a missing plain function or an unknown name.
 const withoutLegendre = { ...sht };
 delete withoutLegendre.legendreValue;

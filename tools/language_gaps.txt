@@ -1,58 +1,58 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-analysis_f32: ada excel excel-xll matlab python wasm
+analysis_f32: ada excel excel-xll matlab python
 analysis_u_f32: ada excel excel-xll matlab python wasm
-apodised_cap_f32: ada excel excel-xll go matlab python r wasm
-apodised_cap_spectrum_f32: ada excel excel-xll go matlab python r wasm
+apodised_cap_f32: ada excel excel-xll go matlab python r
+apodised_cap_spectrum_f32: ada excel excel-xll go matlab python r
 apodised_cap_work_len_f32: ada excel excel-xll matlab python r wasm
-bin_matrix_f32: ada excel excel-xll go matlab python r wasm
-bin_spectrum_f32: ada excel excel-xll go matlab python r wasm
-clebsch_gordan_f32: ada excel excel-xll go matlab python r wasm
+bin_matrix_f32: ada excel excel-xll go matlab python r
+bin_spectrum_f32: ada excel excel-xll go matlab python r
+clebsch_gordan_f32: ada excel excel-xll go matlab python r
 coefficient_index_f32: ada excel excel-xll matlab python wasm
-decouple_f32: ada excel excel-xll go matlab python r wasm
+decouple_f32: ada excel excel-xll go matlab python r
 decouple_u_f32: ada excel excel-xll go matlab python r wasm
 decouple_work_len_f32: ada excel excel-xll matlab python r wasm
-divergence_f32: ada excel excel-xll go matlab python r wasm
+divergence_f32: ada excel excel-xll go matlab python r
 equal_area_pixels_f32: ada excel excel-xll matlab python wasm
-equal_area_rings_f32: ada excel excel-xll matlab python wasm
-gaunt_f32: ada excel excel-xll go matlab python r wasm
-gauss_legendre_rings_f32: ada excel excel-xll matlab python wasm
-gaussian_smooth_f32: ada excel excel-xll go matlab python r wasm
+equal_area_rings_f32: ada excel excel-xll matlab python
+gaunt_f32: ada excel excel-xll go matlab python r
+gauss_legendre_rings_f32: ada excel excel-xll matlab python
+gaussian_smooth_f32: ada excel excel-xll go matlab python r
 gaussian_smooth_u: r
 gaussian_smooth_u_f32: ada excel excel-xll go matlab python r wasm
-gradient_field_f32: ada excel excel-xll go matlab python r wasm
+gradient_field_f32: ada excel excel-xll go matlab python r
 grid_scratch_len_f32: ada excel excel-xll matlab perl python wasm
-inverse_laplacian_f32: ada excel excel-xll go matlab python r wasm
+inverse_laplacian_f32: ada excel excel-xll go matlab python r
 inverse_laplacian_u: r
 inverse_laplacian_u_f32: ada excel excel-xll go matlab python r wasm
-laplacian_f32: ada excel excel-xll go matlab python r wasm
+laplacian_f32: ada excel excel-xll go matlab python r
 laplacian_u: r
 laplacian_u_f32: ada excel excel-xll go matlab python r wasm
-legendre_column_f32: ada excel excel-xll matlab python wasm
-legendre_value_f32: ada excel excel-xll matlab python wasm
-mask_coupling_f32: ada excel excel-xll go matlab python r wasm
-polar_f32: ada excel excel-xll matlab python wasm
-power_spectrum_f32: ada excel excel-xll matlab python wasm
+legendre_column_f32: ada excel excel-xll matlab python
+legendre_value_f32: ada excel excel-xll matlab python
+mask_coupling_f32: ada excel excel-xll go matlab python r
+polar_f32: ada excel excel-xll matlab python
+power_spectrum_f32: ada excel excel-xll matlab python
 power_spectrum_u_f32: ada excel excel-xll matlab python wasm
-ring_weights_f32: ada excel excel-xll matlab python wasm
-rotate_f32: ada excel excel-xll matlab python wasm
+ring_weights_f32: ada excel excel-xll matlab python
+rotate_f32: ada excel excel-xll matlab python
 rotate_u_f32: ada excel excel-xll matlab python wasm
-spin_analysis_f32: ada excel excel-xll matlab python wasm
-spin_analysis_refined_f32: ada excel excel-xll matlab python wasm
+spin_analysis_f32: ada excel excel-xll matlab python
+spin_analysis_refined_f32: ada excel excel-xll matlab python
 spin_analysis_u_f32: ada excel excel-xll matlab python wasm
 spin_coefficient_index_f32: ada excel excel-xll matlab python wasm
-spin_column_f32: ada excel excel-xll matlab python wasm
+spin_column_f32: ada excel excel-xll matlab python
 spin_scratch_len_f32: ada excel excel-xll matlab python wasm
-spin_synthesis_f32: ada excel excel-xll matlab python wasm
+spin_synthesis_f32: ada excel excel-xll matlab python
 spin_synthesis_u_f32: ada excel excel-xll matlab python wasm
-spin_value_f32: ada excel excel-xll matlab python wasm
-synthesis_at_f32: ada excel excel-xll matlab python wasm
-synthesis_f32: ada excel excel-xll matlab python wasm
+spin_value_f32: ada excel excel-xll matlab python
+synthesis_at_f32: ada excel excel-xll matlab python
+synthesis_f32: ada excel excel-xll matlab python
 synthesis_u_f32: ada excel excel-xll matlab python wasm
-vector_analysis_f32: ada excel excel-xll go matlab python r wasm
-vector_synthesis_f32: ada excel excel-xll go matlab python r wasm
+vector_analysis_f32: ada excel excel-xll go matlab python r
+vector_synthesis_f32: ada excel excel-xll go matlab python r
 vector_work_len_f32: ada excel excel-xll matlab python r wasm
-vertical_curl_f32: ada excel excel-xll go matlab python r wasm
-wigner_3j_all_f32: ada excel excel-xll go matlab python r wasm
-wigner_3j_f32: ada excel excel-xll go matlab python r wasm
+vertical_curl_f32: ada excel excel-xll go matlab python r
+wigner_3j_all_f32: ada excel excel-xll go matlab python r
+wigner_3j_f32: ada excel excel-xll go matlab python r
 wigner_3j_range_f32: ada excel excel-xll go matlab python r wasm
-wigner_d_f32: ada excel excel-xll matlab python wasm
+wigner_d_f32: ada excel excel-xll matlab python
