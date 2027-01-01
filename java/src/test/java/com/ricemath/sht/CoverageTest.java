@@ -57,6 +57,13 @@ public final class CoverageTest {
         while (matcher.find()) {
             count++;
             String name = matcher.group(1);
+            // C number forms are covered by the separate language task.
+            if (name.endsWith("_ratio") || name.endsWith("_i64")) {
+                if (!readme.contains("The forms of this language come with its own task.")) {
+                    throw new AssertionError("no number-form reason");
+                }
+                continue;
+            }
             boolean f32 = name.endsWith("_f32");
             String base = camel(f32 ? name.substring(0, name.length() - 4) : name);
             boolean found = false;
@@ -76,7 +83,7 @@ public final class CoverageTest {
                 missing.add(name + " (not in java/README.md)");
             }
         }
-        if (count != 108 || !missing.isEmpty()) {
+        if (count != 128 || !missing.isEmpty()) {
             throw new AssertionError("header functions " + count + ", missing: " + missing);
         }
         for (String reason : EXCEPTIONS) {

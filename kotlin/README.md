@@ -178,6 +178,26 @@ and on the line "Not in this package" of the table.
 | `apodised_cap(theta, radius, width)` | It gives the value of a smooth round mask at one colatitude. | `apodisedCap(theta: Double, radius: Double, width: Double)`; float: `apodisedCap` | `theta`: the colatitude in radians; `radius`: the cap radius in radians; `width`: the edge width in radians | `Double`. the mask value |
 | `apodised_cap_work_len(top)` | Return the number of double work items of apodisedCapSpectrum. | `apodisedCapWorkLen(top: Int)`; float: `apodisedCapWorkLenF32` | `top`: the top degree | `Long`. the number of work items |
 | `apodised_cap_spectrum(radius, width, top)` | It gives `W(l)` of that cap, ready for `mask_coupling`. | `apodisedCapSpectrum(radius: Double, width: Double, top: Int)`; float: `apodisedCapSpectrum` | `radius`: the cap radius in radians; `width`: the edge width in radians; `top`: the top degree, at most 2046 | `DoubleArray`. top + 1 values |
+| `apodised_cap_i64()` | Not in this package. | none | none | none |
+| `apodised_cap_ratio()` | Not in this package. | none | none | none |
+| `divergence_i64()` | Not in this package. | none | none | none |
+| `divergence_ratio()` | Not in this package. | none | none | none |
+| `gaussian_smooth_i64()` | Not in this package. | none | none | none |
+| `gaussian_smooth_ratio()` | Not in this package. | none | none | none |
+| `inverse_laplacian_i64()` | Not in this package. | none | none | none |
+| `inverse_laplacian_ratio()` | Not in this package. | none | none | none |
+| `laplacian_i64()` | Not in this package. | none | none | none |
+| `laplacian_ratio()` | Not in this package. | none | none | none |
+| `legendre_value_i64()` | Not in this package. | none | none | none |
+| `legendre_value_ratio()` | Not in this package. | none | none | none |
+| `spin_value_i64()` | Not in this package. | none | none | none |
+| `spin_value_ratio()` | Not in this package. | none | none | none |
+| `synthesis_at_i64()` | Not in this package. | none | none | none |
+| `synthesis_at_ratio()` | Not in this package. | none | none | none |
+| `vector_analysis_i64()` | Not in this package. | none | none | none |
+| `vector_analysis_ratio()` | Not in this package. | none | none | none |
+| `vertical_curl_i64()` | Not in this package. | none | none | none |
+| `vertical_curl_ratio()` | Not in this package. | none | none | none |
 <!-- functions:end -->
 
 ## Release notes

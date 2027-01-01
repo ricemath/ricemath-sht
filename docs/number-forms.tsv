@@ -1,12 +1,12 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 legendre	legendre_column	yes	native	-	-	-		0, 1.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-legendre	legendre_value	yes	native	-	rounded	yes		1, 1, 0.0	uncertain: to do
+legendre	legendre_value	yes	native	yes	rounded	yes		1, 1, 0.0	
 masked/mod	mask_coupling	yes	native	-	-	-		&[1.0, 0.0, 0.0], 1, &mut [0.0; 4]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 masked/mod	bin_matrix	yes	native	-	-	-		&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 masked/mod	bin_spectrum	yes	native	-	-	-		&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 masked/mod	decouple_work_len	-	-	-	-	-			no real number
 masked/mod	decouple	yes	native	yes	-	-		&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut [0.0; 8], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-masked/mod	apodised_cap	yes	native	-	rounded	yes		0.75, 1.0, 0.5	uncertain: to do
+masked/mod	apodised_cap	yes	native	yes	rounded	yes		0.75, 1.0, 0.5	
 masked/mod	apodised_cap_work_len	-	-	-	-	-			no real number
 masked/mod	apodised_cap_spectrum	yes	native	-	-	-		1.0, 0.0, 0, &mut [0.0; 66], &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 quadrature	gauss_legendre_rings	-	native	-	-	-			no real number
@@ -15,7 +15,7 @@ rotation	wigner_d	yes	native	-	-	-		0, 0.5, &mut [0.0; 1]	uncertain: to do; rati
 rotation	rotate	yes	native	yes	-	-		&mut [Complex::new(2.0, 0.0)], 0, 0.1, 0.2, 0.3, &mut [0.0; 3]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 rotation	power_spectrum	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
 spin	spin_column	yes	native	-	-	-		0, 0, 1.0, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-spin	spin_value	yes	native	-	rounded	yes		0, 0, 0, 1.0	uncertain: to do
+spin	spin_value	yes	native	yes	rounded	yes		0, 0, 0, 1.0	
 spin	equal_area_rings	-	native	-	-	-			no real number
 spin	spin_scratch_len	-	-	-	-	-			no real number
 spin	equal_area_pixels	-	-	-	-	-			no real number
@@ -24,7 +24,7 @@ spin	spin_synthesis	yes	native	yes	-	-			ratio and integer: the inputs are compl
 spin	spin_analysis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
 spin	spin_analysis_refined	yes	native	-	-	-			uncertain: to do; ratio and integer: the inputs are complex values or structures; no scalar exact input
 transform	coefficient_index	-	-	-	-	-			no real number
-transform	synthesis_at	yes	native	-	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	uncertain: to do
+transform	synthesis_at	yes	native	yes	rounded	yes		&[Complex::new(1.0_f64, 0.0)], 0, 0.0, 0.0	
 transform	synthesis	yes	native	yes	-	-			ratio and integer: the inputs are complex values or structures; no scalar exact input
 transform	analysis	yes	native	yes	-	-		&[1.0], Grid { rings: crate::Rings::GaussLegendre(1), longitudes: 1 }, 0, &mut [Complex::new(0.0, 0.0)], &mut [0.0; 26]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 uncertainty	polar	yes	native	-	-	-			uncertain: variance is already an input; ratio and integer: the inputs are complex values and covariance

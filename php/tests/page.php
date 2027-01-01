@@ -67,7 +67,21 @@ foreach ($heads[1] as $title) {
     }
 }
 preg_match_all('/\brm_sht_([A-Za-z0-9_]+)(?=\s*\()/', $header, $cnames);
+$excused = [];
+foreach (file($root . '/php/not-in-this-package.tsv', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+    if ($line === '' || str_starts_with($line, '#')) {
+        continue;
+    }
+    $parts = explode("\t", $line, 2);
+    if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        fail('bad line in not-in-this-package.tsv: ' . $line);
+    }
+    $excused[$parts[0]] = $parts[1];
+}
 foreach (array_unique($cnames[1]) as $name) {
+    if (isset($excused['rm_sht_' . $name])) {
+        continue;
+    }
     if (str_ends_with($name, '_f32')) {
         $name = substr($name, 0, -4);
     }

@@ -33,7 +33,7 @@ end
 %!  text = fileread(fullfile(here, '..', '..', 'capi', 'include', 'ricemath_sht.h'));
 %!  tok = regexp(text, 'int32_t rm_sht_(\w+)\(rm_sht_\w+_args args', 'tokens');
 %!  names = cellfun(@(t) t{1}, tok, 'UniformOutput', false);
-%!  names = names(cellfun(@isempty, regexp(names, '_f32$')));
+%!  names = names(cellfun(@isempty, regexp(names, '_(f32|ratio|i64)$')));
 %!endfunction
 %!function names = folder_names()
 %!  here = fileparts(which('ricemath_sht_call'));

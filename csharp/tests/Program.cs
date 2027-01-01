@@ -76,6 +76,12 @@ public static class Program
         {
             count++;
             string name = match.Groups[1].Value;
+            // C number forms are covered by the separate language task.
+            if (name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                Check(readme.Contains("The forms of this language come with its own task.", StringComparison.Ordinal), "number-form reason");
+                continue;
+            }
             bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
             string plain = Pascal(f32 ? name[..^4] : name);
             bool found = methods.Any(m => m.Name == plain && TakesFloat(m) == f32)
@@ -91,7 +97,7 @@ public static class Program
             }
         }
 
-        Check(count == 108, "the header lists 108 functions, found " + count);
+        Check(count == 128, "the header lists 128 functions, found " + count);
         Check(missing.Count == 0, "no method or reason for: " + string.Join(", ", missing));
     }
 

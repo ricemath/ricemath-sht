@@ -44,11 +44,13 @@ mod float;
 mod legendre;
 mod masked;
 mod number;
+mod numeric_slope;
 mod quadrature;
 mod rings;
 mod rotation;
 mod spin;
 mod transform;
+mod uncertain;
 mod uncertainty;
 mod vector;
 mod wigner3j;
@@ -60,6 +62,7 @@ pub use legendre::{MAX_DEGREE, legendre_column, legendre_value};
 pub use number::{ExactNumber, Fraction};
 pub use quadrature::gauss_legendre_rings;
 pub use rings::ring_weights;
+pub use uncertain::{apodised_cap_u, legendre_value_u, spin_value_u, synthesis_at_u};
 pub use uncertainty::{ComplexVariance, Polar, polar};
 
 pub use transform::{
