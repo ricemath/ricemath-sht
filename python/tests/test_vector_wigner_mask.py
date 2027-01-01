@@ -62,8 +62,10 @@ class WignerAndMask(unittest.TestCase):
             assert diff <= 1e-12
         for a, v in rows(f, "mask_solve"):
             got = sht.decouple(numbers(a[1]), int(a[0]), numbers(a[2]))
-            diff = max(abs(g - w) for g, w in zip(got, numbers(v), strict=True))
-            assert diff <= 1e-13
+            assert got
+            for g, w in zip(got, numbers(v), strict=True):
+                assert isinstance(g, float)
+                assert abs(g - w) <= 1e-13
 
     def test_vector_round_trip_and_laplacian(self) -> None:
         """Given zero coefficients, the maps are zero; the Laplacian scales degree 1 by -2."""
@@ -73,7 +75,9 @@ class WignerAndMask(unittest.TestCase):
         assert len(grad) == 3
         assert len(curl) == 3
         out = sht.laplacian([0j, 1 + 0j, 0j], 1, 2.0)
-        assert abs(out[1].real + 0.5) < 1e-12
+        value = out[1]
+        assert isinstance(value, complex)
+        assert abs(value.real + 0.5) < 1e-12
 
     def test_invalid_inputs(self) -> None:
         """Given an invalid argument, the error names it."""

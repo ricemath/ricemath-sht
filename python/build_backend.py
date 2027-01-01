@@ -88,7 +88,7 @@ def _write_wheel(wheel_directory: str, release: str, library: str, content: byte
     files = {
         f"pyrmathsht/{path.name}": path.read_bytes()
         for path in (HERE / "pyrmathsht").iterdir()
-        if path.suffix == ".py" or path.name in ("py.typed", "assistant.json")
+        if path.suffix in (".py", ".pyi") or path.name in ("py.typed", "assistant.json")
     }
     files["pyrmathsht/_lib/" + library] = content
     for license_file in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):

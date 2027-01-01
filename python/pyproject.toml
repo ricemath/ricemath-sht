@@ -17,7 +17,7 @@ extend = "../tools/lint/ruff.toml"
 
 [tool.ruff.lint.extend-per-file-ignores]
 # Keep the Rust argument names and the Rust rotation signature.
-"pyrmathsht/__init__.py" = ["A002", "E741", "PLR0913", "PLR0917"]
+"pyrmathsht/__init__.py*" = ["A002", "E741", "PLR0913", "PLR0917"]
 # The build runs the resolved Cargo executable with fixed, offline arguments.
 "build_backend.py" = ["S603"]
 # The contract test runs fixed interpreter and git commands.
