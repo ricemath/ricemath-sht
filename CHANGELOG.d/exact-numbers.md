@@ -1,2 +1,2 @@
-- Add a gate check for inexact decimal literals in 12 existing hand-written Rust files. Keep existing source values unchanged.
+- Add a gate check for inexact decimal literals in 11 existing hand-written Rust files. Keep existing source values unchanged.
 - Document exact-number rules, citation marks, limit marks, and the six source files left outside the scope.

@@ -61,7 +61,7 @@ such as `// note: cited: x`, does not grant an exception.
 
 ## Current scope
 
-The scope has 12 files. It lists each tracked hand-written Rust file that the
+The scope has 11 files. It lists each tracked hand-written Rust file that the
 checker accepts. Files in a `generated` folder, or with a first comment that
 says a tool writes the file, stay out of scope.
 
@@ -78,8 +78,8 @@ Counts refer to refused literal occurrences before any test section.
 | `src/wigner3j/mod.rs` | 1 |
 
 The five exclusions named in the task still account for seven refused literals.
-This checkout also has `src/number.rs`, `src/numeric_slope.rs`, and
-`src/uncertain.rs`. Of these three, two pass and `src/numeric_slope.rs` fails.
-There are 18 hand-written source files and four generated source files in total.
+The additional exclusion is `src/numeric_slope.rs`, with four refused literals.
+This checkout has 17 hand-written source files and five generated source files.
+Of the hand-written files, 11 pass and six fail.
 A later task can review the excluded literals. A task that adds a source file
 with new functions must add its path to the scope.
