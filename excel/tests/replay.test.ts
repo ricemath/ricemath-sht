@@ -27,17 +27,17 @@ const NUMBER_FORMS: Record<string, string> = Object.fromEntries(
     .trim()
     .split("\n")
     .slice(1)
-    .flatMap((line): [string, string][] => {
+    .flatMap((line) => {
       const [, name = "", , f32, , ratio] = line.split("\t");
       const base = name.replace(/_(\w)/g, (_, ch: string) => ch.toUpperCase());
-      return [
-        ...(f32 === "-"
-          ? []
-          : [[`${base}F32`, "Excel custom functions use the plain double precision form."]]),
-        ...(ratio === "-"
-          ? []
-          : [[`${base}Ratio`, "Excel cells do not carry bigint ratio arguments."]]),
-      ];
+      const out: [string, string][] = [];
+      if (f32 !== "-") {
+        out.push([`${base}F32`, "Excel custom functions use the plain double precision form."]);
+      }
+      if (ratio !== "-") {
+        out.push([`${base}Ratio`, "Excel cells do not carry bigint ratio arguments."]);
+      }
+      return out;
     }),
 );
 
