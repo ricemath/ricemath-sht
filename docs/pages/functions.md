@@ -900,7 +900,7 @@ A mask is a map of weights that is 0 where there is no data. The spectrum of the
 
 **It fails when:** Edges are invalid, values are not finite or the output length is wrong. The output stays unchanged on an error. The measured type rejects invalid deviations.
 
-**Precision:** The value uses the plain sum order. Deviations are scaled before `hypot` to avoid intermediate overflow. The linear variance rule is exact.
+**Precision:** The value uses the plain sum order. Deviations are scaled by their largest value before `hypot` to avoid intermediate overflow and underflow. The linear variance rule is exact.
 
 **Example:** Values `[1, 3]` with deviations `[3, 4]` and edges `[0, 2]` give value `2` and deviation `2.5`.
 

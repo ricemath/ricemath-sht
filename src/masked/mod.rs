@@ -236,8 +236,8 @@ pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result
 /// Values and standard deviations have the spectrum unit. Values match [`bin_spectrum`]
 /// bit for bit. The bins do not overlap, so independent inputs give independent bins.
 ///
-/// Precision: sums use `f64`, as in [`bin_spectrum`]. Standard deviations scale each input by the bin size, then use `hypot`
-/// to avoid overflow with large deviations. The linear propagation is exact.
+/// Precision: sums use `f64`, as in [`bin_spectrum`]. Deviations use a scaled `hypot`
+/// norm to avoid intermediate overflow and underflow. The linear propagation is exact.
 ///
 /// # Errors
 /// The errors of [`bin_spectrum`] for `edges`, non-finite input values or the output length.
@@ -271,9 +271,15 @@ pub fn bin_spectrum_u(
         let (a, b) = pair(p);
         let bin = c.get(a..b).unwrap_or(&[]);
         let sum: f64 = bin.iter().map(Measured::value).sum();
-        let deviation = bin
-            .iter()
-            .fold(0.0, |s, v| libm::hypot(s, v.std_dev() / num(b - a)));
+        let scale = bin.iter().fold(0.0_f64, |s, v| s.max(v.std_dev()));
+        let deviation = if scale == 0.0 {
+            0.0
+        } else {
+            let norm = bin
+                .iter()
+                .fold(0.0, |s, v| libm::hypot(s, v.std_dev() / scale));
+            scale * (norm / num(b - a))
+        };
         *o = Uncertain {
             value: sum / num(b - a),
             std_dev: deviation,
