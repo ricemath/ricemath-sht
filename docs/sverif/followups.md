@@ -269,3 +269,6 @@ Kotlin retained-review validation:
   No lint exception, generated file edit or tolerance change was needed.
 - Acceptance criterion 2: the reproduced failure and the passing Double and
   Float error checks above prove the retained assertion repair.
+- `mw-test --full --release
+  tests/sverif.rs::d3_28_rotation_at_documented_degree_limit` passed one test
+  with none ignored in 7.47 seconds. The debug-only skip needs no change.
