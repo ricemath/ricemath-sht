@@ -202,3 +202,24 @@ Acceptance proof map:
 - Acceptance criterion 3: the full gate remains a merge check. This run does
   not claim `GATE GREEN`. Merge tests must run `tools/gate.sh`, require exit
   zero and require its last line to be `GATE GREEN`.
+
+Focused validation after the MATLAB repair:
+
+- Octave `test(name, 'quiet')` passed each named file: `test_docs` 3/3,
+  `test_errors` 9/9, `test_new_functions` 9/9, `test_part1` 9/9,
+  `test_pkg` 1/1, `test_replay` 4/4 and `test_shapes` 17/17.
+  The replay reports `replayed 311 lines, 0 differences`.
+  The command uses the gate's four MATLAB path entries and
+  `RICEMATH_SHT_RESULTS=target/matlab/fixture_results.tsv`.
+  The results file comes from the existing wasm `fixture_results` example.
+- `mw-test --full capi/tests/number_forms.rs capi/tests/number_form_examples.rs capi/tests/f32_cases.rs capi/tests/f64_cases.rs capi/tests/extra.rs capi/tests/replay.rs -p ricemath-sht-capi`
+  exits zero. This includes the invalid-ratio tests and both replay precisions.
+- `mw-test --full tests/sverif.rs`: 78 passed and one debug-only resource skip.
+- With the gate's Perl module path and built release C library,
+  `prove -Iperl/lib perl/t/02-part2.t perl/t/03-part3.t` passes 394 checks.
+- Fixture integrity, bibliography and generated C header checks pass.
+- `mw-test --full --release tests/sverif.rs::d3_28_rotation_at_documented_degree_limit`:
+  one passed, none ignored, in 7.76 seconds.
+- `cargo fmt --all -- --check` and
+  `cargo clippy --offline --locked -p ricemath-sht-capi --lib -- -D warnings`
+  pass. The complete gate result remains pending in merge tests.
