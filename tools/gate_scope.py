@@ -255,7 +255,7 @@ def self_test() -> int:
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     rust_short, rust_out = shorten(text, {CORE_ONLY})
-    plain_short, plain_out = shorten(text, set())
+    _, plain_out = shorten(text, set())
     if not valid(rust_short) or "GATE GREEN (SCOPED)" not in rust_short:
         errors.append("tests/: the shorter gate is wrong")
     if any(CORE.match(t) for t in rust_out) or not any(language(t) for t in rust_out):
