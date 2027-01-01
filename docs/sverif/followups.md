@@ -223,3 +223,27 @@ Focused validation after the MATLAB repair:
 - `cargo fmt --all -- --check` and
   `cargo clippy --offline --locked -p ricemath-sht-capi --lib -- -D warnings`
   pass. The complete gate result remains pending in merge tests.
+
+### Retained review: Kotlin length reason
+
+- D5.15, Kotlin: repaired. `TestMainKt errors` previously failed at the
+  Double synthesis reason assertion. It expected the old C text. The C bridge
+  correctly returned `length 1, expected 3`. Two input scalars form one complex
+  coefficient. Degree one needs three complex coefficients.
+- `kotlin/src/test/kotlin/TestMain.kt::errors` now checks both sizes for Double
+  and Float synthesis. Each case also checks the error kind and argument name.
+  Both assertions reject the old C reason. The Kotlin error example now gives
+  the current text. No wrapper code or fixture value changed.
+- The review's `no replay data` lines are coverage notices from the existing
+  replay. They are not the failing assertion. The limits of fixture and
+  cross-binding coverage remain recorded under D5.13 above.
+- `mw-test --full kotlin/src/test/kotlin/TestMain.kt` collects zero tests.
+  It is not passing evidence. Run this main-based test with `kotlinc -Werror
+  -jvm-target 22` and `java --enable-native-access=ALL-UNNAMED`, as in
+  `kotlin/gate.sh`. Run `TestMainKt errors` with the built release C library,
+  the Java and Kotlin class folders, and the Kotlin standard library.
+- Acceptance criterion 1: this section records the retained finding and its
+  check. The earlier record retains the proof or reason for each open finding.
+- Acceptance criterion 3: merge tests must run `tools/gate.sh`, require exit
+  zero and require its last line to be `GATE GREEN`. The local focused checks
+  do not prove this criterion. This run does not execute a whole gate.
