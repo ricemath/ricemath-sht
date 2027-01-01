@@ -1,7 +1,7 @@
 """Spherical harmonic transforms with independent sample uncertainties.
 
 Angles are in radians. Complex coefficients use order first, then degree.
-All calculations use the Rust f64 implementation through the C library.
+Calculations use the Rust f64, f32 or checked ratio form through the C library.
 Scalar degrees are at most 16384. Spin degrees and n_side are at most 4096.
 Wigner matrices and rotations have degrees at most 1024.
 """
@@ -10,13 +10,17 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
 
 from ._ffi import ShtError, ShtOverflowError, bounded, call
+from ._number_forms import EXPLICIT as _EXPLICIT
+from ._numbers import Real
+from ._numbers import explicit_f32 as _explicit_f32
 
 __version__ = "0.1.0"
 MAX_DEGREE = 16384
 _MAX_SPIN_DEGREE = 4096
-StdDev = float | Sequence[float]
+StdDev = Real | Sequence[Real]
 Result = list[float] | list[complex] | list[list[float]] | list[list[complex] | list[list[float]]]
 
 
@@ -32,8 +36,12 @@ class Grid:
     longitudes: int = 0
 
 
-def _std(std_dev: StdDev) -> list[float]:
-    return [float(std_dev)] if isinstance(std_dev, (int, float)) else list(std_dev)
+def _std(std_dev: StdDev) -> list[Real]:
+    return (
+        list(cast("Sequence[Real]", std_dev))
+        if hasattr(std_dev, "__iter__")
+        else [cast("Real", std_dev)]
+    )
 
 
 def gauss_legendre_rings(count: int) -> list[list[float]]:
@@ -47,7 +55,7 @@ def gauss_legendre_rings(count: int) -> list[list[float]]:
     return [r["cosines"], r["weights"]]
 
 
-def legendre_column(m: int, cosine: float, count: int) -> list[float]:
+def legendre_column(m: int, cosine: Real, count: int) -> list[float]:
     """Return dimensionless degrees m through m+count-1, at most 16384.
 
     Invalid inputs raise ShtError.
@@ -60,7 +68,7 @@ def legendre_column(m: int, cosine: float, count: int) -> list[float]:
     return call("legendre_column", m=m, cosine=cosine, out=count)["out"]
 
 
-def legendre_value(m: int, degree: int, x: float) -> float:
+def legendre_value(m: int, degree: int, x: Real) -> float:
     """Return one dimensionless Legendre value at degree at most 16384.
 
     Invalid degrees or x raise ShtError.
@@ -105,7 +113,7 @@ def grid_scratch_len(grid: Grid, top: int) -> int:
 
 
 def synthesis_at(
-    coefficients: Sequence[complex], top: int, longitude: float, cosine: float
+    coefficients: Sequence[complex], top: int, longitude: Real, cosine: Real
 ) -> float:
     """Return one real sample, in coefficient units. Longitude is in radians.
 
@@ -147,7 +155,7 @@ def synthesis(
     return [r["map"], r["uncertainty"]]
 
 
-def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
+def analysis(map: Sequence[Real], grid: Grid, top: int, std_dev: StdDev | None = None) -> Result:
     """Return complex coefficients in map units, or [coefficients, variance triples].
 
     The top degree is at most 16384.
@@ -171,7 +179,7 @@ def analysis(map: Sequence[float], grid: Grid, top: int, std_dev: StdDev | None 
     return [r["coefficients"], r["variance"]]
 
 
-def wigner_d(l: int, beta: float) -> list[float]:
+def wigner_d(l: int, beta: Real) -> list[float]:
     """Return a dimensionless row-major Wigner matrix. Beta is in radians.
 
     The degree is at most 1024. Invalid degree or angle raises ShtError.
@@ -185,9 +193,9 @@ def wigner_d(l: int, beta: float) -> list[float]:
 def rotate(
     coefficients: Sequence[complex],
     top: int,
-    alpha: float,
-    beta: float,
-    gamma: float,
+    alpha: Real,
+    beta: Real,
+    gamma: Real,
     std_dev: StdDev | None = None,
 ) -> Result:
     """Return rotated coefficients, or [coefficients, variance triples]. Angles are radians.
@@ -239,7 +247,7 @@ def power_spectrum(
     return [r["out"], r["uncertainty"], r["noise_bias"]]
 
 
-def spin_column(spin: int, m: int, theta: float, count: int) -> list[float]:
+def spin_column(spin: int, m: int, theta: Real, count: int) -> list[float]:
     """Return dimensionless spin values from degree max(abs(m), abs(spin)).
 
     The last degree is at most 4096. Theta is in radians.
@@ -252,7 +260,7 @@ def spin_column(spin: int, m: int, theta: float, count: int) -> list[float]:
     return call("spin_column", spin=spin, m=m, theta=theta, out=count)["out"]
 
 
-def spin_value(spin: int, m: int, degree: int, theta: float) -> float:
+def spin_value(spin: int, m: int, degree: int, theta: Real) -> float:
     """Return a dimensionless spin value without longitude. Theta is in radians.
 
     The degree is from max(abs(m), abs(spin)) through 4096.
@@ -393,7 +401,7 @@ def spin_analysis_refined(
     )["coefficients"]
 
 
-def polar(value: complex, variance: Sequence[float]) -> list[float]:
+def polar(value: complex, variance: Sequence[Real]) -> list[float]:
     """Return amplitude, its uncertainty, phase and its uncertainty (angles in radians).
 
     Uses first derivatives. Invalid variance or a value zero within its uncertainty
@@ -418,7 +426,7 @@ def synthesis_u(coefficients: Sequence[complex], std_dev: StdDev, top: int, grid
     return synthesis(coefficients, top, grid, std_dev)
 
 
-def analysis_u(map: Sequence[float], std_dev: StdDev, grid: Grid, top: int) -> Result:
+def analysis_u(map: Sequence[Real], std_dev: StdDev, grid: Grid, top: int) -> Result:
     """Return [coefficients, variance triples], in map units and squared map units.
 
     This is analysis with required std_dev. The top degree is at most 16384.
@@ -433,9 +441,9 @@ def rotate_u(
     coefficients: Sequence[complex],
     std_dev: StdDev,
     top: int,
-    alpha: float,
-    beta: float,
-    gamma: float,
+    alpha: Real,
+    beta: Real,
+    gamma: Real,
 ) -> Result:
     """Return [coefficients, variance triples]. Angles are radians; units are unchanged.
 
@@ -509,7 +517,7 @@ def vector_synthesis(
     gradient: Sequence[complex],
     curl: Sequence[complex],
     top: int,
-    radius: float,
+    radius: Real,
     n_side: int,
 ) -> list[list[float]]:
     """Return [north, east] wind parts on the equal-area pixels, in field units per radius unit.
@@ -535,7 +543,7 @@ def vector_synthesis(
 
 
 def gradient_field(
-    coefficients: Sequence[complex], top: int, radius: float, n_side: int
+    coefficients: Sequence[complex], top: int, radius: Real, n_side: int
 ) -> list[list[float]]:
     """Return [north, east] of the gradient of a scalar field. Invalid inputs raise ShtError.
 
@@ -557,11 +565,11 @@ def gradient_field(
 
 
 def vector_analysis(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
-    radius: float,
+    radius: Real,
     iterations: int = 0,
 ) -> list[list[complex]]:
     """Return [gradient, curl] coefficients of a wind map. Plain call first, refinement after.
@@ -589,11 +597,11 @@ def vector_analysis(
 
 def _scalar_of_wind(
     name: str,
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
-    radius: float,
+    radius: Real,
     iterations: int,
 ) -> list[complex]:
     f = _vector_fields(top, n_side)
@@ -611,11 +619,11 @@ def _scalar_of_wind(
 
 
 def divergence(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
-    radius: float,
+    radius: Real,
     iterations: int = 0,
 ) -> list[complex]:
     """Return the coefficients of the divergence of a wind map. Invalid inputs raise ShtError.
@@ -627,11 +635,11 @@ def divergence(
 
 
 def vertical_curl(
-    north: Sequence[float],
-    east: Sequence[float],
+    north: Sequence[Real],
+    east: Sequence[Real],
     n_side: int,
     top: int,
-    radius: float,
+    radius: Real,
     iterations: int = 0,
 ) -> list[complex]:
     """Return the coefficients of the vertical curl of a wind map. Invalid inputs raise ShtError.
@@ -646,9 +654,9 @@ def _diagonal(
     name: str,
     coefficients: Sequence[complex],
     top: int,
-    radius: float,
+    radius: Real,
     std_dev: StdDev | None,
-    extra: dict[str, float],
+    extra: dict[str, Real],
 ) -> Result:
     bounded(top, "top", _MAX_SPIN_DEGREE)
     fields = {
@@ -656,8 +664,7 @@ def _diagonal(
         "coefficients_init": coefficients,
         "top": top,
         "radius": radius,
-        **extra,
-    }
+    } | extra
     if std_dev is None:
         return call(name, **fields)["coefficients"]
     r = call(name + "_u", **fields, std_dev=_std(std_dev), uncertainty=len(coefficients))
@@ -665,7 +672,7 @@ def _diagonal(
 
 
 def laplacian(
-    coefficients: Sequence[complex], top: int, radius: float, std_dev: StdDev | None = None
+    coefficients: Sequence[complex], top: int, radius: Real, std_dev: StdDev | None = None
 ) -> Result:
     """Return the Laplacian of a field, or [coefficients, variance triples] with std_dev.
 
@@ -677,7 +684,7 @@ def laplacian(
 
 
 def inverse_laplacian(
-    coefficients: Sequence[complex], top: int, radius: float, std_dev: StdDev | None = None
+    coefficients: Sequence[complex], top: int, radius: Real, std_dev: StdDev | None = None
 ) -> Result:
     """Return the inverse Laplacian; degree 0 becomes zero. With std_dev the variances follow.
 
@@ -690,8 +697,8 @@ def inverse_laplacian(
 def gaussian_smooth(
     coefficients: Sequence[complex],
     top: int,
-    radius: float,
-    sigma: float,
+    radius: Real,
+    sigma: Real,
     std_dev: StdDev | None = None,
 ) -> Result:
     """Return the field smoothed by a Gaussian of angular width sigma, in radians.
@@ -754,7 +761,7 @@ def gaunt(l1: int, l2: int, l3: int, m1: int, m2: int, m3: int) -> float:
     return out["out"][0]
 
 
-def mask_coupling(w: Sequence[float], top: int) -> list[float]:
+def mask_coupling(w: Sequence[Real], top: int) -> list[float]:
     """Return the (top+1)^2 coupling matrix, row l1 and column l2, of a mask spectrum w.
 
     Top is at most 1023. Invalid inputs raise ShtError.
@@ -765,7 +772,7 @@ def mask_coupling(w: Sequence[float], top: int) -> list[float]:
     return call("mask_coupling", w=w, top=top, out=(top + 1) ** 2)["out"]
 
 
-def bin_matrix(m: Sequence[float], top: int, edges: Sequence[int]) -> list[float]:
+def bin_matrix(m: Sequence[Real], top: int, edges: Sequence[int]) -> list[float]:
     """Return the binned matrix, one row and column for each bin between edges.
 
     >>> bin_matrix([1.0, 0.0, 0.0, 1.0], 1, [0, 1, 2])
@@ -776,7 +783,7 @@ def bin_matrix(m: Sequence[float], top: int, edges: Sequence[int]) -> list[float
     return call("bin_matrix", m=m, top=top, edges=edges, out=n * n)["out"]
 
 
-def bin_spectrum(c: Sequence[float], edges: Sequence[int]) -> list[float]:
+def bin_spectrum(c: Sequence[Real], edges: Sequence[int]) -> list[float]:
     """Return the mean of c in each bin between edges.
 
     >>> bin_spectrum([1.0, 3.0], [0, 2])
@@ -795,7 +802,7 @@ def decouple_work_len(n: int) -> int:
 
 
 def decouple(
-    k: Sequence[float], n: int, c: Sequence[float], std_dev: StdDev | None = None
+    k: Sequence[Real], n: int, c: Sequence[Real], std_dev: StdDev | None = None
 ) -> Result:
     """Return the sky spectrum from binned matrix k and measured spectrum c.
 
@@ -814,7 +821,7 @@ def decouple(
     return [r["out"], r["uncertainty"]]
 
 
-def apodised_cap(theta: float, radius: float, width: float) -> float:
+def apodised_cap(theta: Real, radius: Real, width: Real) -> float:
     """Return the cap mask at colatitude theta. Radius and width are in radians.
 
     >>> apodised_cap(0.0, 1.0, 0.2)
@@ -832,7 +839,7 @@ def apodised_cap_work_len(top: int) -> int:
     return call("apodised_cap_work_len", top=top, out=1)["out"][0]
 
 
-def apodised_cap_spectrum(radius: float, width: float, top: int) -> list[float]:
+def apodised_cap_spectrum(radius: Real, width: Real, top: int) -> list[float]:
     """Return the power spectrum W(l), l = 0 through top (at most 2046), of a cap mask.
 
     >>> len(apodised_cap_spectrum(1.0, 0.2, 2))
@@ -851,21 +858,29 @@ __all__ = [
     "ShtError",
     "ShtOverflowError",
     "analysis",
+    "analysis_f32",
     "analysis_u",
     "apodised_cap",
     "apodised_cap_spectrum",
     "apodised_cap_work_len",
     "bin_matrix",
+    "bin_matrix_f32",
     "bin_spectrum",
+    "bin_spectrum_f32",
     "clebsch_gordan",
+    "clebsch_gordan_f32",
     "coefficient_index",
     "decouple",
+    "decouple_f32",
     "decouple_work_len",
     "divergence",
     "equal_area_pixels",
     "equal_area_rings",
+    "equal_area_rings_f32",
     "gaunt",
+    "gaunt_f32",
     "gauss_legendre_rings",
+    "gauss_legendre_rings_f32",
     "gaussian_smooth",
     "gradient_field",
     "grid_scratch_len",
@@ -874,23 +889,31 @@ __all__ = [
     "legendre_column",
     "legendre_value",
     "mask_coupling",
+    "mask_coupling_f32",
     "polar",
+    "polar_f32",
     "power_spectrum",
+    "power_spectrum_f32",
     "power_spectrum_u",
     "ring_weights",
+    "ring_weights_f32",
     "rotate",
     "rotate_u",
     "spin_analysis",
+    "spin_analysis_f32",
     "spin_analysis_refined",
+    "spin_analysis_refined_f32",
     "spin_analysis_u",
     "spin_coefficient_index",
     "spin_column",
     "spin_scratch_len",
     "spin_synthesis",
+    "spin_synthesis_f32",
     "spin_synthesis_u",
     "spin_value",
     "synthesis",
     "synthesis_at",
+    "synthesis_f32",
     "synthesis_u",
     "vector_analysis",
     "vector_synthesis",
@@ -898,6 +921,33 @@ __all__ = [
     "vertical_curl",
     "wigner_3j",
     "wigner_3j_all",
+    "wigner_3j_all_f32",
+    "wigner_3j_f32",
     "wigner_3j_range",
     "wigner_d",
 ]
+
+
+# The generated stub has the same signatures for the native f32 forms.
+if TYPE_CHECKING:
+    mask_coupling_f32 = mask_coupling
+    bin_matrix_f32 = bin_matrix
+    bin_spectrum_f32 = bin_spectrum
+    decouple_f32 = decouple
+    gauss_legendre_rings_f32 = gauss_legendre_rings
+    ring_weights_f32 = ring_weights
+    power_spectrum_f32 = power_spectrum
+    equal_area_rings_f32 = equal_area_rings
+    spin_synthesis_f32 = spin_synthesis
+    spin_analysis_f32 = spin_analysis
+    spin_analysis_refined_f32 = spin_analysis_refined
+    synthesis_f32 = synthesis
+    analysis_f32 = analysis
+    polar_f32 = polar
+    wigner_3j_f32 = wigner_3j
+    wigner_3j_all_f32 = wigner_3j_all
+    clebsch_gordan_f32 = clebsch_gordan
+    gaunt_f32 = gaunt
+else:
+    for _name in _EXPLICIT:
+        globals()[_name + "_f32"] = _explicit_f32(globals()[_name])

@@ -7,19 +7,9 @@ import sys
 from pathlib import Path
 from typing import Any, cast
 
-
-class ShtError(ValueError):
-    """A rejected input, with the C library's kind, name and reason."""
-
-    def __init__(self, kind: str, name: str, reason: str) -> None:
-        self.kind = kind
-        self.name = name
-        self.reason = reason
-        super().__init__(f"{name}: {reason}")
-
-
-class ShtOverflowError(ShtError, OverflowError):
-    """An integer or result cannot fit in the target representation."""
+from ._errors import ShtError, ShtOverflowError
+from ._number_forms import FORMS
+from ._numbers import Ratio, checked, ratio, select
 
 
 class Detail(ct.Structure):
@@ -80,9 +70,26 @@ BUFFERS: dict[str, Any] = {
 }
 
 
+# The native forms use the same layouts with narrower numeric fields.
+for _code, _base in (("C", CComplex), ("V", Variance), ("P", Polar)):
+    ELEMENT[_code] = type(
+        "Float32_" + _code,
+        (ct.Structure,),
+        {"_fields_": [(field[0], ct.c_float) for field in _base._fields_]},
+    )
+ELEMENT["R"] = ct.c_float
+SCALAR.update({"f": ct.c_float, "q": Ratio, "C": ELEMENT["C"], "V": ELEMENT["V"]})
+for _code in ("R", "C", "V", "P"):
+    BUFFERS[_code] = type(
+        "Buffer_" + _code,
+        (ct.Structure,),
+        {"_fields_": [("ptr", ct.POINTER(ELEMENT[_code])), ("len", ct.c_size_t)]},
+    )
+
+
 def integer(value: int, name: str, *, signed: bool = False, wide: bool = False) -> int:
     """Check integer range before ctypes can truncate it."""
-    if not isinstance(value, int):
+    if isinstance(value, bool) or not isinstance(value, int):
         msg = "invalid"
         raise ShtError(msg, name, "must be an integer")
     bits = 8 * ct.sizeof(ct.c_size_t) - 1
@@ -132,20 +139,30 @@ def _grid(value: object) -> CGrid:
 
 def _encode(kind: str, value: object) -> object:
     item = cast("Any", value)
-    if kind == "c":
-        return CComplex(item.real, item.imag)
-    if kind == "v":
-        return Variance(*item)
+    if isinstance(value, bool):
+        checked(value, "value")
+    if kind == "s":
+        return integer(item, "value")
+    if kind.lower() == "c":
+        return ELEMENT[kind](checked(item.real, "real"), checked(item.imag, "imag"))
+    if kind.lower() == "v":
+        return ELEMENT[kind](*(checked(v, "variance") for v in item))
+    if kind in ("r", "R"):
+        result = checked(item, "value")
+        if kind == "R" and abs(result) > float.fromhex("0x1.fffffep+127"):
+            msg = "overflow"
+            raise ShtOverflowError(msg, "value", "value is outside the f32 range")
+        return result
     return value
 
 
 def _decode(kind: str, value: object) -> object:
     item = cast("Any", value)
-    if kind == "c":
+    if kind.lower() == "c":
         return complex(item.re, item.im)
-    if kind == "v":
+    if kind.lower() == "v":
         return [item.re, item.im, item.covariance]
-    if kind == "p":
+    if kind.lower() == "p":
         return [
             item.amplitude,
             item.amplitude_std_dev,
@@ -227,6 +244,8 @@ SPECS = {
     "apodised_cap_work_len": "z:top os:out",
     "apodised_cap_spectrum": "d:radius d:width z:top or:work or:out",
 }
+SPECS.update(FORMS)
+
 ARGUMENTS = {
     name: type(
         name + "_args",
@@ -242,8 +261,23 @@ ARGUMENTS = {
 }
 
 
+def _scalar(kind: str, name: str, value: object) -> object:
+    """Check scalar fields before ctypes stores them."""
+    if kind in ("z", "i", "n"):
+        return integer(cast("int", value), name, signed=kind == "i", wide=kind == "n")
+    if kind == "q":
+        return ratio(value, name)
+    if kind in ("d", "f"):
+        result = checked(value, name)
+        return _encode("R", result) if kind == "f" else result
+    if kind == "g":
+        return _grid(value)
+    return _encode(kind, value)
+
+
 def call(function: str, **fields: object) -> dict[str, Any]:
     """Call one export with private storage and copy its results to Python."""
+    function = select(function, SPECS[function], fields)
     args = ARGUMENTS[function]()
     buffers = {}
     outputs = {}
@@ -251,13 +285,7 @@ def call(function: str, **fields: object) -> dict[str, Any]:
         kind, name = part.split(":")
         value = cast("Any", fields[name])
         if len(kind) == 1:
-            if kind in ("z", "i", "n"):
-                value = integer(value, name, signed=kind == "i", wide=kind == "n")
-            elif kind == "g":
-                value = _grid(value)
-            else:
-                value = _encode(kind, value)
-            setattr(args, name, value)
+            setattr(args, name, _scalar(kind, name, value))
             continue
         element = ELEMENT[kind[1]]
         initial = fields.get(name + "_init")

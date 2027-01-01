@@ -213,4 +213,13 @@ Recheck R3-2: F3 and F9 closed by changing statements D3.12 and D2.13 to the doc
 
 Recheck 3 (row SHT-SVERIF-4-RECHECK-3): `cargo test --offline --test sverif` -> `78 passed; 0 failed; 1 ignored`. F3, F4, F5, F6, F8, F9 closed (the rows D2.13, D3.3, D3.12, D3.15, D3.22 to D3.24 are now yes). S2 closed except D7.4. S1 (B), S3 (C: cgo has no vector, wigner3j or masked functions), D5.15 (C) and D7.4 (C) stay open. SKIPPED statements D1.8, D5.13, D7.2, D7.7 are not checkable here: no upstream function list, no cargo-mutants. mpmath imports with `python3 -I`. No code was changed in this row. The lowest open grade is C.
 
-SVERIF: C 2026-12-27 5611aa62dd05660e08c100a50043865c2524e912
+Recheck 4 (row SHT-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES): results run again, not taken from the word `repaired`.
+- `mw-test --full tests/sverif.rs tests/sverif_open.rs` -> `78 passed; 0 failed; 1 ignored` and `8 passed; 0 failed; 0 ignored`. The 8 tests cover D4.18 to D4.20, D4.22 to D4.25 and D7.4.
+- `mw-test --full capi/tests/boundary.rs -p ricemath-sht-capi` -> `5 passed; 0 failed` (D5.15, C ABI length detail).
+- `python3 -I tools/check_fixtures.py` -> `fixtures: OK`. `python3 -I -c 'import mpmath'` works without the venv.
+- Not run here: `go test ./cgo` (link fails: target/release/libricemath_sht_capi.a is not built in this checkout) and `node wasm/tests/replay.mjs` (the wasm32 build is absent). Their D5.15 rows keep the result of the earlier row; they were not checked again.
+- Closed with evidence: S3 (D5.9 is a scope statement, go/cgo/doc.go names the gap), S4 / D7.4 (`d7_4_generated_error_rows_are_replayed_in_both_precisions` passes), D5.15 (C ABI test above), D4.18 to D4.20 and D4.22 to D4.25 (tests above; D4.25 proves local repeatability only).
+- Still open: S1, grade B. D5.13 (same bits as Rust for 10 new points per binding) and D7.2 (tolerance reasons) have no test. Limits that no one can close here: D1.8 (no copy of the scipy.special or FastTransforms.jl function list that we may use offline) and D7.7 (`cargo-mutants` is absent). Each keeps grade B.
+- No code was changed in this row.
+
+SVERIF: B 2026-12-31 87947b205a3f3105b029b352ebe18176884d2f5c

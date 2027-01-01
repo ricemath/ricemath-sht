@@ -18,7 +18,6 @@ are not counted.
 | excel | *_work_len | A spreadsheet function gives no buffer to the caller: the length is not needed |
 | wasm | *_ratio | The forms of this language come with its own task. |
 | wasm | *_i64 | The forms of this language come with its own task. |
-| python | *_ratio | The forms of this language come with its own task. |
 | python | *_i64 | The forms of this language come with its own task. |
 | go | *_ratio | The forms of this language come with its own task. |
 | go | *_i64 | The forms of this language come with its own task. |
