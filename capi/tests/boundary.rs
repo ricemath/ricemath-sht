@@ -113,3 +113,30 @@ fn scalar_overflow_and_empty_scalar_outputs_are_errors() {
     assert_eq!(unsafe { rm_sht_spin_scratch_len(args, &raw mut detail) }, 2);
     assert_eq!(detail.kind, 2);
 }
+
+#[test]
+fn length_detail_keeps_expected_and_found() {
+    let mut detail = Detail::default();
+    let mut out = [7.0_f64; 1];
+    let mut weights = [0.0; 2];
+    let args = GaussLegendreRingsArgs {
+        cosines: Output {
+            ptr: out.as_mut_ptr(),
+            len: 1,
+        },
+        weights: Output {
+            ptr: weights.as_mut_ptr(),
+            len: 2,
+        },
+    };
+    assert_eq!(
+        // SAFETY: The output and detail are live and disjoint.
+        unsafe { rm_sht_gauss_legendre_rings(args, &raw mut detail) },
+        2
+    );
+    let reason = core::str::from_utf8(&detail.reason)
+        .unwrap()
+        .trim_end_matches('\0');
+    assert_eq!(reason, "length 2, expected 1");
+    assert_eq!(out, [7.0]);
+}

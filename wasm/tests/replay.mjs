@@ -55,6 +55,9 @@ const fails = (fn, argument) => {
   }
   return assert.fail('no exception');
 };
+const lengthError = fails(() => sht.powerSpectrum([], 1), 'coefficients');
+assert.equal(lengthError.kind, 'length');
+assert.equal(lengthError.reason, 'length 0, expected 3');
 fails(() => sht.legendreValue(5, 3, 0.5), 'degree');
 fails(() => sht.gaussLegendreRings(-1), 'count');
 fails(() => sht.ringWeights({ rings: 'nope', count: 4, longitudes: 0 }), 'rings');

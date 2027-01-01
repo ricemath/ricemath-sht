@@ -1,0 +1,8 @@
+# generator: tools/oracle/gen_fixtures.py; spec argument rules
+function	args	error	value	scale
+legendre_value	2;1;0.25	InvalidInput:degree		1.0
+legendre_value	0;2;2.0	InvalidInput:x		1.0
+legendre_value	0;2;-2.0	InvalidInput:x		1.0
+legendre_value	0;2;nan	InvalidInput:x		1.0
+spin_value	3;0;2;0.5	InvalidInput:spin		1.0
+spin_value	0;3;2;0.5	InvalidInput:degree		1.0

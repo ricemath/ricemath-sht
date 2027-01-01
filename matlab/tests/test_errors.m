@@ -45,18 +45,23 @@ end
 %! assert([err.status, strcmp(err.argument, 'x')], [1 1]);
 
 %!test
-%! % length, one-output form: throws ricemath:sht:length.
-%! check_throws('ricemath:sht:length', 'wrong buffer length', ...
-%!              @ricemath.sht.legendre_column, 0, 0.5, 0);
+%! % Given an empty out, the one-output form throws with both sizes in each precision.
+%! for x = {0.5, single(0.5)}
+%!   check_throws('ricemath:sht:length', 'out: length 0, expected 1', ...
+%!                @ricemath.sht.legendre_column, 0, x{1}, 0);
+%! end
 
 %!test
-%! % length, two-output form: status 2 and the detail fields.
-%! [r, err] = ricemath_sht_call('legendre_column', 0, 0.5, 0);
-%! assert(isempty(r));
-%! assert(err.status, 2);
-%! assert(err.kind_name, 'length');
-%! assert(err.argument, 'out');
-%! assert(err.reason, 'wrong buffer length');
+%! % Given an empty out, the status form keeps both sizes in each precision.
+%! for x = {0.5, single(0.5)}
+%!   [r, err] = ricemath_sht_call('legendre_column', 0, x{1}, 0);
+%!   assert(isempty(r));
+%!   assert(err.status, 2);
+%!   assert(err.kind_name, 'length');
+%!   assert(err.argument, 'out');
+%!   assert(err.reason, 'length 0, expected 1');
+%!   assert(err.message, 'out: length 0, expected 1');
+%! end
 
 %!test
 %! % A function with two results: [c, w, err] gives two empty results and the status.

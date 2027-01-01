@@ -1,0 +1,1 @@
+- Fix the Kotlin length-error assertion for the C detail that gives both buffer sizes. Check Double and Float calls. Correct the Kotlin error example.
