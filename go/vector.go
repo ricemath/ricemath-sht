@@ -370,20 +370,6 @@ func vecCheckVariance[T Float](stdDev []T, uncertainty []ComplexVariance[T], n i
 	return vecExact("uncertainty", len(uncertainty), n)
 }
 
-func vecVariance[T Float](stdDev []T, i, m int, f float64) ComplexVariance[T] {
-	var a, b float64
-	if len(stdDev) == 1 {
-		a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
-	} else {
-		a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
-	}
-	v := ComplexVariance[T]{Re: T(a * a)}
-	if m != 0 {
-		v.Im = T(b * b)
-	}
-	return v
-}
-
 //nolint:gocyclo // two passes validate every result before writing any output
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
 	if err := vecCheckTop(top); err != nil {
@@ -436,13 +422,11 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 					}
 					uncertainty[i] = v
 				}
+			}
 		}
 	}
 	return nil
 }
-
-// Laplacian
-		f := vecFactor(kind, sigma, l, r)
 
 // Laplacian multiplies each coefficient of degree l by -l(l+1)/radius^2, in place. Errors:
 // InvalidInputError naming top, radius or coefficients; LengthError naming coefficients.
