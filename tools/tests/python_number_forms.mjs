@@ -17,8 +17,12 @@ test("Python wheel and number forms", (context) => {
   assert.ok(summary, "The Python runner must collect tests");
   context.diagnostic(summary[0]);
   for (const name of ["test_coverage", "test_large_integer", "test_plain_bits"]) {
-    const result = run.stderr.split("\n").find((line) => line.startsWith(name + " ("));
-    assert.ok(result, "The wheel must run " + name);
+    const lines = run.stderr.split("\n");
+    const index = lines.findIndex((line) => line.startsWith(name + " ("));
+    assert.ok(index >= 0, "The wheel must run " + name);
+    const result = lines[index].endsWith(" ... ok")
+      ? lines[index]
+      : lines[index] + " " + lines[index + 1];
     assert.ok(result.endsWith(" ... ok"), result);
     context.diagnostic(result);
   }
