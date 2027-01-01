@@ -259,7 +259,6 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 		return err
 	}
 	return vecRecover(spin, top, r, gradient, curl, wantGrad, wantCurl, laplace)
-	return nil
 }
 
 func vecRecover[T Float](spin []Complex[T], top int, r float64, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool) error {
