@@ -282,7 +282,7 @@ impl Ratio {
         let invalid = || Fault {
             kind: 1,
             name,
-            reason: "denominator must be nonzero; integral input must fit f64 exactly",
+            reason: "denominator must be nonzero; integral input must fit f64 exactly".into(),
         };
         if self.den == 0 {
             return Err(invalid());
