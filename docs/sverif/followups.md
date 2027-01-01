@@ -169,3 +169,36 @@ Acceptance proof map:
 3. Given the head, when the merge checks run `tools/gate.sh`, then they must check
    exit zero and the final line `GATE GREEN`. This run did not execute the gate.
    The focused results above do not substitute for that remaining merge check.
+
+### Retained review: MATLAB length reasons and C number forms
+
+- D5.15, MATLAB: repaired. `matlab/tests/test_errors.m` had two assertions for
+  the old C reason. Both now require `length 0, expected 1` for an empty output.
+  The exception form also requires the argument name. The status form checks
+  the complete message and the reason. Both forms run with double and single
+  inputs. No fixture value changed.
+- Before this repair, the focused Octave `test('test_errors', 'verbose')`
+  run passed 7 of 9 blocks. The two length blocks failed with the new C reason.
+  After this repair, `test('test_errors', 'quiet')` passes all 9 blocks.
+  These checks reject the old C text in each precision.
+- The path warnings quoted in the review do not prove a package test failure.
+  The focused `test('test_pkg', 'quiet')` run passes its one block with those
+  warnings. They occur when Octave installs an archive from a temporary folder.
+  No package failure is inferred from a warning.
+- C number forms: repaired. The ratio input error now converts its reason into
+  the `Cow` type used by `Fault`. Before this repair, the focused C boundary
+  command failed to compile at that initializer. After it, the same command
+  passes all 5 boundary tests and all 8 SVERIF property tests:
+  `mw-test --full tests/sverif_open.rs capi/tests/boundary.rs -p ricemath-sht-capi -p ricemath-sht`.
+  `cargo build --offline --locked --release -p ricemath-sht-capi` also passes.
+- `mw-test --full matlab/tests/test_pkg.m` collects no tests and fails. It does
+  not run Octave blocks. The MATLAB results above use Octave directly with the
+  MEX gateway built by the same command as the gate. A zero-test run is not proof.
+- `mh_style`, `mh_lint` and `mh_metric --ci` pass for
+  `matlab/tests/test_errors.m`. No lint exception was added.
+- Acceptance criteria 1 and 2: this record names the retained findings, the
+  failing checks and their passing results. The earlier open-finding record
+  retains each limit of the available proof.
+- Acceptance criterion 3: the full gate remains a merge check. This run does
+  not claim `GATE GREEN`. Merge tests must run `tools/gate.sh`, require exit
+  zero and require its last line to be `GATE GREEN`.
