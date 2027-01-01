@@ -1,0 +1,1 @@
+- Keep Excel wrapper coverage exact for the registered JavaScript number forms. Each omitted form has a reason. Unknown form names still fail coverage.
