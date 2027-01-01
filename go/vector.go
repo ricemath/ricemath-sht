@@ -199,12 +199,7 @@ func GradientField[T Float](coefficients []Complex[T], top int, radius T, nSide 
 	return vecSynthesize(coefficients, nil, false, top, radius, nSide, north, east, buffers)
 }
 
-<<<<<<< HEAD
-//nolint:gocyclo,funlen // two passes validate every result before writing any output
-func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool, b VectorBuffers[T]) error {
-=======
 func vecCheckDecomposition[T Float](wind Wind[T], nSide, top int, radius T, gradient, curl []Complex[T], wantGrad, wantCurl bool, b VectorBuffers[T]) error {
->>>>>>> 8df483c4ebe3a8c687e6e4abb832cdb4a4fa6573
 	if err := vecCheckTop(top); err != nil {
 		return err
 	}
@@ -263,32 +258,11 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 	if err := SpinAnalysisRefined(1, field, nSide, top, iterations, spin, rb); err != nil {
 		return err
 	}
-<<<<<<< HEAD
 	for pass := 0; pass < 2; pass++ {
 		for l := 0; l <= top; l++ {
 			k := 0.0
 			if l != 0 {
 				k = r / vecKappa(l)
-=======
-	return vecRecover(spin, top, r, gradient, curl, wantGrad, wantCurl, laplace)
-}
-
-func vecRecover[T Float](spin []Complex[T], top int, r float64, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool) error {
-	for l := 0; l <= top; l++ {
-		k := 0.0
-		if l != 0 {
-			k = r / vecKappa(l)
-		}
-		factor := 1.0
-		if laplace {
-			factor = -float64(l) * (float64(l) + 1) / (r * r)
-		}
-		for m := 0; m <= l; m++ {
-			m32 := vecOrder(m)
-			pos, err := SpinCoefficientIndex(top, l, m32)
-			if err != nil {
-				return err
->>>>>>> 8df483c4ebe3a8c687e6e4abb832cdb4a4fa6573
 			}
 			factor := 1.0
 			if laplace {
@@ -382,9 +356,6 @@ func vecFactor(kind vecKind, sigma float64, l int, r float64) float64 {
 	return 1
 }
 
-<<<<<<< HEAD
-//nolint:gocyclo // two passes validate every result before writing any output
-=======
 func vecCheckVariance[T Float](stdDev []T, uncertainty []ComplexVariance[T], n int) error {
 	if len(stdDev) != 1 {
 		if err := vecExact("std_dev", len(stdDev), 2*n); err != nil {
@@ -413,7 +384,7 @@ func vecVariance[T Float](stdDev []T, i, m int, f float64) ComplexVariance[T] {
 	return v
 }
 
->>>>>>> 8df483c4ebe3a8c687e6e4abb832cdb4a4fa6573
+//nolint:gocyclo // two passes validate every result before writing any output
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
@@ -433,7 +404,6 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 		}
 	}
 	r := float64(radius)
-<<<<<<< HEAD
 	for pass := 0; pass < 2; pass++ {
 		for l := 0; l <= top; l++ {
 			f := vecFactor(kind, sigma, l, r)
@@ -466,26 +436,13 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 					}
 					uncertainty[i] = v
 				}
-=======
-	for l := 0; l <= top; l++ {
-		f := vecFactor(kind, sigma, l, r)
-		for m := 0; m <= l; m++ {
-			i, err := CoefficientIndex(top, l, m)
-			if err != nil {
-				return err
-			}
-			re, im := vecGet(c, i)
-			vecPut(c, i, f*re, f*im)
-			if withVar {
-				v := vecVariance(stdDev, i, m, f)
-				uncertainty[i] = v
->>>>>>> 8df483c4ebe3a8c687e6e4abb832cdb4a4fa6573
-			}
 		}
 	}
-
 	return nil
 }
+
+// Laplacian
+		f := vecFactor(kind, sigma, l, r)
 
 // Laplacian multiplies each coefficient of degree l by -l(l+1)/radius^2, in place. Errors:
 // InvalidInputError naming top, radius or coefficients; LengthError naming coefficients.
