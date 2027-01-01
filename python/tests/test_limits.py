@@ -16,6 +16,13 @@ from pyrmathsht._ffi import call
 class LimitTests(unittest.TestCase):
     """Check the last supported degree and the next degree in each group."""
 
+    def test_length_detail_keeps_expected_and_found(self) -> None:
+        """Given short coefficients, the native error names both buffer sizes."""
+        error = rejected(lambda: sht.power_spectrum([], 1))
+        assert error.kind == "length"
+        assert error.name == "coefficients"
+        assert error.reason == "length 0, expected 3"
+
     def test_max_degree_matches_rust(self) -> None:
         """Given the Rust constant, when read, then Python has the same limit."""
         root = Path(__file__).resolve().parents[2]
@@ -30,9 +37,7 @@ class LimitTests(unittest.TestCase):
         expected = call("legendre_value", m=0, degree=degree, x=1.0, out=1)["out"][0]
         assert math.isfinite(expected)
         assert sht.legendre_value(0, degree, 1.0) == expected
-        assert sht.legendre_column(degree, 1.0, 1) == [
-            sht.legendre_value(degree, degree, 1.0)
-        ]
+        assert sht.legendre_column(degree, 1.0, 1) == [sht.legendre_value(degree, degree, 1.0)]
         rejected(lambda: sht.legendre_value(0, degree + 1, 1.0))
         rejected(lambda: sht.legendre_column(degree + 1, 1.0, 1))
         rejected(lambda: sht.legendre_column(degree, 1.0, 2))

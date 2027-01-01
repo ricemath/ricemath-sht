@@ -140,7 +140,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -215,7 +215,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -270,7 +270,7 @@ macro_rules! bindings {
                 )?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_coefficients, r_out])?;
                 // SAFETY: Buffer bounds and overlap were checked. The caller supplies live storage.
@@ -933,7 +933,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -995,7 +995,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -1033,7 +1033,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -1071,7 +1071,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -1486,7 +1486,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 // SAFETY: The result buffer is valid and disjoint.
@@ -1522,7 +1522,7 @@ macro_rules! bindings {
                 let detail_region = region(detail, usize::from(!detail.is_null()), "detail", true)?;
                 let r_out = region(args.out.ptr, args.out.len, "out", true)?;
                 if args.out.len != 1 {
-                    return Err(Fault::length("out"));
+                    return Err(Fault::length("out", 1, args.out.len));
                 }
                 disjoint(&[detail_region, r_out])?;
                 let grid = args.grid.convert()?;

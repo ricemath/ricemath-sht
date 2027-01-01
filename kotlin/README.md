@@ -92,7 +92,7 @@ try {
 Output:
 
 ```text
-LENGTH coefficients wrong buffer length
+LENGTH coefficients length 1, expected 3
 ```
 
 ## Results with a standard deviation
