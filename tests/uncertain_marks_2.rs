@@ -112,3 +112,24 @@ fn binned_uncertainty_validates_lengths_and_edges_without_writes() {
     bin_spectrum_u(&measured, &[0, 3], &mut out).unwrap();
     assert_eq!(out[0].std_dev.to_bits(), 0.0_f64.to_bits());
 }
+
+#[test]
+fn binned_uncertainty_handles_large_deviations_and_nonfinite_values() {
+    use num_core::measured::{Measured, Uncertain};
+    use ricemath_sht::bin_spectrum_u;
+
+    let sentinel = Uncertain {
+        value: 42.0,
+        std_dev: 7.0,
+        warning: None,
+    };
+    let mut out = [sentinel];
+    let measured = [Measured::new(0.0_f64, f64::MAX).unwrap(); 4];
+    bin_spectrum_u(&measured, &[0, 4], &mut out).unwrap();
+    assert!((out[0].std_dev / (f64::MAX / 2.0) - 1.0).abs() < 1e-6);
+    for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        out = [sentinel];
+        assert!(bin_spectrum_u(&[Measured::exact(value)], &[0, 1], &mut out).is_err());
+        assert_eq!(out, [sentinel]);
+    }
+}

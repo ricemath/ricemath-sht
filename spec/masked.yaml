@@ -6,6 +6,7 @@
     "mask_coupling",
     "bin_matrix",
     "bin_spectrum",
+    "bin_spectrum_u",
     "decouple_work_len",
     "decouple",
     "decouple_u",
@@ -13,7 +14,7 @@
     "apodised_cap_work_len",
     "apodised_cap_spectrum"
   ],
-  "signatures": "pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(), Error>; pub fn bin_matrix<T: Float>(..); pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error>; pub fn decouple<T: Float>(k: &[T], n: usize, c: &[T], work: &mut [f64], out: &mut [T]) -> Result<(), Error>; pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>; pub fn apodised_cap_spectrum<T: Float>(radius: T, width: T, top: usize, work: &mut [f64], out: &mut [T]) -> Result<(), Error>",
+  "signatures": "pub fn mask_coupling<T: Float>(w: &[T], top: usize, out: &mut [T]) -> Result<(), Error>; pub fn bin_matrix<T: Float>(..); pub fn bin_spectrum<T: Float>(c: &[T], edges: &[usize], out: &mut [T]) -> Result<(), Error>; pub fn bin_spectrum_u(c: &[Measured<f64>], edges: &[usize], out: &mut [Uncertain<f64>]) -> Result<(), Error>; pub fn decouple<T: Float>(k: &[T], n: usize, c: &[T], work: &mut [f64], out: &mut [T]) -> Result<(), Error>; pub fn apodised_cap<T: Float>(theta: T, radius: T, width: T) -> Result<T, Error>; pub fn apodised_cap_spectrum<T: Float>(radius: T, width: T, top: usize, work: &mut [f64], out: &mut [T]) -> Result<(), Error>",
   "summary": "The mixing matrix of a mask, its binning, its inversion and the apodised cap mask.",
   "fixture": {
     "file": "tests/fixtures/masked.tsv",

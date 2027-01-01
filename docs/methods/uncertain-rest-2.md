@@ -10,12 +10,12 @@ The map is linear, so this variance rule is exact.
 Bins do not overlap. Their results remain independent.
 
 The value sum uses the same order and `f64` operations as `bin_spectrum`.
-The deviation uses repeated `hypot`, then divides by `n`.
+Each input deviation is divided by `n` before repeated `hypot`.
 The caller supplies the output slice. There is no allocation.
 Values and deviations have the spectrum unit.
 Invalid edges, non-finite values and a wrong output length give an error before any write.
 The measured type rejects negative and non-finite standard deviations.
 
 Precision: the value is the plain result, bit for bit.
-Repeated `hypot` avoids overflow from squares of finite standard deviations.
+Scaling before `hypot` avoids overflow from squares and intermediate norms.
 The derivative test uses the exact norm of `[3, 4]` and `[12, 5]`, divided by two.
