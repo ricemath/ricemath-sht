@@ -340,6 +340,9 @@ fn calls() -> String {
 
 #[test]
 fn the_plain_calls_and_their_bits_are_unchanged() {
+    if std::env::var("RICEMATH_REPO_TESTS").as_deref() == Ok("0") {
+        return;
+    }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();

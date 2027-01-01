@@ -246,10 +246,31 @@ func TestVectorAnalysisRejectsNonFiniteResult(t *testing.T) {
 	for i := range wind.North {
 		wind.North[i] = 1
 	}
-	outG := make([]Complex[float64], vecScalarLen(top))
-	outC := make([]Complex[float64], vecScalarLen(top))
 	buffers := VectorBuffers[float64]{Work: make([]Complex[float64], VectorWorkLen(top, nSide)), Scratch: make([]float64, SpinScratchLen(top))}
-	if err := VectorAnalysis(wind, nSide, top, math.MaxFloat64, 1, outG, outC, buffers); !errors.Is(err, ErrOverflow) {
-		t.Fatalf("VectorAnalysis error = %v, want overflow", err)
+	for _, function := range []struct {
+		name string
+		call func([]Complex[float64]) error
+	}{
+		{"VectorAnalysis", func(out []Complex[float64]) error {
+			return VectorAnalysis(wind, nSide, top, math.MaxFloat64, 1, out, make([]Complex[float64], vecScalarLen(top)), buffers)
+		}},
+		{"Divergence", func(out []Complex[float64]) error {
+			return Divergence(wind, nSide, top, math.SmallestNonzeroFloat64, 1, out, buffers)
+		}},
+		{"VerticalCurl", func(out []Complex[float64]) error {
+			return VerticalCurl(wind, nSide, top, math.SmallestNonzeroFloat64, 1, out, buffers)
+		}},
+	} {
+		out := []Complex[float64]{{Re: 7}, {Re: 8}, {Re: 9}}
+		before := append([]Complex[float64](nil), out...)
+		if err := function.call(out); !errors.Is(err, ErrOverflow) {
+			t.Errorf("%s error = %v, want overflow", function.name, err)
+		}
+		for i := range out {
+			if out[i] != before[i] {
+				t.Errorf("%s changed output on error: got %v want %v", function.name, out, before)
+				break
+			}
+		}
 	}
 }
