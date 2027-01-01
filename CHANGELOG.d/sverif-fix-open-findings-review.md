@@ -1,0 +1,1 @@
+- Update the Perl quadrature, rotation and ring error tests to require the found and expected buffer sizes from the C detail. Check both f64 and f32 forms.

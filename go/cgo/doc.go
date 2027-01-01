@@ -21,7 +21,7 @@
 //
 // An error of the C library is mapped to the error types of package sht, with the name of the
 // argument and the reason of the error record: status 1 and 4 are an InvalidInputError, status 2
-// is a LengthError that has the name only (the record has no lengths), and status 3 is an
+// is a LengthError with the name and both sizes read from reason text, and status 3 is an
 // OverflowError. Status 5 is an InternalError of this package.
 //
 // The functions have no state and are safe to call from many goroutines when each call has its

@@ -11,7 +11,7 @@ pub(crate) fn put<T: Copy>(out: &mut [T], value: T) -> Result<(), Fault> {
             *slot = value;
             Ok(())
         }
-        _ => Err(Fault::length("out")),
+        _ => Err(Fault::length("out", 1, out.len())),
     }
 }
 
@@ -651,7 +651,7 @@ macro_rules! extra {
                 check.done()?;
                 // SAFETY: Buffer bounds and overlap were checked. The caller supplies live storage.
                 let out = unsafe { out.slice_mut() };
-                (|| -> Result<(), Fault> { let (low, count) = ricemath_sht::wigner_3j_range(args.j1, args.j2, args.m1, args.m2)?; match out { [a, b] => { *a = low; *b = count; Ok(()) } _ => Err(Fault::length("out")) } })()
+                (|| -> Result<(), Fault> { let (low, count) = ricemath_sht::wigner_3j_range(args.j1, args.j2, args.m1, args.m2)?; match out { [a, b] => { *a = low; *b = count; Ok(()) } _ => Err(Fault::length("out", 2, out.len())) } })()
             };
             // SAFETY: The caller supplies the optional detail storage.
             unsafe { finish(run, report) }
@@ -689,7 +689,7 @@ macro_rules! extra {
                 let out = unsafe { out.slice_mut() };
                 // SAFETY: Buffer bounds and overlap were checked. The caller supplies live storage.
                 let first = unsafe { first.slice_mut() };
-                (|| -> Result<(), Fault> { let value = ricemath_sht::wigner_3j_all(args.j1, args.j2, args.m1, args.m2, out)?; match first { [a] => { *a = value; Ok(()) } _ => Err(Fault::length("first")) } })()
+                (|| -> Result<(), Fault> { let value = ricemath_sht::wigner_3j_all(args.j1, args.j2, args.m1, args.m2, out)?; match first { [a] => { *a = value; Ok(()) } _ => Err(Fault::length("first", 1, first.len())) } })()
             };
             // SAFETY: The caller supplies the optional detail storage.
             unsafe { finish(run, report) }

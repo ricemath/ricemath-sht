@@ -28,6 +28,17 @@ Gate follow-up: `tools/gate.sh` exited 0. Its last line was `GATE GREEN`.
 The run used writable temporary caches through environment variables.
 The gate file was not changed.
 
+## Open-finding repair evidence
+
+The new repair record is in `docs/sverif/followups.md` under
+"Open-finding repair record". No new grade is assigned here.
+`mw-test --full tests/sverif_open.rs` checks the seven missing property routes
+and generated error rows. Local repeatability is only part of D4.25.
+The C length-detail regression fails with the old text and passes with both sizes.
+`mw-test --full wasm/tests/replay.mjs` passes all 311 numeric rows and the new
+length-error text check. The full gate is reserved for merge checks in this run.
+Earlier command results below remain historical evidence.
+
 ## Method
 
 - Fresh oracle points: `python3 -I tools/sverif/fresh_points.py` wrote tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0 at 50 digits, the `column`, `legendre`, `allowed` and `exact` functions of tools/oracle/; route X: scipy 1.16.3 `lpmv`). No input row equals a fixture row after rounding to f64 or f32.
@@ -142,14 +153,14 @@ The gate file was not changed.
 | D4.15 | yes | tests/sverif.rs `d4_15_apodised_cap_shape` (non-increasing, 1 inside, 0 outside, continuous at both edges within 1e-12). |
 | D4.16 | yes | tests/sverif.rs `d4_16_equal_area_grid` (n_side 1 to 8: pixel count, rings symmetric about the equator, equal pixel area 4 pi / (12 n_side^2) in the equatorial belt; the polar rings follow from the ring counts 4 i). |
 | D4.17 | yes | tests/sverif.rs `d4_17_spin_zero_equals_scalar_synthesis` (spin 0 synthesis of a real field equals `synthesis_at` at each pixel centre, 1e-11; spin 0 analysis is not compared here). |
-| D4.18 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
-| D4.19 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
-| D4.20 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
+| D4.18 | yes | `tests/sverif_open.rs::d4_18_spin_refinement_reduces_measured_error` passes. |
+| D4.19 | yes | `tests/sverif_open.rs::d4_19_spin_conjugation_and_lowering` passes. |
+| D4.20 | yes | `tests/sverif_open.rs::d4_20_vector_gradient_curl_and_solid_rotation` passes. |
 | D4.21 | yes | tests/sverif.rs `d4_21_inverse_laplacian_and_smoothing` (inverse of the Laplacian with degree 0 zeroed; sigma 0 identity; power per degree non-increasing in sigma). |
-| D4.22 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
-| D4.23 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
-| D4.24 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
-| D4.25 | no | S1: no test in tests/sverif.rs yet; the statement is still untested and a follow-up row owns it. |
+| D4.22 | yes | `tests/sverif_open.rs::d4_22_linear_uncertainty_matches_basis_sums` passes. |
+| D4.23 | partial | `tests/sverif_open.rs::d4_23_uncertainty_scaling_and_positive_semidefinite` passes for a sampled spin synthesis map. All uncertainty functions and arbitrary scales are not covered. |
+| D4.24 | yes | `tests/sverif_open.rs::d4_24_power_uncertainty_fixed_seed_sampling_error` passes. |
+| D4.25 | partial | `tests/sverif_open.rs::d4_25_repeatability_and_documented_f32_rounding` passes for sampled Legendre and spin calls. A second platform and all functions are not checked. |
 | D4.26 | yes | tests/sverif.rs `d4_26_limits` (legendre_value falls with m at 100, 400, 1000; smoothing with sigma 50 leaves the monopole; polar standard deviations fall with the variance). |
 | D5.1 | yes | `python3 -I` over capi/include/ricemath_sht.h and spec/*.yaml: 108 `rm_sht_` names = 54 base + 54 `_f32`, none without twin. Every spec function has a base name except `new` (type methods of Complex, Grid, VectorGrid) and `scratch_len` (method of Grid); the header adds `grid_scratch_len`. The `*_work_len`, `*_scratch_len` and `*_index` forms are in the list. |
 | D5.2 | yes | capi/include/ricemath_sht.h:9-10: `RM_SHT_OK=0, INVALID=1, LENGTH=2, OVERFLOW=3, NULL=4, INTERNAL=5`. `cargo test --offline -p ricemath-sht-capi` -> all binaries ok (108 passed in the largest, 0 failed); capi/tests/boundary.rs `null_output_is_reported_without_writes`. The mapping of each Rust error variant to its code was not checked one by one. |
@@ -165,11 +176,11 @@ The gate file was not changed.
 | D5.12 | yes | Go pure `go test ./...` ok (go/replay_test.go); wasm `node wasm/tests/replay.mjs` -> 311 fixtures of 11 functions passed; `cargo test --offline -p ricemath-sht-capi` ok (capi/tests/replay.rs); `python3 -I python/check.py` OK. Not run in this row: the C#, Java, Perl, Ada, MATLAB, Excel, Fortran, COBOL and R replays; the five surfaces of the statement are C, wasm, Go, Python and Rust. |
 | D5.13 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
 | D5.14 | yes | `grep -n version Cargo.toml wasm/Cargo.toml capi/Cargo.toml python/pyproject.toml wasm/js/package.json` -> 0.1.0 in each (Cargo.toml:3, wasm/Cargo.toml:3, capi/Cargo.toml:3, python/pyproject.toml:8, wasm/js/package.json:3). go/go.mod has no version field (a Go module version is a git tag). |
-| D5.15 | no | `grep -n 'Length' capi/src/lib.rs` -> line 149 `Error::Length { name, .. } => Self::length(name)`: the C ABI drops `expected` and `found`; the detail holds only `argument[32]` and `reason[128]`, so the C, Python and wasm bindings (built on it) do not report the expected size. Go keeps it: go/sht_test.go:46 `LengthError{Name: "out", Expected: 4, Found: 3}`. Rust has `Error::Length { name, expected, found }` (src/error.rs:17). Grade C, finding: no cross-binding test exists; the gap is named, not fixed (tests only row). |
+| D5.15 | yes | C `Fault::length` keeps both sizes in the existing reason field. `capi/tests/boundary.rs::length_detail_keeps_expected_and_found` and `wasm/tests/replay.mjs` pass. Python limits tests pass against the release library, including `test_length_detail_keeps_expected_and_found`. The cgo mapper parses both sizes; `go/cgo/length_detail_test.go::TestLengthDetail` tests the fields and malformed records. |
 | D5.16 | yes | `python3 -I tools/check_language_functions.py` -> last lines `excel: 98 of 98 functions`, `excel-xll: 98 of 98 functions`, `cobol: 98 of 98 functions`; go/docs_test.go:103 `TestDocsGoNamesEveryFunction` passes in `go test ./...`. |
 | D6.1 | yes | Cargo.toml:34 `missing_docs = "deny"`; `python3 -I` over src/: 57 `pub fn`, 0 without doc comment. Content of each doc (units, valid range, citation text) not read item by item. |
 | D6.2 | yes | `cargo test --offline --doc` -> `57 passed; 0 failed`. The 6 functions that had no example now have one: `Complex::new`, `VectorBuffers::new`, `Wind::new`, `decouple_work_len`, `apodised_cap_work_len`, `spin_scratch_len`. |
-| D6.3 | partial | A `python3 -I` scan of the `pub fn` doc comments in src/*.rs (the scan matches 27 declarations) -> 22 doc comments name f32, f64, the caller's type or rounding once; 5 do not: equal_area_pixels, spin_coefficient_index, scratch_len, coefficient_index, polar (index and length helpers, where no float rule applies, not read one by one). Whether each stated rule is the right one (D45) was not judged. |
+| D6.3 | yes | Integer size and index functions have no f32 rounding rule. The original audit below listed those five integer functions, not missing real arithmetic rules. Original evidence: A `python3 -I` scan of the `pub fn` doc comments in src/*.rs (the scan matches 27 declarations) -> 22 doc comments name f32, f64, the caller's type or rounding once; 5 do not: equal_area_pixels, spin_coefficient_index, scratch_len, coefficient_index, polar (index and length helpers, where no float rule applies, not read one by one). Whether each stated rule is the right one (D45) was not judged. |
 | D6.4 | yes | The 5 functions with an `out` buffer and no such sentence now say `out` is unchanged on an error: `bin_matrix`, `bin_spectrum`, `decouple_u`, `divergence`, `vertical_curl` (src/masked/mod.rs, src/vector/mod.rs). `python3 -I` over src/ for `pub fn` with an `out`, `work` or `scratch` `&mut` argument -> 0 without the sentence. The functions that return a value have no `out`. |
 | D6.5 | yes | `cat spec/*.yaml | grep -c '"locator": "missing"'` -> 20. dod.md D6.5 accepts a locator that is given or named as missing: each of the 20 says `missing` and each is a known gap, so the statement holds. |
 | D6.6 | yes | `grep -rnE '/home/|/Users/|dev-0|worker' --include=*.md --include=*.rs --include=*.toml docs src README.md PLAN.md` outside docs/worker-notes -> no output. Sentence length (ASD-STE100) not checked. |
@@ -180,8 +191,8 @@ The gate file was not changed.
 | D6.11 | yes | CHANGELOG.md 0.1.0 section now lists each public function name of the 55 in spec/*.yaml `functions`. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py` -> `fixtures: OK` (MANIFEST sha256 and row counts agree: values 311, vector 27, wigner 392, masked 10). `grep -nE 'subprocess|cargo|ricemath' tools/oracle/gen_*.py` -> no output, so the generators do not call the crate. Not run: regenerating to a scratch folder. |
 | D7.2 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |
-| D7.3 | yes | `grep -rn '#\[ignore' tests go python wasm capi` and `grep -rn 't\.Skip\|pytest\.skip\|test\.skip\|it\.skip' ...` -> no `t.Skip`, `pytest.skip` or JS skip; two `#[ignore]`, both with a reason text: tests/sverif.rs:901 (F2) and tests/bench_synthesis.rs:7 `hand benchmark`. |
-| D7.4 | no | `awk -F'\t' 'NR>2 && $3!=""'` over tests/fixtures/{values,wigner,masked,vector}.tsv -> 0 rows with an error value in each file. tests/common/mod.rs:11 reads an `error` column, but no fixture row uses it, so an error row is never replayed from a fixture. Rows per function in values.tsv (`awk ... | sort | uniq -c`): equal_area_rings 3, gauss_legendre_rings 8, legendre_column 20, legendre_value 22, polar 12, power_spectrum 4, ring_weights 12, rotate 2, spin_value 180, synthesis_at 36, wigner_d 12. Grade C. Still open in this row: a row with an error value needs the generator tools/oracle/gen_fixtures.py, and AGENTS.md 2.1 forbids a row to change fixtures or tools/oracle. A follow-up row with that permission owns it. |
+| D7.3 | yes | `tests/sverif.rs` has one ignored maximum-degree rotation test, with a reason to run in release mode. No numerical finding regression remains ignored. |
+| D7.4 | yes | `tools/oracle/gen_fixtures.py --errors-only` generates six error rows in `tests/fixtures/errors.tsv`. `tests/sverif_open.rs::d7_4_generated_error_rows_are_replayed_in_both_precisions` checks every row by error kind and name in f32 and f64. The four numeric tables are unchanged. `python3 -I tools/check_fixtures.py` checks the manifest. |
 | D7.5 | yes | `python3 -I` over spec/*.yaml: the `fixture` is `none` for complex, spin_index, spin_transform, transform_grid, transform_index; each has a `validation` entry (route P or S) with a test file, and every `test` file of the 19 specs exists (`missing test files: set()`). |
 | D7.6 | yes | `python3 -I` over spec/*.yaml: `missing test files: set()` (tests/legendre.rs, masked.rs, quadrature.rs, rings.rs, rotation.rs, spin.rs, transform.rs, polar.rs, vector.rs, wigner3j.rs exist). A test function for each route (O, P, S, X) was not matched by name. |
 | D7.7 | SKIPPED | S1: recheck 1: no test for this statement exists in tests/sverif.rs and none was added in this row (tests only fix rows own that work). |

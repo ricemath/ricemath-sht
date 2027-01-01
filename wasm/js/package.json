@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Spherical harmonic transforms with uncertainties, in WebAssembly for JavaScript and TypeScript.",
   "license": "MIT OR Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-sht.git", "directory": "wasm/js" },
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
