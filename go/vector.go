@@ -374,7 +374,7 @@ type vecDiagonalResult struct {
 	re, im, varianceRe, varianceIm float64
 }
 
-func vecDiagonalValue[T Float](c []Complex[T], stdDev []T, i, m int, withVar bool, factor float64) (vecDiagonalResult, error) {
+func vecDiagonalValue[T Float](c []Complex[T], stdDev []T, i int, withVar bool, factor float64) (vecDiagonalResult, error) {
 	re, im := vecGet(c, i)
 	result := vecDiagonalResult{re: factor * re, im: factor * im}
 	if withVar {
@@ -420,7 +420,7 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 				if err != nil {
 					return err
 				}
-				result, err := vecDiagonalValue(c, stdDev, i, m, withVar, f)
+				result, err := vecDiagonalValue(c, stdDev, i, withVar, f)
 				if err != nil {
 					return err
 				}
