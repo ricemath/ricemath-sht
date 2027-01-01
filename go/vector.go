@@ -262,45 +262,55 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 }
 
 func vecRecover[T Float](spin []Complex[T], top int, r float64, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool) error {
-	for l := 0; l <= top; l++ {
-		k := 0.0
-		if l != 0 {
-			k = r / vecKappa(l)
-		}
-		factor := 1.0
-		if laplace {
-			factor = -float64(l) * (float64(l) + 1) / (r * r)
-		}
-		for m := 0; m <= l; m++ {
-			m32 := vecOrder(m)
-			pos, err := SpinCoefficientIndex(top, l, m32)
-			if err != nil {
-				return err
+	for pass := 0; pass < 2; pass++ {
+		for l := 0; l <= top; l++ {
+			k := 0.0
+			if l != 0 {
+				k = r / vecKappa(l)
 			}
-			neg, err := SpinCoefficientIndex(top, l, -m32)
-			if err != nil {
-				return err
+			factor := 1.0
+			if laplace {
+				factor = -float64(l) * (float64(l) + 1) / (r * r)
 			}
-			ar, ai := vecGet(spin, pos)
-			br, bi := vecGet(spin, neg)
-			s := vecSign(m)
-			gr, gi := (ar+s*br)/2, (ai+-s*bi)/2
-			dr, di := (ar+-s*br)/2, (ai+s*bi)/2
-			at, err := CoefficientIndex(top, l, m)
-			if err != nil {
-				return err
-			}
-			im := func(x float64) float64 {
-				if m == 0 {
-					return 0
+			for m := 0; m <= l; m++ {
+				m32 := vecOrder(m)
+				pos, err := SpinCoefficientIndex(top, l, m32)
+				if err != nil {
+					return err
 				}
-				return x
-			}
-			if wantGrad {
-				vecPut(gradient, at, factor*k*gr, factor*k*im(gi))
-			}
-			if wantCurl {
-				vecPut(curl, at, factor*k*di, -factor*k*im(dr))
+				neg, err := SpinCoefficientIndex(top, l, -m32)
+				if err != nil {
+					return err
+				}
+				ar, ai := vecGet(spin, pos)
+				br, bi := vecGet(spin, neg)
+				s := vecSign(m)
+				gr, gi := (ar+s*br)/2, (ai-s*bi)/2
+				dr, di := (ar-s*br)/2, (ai+s*bi)/2
+				at, err := CoefficientIndex(top, l, m)
+				if err != nil {
+					return err
+				}
+				im := func(x float64) float64 {
+					if m == 0 {
+						return 0
+					}
+					return x
+				}
+				grRe, grIm := factor*k*gr, factor*k*im(gi)
+				cuRe, cuIm := factor*k*di, -factor*k*im(dr)
+				if pass == 0 {
+					if !isFinite(grRe) || !isFinite(grIm) || !isFinite(cuRe) || !isFinite(cuIm) {
+						return &OverflowError{Function: "vector_analysis"}
+					}
+					continue
+				}
+				if wantGrad {
+					vecPut(gradient, at, grRe, grIm)
+				}
+				if wantCurl {
+					vecPut(curl, at, cuRe, cuIm)
+				}
 			}
 		}
 	}
@@ -364,18 +374,27 @@ func vecCheckVariance[T Float](stdDev []T, uncertainty []ComplexVariance[T], n i
 	return vecExact("uncertainty", len(uncertainty), n)
 }
 
-func vecVariance[T Float](stdDev []T, i, m int, f float64) ComplexVariance[T] {
-	var a, b float64
-	if len(stdDev) == 1 {
-		a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
-	} else {
-		a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
+type vecDiagonalResult struct {
+	re, im, varianceRe, varianceIm float64
+}
+
+func vecDiagonalValue[T Float](c []Complex[T], stdDev []T, i int, withVar bool, factor float64) (vecDiagonalResult, error) {
+	re, im := vecGet(c, i)
+	result := vecDiagonalResult{re: factor * re, im: factor * im}
+	if withVar {
+		var a, b float64
+		if len(stdDev) == 1 {
+			a, b = float64(stdDev[0])*factor, float64(stdDev[0])*factor
+		} else {
+			a, b = float64(stdDev[2*i])*factor, float64(stdDev[2*i+1])*factor
+		}
+		result.varianceRe = a * a
+		result.varianceIm = b * b
 	}
-	v := ComplexVariance[T]{Re: T(a * a)}
-	if m != 0 {
-		v.Im = T(b * b)
+	if !isFinite(result.re) || !isFinite(result.im) || !isFinite(result.varianceRe) || !isFinite(result.varianceIm) {
+		return vecDiagonalResult{}, &OverflowError{Function: "laplacian"}
 	}
-	return v
+	return result, nil
 }
 
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
@@ -397,18 +416,29 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 		}
 	}
 	r := float64(radius)
-	for l := 0; l <= top; l++ {
-		f := vecFactor(kind, sigma, l, r)
-		for m := 0; m <= l; m++ {
-			i, err := CoefficientIndex(top, l, m)
-			if err != nil {
-				return err
-			}
-			re, im := vecGet(c, i)
-			vecPut(c, i, f*re, f*im)
-			if withVar {
-				v := vecVariance(stdDev, i, m, f)
-				uncertainty[i] = v
+	for pass := 0; pass < 2; pass++ {
+		for l := 0; l <= top; l++ {
+			f := vecFactor(kind, sigma, l, r)
+			for m := 0; m <= l; m++ {
+				i, err := CoefficientIndex(top, l, m)
+				if err != nil {
+					return err
+				}
+				result, err := vecDiagonalValue(c, stdDev, i, withVar, f)
+				if err != nil {
+					return err
+				}
+				if pass == 0 {
+					continue
+				}
+				vecPut(c, i, result.re, result.im)
+				if withVar {
+					varianceIm := result.varianceIm
+					if m == 0 {
+						varianceIm = 0
+					}
+					uncertainty[i] = ComplexVariance[T]{Re: T(result.varianceRe), Im: T(varianceIm)}
+				}
 			}
 		}
 	}

@@ -1,0 +1,2 @@
+- VectorAnalysis, Divergence and VerticalCurl now reject non-finite results before writing output.
+- Laplacian, InverseLaplacian, GaussianSmooth, LaplacianU, InverseLaplacianU and GaussianSmoothU now reject non-finite results before writing coefficients or variances.
