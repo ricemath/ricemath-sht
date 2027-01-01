@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms, signed 64-bit input checks, TypeScript types, and number-form coverage tests.

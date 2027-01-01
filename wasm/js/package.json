@@ -11,7 +11,7 @@
     ".": { "types": "./index.d.ts", "default": "./index.js" },
     "./ricemath_sht.wasm": "./ricemath_sht.wasm"
   },
-  "files": ["index.js", "index.d.ts", "ricemath_sht.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["index.js", "index.d.ts", "number-forms.js", "number-forms.d.ts", "number-runtime.js", "ricemath_sht.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "scripts": {
     "build": "cargo build --release --target wasm32-unknown-unknown -p ricemath-sht-wasm && cp ../../target/wasm32-unknown-unknown/release/ricemath_sht_wasm.wasm ricemath_sht.wasm"
   },

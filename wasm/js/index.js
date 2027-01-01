@@ -1,6 +1,7 @@
 // @ricemath/sht: spherical harmonic transforms for JavaScript. See README.md.
 // Each call copies its inputs into WebAssembly memory, runs, copies the results out, and frees
 // every block, also after an error.
+export * from './number-forms.js';
 
 const KINDS = ['invalid', 'length', 'overflow', 'null', 'internal'];
 const DETAIL_SIZE = 164;

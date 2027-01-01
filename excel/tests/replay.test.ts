@@ -21,8 +21,29 @@ const ROWS = readFixtures(
   fileURLToPath(new URL("../../tests/fixtures/values.tsv", import.meta.url)),
 );
 
+/** Registered number forms have no Excel custom function in this task. */
+const NUMBER_FORMS: Record<string, string> = Object.fromEntries(
+  readFileSync(new URL("../../docs/number-forms.tsv", import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .slice(1)
+    .flatMap((line) => {
+      const [, name = "", , f32, , ratio] = line.split("\t");
+      const base = name.replace(/_(\w)/g, (_, ch: string) => ch.toUpperCase());
+      const out: [string, string][] = [];
+      if (f32 !== "-") {
+        out.push([`${base}F32`, "Excel custom functions use the plain double precision form."]);
+      }
+      if (ratio !== "-") {
+        out.push([`${base}Ratio`, "Excel cells do not carry bigint ratio arguments."]);
+      }
+      return out;
+    }),
+);
+
 /** Wrapper members that have no custom function, by a rule of this row. */
 const EXEMPT = [
+  ...Object.keys(NUMBER_FORMS),
   "ShtError",
   "gridScratchLen",
   "vectorWorkLen",
@@ -208,15 +229,27 @@ await test("every fixture row of a bound function replays through its custom fun
   assert.ok(replayed > 250);
 });
 
+/** Return wrapper names with neither a custom function nor a specific reason. */
+function missingMembers(module: Record<string, unknown>): string[] {
+  const bound = new Set(Object.keys(fns));
+  return Object.keys(module).filter((m) => !EXEMPT.includes(m) && !bound.has(m));
+}
+
 await test("every wrapper member has a custom function", async (): Promise<void> => {
   await Promise.resolve();
-  const bound = new Set(Object.keys(fns));
-  const missing = Object.keys(wasm).filter((m) => !EXEMPT.includes(m) && !bound.has(m));
+  const missing = missingMembers(wasm);
   assert.deepEqual(missing, [], `wrapper members without a custom function: ${missing.join(", ")}`);
   assert.deepEqual(
     EXEMPT.filter((m) => !(m in wasm)),
     [],
   );
+  assert.ok(Object.keys(NUMBER_FORMS).length > 0);
+  for (const [name, reason] of Object.entries(NUMBER_FORMS)) {
+    assert.ok(reason.length > 0, name);
+    assert.equal(typeof (fns as Record<string, unknown>)[name], "undefined", name);
+  }
+  assert.deepEqual(missingMembers({ unknownF32: (): number => 0 }), ["unknownF32"]);
+  assert.deepEqual(missingMembers({ unknownRatio: (): number => 0 }), ["unknownRatio"]);
 });
 
 await test("the names that the wrapper does not give are an exact list", async (): Promise<void> => {

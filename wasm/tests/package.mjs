@@ -23,6 +23,8 @@ import { createRequire } from 'node:module';
 const wasm = createRequire(import.meta.url).resolve('@ricemath/sht/ricemath_sht.wasm');
 sht.initSync(readFileSync(wasm));
 const r = sht.gaussLegendreRings(4);
+if (!(sht.gaussLegendreRingsF32(4).weights instanceof Float32Array)) throw Error('F32 package export');
+if (sht.apodisedCapRatio({num: 3n, den: 4n}, 1n, {num: 1n, den: 2n}) !== 0.5) throw Error('Ratio package export');
 console.log(r.weights.length);`;
   const printed = execFileSync('node', ['--input-type=module', '-e', script], { cwd: site, encoding: 'utf8' });
   assert.equal(printed.trim(), '4');

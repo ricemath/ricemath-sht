@@ -16,8 +16,7 @@ are not counted.
 | perl | grid_scratch_len | Perl owns its buffers: the caller never sizes a scratch area |
 | excel | grid_scratch_len | A spreadsheet function gives no buffer to the caller: the length is not needed |
 | excel | *_work_len | A spreadsheet function gives no buffer to the caller: the length is not needed |
-| wasm | *_ratio | The forms of this language come with its own task. |
-| wasm | *_i64 | The forms of this language come with its own task. |
+| wasm | *_i64 | Use the `Ratio` suffix with bigint scalar inputs. |
 | python | *_i64 | The forms of this language come with its own task. |
 | go | *_ratio | The forms of this language come with its own task. |
 | go | *_i64 | The forms of this language come with its own task. |
