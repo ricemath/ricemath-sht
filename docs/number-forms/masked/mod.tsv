@@ -4,6 +4,6 @@ bin_matrix	yes	native	-	-	-		&[1.0, 0.0, 0.0, 1.0], 1, &[0, 2], &mut [0.0; 1]	un
 bin_spectrum	yes	native	-	-	-		&[1.0, 3.0, 5.0, 7.0], &[0, 2, 4], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
 decouple_work_len	-	-	-	-	-			no real number
 decouple	yes	native	yes	-	-		&[2.0, 0.0, 0.0, 4.0], 2, &[2.0, 2.0], &mut [0.0; 8], &mut [0.0; 2]	ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings
-apodised_cap	yes	native	-	rounded	yes		0.75, 1.0, 0.5	uncertain: to do
+apodised_cap	yes	native	yes	rounded	yes		0.75, 1.0, 0.5	
 apodised_cap_work_len	-	-	-	-	-			no real number
 apodised_cap_spectrum	yes	native	-	-	-		1.0, 0.0, 0, &mut [0.0; 66], &mut [0.0; 1]	uncertain: to do; ratio and integer: generated tests emit unused f32 buffers; rejected by -D warnings

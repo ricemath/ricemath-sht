@@ -1,5 +1,5 @@
 /* Tests of the UDFs for Wigner, Gaunt, mask, vector and Laplacian functions.
- * This file is part of the harness: harness.c includes it after docs.c.
+ * This file is part of the harness: harness.c includes it after docs.h.
  * 1. Replay of tests/fixtures/wigner.tsv, masked.tsv and vector.tsv at the tolerance of the Rust tests.
  * 2. Shapes, uncertainty forms and one invalid input for each UDF.
  * 3. Coverage: each double-precision export of capi/include/ricemath_sht.h has a UDF row,

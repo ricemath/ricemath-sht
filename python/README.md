@@ -80,6 +80,15 @@ The value part has the same bits with and without deviations. Zero deviations
 give zero uncertainty. Each `_u` alias requires `std_dev` and follows Rust's
 argument order. The optional form is the usual Python interface.
 
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `legendre_value_u` | Not exported. The Python form comes with its own task. |
+| `apodised_cap_u` | Not exported. The Python form comes with its own task. |
+| `spin_value_u` | Not exported. The Python form comes with its own task. |
+| `synthesis_at_u` | Not exported. The Python form comes with its own task. |
+
 ## Errors
 
 `ShtError` is a `ValueError`. Read `kind`, `name`, and `reason`:
