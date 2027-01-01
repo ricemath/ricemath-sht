@@ -104,8 +104,7 @@ func vecGet[T Float](a []Complex[T], i int) (float64, float64) {
 	return float64(a[i].Re), float64(a[i].Im)
 }
 
-//nolint:funlen // one pass over the field: split would copy the buffers
-func vecSynthesize[T Float](gradient, curl []Complex[T], hasCurl bool, top int, radius T, nSide int, north, east []T, b VectorBuffers[T]) error {
+func vecCheckSynthesis[T Float](gradient, curl []Complex[T], hasCurl bool, top int, radius T, nSide int, north, east []T, b VectorBuffers[T]) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
 	}
@@ -136,6 +135,14 @@ func vecSynthesize[T Float](gradient, curl []Complex[T], hasCurl bool, top int, 
 	if err := vecAtLeast("scratch", len(b.Scratch), SpinScratchLen(top)); err != nil {
 		return err
 	}
+	return nil
+}
+
+func vecSynthesize[T Float](gradient, curl []Complex[T], hasCurl bool, top int, radius T, nSide int, north, east []T, b VectorBuffers[T]) error {
+	if err := vecCheckSynthesis(gradient, curl, hasCurl, top, radius, nSide, north, east, b); err != nil {
+		return err
+	}
+	pixels := 12 * nSide * nSide
 	r := float64(radius)
 	count := (top + 1) * (top + 1)
 	spin, field := b.Work[:count], b.Work[count:count+pixels]
@@ -192,8 +199,7 @@ func GradientField[T Float](coefficients []Complex[T], top int, radius T, nSide 
 	return vecSynthesize(coefficients, nil, false, top, radius, nSide, north, east, buffers)
 }
 
-//nolint:gocyclo,funlen // one pass: the modes share the same ring loops
-func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool, b VectorBuffers[T]) error {
+func vecCheckDecomposition[T Float](wind Wind[T], nSide, top int, radius T, gradient, curl []Complex[T], wantGrad, wantCurl bool, b VectorBuffers[T]) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
 	}
@@ -231,6 +237,14 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 			return vecInvalid("north", "north and east must be finite")
 		}
 	}
+	return nil
+}
+
+func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations int, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool, b VectorBuffers[T]) error {
+	if err := vecCheckDecomposition(wind, nSide, top, radius, gradient, curl, wantGrad, wantCurl, b); err != nil {
+		return err
+	}
+	pixels := 12 * nSide * nSide
 	r := float64(radius)
 	count := (top + 1) * (top + 1)
 	field := b.Work[:pixels]
@@ -244,6 +258,10 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 	if err := SpinAnalysisRefined(1, field, nSide, top, iterations, spin, rb); err != nil {
 		return err
 	}
+	return vecRecover(spin, top, r, gradient, curl, wantGrad, wantCurl, laplace)
+}
+
+func vecRecover[T Float](spin []Complex[T], top int, r float64, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool) error {
 	for l := 0; l <= top; l++ {
 		k := 0.0
 		if l != 0 {
@@ -332,7 +350,34 @@ func vecFactor(kind vecKind, sigma float64, l int, r float64) float64 {
 	return 1
 }
 
-//nolint:gocyclo // one pass: the three diagonal kinds share the same loops
+func vecCheckVariance[T Float](stdDev []T, uncertainty []ComplexVariance[T], n int) error {
+	if len(stdDev) != 1 {
+		if err := vecExact("std_dev", len(stdDev), 2*n); err != nil {
+			return err
+		}
+	}
+	for _, x := range stdDev {
+		if !isFinite(x) || x < 0 {
+			return vecInvalid("std_dev", "must be finite and nonnegative")
+		}
+	}
+	return vecExact("uncertainty", len(uncertainty), n)
+}
+
+func vecVariance[T Float](stdDev []T, i, m int, f float64) ComplexVariance[T] {
+	var a, b float64
+	if len(stdDev) == 1 {
+		a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
+	} else {
+		a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
+	}
+	v := ComplexVariance[T]{Re: T(a * a)}
+	if m != 0 {
+		v.Im = T(b * b)
+	}
+	return v
+}
+
 func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVariance[T], withVar bool, top int, radius T, kind vecKind, sigma float64) error {
 	if err := vecCheckTop(top); err != nil {
 		return err
@@ -346,19 +391,8 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 	if err := vecCheckScalar(c, top, "coefficients"); err != nil {
 		return err
 	}
-	n := len(c)
 	if withVar {
-		if len(stdDev) != 1 {
-			if err := vecExact("std_dev", len(stdDev), 2*n); err != nil {
-				return err
-			}
-		}
-		for _, x := range stdDev {
-			if !isFinite(x) || x < 0 {
-				return vecInvalid("std_dev", "must be finite and nonnegative")
-			}
-		}
-		if err := vecExact("uncertainty", len(uncertainty), n); err != nil {
+		if err := vecCheckVariance(stdDev, uncertainty, len(c)); err != nil {
 			return err
 		}
 	}
@@ -373,16 +407,7 @@ func vecDiagonal[T Float](c []Complex[T], stdDev []T, uncertainty []ComplexVaria
 			re, im := vecGet(c, i)
 			vecPut(c, i, f*re, f*im)
 			if withVar {
-				var a, b float64
-				if len(stdDev) == 1 {
-					a, b = float64(stdDev[0])*f, float64(stdDev[0])*f
-				} else {
-					a, b = float64(stdDev[2*i])*f, float64(stdDev[2*i+1])*f
-				}
-				v := ComplexVariance[T]{Re: T(a * a)}
-				if m != 0 {
-					v.Im = T(b * b)
-				}
+				v := vecVariance(stdDev, i, m, f)
 				uncertainty[i] = v
 			}
 		}

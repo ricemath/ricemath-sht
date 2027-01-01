@@ -1,0 +1,1 @@
+- Remove 8 lint exceptions: 3 in the XLL test includes, 3 in the Go vector code, and 2 in the validation report. Keep 2 required f64-to-f32 rounding exceptions in src/float.rs and src/number.rs.

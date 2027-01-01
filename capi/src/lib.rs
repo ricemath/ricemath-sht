@@ -84,7 +84,7 @@ impl Grid {
                 return Err(Fault {
                     kind: 1,
                     name: "grid",
-                    reason: "unknown ring kind",
+                    reason: "unknown ring kind".into(),
                 });
             }
         };
@@ -121,22 +121,22 @@ impl Default for Detail {
 struct Fault {
     kind: i32,
     name: &'static str,
-    reason: &'static str,
+    reason: std::borrow::Cow<'static, str>,
 }
 
 impl Fault {
-    fn length(name: &'static str) -> Self {
+    fn length(name: &'static str, expected: usize, found: usize) -> Self {
         Self {
             kind: 2,
             name,
-            reason: "wrong buffer length",
+            reason: format!("length {found}, expected {expected}").into(),
         }
     }
     fn overflow(name: &'static str) -> Self {
         Self {
             kind: 3,
             name,
-            reason: "the value does not fit",
+            reason: "the value does not fit".into(),
         }
     }
 }
@@ -147,14 +147,18 @@ impl From<Error> for Fault {
             Error::InvalidInput { name, reason } => Self {
                 kind: 1,
                 name,
-                reason,
+                reason: reason.into(),
             },
-            Error::Length { name, .. } => Self::length(name),
+            Error::Length {
+                name,
+                expected,
+                found,
+            } => Self::length(name, expected, found),
             Error::Overflow { function } => Self::overflow(function),
             _ => Self {
                 kind: 5,
                 name: "",
-                reason: "internal error",
+                reason: "internal error".into(),
             },
         }
     }
@@ -178,14 +182,14 @@ fn region<T>(
         return Err(Fault {
             kind: 4,
             name,
-            reason: "must not be null",
+            reason: "must not be null".into(),
         });
     }
     if len != 0 && start & (align_of::<T>() - 1) != 0 {
         return Err(Fault {
             kind: 1,
             name,
-            reason: "pointer must be aligned",
+            reason: "pointer must be aligned".into(),
         });
     }
     let bytes = len
@@ -214,7 +218,7 @@ fn disjoint(regions: &[Region]) -> Result<(), Fault> {
                 return Err(Fault {
                     kind: 1,
                     name: "buffers",
-                    reason: "mutable buffers must not overlap",
+                    reason: "mutable buffers must not overlap".into(),
                 });
             }
         }
@@ -227,7 +231,7 @@ unsafe fn finish(run: impl FnOnce() -> Result<(), Fault>, detail: *mut Detail) -
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(run)).unwrap_or(Err(Fault {
             kind: 5,
             name: "",
-            reason: "internal panic",
+            reason: "internal panic".into(),
         }));
     let Err(fault) = outcome else {
         return 0;
@@ -278,7 +282,7 @@ impl Ratio {
         let invalid = || Fault {
             kind: 1,
             name,
-            reason: "denominator must be nonzero; integral input must fit f64 exactly",
+            reason: "denominator must be nonzero; integral input must fit f64 exactly".into(),
         };
         if self.den == 0 {
             return Err(invalid());

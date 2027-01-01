@@ -1,0 +1,1 @@
+- Repair the C ratio error initializer after the length-detail type change. Require both buffer sizes in the MATLAB exception and status tests, in double and single precision.
