@@ -258,6 +258,11 @@ func vecDecompose[T Float](wind Wind[T], nSide, top int, radius T, iterations in
 	if err := SpinAnalysisRefined(1, field, nSide, top, iterations, spin, rb); err != nil {
 		return err
 	}
+	return vecRecover(spin, top, r, gradient, curl, wantGrad, wantCurl, laplace)
+	return nil
+}
+
+func vecRecover[T Float](spin []Complex[T], top int, r float64, gradient, curl []Complex[T], wantGrad, wantCurl, laplace bool) error {
 	for pass := 0; pass < 2; pass++ {
 		for l := 0; l <= top; l++ {
 			k := 0.0
