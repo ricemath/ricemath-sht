@@ -242,7 +242,7 @@ def self_test() -> int:
             (["README.md", "php/a.php"], {"php"}),
             (["AGENTS.md", "docs/x.md", "php/a.php"], {"php"}),
             (["php/a.php", "unknown.bin"], None),
-            (["excel/a.ts"], {"excel", "wasm"}),
+            (["excel/a.ts"], {"excel", "wasm", "xll"}),
         )
         if kept(files) != want
     ]
