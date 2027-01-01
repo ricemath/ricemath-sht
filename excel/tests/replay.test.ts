@@ -27,7 +27,7 @@ const NUMBER_FORMS: Record<string, string> = Object.fromEntries(
     .trim()
     .split("\n")
     .slice(1)
-    .flatMap((line) => {
+    .flatMap((line): [string, string][] => {
       const [, name = "", , f32, , ratio] = line.split("\t");
       const base = name.replace(/_(\w)/g, (_, ch: string) => ch.toUpperCase());
       return [
