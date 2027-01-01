@@ -228,6 +228,10 @@ No release yet.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sht/blob/main/LICENSE-APACHE), at your option.
 
-Not in this language: `bin_spectrum_u`. The measured Rust form has its own binding task.
+## Forms with uncertainty that are not in this language yet
+
+| Function | Reason |
+| --- | --- |
+| `bin_spectrum_u(c, edges)` | Not in this language: `bin_spectrum_u`. The measured Rust form has its own binding task. |
 
 <!-- user-page -->
